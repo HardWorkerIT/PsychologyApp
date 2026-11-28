@@ -319,6 +319,7 @@ public sealed class DataBackupViewModel : BaseViewModel
         {
             string? choice = await _dialogService.PickOptionWithConfirmationAsync(
                 AppStrings.BackupProtectTitle,
+                AppStrings.BackupProtectBody,
                 [AppStrings.BackupProtectWith, AppStrings.BackupProtectWithout],
                 AppStrings.DataBackupExportTitle,
                 AppStrings.Cancel);

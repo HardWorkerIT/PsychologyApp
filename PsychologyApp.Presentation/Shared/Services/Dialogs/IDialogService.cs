@@ -8,7 +8,7 @@ public interface IDialogService
     Task<string?> PickOptionAsync(string title, IReadOnlyList<string> options, string cancel);
     Task<string?> PickOptionAsync(string title, IReadOnlyList<DialogOptionItem> options, string cancel);
     Task<DialogSelection<string>> PickOptionStepAsync(string title, IReadOnlyList<DialogOptionItem> options, string back);
-    Task<string?> PickOptionWithConfirmationAsync(string title, IReadOnlyList<string> options, string accept, string? cancel = null);
+    Task<string?> PickOptionWithConfirmationAsync(string title, string message, IReadOnlyList<string> options, string accept, string cancel);
     /// <summary>Returns accepted values in their retained order and distinguishes the cancel button from dismissing the sheet.</summary>
     Task<DialogSelection<IReadOnlyList<string>>> PickMultipleOptionsAsync(
         string title,

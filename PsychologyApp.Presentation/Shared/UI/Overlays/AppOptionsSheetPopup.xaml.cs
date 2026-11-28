@@ -14,7 +14,7 @@ public partial class AppOptionsSheetPopup : Popup
     // Preserve the saved order while the user edits the selection.
     private readonly List<string> _selectionOrder = [];
     private readonly Dictionary<string, CheckBox> _selectionCheckboxes = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, Border> _singleSelectionRows = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (Border Row, Border Radio, Border Dot)> _singleSelectionRows = new(StringComparer.Ordinal);
     private bool _isSingleSelectionConfirmation;
     private bool _isMultiSelect;
     private bool _isRestoringCheckbox;
@@ -70,13 +70,7 @@ public partial class AppOptionsSheetPopup : Popup
 
         if (!string.IsNullOrWhiteSpace(message))
         {
-            OptionsStack.Add(new Label
-            {
-                Text = message,
-                Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["AppDialogMessageStyle"],
-                Margin = new Thickness(12, 8),
-                LineBreakMode = LineBreakMode.WordWrap
-            });
+            OptionsStack.Add(CreateMessageLabel(message));
         }
 
         if (input is not null)
@@ -124,19 +118,27 @@ public partial class AppOptionsSheetPopup : Popup
         Configure(title, options, cancelLabel);
     }
 
-    public AppOptionsSheetPopup(string title, IReadOnlyList<string> options, string? selectedValue, string acceptLabel, string? cancelLabel = null)
+    public AppOptionsSheetPopup(string title, string message, IReadOnlyList<string> options, string acceptLabel, string cancelLabel)
     {
         ArgumentNullException.ThrowIfNull(options);
         _isSingleSelectionConfirmation = true;
-        _pendingValue = !string.IsNullOrEmpty(selectedValue) && options.Contains(selectedValue, StringComparer.Ordinal)
-            ? selectedValue
-            : null;
         InitializeComponent();
         AcceptLabel.Text = acceptLabel;
         AcceptHost.IsVisible = true;
-        Configure(title, options.Select(option => new DialogOptionItem(option, option)).ToArray(), cancelLabel ?? string.Empty);
-        ConfigureSingleSelectionSheet();
+        AcceptHost.IsEnabled = false;
+        AcceptHost.Opacity = 0.5;
+        SemanticProperties.SetDescription(AcceptHost, acceptLabel);
+        Configure(title, options.Select(option => new DialogOptionItem(option, option)).ToArray(), cancelLabel);
+        OptionsStack.Children.Insert(0, CreateMessageLabel(message));
     }
+
+    private static Label CreateMessageLabel(string message) => new()
+    {
+        Text = message,
+        Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["AppDialogMessageStyle"],
+        Margin = new Thickness(12, 8),
+        LineBreakMode = LineBreakMode.WordWrap
+    };
 
     public AppOptionsSheetPopup(
         string title,
@@ -241,41 +243,6 @@ public partial class AppOptionsSheetPopup : Popup
         Loaded += OnLoaded;
     }
 
-    private void ConfigureSingleSelectionSheet()
-    {
-        SheetCardHost.Margin = new Thickness(16, 0, 16, 48);
-        SheetCardHost.VerticalOptions = LayoutOptions.End;
-        SheetCardHost.HorizontalOptions = LayoutOptions.Fill;
-        SheetCard.Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["AppOptionsSheetPopupCardStyle"];
-        TitleLabel.HorizontalTextAlignment = TextAlignment.Center;
-        TitleLabel.Margin = new Thickness(8, 0);
-        TitleLabel.VerticalTextAlignment = TextAlignment.Center;
-        FooterActions.ColumnDefinitions.Clear();
-        FooterActions.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        if (!string.IsNullOrWhiteSpace(CancelLabel.Text))
-        {
-            FooterActions.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        }
-        AcceptHost.IsVisible = true;
-        CancelHost.IsVisible = !string.IsNullOrWhiteSpace(CancelLabel.Text);
-        Grid.SetColumn(AcceptHost, 0);
-        Grid.SetColumnSpan(AcceptHost, 1);
-        Grid.SetColumn(CancelHost, 1);
-        Grid.SetColumnSpan(CancelHost, 1);
-        AcceptHost.SetDynamicResource(Border.BackgroundColorProperty, "PrimaryFill");
-        AcceptHost.StrokeThickness = 0;
-        AcceptHost.StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(12) };
-        AcceptHost.Padding = new Thickness(12, 8);
-        AcceptLabel.SetDynamicResource(Label.TextColorProperty, "OnPrimary");
-        AcceptLabel.FontFamily = (string)Microsoft.Maui.Controls.Application.Current!.Resources["MediumFontFamily"];
-        SemanticProperties.SetDescription(AcceptHost, AcceptLabel.Text);
-        if (CancelHost.IsVisible)
-        {
-            SemanticProperties.SetDescription(CancelHost, CancelLabel.Text);
-        }
-        OptionsScroll.VerticalOptions = LayoutOptions.Fill;
-    }
-
     public string? SelectedValue { get; private set; }
     public IReadOnlyList<string>? SelectedValues { get; private set; }
     public bool CancelledWithButton { get; private set; }
@@ -349,7 +316,6 @@ public partial class AppOptionsSheetPopup : Popup
                 ColumnDefinitions =
                 [
                     new ColumnDefinition(GridLength.Star),
-                    new ColumnDefinition(GridLength.Auto),
                     new ColumnDefinition(GridLength.Auto)
                 ],
                 ColumnSpacing = 10,
@@ -358,32 +324,20 @@ public partial class AppOptionsSheetPopup : Popup
             content.Add(new Label
             {
                 Text = option.Title,
-                Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["AppDialogPrimaryActionLabelStyle"],
+                Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["BodyStyle"],
                 HorizontalTextAlignment = TextAlignment.Start,
                 VerticalTextAlignment = TextAlignment.Center,
                 LineBreakMode = LineBreakMode.WordWrap,
                 InputTransparent = true
             }, 0, 0);
 
-            bool selected = string.Equals(_pendingValue, option.Value, StringComparison.Ordinal);
-            var selectedBadgeLabel = new Label
+            var dot = new Border
             {
-                Text = AppStrings.SettingsOptionSelected,
-                Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["CaptionStyle"],
-                InputTransparent = true
-            };
-            selectedBadgeLabel.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0062BD"), Color.FromArgb("#9BCFFF"));
-            var selectedBadge = new Border
-            {
-                IsVisible = selected,
-                Padding = new Thickness(8, 3),
+                IsVisible = false,
                 StrokeThickness = 0,
-                StrokeShape = new RoundRectangle { CornerRadius = 10 },
-                VerticalOptions = LayoutOptions.Center,
-                Content = selectedBadgeLabel
+                StrokeShape = new RoundRectangle { CornerRadius = 8 }
             };
-            selectedBadge.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#D6EBFF"), Color.FromArgb("#1A2A3D"));
-            content.Add(selectedBadge, 1, 0);
+            dot.SetDynamicResource(Border.BackgroundColorProperty, "PrimaryFill");
 
             var radio = new Border
             {
@@ -392,28 +346,20 @@ public partial class AppOptionsSheetPopup : Popup
                 Padding = 4,
                 StrokeThickness = 2,
                 StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                Stroke = selected ? Color.FromArgb("#0071D9") : Color.FromArgb("#A9B0B9"),
                 VerticalOptions = LayoutOptions.Center,
-                Content = new Border
-                {
-                    IsVisible = selected,
-                    StrokeThickness = 0,
-                    StrokeShape = new RoundRectangle { CornerRadius = 8 },
-                    BackgroundColor = Color.FromArgb("#0071D9")
-                }
+                Content = dot
             };
-            content.Add(radio, 2, 0);
+            content.Add(radio, 1, 0);
             row.Content = content;
             row.Padding = new Thickness(12, 8);
             row.MinimumHeightRequest = 56;
-            row.SetAppThemeColor(Border.BackgroundColorProperty, selected ? Color.FromArgb("#EAF4FF") : Colors.Transparent, selected ? Color.FromArgb("#1A2A3D") : Colors.Transparent);
             SemanticProperties.SetDescription(row, option.Title);
-            SemanticProperties.SetHint(row, selected ? AppStrings.SettingsOptionSelected : AppStrings.SettingsOptionSelectHint);
+            SetSingleSelectionAppearance(row, radio, dot, selected: false);
             string captured = option.Value;
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => StageSingleSelection(captured);
             row.GestureRecognizers.Add(tap);
-            _singleSelectionRows[option.Value] = row;
+            _singleSelectionRows[option.Value] = (row, radio, dot);
         }
         else if (_isMultiSelect)
         {
@@ -592,41 +538,23 @@ public partial class AppOptionsSheetPopup : Popup
         }
 
         _pendingValue = value;
-        foreach ((string optionValue, Border row) in _singleSelectionRows)
+        AcceptHost.IsEnabled = true;
+        AcceptHost.Opacity = 1;
+        foreach (var (optionValue, (row, radio, dot)) in _singleSelectionRows)
         {
-            bool selected = string.Equals(optionValue, value, StringComparison.Ordinal);
-            row.SetAppThemeColor(Border.BackgroundColorProperty, selected ? Color.FromArgb("#EAF4FF") : Colors.Transparent, selected ? Color.FromArgb("#1A2A3D") : Colors.Transparent);
-            SemanticProperties.SetHint(row, selected ? AppStrings.SettingsOptionSelected : AppStrings.SettingsOptionSelectHint);
+            SetSingleSelectionAppearance(row, radio, dot, string.Equals(optionValue, value, StringComparison.Ordinal));
         }
-
-        // Rebuild the small trailing controls to keep the selected marker in sync with the row.
-        RefreshSingleSelectionIndicators();
     }
 
-    private void RefreshSingleSelectionIndicators()
+    private static void SetSingleSelectionAppearance(Border row, Border radio, Border dot, bool selected)
     {
-        foreach ((string value, Border row) in _singleSelectionRows)
-        {
-            bool selected = string.Equals(_pendingValue, value, StringComparison.Ordinal);
-            if (row.Content is not Grid content || content.Children.Count < 3)
-            {
-                continue;
-            }
-
-            if (content.Children[1] is Border badge)
-            {
-                badge.IsVisible = selected;
-            }
-
-            if (content.Children[2] is Border radio)
-            {
-                radio.Stroke = selected ? Color.FromArgb("#0071D9") : Color.FromArgb("#A9B0B9");
-                if (radio.Content is Border dot)
-                {
-                    dot.IsVisible = selected;
-                }
-            }
-        }
+        ResourceDictionary resources = Microsoft.Maui.Controls.Application.Current!.Resources;
+        radio.Stroke = selected ? (Color)resources["PrimaryFill"] : (Color)resources["Gray500"];
+        row.SetAppThemeColor(Border.BackgroundColorProperty,
+            selected ? (Color)resources["PrimaryTint"] : Colors.Transparent,
+            selected ? (Color)resources["PrimaryTintDark"] : Colors.Transparent);
+        dot.IsVisible = selected;
+        SemanticProperties.SetHint(row, selected ? AppStrings.SettingsOptionSelected : AppStrings.SettingsOptionSelectHint);
     }
 
     private void ToggleOption(string value)

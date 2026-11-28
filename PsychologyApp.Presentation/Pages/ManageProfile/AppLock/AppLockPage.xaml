@@ -193,34 +193,36 @@
                 </Label.Style>
             </Label>
 
-            <ui:ButtonView
-                Variant="Secondary"
-                IsCompact="True"
-                BodyText="{Binding RecoveryText}"
-                TapCommand="{Binding RecoverPinCommand}"
-                IsEnabled="{Binding CanUseRecoveryActions}"
-                IsVisible="{Binding HasSystemRecovery}" />
             <ui:ButtonView Variant="Secondary"
                            IsCompact="True"
                            BodyText="{Binding RetryStorageText}"
                            TapCommand="{Binding RetryPinStorageCommand}"
                            IsEnabled="{Binding CanUseRecoveryActions}"
                            IsVisible="{Binding ShowRetryStorage}" />
+        </VerticalStackLayout>
+    </ScrollView>
+        <VerticalStackLayout Grid.Row="1"
+                             Margin="{StaticResource LayoutPageMarginThickness}"
+                             MaximumWidthRequest="360"
+                             Spacing="8">
+            <ui:ButtonView Variant="Tonal"
+                           IsCompact="True"
+                           MinimumHeightRequest="48"
+                           BodyText="{Binding RecoveryText}"
+                           TapCommand="{Binding RecoverPinCommand}"
+                           IsEnabled="{Binding CanUseRecoveryActions}"
+                           IsVisible="{Binding HasSystemRecovery}" />
             <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowRecoveryUnavailable}">
                 <Label Text="{Binding RecoveryUnavailableText}"
                        Style="{StaticResource CaptionStyle}"
                        HorizontalTextAlignment="Center" />
                 <ui:ButtonView Variant="Secondary"
                                IsCompact="True"
+                               MinimumHeightRequest="48"
                                BodyText="{Binding OpenSecuritySettingsText}"
                                TapCommand="{Binding OpenSecuritySettingsCommand}"
                                IsVisible="{Binding CanOpenSecuritySettings}" />
             </VerticalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
-        <VerticalStackLayout Grid.Row="1"
-                             Margin="{StaticResource LayoutPageMarginThickness}"
-                             Spacing="8">
             <Label Text="{Binding DialFailureText}"
                    IsVisible="{Binding ShowDialFailure}"
                    Style="{StaticResource BodyStyle}"
