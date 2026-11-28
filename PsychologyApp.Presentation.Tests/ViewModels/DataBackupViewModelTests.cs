@@ -56,7 +56,7 @@ public sealed class DataBackupViewModelTests : IDisposable
 
     private void Choose(string? option) =>
         _dialogs.Setup(d => d.PickOptionWithConfirmationAsync(
-                It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<string>(), It.IsAny<string?>()))
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<string>(), It.IsAny<string>()))
             .ReturnsAsync(option);
 
     private void Passphrases(params string?[] answers)

@@ -192,7 +192,7 @@ public class DialogService(IPageHost pageHost) : IDialogService
         }
     }
 
-    public async Task<string?> PickOptionWithConfirmationAsync(string title, IReadOnlyList<string> options, string accept, string? cancel = null)
+    public async Task<string?> PickOptionWithConfirmationAsync(string title, string message, IReadOnlyList<string> options, string accept, string cancel)
     {
         if (options.Count == 0 || !TryEnter())
         {
@@ -202,7 +202,7 @@ public class DialogService(IPageHost pageHost) : IDialogService
         try
         {
             Page page = RequireActivePage();
-            var popup = new AppOptionsSheetPopup(title, options, null, accept, cancel);
+            var popup = new AppOptionsSheetPopup(title, message, options, accept, cancel);
             await page.ShowPopupAsync(popup, AppPopupOptions.OptionsSheet);
             return popup.SelectedValue;
         }
