@@ -1517,10 +1517,10 @@
     <value>Включите блокировку телефона — она нужна для сброса PIN.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>С возвращением</value>
+    <value>Защитите приложение</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Введите PIN, чтобы продолжить.</value>
+    <value>Введите ПИН-код</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>
@@ -1544,7 +1544,7 @@
     <value>Шестизначный PIN</value>
   </data>
   <data name="AppLockPinEntry" xml:space="preserve">
-    <value>Шестизначный PIN приложения</value>
+    <value>Введите 6 цифр</value>
   </data>
   <data name="AppLockCreatePin" xml:space="preserve">
     <value>Продолжить</value>
@@ -1571,7 +1571,7 @@
     <value>Экстренный вызов</value>
   </data>
   <data name="AppLockForgotPin" xml:space="preserve">
-    <value>Забыли ПИН-код?</value>
+    <value>Восстановить доступ</value>
   </data>
   <data name="AppLockPinResetLead" xml:space="preserve">
     <value>Создайте новый PIN для приложения.</value>

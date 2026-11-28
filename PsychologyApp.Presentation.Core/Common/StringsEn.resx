@@ -1517,10 +1517,10 @@
     <value>Set a phone screen lock first; it is needed to reset your PIN.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>Welcome back</value>
+    <value>Protect your app</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Enter your PIN to continue.</value>
+    <value>Enter your PIN</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>
@@ -1544,7 +1544,7 @@
     <value>Six-digit PIN</value>
   </data>
   <data name="AppLockPinEntry" xml:space="preserve">
-    <value>Six-digit app PIN</value>
+    <value>Enter 6 digits</value>
   </data>
   <data name="AppLockCreatePin" xml:space="preserve">
     <value>Continue</value>
@@ -1571,7 +1571,7 @@
     <value>Emergency call</value>
   </data>
   <data name="AppLockForgotPin" xml:space="preserve">
-    <value>Forgot PIN?</value>
+    <value>Recover access</value>
   </data>
   <data name="AppLockPinResetLead" xml:space="preserve">
     <value>Create a new app PIN.</value>

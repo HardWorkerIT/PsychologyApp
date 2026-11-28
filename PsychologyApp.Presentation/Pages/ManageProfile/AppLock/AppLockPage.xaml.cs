@@ -114,14 +114,17 @@ public partial class AppLockPage : ContentPage
 
     private void OnPinScrollSizeChanged(object? sender, EventArgs e)
     {
-        bool compact = PinScroll.Height < 790 || PinScroll.Width < 350;
+        bool compact = PinScroll.Height < 540 || PinScroll.Width < 350;
 #if ANDROID
         compact |= (global::Android.App.Application.Context.Resources?.Configuration?.FontScale ?? 1f) >= 1.3f;
 #endif
-        LockIllustration.IsVisible = !compact;
-        CompactLock.IsVisible = compact;
         PinContent.Spacing = compact ? 10 : 16;
-        PinContent.Padding = compact ? new Thickness(0, 12, 0, 8) : new Thickness(0, 24, 0, 28);
+        PinContent.Padding = compact ? new Thickness(0, 12, 0, 8) : new Thickness(0, 24, 0, 8);
+        double keyHeight = compact ? 56 : Math.Clamp(Math.Floor((PinScroll.Height - 390) / 4), 56, 84);
+        if (Resources["AppLockPinKeyHeight"] is double currentHeight && currentHeight != keyHeight)
+        {
+            Resources["AppLockPinKeyHeight"] = keyHeight;
+        }
     }
 
     private void UpdateCooldownTimer()

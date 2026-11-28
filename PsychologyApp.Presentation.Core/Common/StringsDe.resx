@@ -1517,10 +1517,10 @@
     <value>Richte zuerst eine Bildschirmsperre ein. Sie wird zum Zurücksetzen der PIN benötigt.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>Willkommen zurück</value>
+    <value>App schützen</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Gib deine PIN ein, um fortzufahren.</value>
+    <value>Gib deine PIN ein</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>
@@ -1544,7 +1544,7 @@
     <value>Sechsstellige PIN</value>
   </data>
   <data name="AppLockPinEntry" xml:space="preserve">
-    <value>Sechsstellige App-PIN</value>
+    <value>Gib 6 Ziffern ein</value>
   </data>
   <data name="AppLockCreatePin" xml:space="preserve">
     <value>Weiter</value>
@@ -1571,7 +1571,7 @@
     <value>Notruf</value>
   </data>
   <data name="AppLockForgotPin" xml:space="preserve">
-    <value>PIN vergessen?</value>
+    <value>Zugang wiederherstellen</value>
   </data>
   <data name="AppLockPinResetLead" xml:space="preserve">
     <value>Erstelle eine neue App-PIN.</value>
