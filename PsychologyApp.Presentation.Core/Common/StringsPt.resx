@@ -1517,10 +1517,10 @@
     <value>Configure primeiro o bloqueio do celular; ele é necessário para redefinir o PIN.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>Que bom ter você de volta</value>
+    <value>Proteja o aplicativo</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Digite seu PIN para continuar.</value>
+    <value>Digite seu PIN</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>
@@ -1544,7 +1544,7 @@
     <value>PIN de seis dígitos</value>
   </data>
   <data name="AppLockPinEntry" xml:space="preserve">
-    <value>PIN de seis dígitos do aplicativo</value>
+    <value>Digite 6 dígitos</value>
   </data>
   <data name="AppLockCreatePin" xml:space="preserve">
     <value>Continuar</value>
@@ -1571,7 +1571,7 @@
     <value>Chamada de emergência</value>
   </data>
   <data name="AppLockForgotPin" xml:space="preserve">
-    <value>Esqueceste o PIN?</value>
+    <value>Recuperar acesso</value>
   </data>
   <data name="AppLockPinResetLead" xml:space="preserve">
     <value>Crie um novo PIN para o aplicativo.</value>

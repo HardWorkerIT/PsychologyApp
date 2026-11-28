@@ -1517,10 +1517,10 @@
     <value>请先设置手机锁屏；重置 PIN 时需要验证身份。</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>欢迎回来</value>
+    <value>保护应用</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>输入 PIN 码以继续。</value>
+    <value>输入 PIN 码</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>
@@ -1544,7 +1544,7 @@
     <value>六位 PIN 码</value>
   </data>
   <data name="AppLockPinEntry" xml:space="preserve">
-    <value>六位应用 PIN 码</value>
+    <value>输入 6 位数字</value>
   </data>
   <data name="AppLockCreatePin" xml:space="preserve">
     <value>继续</value>
@@ -1571,7 +1571,7 @@
     <value>紧急呼叫</value>
   </data>
   <data name="AppLockForgotPin" xml:space="preserve">
-    <value>忘记 PIN 码？</value>
+    <value>恢复访问</value>
   </data>
   <data name="AppLockPinResetLead" xml:space="preserve">
     <value>请创建新的应用 PIN 码。</value>
