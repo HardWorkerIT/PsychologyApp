@@ -25,9 +25,15 @@ public sealed class UiArchitectureTests
                      "*.xaml",
                      SearchOption.AllDirectories))
         {
+            string relativePath = Path.GetRelativePath(PresentationRoot, file);
+            // Preserve native button semantics for the PIN keypad and emergency-call action on this safety-sensitive screen.
+            bool allowsNativeButtons = relativePath.Equals(
+                Path.Combine("Pages", "ManageProfile", "AppLock", "AppLockPage.xaml"),
+                StringComparison.Ordinal);
+
             foreach (string line in File.ReadLines(file))
             {
-                if (RawButtonRegex.IsMatch(line) || RawActivityIndicatorRegex.IsMatch(line))
+                if ((RawButtonRegex.IsMatch(line) && !allowsNativeButtons) || RawActivityIndicatorRegex.IsMatch(line))
                 {
                     violations.Add($"{file}: {line.Trim()}");
                 }

@@ -50,24 +50,6 @@ public partial class ButtonView : ContentView
         set => SetValue(BodyTextProperty, value);
     }
 
-    public static readonly BindableProperty LeadingIconNameProperty =
-        BindableProperty.Create(nameof(LeadingIconName), typeof(string), typeof(ButtonView), string.Empty);
-
-    public string LeadingIconName
-    {
-        get => (string)GetValue(LeadingIconNameProperty);
-        set => SetValue(LeadingIconNameProperty, value);
-    }
-
-    public static readonly BindableProperty LeadingIconColorProperty =
-        BindableProperty.Create(nameof(LeadingIconColor), typeof(Color), typeof(ButtonView));
-
-    public Color? LeadingIconColor
-    {
-        get => (Color?)GetValue(LeadingIconColorProperty);
-        set => SetValue(LeadingIconColorProperty, value);
-    }
-
     public static readonly BindableProperty AccessibilityHintProperty =
         BindableProperty.Create(
             nameof(AccessibilityHint),

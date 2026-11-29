@@ -5,6 +5,8 @@
              SafeAreaEdges="All"
              xmlns:ui="clr-namespace:PsychologyApp.Presentation.Shared.UI.Components"
              xmlns:mct="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:system="clr-namespace:System;assembly=System.Runtime"
              xmlns:vm="clr-namespace:PsychologyApp.Presentation.Pages.ManageProfile.AppLock"
              x:DataType="vm:AppLockViewModel"
              Shell.NavBarIsVisible="False"
@@ -15,6 +17,22 @@
             StatusBarColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}"
             StatusBarStyle="{AppThemeBinding Light=DarkContent, Dark=LightContent}" />
     </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <system:Double x:Key="AppLockPinKeyHeight">56</system:Double>
+            <Style x:Key="AppLockPinKeyStyle" TargetType="Button">
+                <Setter Property="MinimumHeightRequest" Value="{DynamicResource AppLockPinKeyHeight}" />
+                <Setter Property="Padding" Value="0,8" />
+                <Setter Property="CornerRadius" Value="{StaticResource UiButtonCornerRadius}" />
+                <Setter Property="BorderWidth" Value="0" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AnswerChipLight}, Dark={StaticResource AnswerChipDark}}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                <Setter Property="FontSize" Value="26" />
+                <Setter Property="FontFamily" Value="{StaticResource SemiBoldFontFamily}" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
 
     <Grid RowDefinitions="*,Auto">
     <ScrollView x:Name="PinScroll" VerticalScrollBarVisibility="Never" SizeChanged="OnPinScrollSizeChanged">
@@ -108,17 +126,17 @@
                     RowSpacing="10"
                     ColumnSpacing="14"
                     SemanticProperties.Description="{Binding PinPromptText}">
-                    <ui:ButtonView Grid.Row="0" Grid.Column="0" Variant="Keypad" BodyText="1" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="1" />
-                    <ui:ButtonView Grid.Row="0" Grid.Column="1" Variant="Keypad" BodyText="2" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="2" />
-                    <ui:ButtonView Grid.Row="0" Grid.Column="2" Variant="Keypad" BodyText="3" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="3" />
-                    <ui:ButtonView Grid.Row="1" Grid.Column="0" Variant="Keypad" BodyText="4" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="4" />
-                    <ui:ButtonView Grid.Row="1" Grid.Column="1" Variant="Keypad" BodyText="5" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="5" />
-                    <ui:ButtonView Grid.Row="1" Grid.Column="2" Variant="Keypad" BodyText="6" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="6" />
-                    <ui:ButtonView Grid.Row="2" Grid.Column="0" Variant="Keypad" BodyText="7" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="7" />
-                    <ui:ButtonView Grid.Row="2" Grid.Column="1" Variant="Keypad" BodyText="8" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="8" />
-                    <ui:ButtonView Grid.Row="2" Grid.Column="2" Variant="Keypad" BodyText="9" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="9" />
-                    <ui:ButtonView Grid.Row="3" Grid.Column="1" Variant="Keypad" BodyText="0" TapCommand="{Binding AddPinDigitCommand}" CommandParameter="0" />
-                    <ui:ButtonView Grid.Row="3" Grid.Column="2" Variant="Keypad" BodyText="⌫" IsEnabled="{Binding CanDeletePin}" TapCommand="{Binding DeletePinDigitCommand}" AccessibilityLabel="{Binding DeletePinDigitText}" />
+                    <Button Grid.Row="0" Grid.Column="0" Style="{StaticResource AppLockPinKeyStyle}" Text="1" Command="{Binding AddPinDigitCommand}" CommandParameter="1" />
+                    <Button Grid.Row="0" Grid.Column="1" Style="{StaticResource AppLockPinKeyStyle}" Text="2" Command="{Binding AddPinDigitCommand}" CommandParameter="2" />
+                    <Button Grid.Row="0" Grid.Column="2" Style="{StaticResource AppLockPinKeyStyle}" Text="3" Command="{Binding AddPinDigitCommand}" CommandParameter="3" />
+                    <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource AppLockPinKeyStyle}" Text="4" Command="{Binding AddPinDigitCommand}" CommandParameter="4" />
+                    <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource AppLockPinKeyStyle}" Text="5" Command="{Binding AddPinDigitCommand}" CommandParameter="5" />
+                    <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource AppLockPinKeyStyle}" Text="6" Command="{Binding AddPinDigitCommand}" CommandParameter="6" />
+                    <Button Grid.Row="2" Grid.Column="0" Style="{StaticResource AppLockPinKeyStyle}" Text="7" Command="{Binding AddPinDigitCommand}" CommandParameter="7" />
+                    <Button Grid.Row="2" Grid.Column="1" Style="{StaticResource AppLockPinKeyStyle}" Text="8" Command="{Binding AddPinDigitCommand}" CommandParameter="8" />
+                    <Button Grid.Row="2" Grid.Column="2" Style="{StaticResource AppLockPinKeyStyle}" Text="9" Command="{Binding AddPinDigitCommand}" CommandParameter="9" />
+                    <Button Grid.Row="3" Grid.Column="1" Style="{StaticResource AppLockPinKeyStyle}" Text="0" Command="{Binding AddPinDigitCommand}" CommandParameter="0" />
+                    <Button Grid.Row="3" Grid.Column="2" Style="{StaticResource AppLockPinKeyStyle}" Text="⌫" IsEnabled="{Binding CanDeletePin}" Command="{Binding DeletePinDigitCommand}" SemanticProperties.Description="{Binding DeletePinDigitText}" />
                 </Grid>
                 <Label HorizontalTextAlignment="Center" Margin="0,2,0,0">
                     <Label.Style>
@@ -195,12 +213,21 @@
                            IsVisible="{Binding ShowDialFailure}"
                            BodyText="{Binding CopyNumberText}"
                            TapCommand="{Binding CopyNumberCommand}" />
-            <ui:ButtonView Variant="Text"
-                           MinimumHeightRequest="48"
-                           BodyText="{Binding CallEmergencyText}"
-                           TapCommand="{Binding CallEmergencyCommand}"
-                           LeadingIconName="Phone"
-                           LeadingIconColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}" />
+            <Button MinimumHeightRequest="48"
+                    BackgroundColor="Transparent"
+                    BorderWidth="0"
+                    FontFamily="{StaticResource MediumFontFamily}"
+                    FontSize="{DynamicResource BodyFontSize}"
+                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}"
+                    TextTransform="None"
+                    Text="{Binding CallEmergencyText}"
+                    Command="{Binding CallEmergencyCommand}"
+                    ContentLayout="Left,8">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialIcons" Glyph="{mi:Material Icon=Phone}" Size="20"
+                                     Color="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}" />
+                </Button.ImageSource>
+            </Button>
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

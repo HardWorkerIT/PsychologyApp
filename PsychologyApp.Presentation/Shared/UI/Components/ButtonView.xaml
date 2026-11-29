@@ -38,18 +38,6 @@
                         Value="Danger">
                         <Setter Property="Style" Value="{StaticResource DangerActionBorderStyle}" />
                     </DataTrigger>
-                    <DataTrigger
-                        Binding="{TemplateBinding Variant}"
-                        TargetType="Border"
-                        Value="Text">
-                        <Setter Property="Style" Value="{StaticResource TextActionBorderStyle}" />
-                    </DataTrigger>
-                    <DataTrigger
-                        Binding="{TemplateBinding Variant}"
-                        TargetType="Border"
-                        Value="Keypad">
-                        <Setter Property="Style" Value="{StaticResource KeypadActionBorderStyle}" />
-                    </DataTrigger>
                     <MultiTrigger TargetType="Border">
                         <MultiTrigger.Conditions>
                             <BindingCondition Binding="{TemplateBinding Variant}" Value="Primary" />
@@ -72,63 +60,45 @@
                         <Setter Property="InputTransparent" Value="True" />
                     </DataTrigger>
                 </Border.Triggers>
-                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                    <self:MaterialIconView
-                        IconName="{TemplateBinding LeadingIconName}"
-                        IconSize="20"
-                        IconColor="{TemplateBinding LeadingIconColor}" />
-                    <Label
-                        x:Name="ActionLabel"
-                        Style="{StaticResource PrimaryActionLabelStyle}"
-                        Text="{TemplateBinding BodyText}">
-                        <Label.Triggers>
-                            <DataTrigger
-                                Binding="{TemplateBinding IsEnabled}"
-                                TargetType="Label"
-                                Value="False">
-                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-                            </DataTrigger>
-                            <DataTrigger
-                                Binding="{TemplateBinding Variant}"
-                                TargetType="Label"
-                                Value="Tonal">
-                                <Setter Property="Style" Value="{StaticResource TonalActionLabelStyle}" />
-                            </DataTrigger>
-                            <DataTrigger
-                                Binding="{TemplateBinding Variant}"
-                                TargetType="Label"
-                                Value="Secondary">
-                                <Setter Property="Style" Value="{StaticResource OutlinedActionLabelStyle}" />
-                            </DataTrigger>
-                            <DataTrigger
-                                Binding="{TemplateBinding Variant}"
-                                TargetType="Label"
-                                Value="Text">
-                                <Setter Property="Style" Value="{StaticResource TextActionLabelStyle}" />
-                            </DataTrigger>
-                            <DataTrigger
-                                Binding="{TemplateBinding Variant}"
-                                TargetType="Label"
-                                Value="Keypad">
-                                <Setter Property="Style" Value="{StaticResource KeypadActionLabelStyle}" />
-                            </DataTrigger>
-                            <MultiTrigger TargetType="Label">
-                                <MultiTrigger.Conditions>
-                                    <BindingCondition Binding="{TemplateBinding Variant}" Value="Primary" />
-                                    <BindingCondition Binding="{TemplateBinding IsCompact}" Value="True" />
-                                </MultiTrigger.Conditions>
-                                <Setter Property="Style" Value="{StaticResource CompactPrimaryLabelStyle}" />
-                            </MultiTrigger>
-                            <MultiTrigger TargetType="Label">
-                                <MultiTrigger.Conditions>
-                                    <BindingCondition Binding="{TemplateBinding Variant}" Value="Secondary" />
-                                    <BindingCondition Binding="{TemplateBinding IsCompact}" Value="True" />
-                                </MultiTrigger.Conditions>
-                                <Setter Property="Style" Value="{StaticResource CompactOutlinedLabelStyle}" />
-                            </MultiTrigger>
-                        </Label.Triggers>
-                    </Label>
-                </HorizontalStackLayout>
+                <Label
+                    x:Name="ActionLabel"
+                    Style="{StaticResource PrimaryActionLabelStyle}"
+                    Text="{TemplateBinding BodyText}">
+                    <Label.Triggers>
+                        <DataTrigger
+                            Binding="{TemplateBinding IsEnabled}"
+                            TargetType="Label"
+                            Value="False">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                        </DataTrigger>
+                        <DataTrigger
+                            Binding="{TemplateBinding Variant}"
+                            TargetType="Label"
+                            Value="Tonal">
+                            <Setter Property="Style" Value="{StaticResource TonalActionLabelStyle}" />
+                        </DataTrigger>
+                        <DataTrigger
+                            Binding="{TemplateBinding Variant}"
+                            TargetType="Label"
+                            Value="Secondary">
+                            <Setter Property="Style" Value="{StaticResource OutlinedActionLabelStyle}" />
+                        </DataTrigger>
+                        <MultiTrigger TargetType="Label">
+                            <MultiTrigger.Conditions>
+                                <BindingCondition Binding="{TemplateBinding Variant}" Value="Primary" />
+                                <BindingCondition Binding="{TemplateBinding IsCompact}" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Style" Value="{StaticResource CompactPrimaryLabelStyle}" />
+                        </MultiTrigger>
+                        <MultiTrigger TargetType="Label">
+                            <MultiTrigger.Conditions>
+                                <BindingCondition Binding="{TemplateBinding Variant}" Value="Secondary" />
+                                <BindingCondition Binding="{TemplateBinding IsCompact}" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Style" Value="{StaticResource CompactOutlinedLabelStyle}" />
+                        </MultiTrigger>
+                    </Label.Triggers>
+                </Label>
             </Border>
         </ControlTemplate>
     </ContentView.ControlTemplate>
