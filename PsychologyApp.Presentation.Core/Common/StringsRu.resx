@@ -4088,6 +4088,9 @@
   <data name="ProfileActiveDaysValue" xml:space="preserve">
     <value>{0} из 7</value>
   </data>
+  <data name="PracticeCompletionActiveDaysLabel" xml:space="preserve">
+    <value>Активные дни за последние 7 дней</value>
+  </data>
   <data name="JournalCheckInDaysLabel" xml:space="preserve">
     <value>Дней с отметкой</value>
   </data>
@@ -4717,5 +4720,35 @@
   </data>
   <data name="AppLockPinEntryReady" xml:space="preserve">
     <value>Можно снова ввести ПИН-код.</value>
+  </data>
+  <data name="PracticeCatalogSearch" xml:space="preserve">
+    <value>Найти практику</value>
+  </data>
+  <data name="PracticeCatalogNoResults" xml:space="preserve">
+    <value>Практики не найдены</value>
+  </data>
+  <data name="PracticeResumeLater" xml:space="preserve">
+    <value>Продолжить позже</value>
+  </data>
+  <data name="BreathSessionInstruction" xml:space="preserve">
+    <value>Устройтесь поудобнее. Дышите мягко и чуть удлините выдох, если вам комфортно.</value>
+  </data>
+  <data name="BreathSeconds" xml:space="preserve">
+    <value>{0} сек</value>
+  </data>
+  <data name="PracticeCatalogEmotions" xml:space="preserve">
+    <value>Эмоции</value>
+  </data>
+  <data name="DialogueStep" xml:space="preserve">
+    <value>Шаг {0}</value>
+  </data>
+  <data name="DialogueStepProgress" xml:space="preserve">
+    <value>Шаг {0} из {1}</value>
+  </data>
+  <data name="AdsRewardTitle" xml:space="preserve">
+    <value>Пауза без рекламы</value>
+  </data>
+  <data name="AdsInviteCodeText" xml:space="preserve">
+    <value>Есть код приглашения? Ввести</value>
   </data>
 </root>

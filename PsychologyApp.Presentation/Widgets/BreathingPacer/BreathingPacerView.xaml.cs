@@ -46,6 +46,7 @@ public partial class BreathingPacerView : ContentView
     private BreathPhaseKind? _lastPhase;
     private CancellationTokenSource? _immersiveStartCts;
     private bool _running;
+    private bool _sessionLayout;
 
     public BreathingPacerView()
     {
@@ -117,7 +118,52 @@ public partial class BreathingPacerView : ContentView
         Circle.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = circle / 2 };
     }
 
-    private void OnSizeChanged(object? sender, EventArgs e) => FitCircleToWidth();
+    private void OnSizeChanged(object? sender, EventArgs e)
+    {
+        if (!_sessionLayout)
+        {
+            FitCircleToWidth();
+            return;
+        }
+
+        double size = Math.Min(220, Width - Card.Padding.Left - Card.Padding.Right);
+        if (size <= 8 || Math.Abs(size - CircleHost.WidthRequest) < 0.5)
+        {
+            return;
+        }
+
+        CircleHost.WidthRequest = CircleHost.HeightRequest = size;
+        Circle.WidthRequest = Circle.HeightRequest = size - 8;
+        Circle.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = (size - 8) / 2 };
+    }
+
+    internal void UseSessionLayout(string meta, string instruction)
+    {
+        _sessionLayout = true;
+        Card.Margin = 0;
+        Card.Shadow = new Shadow { Opacity = 0 };
+        Card.Stroke = new SolidColorBrush(AppResources.ThemedColor("NeutralBorder", "InputBorderDark", Colors.Gray));
+        Card.StrokeThickness = 1;
+        Halo.IsVisible = false;
+        Circle.BackgroundColor = Colors.Transparent;
+        Circle.StrokeThickness = 2;
+        Circle.Stroke = new SolidColorBrush(AppResources.ThemedColor("Primary", "PrimaryTextDark", Colors.Blue));
+        ToggleButton.IsVisible = false;
+        SessionCircleButton.IsVisible = true;
+        CountLabel.FontSize = 20;
+        SessionMeta.Text = meta;
+        SessionMeta.IsVisible = true;
+        SessionInstruction.Text = instruction;
+        SessionInstruction.IsVisible = true;
+        ShowReady();
+    }
+
+    internal void SetSessionProgress(string text, double progress)
+    {
+        SessionProgress.IsVisible = !string.IsNullOrEmpty(text);
+        SessionStepLabel.Text = text;
+        SessionStepBar.Progress = progress;
+    }
 
     private void OnLoaded(object? sender, EventArgs e)
     {
@@ -197,12 +243,16 @@ public partial class BreathingPacerView : ContentView
 
     private void ShowReady()
     {
-        PhaseLabel.Text = string.Empty;
+        PhaseLabel.Text = _sessionLayout ? AppStrings.BreathStart : string.Empty;
         CountLabel.Text = string.Empty;
-        CycleLabel.Text = AppStrings.BreathReady;
+        CycleLabel.IsVisible = !_sessionLayout;
+        CycleLabel.Text = _sessionLayout ? string.Empty : AppStrings.BreathReady;
         ToggleButton.BodyText = AppStrings.BreathStart;
+        SemanticProperties.SetDescription(SessionCircleButton, AppStrings.BreathStart);
         Render(BreathingPattern.SmallScale, 0);
     }
+
+    private void OnSessionCircleClicked(object? sender, EventArgs e) => Toggle();
 
     private void Toggle()
     {
@@ -222,6 +272,7 @@ public partial class BreathingPacerView : ContentView
         _running = true;
         _lastPhase = null;
         ToggleButton.BodyText = AppStrings.BreathStop;
+        SemanticProperties.SetDescription(SessionCircleButton, AppStrings.BreathStop);
         double total = _pattern.TotalSeconds;
 
         Animation animation = new(t => Update(t * total), 0, 1, Easing.Linear);
@@ -247,7 +298,7 @@ public partial class BreathingPacerView : ContentView
         // The halo follows the circle a moment later, so the breath has depth instead of one flat disc.
         BreathPosition trailing = _pattern.At(Math.Max(0, elapsed - HaloLagSeconds));
         Render(scale, _pattern.ProgressAt(elapsed), BreathingPattern.ScaleAt(trailing.Phase, trailing.Progress));
-        CountLabel.Text = position.SecondsLeft.ToString();
+        CountLabel.Text = _sessionLayout ? AppStrings.BreathSeconds(position.SecondsLeft) : position.SecondsLeft.ToString();
         CycleLabel.Text = string.Format(AppStrings.BreathCycleFormat, position.Cycle, _pattern.Cycles);
 
         if (_lastPhase != position.Phase.Kind)
@@ -262,11 +313,18 @@ public partial class BreathingPacerView : ContentView
 
     private void Render(double scale, double calm, double? haloScale = null)
     {
+        if (_sessionLayout)
+        {
+            Circle.Scale = !_running || ReduceMotion.IsEnabled ? 1 : 0.75 + scale * 0.25;
+            return;
+        }
+
         bool dark = IsImmersive || Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         (byte r, byte g, byte b) = IsImmersive ? BreathingColors.ImmersiveAt(calm) : BreathingColors.At(calm, dark);
         Color color = Color.FromRgb(r, g, b);
         double alpha = BreathingColors.AlphaAt(scale);
         Color text = Color.FromArgb(BreathingColors.TextHex(dark));
+
         PhaseLabel.TextColor = text;
         CountLabel.TextColor = text;
 
@@ -284,8 +342,10 @@ public partial class BreathingPacerView : ContentView
         _running = false;
         PhaseLabel.Text = string.Empty;
         CountLabel.Text = string.Empty;
+        CycleLabel.IsVisible = true;
         CycleLabel.Text = AppStrings.BreathDone;
         ToggleButton.BodyText = AppStrings.BreathAgain;
+        SemanticProperties.SetDescription(SessionCircleButton, AppStrings.BreathAgain);
         Render(BreathingPattern.SmallScale, 1);
         Tick();
     }

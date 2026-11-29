@@ -31,6 +31,12 @@ public partial class EntryFormBody : ContentView
         return WizardNav;
     }
 
+    internal void SetExerciseFocused(bool focused)
+    {
+        FormHeading.IsVisible = !focused;
+        FormProgress.IsVisible = !focused;
+    }
+
     protected override void OnBindingContextChanged()
     {
         base.OnBindingContextChanged();
@@ -60,7 +66,6 @@ public partial class EntryFormBody : ContentView
         {
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
             _shownStep = viewModel.CurrentStepIndex;
-            BuildDots(viewModel);
         }
     }
 
@@ -76,12 +81,6 @@ public partial class EntryFormBody : ContentView
             int direction = Math.Sign(viewModel.CurrentStepIndex - _shownStep);
             _shownStep = viewModel.CurrentStepIndex;
             SlideInAsync(direction).FireAndForget();
-            BuildDots(viewModel);
-        }
-        else if (e.PropertyName is nameof(TechniqueSessionViewModel.Entries) or nameof(TechniqueSessionViewModel.IsWizardMode)
-                 or nameof(TechniqueSessionViewModel.NextStepText))
-        {
-            BuildDots(viewModel);
         }
     }
 
@@ -100,42 +99,5 @@ public partial class EntryFormBody : ContentView
         await Task.WhenAll(
             FieldHost.TranslateToAsync(0, 0, UiAnimations.MediumDuration, Easing.CubicOut),
             FieldHost.FadeToAsync(1, UiAnimations.MediumDuration, Easing.CubicOut));
-    }
-
-    private void BuildDots(TechniqueSessionViewModel viewModel)
-    {
-        int count = viewModel.Entries.Count;
-        if (StepDots.Children.Count != count)
-        {
-            StepDots.Children.Clear();
-            for (int i = 0; i < count; i++)
-            {
-                StepDots.Children.Add(new BoxView { HeightRequest = 6, WidthRequest = 6, CornerRadius = 3, VerticalOptions = LayoutOptions.Center });
-            }
-        }
-
-        Color accent = AppResources.ThemedColor("Primary", "PrimaryTextDark", Colors.Gray);
-        Color ahead = AppResources.ThemedColor("NeutralBorder", "InputBorderDark", Colors.Gray);
-        for (int i = 0; i < StepDots.Children.Count; i++)
-        {
-            BoxView dot = (BoxView)StepDots.Children[i];
-            bool current = i == viewModel.CurrentStepIndex;
-            bool answered = !string.IsNullOrWhiteSpace(viewModel.Entries[i].Text);
-            dot.Color = current || answered ? accent : ahead;
-            dot.Opacity = current ? 1 : answered ? 0.55 : 1;
-            double width = current ? 22 : 6;
-            if (Math.Abs(dot.WidthRequest - width) > 0.1)
-            {
-                if (UiAnimations.ShouldAnimate(dot))
-                {
-                    double from = dot.WidthRequest;
-                    dot.Animate("dot", v => dot.WidthRequest = v, from, width, length: UiAnimations.MicroDuration, easing: Easing.CubicOut);
-                }
-                else
-                {
-                    dot.WidthRequest = width;
-                }
-            }
-        }
     }
 }

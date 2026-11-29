@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:common="clr-namespace:PsychologyApp.Presentation.Common;assembly=PsychologyApp.Presentation.Core"
              xmlns:ui="clr-namespace:PsychologyApp.Presentation.Shared.UI.Components"
              xmlns:behaviors="clr-namespace:PsychologyApp.Presentation.Shared.Common.Behaviors"
              xmlns:session="clr-namespace:PsychologyApp.Presentation.Features.RunTechniqueSession"
@@ -9,17 +11,40 @@
              x:Class="PsychologyApp.Presentation.Widgets.TechniqueSessionShell.TechniquePageShell"
              x:Name="Root">
 
-    <Grid RowDefinitions="*,Auto">
-    <ScrollView Grid.Row="0" VerticalScrollBarVisibility="Never">
-        <VerticalStackLayout Margin="20,12,20,20" Spacing="{StaticResource SectionSpacing}">
+    <Grid x:Name="ShellLayout" RowDefinitions="Auto,*,Auto">
+    <Grid ColumnDefinitions="48,*,48" Padding="8,0" MinimumHeightRequest="56"
+          BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+        <Border Style="{StaticResource NavBackButtonStyle}" SemanticProperties.Description="{x:Static common:AppStrings.Back}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding Source={x:Reference Root}, Path=BackCommand}" />
+            </Border.GestureRecognizers>
+            <Label
+                Style="{StaticResource NavBackIconStyle}"
+                TextColor="{DynamicResource NavigationBackIconColor}"
+                WidthRequest="-1"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Text="{mi:Material Icon=KeyboardArrowLeft}"
+                InputTransparent="True" />
+        </Border>
+        <Label Grid.Column="1" Text="{Binding Source={x:Reference Root}, Path=TitleText}"
+               Style="{StaticResource NavTitleStyle}" VerticalOptions="Center"
+               MaxLines="2" LineBreakMode="WordWrap" SemanticProperties.HeadingLevel="Level1" />
+        <Border Grid.Column="2" Style="{StaticResource NavBackButtonStyle}"
+                SemanticProperties.Description="{x:Static common:AppStrings.OptionsTitle}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnOptionsTapped" />
+            </Border.GestureRecognizers>
+            <ui:MaterialIconView IconName="Tune" IconSize="22" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+        <BoxView Grid.ColumnSpan="3" Style="{StaticResource SubtleDividerStyle}" VerticalOptions="End" InputTransparent="True" />
+    </Grid>
+    <ScrollView x:Name="SessionScroll" Grid.Row="1" VerticalScrollBarVisibility="Never">
+        <VerticalStackLayout x:Name="SessionContent" Margin="20,12,20,20" Spacing="{StaticResource SectionSpacing}">
             <VerticalStackLayout.Behaviors>
                 <behaviors:StaggerChildrenBehavior />
             </VerticalStackLayout.Behaviors>
-            <ui:NavigationBarExtendedView
-                TitleText="{Binding Source={x:Reference Root}, Path=TitleText}"
-                BackCommand="{Binding Source={x:Reference Root}, Path=BackCommand}"
-                ExtensionText="{Binding Source={x:Reference Root}, Path=TheoryText}"
-                ExtensionCommand="{Binding Source={x:Reference Root}, Path=TheoryCommand}" />
+
             <!-- What the practice is for, on a card with a tile in the colour of its group. -->
             <Border
                 x:Name="Hero"
@@ -109,32 +134,24 @@
     <!-- The way on stays under the thumb: "Next" and "Finish" are pinned to the bottom, so a practice can be walked one-handed. -->
     <Border
         x:Name="ActionBar"
-        Grid.Row="1"
+        Grid.Row="2"
         StrokeThickness="0"
         Padding="16,10,16,14"
         BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
         <VerticalStackLayout Spacing="8">
-            <BoxView Style="{StaticResource SubtleDividerStyle}" Margin="-16,-8,-16,0" />
-            <Grid
-                x:Name="ActionButtons"
-                ColumnDefinitions="*,Auto"
-                ColumnSpacing="8">
-                <Grid x:Name="FooterHost" Grid.Column="0" />
-                <ui:ButtonView
-                    x:Name="FinishButton"
-                    Grid.Column="1"
-                    BodyText="{Binding Source={x:Reference Root}, Path=FinishText}"
-                    TapCommand="{Binding Source={x:Reference Root}, Path=FinishCommand}"
-                    IsVisible="False" />
-                <ui:ButtonView
-                    x:Name="EarlyFinishButton"
-                    Grid.Column="1"
-                    BodyText="{Binding Source={x:Reference Root}, Path=FinishText}"
-                    TapCommand="{Binding Source={x:Reference Root}, Path=FinishCommand}"
-                    Variant="Secondary"
-                    IsCompact="True"
-                    IsVisible="False" />
-            </Grid>
+            <BoxView x:Name="ActionBarDivider" Style="{StaticResource SubtleDividerStyle}" Margin="-16,-8,-16,0" />
+            <Grid x:Name="FooterHost" />
+            <ui:ButtonView
+                x:Name="FinishButton"
+                BodyText="{Binding Source={x:Reference Root}, Path=FinishText}"
+                TapCommand="{Binding Source={x:Reference Root}, Path=FinishCommand}"
+                IsVisible="False" />
+            <Button x:Name="ResumeLaterButton"
+                    Text="{x:Static common:AppStrings.PracticeResumeLater}"
+                    Command="{Binding Source={x:Reference Root}, Path=BackCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}"
+                    MinimumHeightRequest="48" Padding="8,4" />
         </VerticalStackLayout>
     </Border>
     </Grid>

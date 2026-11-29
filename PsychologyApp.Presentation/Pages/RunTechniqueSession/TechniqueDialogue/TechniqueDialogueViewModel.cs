@@ -43,6 +43,22 @@ public sealed class TechniqueDialogueViewModel : ChatViewModelBase
         private set => SetProperty(ref _completionSaveFailed, value);
     }
 
+    public bool ShowPracticeProgress => _scenarioSession is { CurrentInputStep: > 0 } && FinalStatus != ConversationStatus.Interrupted;
+
+    public bool HasFixedPracticeProgress => ShowPracticeProgress && _scenarioSession?.TotalInputSteps is > 0;
+
+    public bool HasUnknownPracticeProgress => ShowPracticeProgress && !HasFixedPracticeProgress;
+
+    public override string PracticeProgressText => _scenarioSession is { CurrentInputStep: > 0 } session
+        ? session.TotalInputSteps is int total
+            ? AppStrings.DialogueStepProgress(session.CurrentInputStep, total)
+            : AppStrings.DialogueStep(session.CurrentInputStep)
+        : string.Empty;
+
+    public double PracticeProgress => _scenarioSession is { TotalInputSteps: > 0 } session
+        ? Math.Clamp((double)session.CurrentInputStep / session.TotalInputSteps.Value, 0d, 1d)
+        : 0d;
+
     public string CompletionSaveFailedText => AppStrings.DialogueAnswersSaveFailed;
 
     public TechniqueDialogueViewModel(
@@ -74,6 +90,10 @@ public sealed class TechniqueDialogueViewModel : ChatViewModelBase
             await _chipUsage.EnsureLoadedAsync();
         }
     }
+
+    protected override void OnTurnPresented() =>
+        Notify(nameof(ShowPracticeProgress), nameof(HasFixedPracticeProgress), nameof(HasUnknownPracticeProgress),
+            nameof(PracticeProgressText), nameof(PracticeProgress));
 
     /// <summary>The familiar chips first, and before them what the person keeps typing for this question, as chips of their own.</summary>
     protected override IReadOnlyList<string> RankSuggestions(IReadOnlyList<string> suggestions, string? capture)

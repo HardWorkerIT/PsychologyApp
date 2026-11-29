@@ -4088,6 +4088,9 @@
   <data name="ProfileActiveDaysValue" xml:space="preserve">
     <value>{0}/7</value>
   </data>
+  <data name="PracticeCompletionActiveDaysLabel" xml:space="preserve">
+    <value>过去 7 天的活跃天数</value>
+  </data>
   <data name="JournalCheckInDaysLabel" xml:space="preserve">
     <value>记录天数</value>
   </data>
@@ -4717,5 +4720,35 @@
   </data>
   <data name="AppLockPinEntryReady" xml:space="preserve">
     <value>可以再次输入 PIN 码。</value>
+  </data>
+  <data name="PracticeCatalogSearch" xml:space="preserve">
+    <value>查找练习</value>
+  </data>
+  <data name="PracticeCatalogNoResults" xml:space="preserve">
+    <value>未找到练习</value>
+  </data>
+  <data name="PracticeResumeLater" xml:space="preserve">
+    <value>稍后继续</value>
+  </data>
+  <data name="BreathSessionInstruction" xml:space="preserve">
+    <value>舒适地坐好，轻柔呼吸。如果感觉舒服，可以稍微延长呼气。</value>
+  </data>
+  <data name="BreathSeconds" xml:space="preserve">
+    <value>{0} 秒</value>
+  </data>
+  <data name="PracticeCatalogEmotions" xml:space="preserve">
+    <value>情绪</value>
+  </data>
+  <data name="DialogueStep" xml:space="preserve">
+    <value>第{0}步</value>
+  </data>
+  <data name="DialogueStepProgress" xml:space="preserve">
+    <value>第{0}步，共{1}步</value>
+  </data>
+  <data name="AdsRewardTitle" xml:space="preserve">
+    <value>免广告时段</value>
+  </data>
+  <data name="AdsInviteCodeText" xml:space="preserve">
+    <value>有邀请码？输入</value>
   </data>
 </root>

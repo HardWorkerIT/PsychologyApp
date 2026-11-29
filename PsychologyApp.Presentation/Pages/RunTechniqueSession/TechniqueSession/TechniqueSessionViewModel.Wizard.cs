@@ -31,6 +31,8 @@ public partial class TechniqueSessionViewModel
 
     public bool CanGoToNextStep => IsWizardMode && CurrentStepIndex < Entries.Count - 1;
 
+    public double StepProgress => IsWizardMode ? (CurrentStepIndex + 1d) / Entries.Count : 0;
+
     public string StepProgressText => IsWizardMode
         ? AppStrings.TechniqueStepProgress(CurrentStepIndex + 1, Entries.Count)
         : string.Empty;
@@ -44,7 +46,9 @@ public partial class TechniqueSessionViewModel
     public string PreviousStepText => AppStrings.TechniqueStepBack;
 
     /// <summary>"Skip" while the current step is empty, so moving on without an answer is an obvious, allowed choice.</summary>
-    public string NextStepText => string.IsNullOrWhiteSpace(CurrentEntry?.Text) ? AppStrings.TechniqueStepSkip : AppStrings.TechniqueStepNext;
+    public string NextStepText => _techniqueId == TechniqueId.Breathing && CurrentStepIndex == 1
+        ? AppStrings.TechniqueContinueBadge
+        : string.IsNullOrWhiteSpace(CurrentEntry?.Text) ? AppStrings.TechniqueStepSkip : AppStrings.TechniqueStepNext;
 
     public bool IsSingleStep => !IsWizardMode;
 
@@ -91,6 +95,7 @@ public partial class TechniqueSessionViewModel
         OnPropertyChanged(nameof(CanGoToPreviousStep));
         OnPropertyChanged(nameof(CanGoToNextStep));
         OnPropertyChanged(nameof(StepProgressText));
+        OnPropertyChanged(nameof(StepProgress));
         OnPropertyChanged(nameof(CanFinish));
         OnPropertyChanged(nameof(IsSingleStep));
         OnPropertyChanged(nameof(IsCurrentEmpty));

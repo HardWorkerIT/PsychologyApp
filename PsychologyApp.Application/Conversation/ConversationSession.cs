@@ -50,18 +50,27 @@ public sealed class ConversationSession : IDialogueSession
     private readonly ICrisisDetector _crisisDetector;
     private readonly Random _random;
     private readonly Dictionary<string, string> _captured = new(StringComparer.Ordinal);
+    private readonly int? _totalInputSteps;
     private ConversationNode? _current;
+    private int _currentInputStep;
 
     public ConversationSession(ConversationScenario scenario, ICrisisDetector crisisDetector, Random? random = null)
     {
         _scenario = scenario;
         _crisisDetector = crisisDetector;
         _random = random ?? Random.Shared;
+        _totalInputSteps = TryGetUniformInputStepCount(scenario);
     }
 
     public ConversationStatus Status { get; private set; } = ConversationStatus.WaitingForInput;
 
     public IReadOnlyDictionary<string, string> Captured => _captured;
+
+    /// <summary>Current prompt number. Re-prompts do not advance it.</summary>
+    public int CurrentInputStep => _currentInputStep;
+
+    /// <summary>Known only when every ordinary route through the scenario has the same finite number of prompts.</summary>
+    public int? TotalInputSteps => _totalInputSteps;
 
     public int? GetRating(string key) =>
         _captured.TryGetValue(key, out string? raw) && int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
@@ -182,6 +191,7 @@ public sealed class ConversationSession : IDialogueSession
                     return new ConversationTurn(messages, null, Status);
 
                 default:
+                    _currentInputStep++;
                     messages.Add(Render(node));
                     return new ConversationTurn(messages, BuildPrompt(node), ConversationStatus.WaitingForInput);
             }
@@ -227,5 +237,59 @@ public sealed class ConversationSession : IDialogueSession
     {
         string variant = node.Text.Count == 1 ? node.Text[0] : node.Text[_random.Next(node.Text.Count)];
         return ConversationTemplate.Render(variant, _captured);
+    }
+
+    private static int? TryGetUniformInputStepCount(ConversationScenario scenario)
+    {
+        Dictionary<string, int?> memo = new(StringComparer.Ordinal);
+        return CountFrom(scenario.Start, []);
+
+        int? CountFrom(string id, HashSet<string> path)
+        {
+            if (id == scenario.CrisisNode || !scenario.Nodes.TryGetValue(id, out ConversationNode? node) || !path.Add(id))
+            {
+                return null;
+            }
+
+            if (memo.TryGetValue(id, out int? cached))
+            {
+                path.Remove(id);
+                return cached;
+            }
+
+            int current = node.Kind is ConversationNodeKind.AskText or ConversationNodeKind.AskChoice or ConversationNodeKind.AskRating ? 1 : 0;
+            if (node.Kind == ConversationNodeKind.End)
+            {
+                path.Remove(id);
+                memo[id] = current;
+                return current;
+            }
+
+            IEnumerable<string> next = node.Kind switch
+            {
+                ConversationNodeKind.AskChoice => node.Choices?.Select(choice => choice.Next) ?? [],
+                ConversationNodeKind.AskRating => (node.Routes?.Select(route => route.Next) ?? []).Append(node.Next).OfType<string>(),
+                _ => node.Next is null ? [] : [node.Next]
+            };
+            string[] ordinaryNext = next.Where(nextId => nextId != scenario.CrisisNode).Distinct(StringComparer.Ordinal).ToArray();
+            if (ordinaryNext.Length == 0)
+            {
+                path.Remove(id);
+                memo[id] = current;
+                return current;
+            }
+
+            int?[] remaining = ordinaryNext.Select(nextId => CountFrom(nextId, path)).ToArray();
+            path.Remove(id);
+            if (remaining.Any(count => count is null) || remaining.Select(count => count!.Value).Distinct().Skip(1).Any())
+            {
+                memo[id] = null;
+                return null;
+            }
+
+            int total = current + remaining[0]!.Value;
+            memo[id] = total;
+            return total;
+        }
     }
 }

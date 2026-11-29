@@ -8,7 +8,7 @@
     <!-- One question at a time on its own card: where we are, the question itself in large type, the ways to answer, and the way on. -->
     <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="18,16,18,18">
         <VerticalStackLayout Spacing="14">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Grid x:Name="FormHeading">
                 <Label
                     x:Name="StepCaption"
                     Grid.Column="0"
@@ -24,17 +24,15 @@
                     Style="{StaticResource CaptionStyle}"
                     FontFamily="{StaticResource SemiBoldFontFamily}"
                     VerticalOptions="Center" />
-                <!-- One dot per step: done, current (a longer pill) and still ahead. -->
-                <HorizontalStackLayout
-                    x:Name="StepDots"
-                    Grid.Column="1"
-                    Spacing="5"
-                    HorizontalOptions="End"
-                    VerticalOptions="Center"
-                    IsVisible="{Binding IsWizardMode}" />
+
             </Grid>
 
             <ui:EntryItemFieldView x:Name="FieldHost" Entry="{Binding CurrentEntry}" Embedded="True" />
+            <Grid x:Name="FormProgress">
+                <ProgressBar Progress="{Binding StepProgress}" IsVisible="{Binding IsWizardMode}"
+                             ProgressColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryTextDark}}"
+                             AutomationProperties.IsInAccessibleTree="False" />
+            </Grid>
 
             <Grid x:Name="WizardNav" ColumnDefinitions="Auto,*" IsVisible="{Binding IsWizardMode}">
                 <!-- Back is a quiet round button and only exists from the second step on. -->
@@ -59,7 +57,7 @@
                     x:Name="NextButton"
                     Grid.Column="1"
                     BodyText="{Binding NextStepText}"
-                    Variant="{Binding NextStepVariant}"
+                    Variant="Primary"
                     TapCommand="{Binding NextStepCommand}"
                     IsVisible="{Binding CanGoToNextStep}" />
             </Grid>

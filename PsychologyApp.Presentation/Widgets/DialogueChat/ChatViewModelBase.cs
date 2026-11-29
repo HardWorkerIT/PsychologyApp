@@ -110,6 +110,9 @@ public abstract class ChatViewModelBase : BaseViewModel
 
     public string RatingScaleText => AppStrings.DialogueRatingScale;
 
+    /// <summary>Empty for free-form chats; scripted practices can show their current step.</summary>
+    public virtual string PracticeProgressText => string.Empty;
+
     /// <summary>The answer shortcuts collapse while the keyboard is open, leaving more room for the conversation.</summary>
     internal void SetComposerFocused(bool focused)
     {
@@ -205,6 +208,11 @@ public abstract class ChatViewModelBase : BaseViewModel
     {
     }
 
+    /// <summary>Raised after each conversation turn has updated its messages and input state.</summary>
+    protected virtual void OnTurnPresented()
+    {
+    }
+
     protected abstract Task<IDialogueSession?> CreateSessionAsync();
 
     protected abstract string GetFinishText(ConversationStatus status, DialogueAction? action);
@@ -215,7 +223,7 @@ public abstract class ChatViewModelBase : BaseViewModel
     protected virtual Task OnEndedAsync(ConversationStatus status, DialogueAction? action) => Task.CompletedTask;
 
     protected override void RefreshLocalizedProperties() =>
-        Notify(nameof(InputPlaceholder), nameof(SendText), nameof(TypingText), nameof(RatingScaleText), nameof(ReplyOptionsText));
+        Notify(nameof(InputPlaceholder), nameof(SendText), nameof(TypingText), nameof(RatingScaleText), nameof(ReplyOptionsText), nameof(PracticeProgressText));
 
     private void Run(Func<Task> action)
     {
@@ -309,10 +317,12 @@ public abstract class ChatViewModelBase : BaseViewModel
         if (turn.Status == ConversationStatus.WaitingForInput && turn.Prompt is { } prompt)
         {
             SetInput(prompt.Kind, prompt);
+            OnTurnPresented();
             return;
         }
 
         await EndAsync(turn.Status, turn.Action);
+        OnTurnPresented();
     }
 
     private void SetInput(ConversationInputKind? kind, ConversationPrompt? prompt)

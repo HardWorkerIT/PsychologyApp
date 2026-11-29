@@ -84,6 +84,10 @@ public partial class TechniquesViewModel
 
                 _customTechniquesOffset += items.Count;
                 _hasMoreCustomTechniques = hasMore;
+                if (IsSearchingCatalog)
+                {
+                    RebuildSections();
+                }
             });
         }
         catch (OperationCanceledException)
@@ -109,6 +113,10 @@ public partial class TechniquesViewModel
     {
         _hasMoreCustomTechniques = snapshot.HasMoreCustomTechniques;
         _customTechniquesOffset = snapshot.CustomTechniquesLoadedCount;
-        _customTechniquesGroup = TechniqueGroups.LastOrDefault(group => group.IsCustom);
+        _customTechniquesGroup = _customGroup;
+        if (IsSearchingCatalog)
+        {
+            LoadCustomSearchResultsAsync(CatalogQuery).FireAndForget();
+        }
     }
 }

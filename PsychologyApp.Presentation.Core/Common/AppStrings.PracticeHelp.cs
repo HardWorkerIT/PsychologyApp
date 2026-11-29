@@ -52,6 +52,13 @@ public static partial class AppStrings
     public static string NextStepCapacity(int count, int maximum) => F(nameof(NextStepCapacity), count, maximum);
     public static string NextStepLimitReached(int maximum) => F(nameof(NextStepLimitReached), maximum);
 
+    public static string PracticeCatalogSearch => R(nameof(PracticeCatalogSearch));
+    public static string PracticeCatalogNoResults => R(nameof(PracticeCatalogNoResults));
+    public static string PracticeResumeLater => R(nameof(PracticeResumeLater));
+    public static string BreathSessionInstruction => R(nameof(BreathSessionInstruction));
+    public static string BreathSeconds(int seconds) => F(nameof(BreathSeconds), seconds);
+    public static string PracticeCatalogEmotions => R(nameof(PracticeCatalogEmotions));
+
     public static string PracticeFinderButton => R(nameof(PracticeFinderButton));
     public static string TechniqueGroupExpandHint => R(nameof(TechniqueGroupExpandHint));
     public static string TechniqueGroupCollapseHint => R(nameof(TechniqueGroupCollapseHint));

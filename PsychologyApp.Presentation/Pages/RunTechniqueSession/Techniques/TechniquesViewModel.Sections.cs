@@ -1,85 +1,149 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Windows.Input;
+using PsychologyApp.Presentation.Entities.FilterChip;
 using PsychologyApp.Presentation.Entities.Technique;
 using PsychologyApp.Presentation.Features.RunTechniqueSession;
 using PsychologyApp.Presentation.Shared.Common;
 
 namespace PsychologyApp.Presentation.Pages.RunTechniqueSession.Techniques;
 
-/// <summary>
-/// The catalog is the built-in practices in sections by group (body, thoughts, heart, action) and then the person's own practices. The sections are
-/// replaced as a whole; the person's own group keeps one object for as long as the list lives, because loading more and inserting a new practice work on it.
-/// </summary>
 public partial class TechniquesViewModel
 {
-    /// <summary>Every built-in practice; inserting a new practice rebuilds the list from this, not from what is on screen.</summary>
+    private const string AllCategories = "";
     private List<TechniqueItem>? _staticItemsAll;
-
+    private TechniqueItem[] _mixedStaticItems = [];
     private TechniqueGroup? _customGroup;
+    private string _catalogQuery = string.Empty;
+    private string _selectedCategory = AllCategories;
 
-    private const string CollapsedPreferenceKey = "practice.collapsedSections";
+    public ObservableCollection<FilterChipTabItem> CatalogFilters { get; } = [];
+    public ICommand SelectCatalogFilterCommand => _selectCatalogFilterCommand ??= new Command<string>(SelectCatalogFilter);
+    private ICommand? _selectCatalogFilterCommand;
 
-    /// <summary>The sections the person has folded; all open until they fold one. Remembered between launches.</summary>
-    private IReadOnlySet<string> _collapsedSections = LoadCollapsedSections();
+    public string CatalogSearchPlaceholder => AppStrings.PracticeCatalogSearch;
+    public string CatalogNoResultsText => AppStrings.PracticeCatalogNoResults;
+    public bool IsSearchingCatalog => !string.IsNullOrWhiteSpace(CatalogQuery);
+    public bool IsBrowsingCatalog => !IsSearchingCatalog && _selectedCategory == AllCategories;
+    public bool HasNoCatalogResults => !IsBrowsingCatalog && !TechniqueGroups.Any(group => group.Count > 0)
+        && (!IsSearchingCatalog || !_hasMoreCustomTechniques || _selectedCategory != AllCategories);
 
-    private static IReadOnlySet<string> LoadCollapsedSections()
+    public string CatalogQuery
     {
-        try
+        get => _catalogQuery;
+        set
         {
-            return CollapsedSections.Parse(Microsoft.Maui.Storage.Preferences.Default.Get(CollapsedPreferenceKey, string.Empty));
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException)
-        {
-            return new HashSet<string>();
+            if (!SetProperty(ref _catalogQuery, value ?? string.Empty))
+            {
+                return;
+            }
+
+            RefreshCatalogFilter();
         }
     }
 
-    private void ToggleSection(string key)
+    private void BuildCatalogFilters()
     {
-        _collapsedSections = CollapsedSections.Toggle(_collapsedSections, key);
-        try
+        CatalogFilters.Clear();
+        AddFilter(AllCategories, AppStrings.ArticlesFilterAll);
+        foreach (TechniqueFlavor flavor in new[] { TechniqueFlavor.Body, TechniqueFlavor.Mind, TechniqueFlavor.Heart, TechniqueFlavor.Action })
         {
-            Microsoft.Maui.Storage.Preferences.Default.Set(CollapsedPreferenceKey, CollapsedSections.Format(_collapsedSections));
+            AddFilter(flavor.ToString(), SectionTitle(flavor));
         }
-        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException)
+    }
+
+    private void AddFilter(string key, string title) =>
+        CatalogFilters.Add(new FilterChipTabItem { Key = key, Title = title, IsSelected = key == _selectedCategory });
+
+    private void SelectCatalogFilter(string? key)
+    {
+        if (key is null || key == _selectedCategory)
         {
-            // Not remembered this time; the section is still folded for now.
+            return;
         }
 
+        _selectedCategory = key;
+        foreach (FilterChipTabItem filter in CatalogFilters)
+        {
+            filter.IsSelected = filter.Key == key;
+        }
+
+        RefreshCatalogFilter();
+    }
+
+    private void RefreshCatalogFilter()
+    {
+        OnPropertyChanged(nameof(IsBrowsingCatalog));
         RebuildSections();
+        NotifyPracticeAdProperties();
+        if (IsSearchingCatalog && _selectedCategory == AllCategories)
+        {
+            LoadCustomSearchResultsAsync(CatalogQuery).FireAndForget();
+        }
+    }
+
+    private async Task LoadCustomSearchResultsAsync(string query)
+    {
+        await Task.Delay(250);
+        while (query == CatalogQuery && _selectedCategory == AllCategories && _hasMoreCustomTechniques)
+        {
+            int offset = _customTechniquesOffset;
+            await LoadMoreCustomTechniquesAsync();
+            if (offset == _customTechniquesOffset)
+            {
+                break;
+            }
+        }
+
+        OnPropertyChanged(nameof(HasNoCatalogResults));
     }
 
     private void RebuildSections()
     {
-        IReadOnlyList<TechniqueItem> catalogItems = _staticItemsAll ?? [];
+        string query = CatalogQuery.Trim();
         string? todayNumber = TodayTechniqueItem?.Number;
-        if (!string.IsNullOrWhiteSpace(todayNumber))
-        {
-            // The featured row above the category list is this practice's catalog card; don't render a second copy in its section.
-            catalogItems = catalogItems
-                .Where(item => !string.Equals(item.Number, todayNumber, StringComparison.Ordinal))
-                .ToArray();
-        }
+        bool Matches(TechniqueItem item) => query.Length == 0
+            || CultureInfo.CurrentCulture.CompareInfo.IndexOf(item.Title ?? string.Empty, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0
+            || CultureInfo.CurrentCulture.CompareInfo.IndexOf(item.Subtitle ?? string.Empty, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
 
-        List<TechniqueGroup> groups =
-        [
-            .. TechniqueSections.Build(
-                catalogItems,
-                SectionTitle,
-                _collapsedSections,
-                key => new Command(() => ToggleSection(key)))
-        ];
-        if (_customGroup is not null)
+        IReadOnlyList<TechniqueItem> sourceItems = _selectedCategory == AllCategories
+            ? _mixedStaticItems
+            : _staticItemsAll ?? [];
+        TechniqueItem[] catalogItems = [.. sourceItems.Where(item =>
+            (query.Length > 0 || string.IsNullOrEmpty(todayNumber) || item.Number != todayNumber)
+            && (_selectedCategory == AllCategories || TechniqueFlavors.Parse(item.Flavor).ToString() == _selectedCategory)
+            && Matches(item))];
+
+        List<TechniqueGroup> groups = _selectedCategory == AllCategories
+            ? catalogItems.Length == 0
+                ? []
+                : [new TechniqueGroup(string.Empty, catalogItems) { Key = "All", TotalCount = catalogItems.Length }]
+            : [.. TechniqueSections.Build(catalogItems, _ => string.Empty)];
+        if (_customGroup is not null && _selectedCategory == AllCategories)
         {
-            groups.Add(_customGroup);
+            if (!IsSearchingCatalog)
+            {
+                groups.Add(_customGroup);
+            }
+            else
+            {
+                TechniqueItem[] customMatches = [.. _customGroup.Where(Matches)];
+                if (customMatches.Length > 0)
+                {
+                    groups.Add(new TechniqueGroup(_customGroup.Title, customMatches) { IsCustom = true });
+                }
+            }
         }
 
         TechniqueGroups.ReplaceAll(groups);
+        OnPropertyChanged(nameof(HasNoCatalogResults));
     }
 
     private static string SectionTitle(TechniqueFlavor flavor) => flavor switch
     {
         TechniqueFlavor.Body => AppStrings.PracticeFilterBody,
         TechniqueFlavor.Mind => AppStrings.PracticeFilterMind,
-        TechniqueFlavor.Heart => AppStrings.PracticeFilterHeart,
+        TechniqueFlavor.Heart => AppStrings.PracticeCatalogEmotions,
         TechniqueFlavor.Action => AppStrings.PracticeFilterAction,
         _ => string.Empty
     };

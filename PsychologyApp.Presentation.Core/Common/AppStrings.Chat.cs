@@ -47,6 +47,8 @@ public static partial class AppStrings
     public static string ChatScrollToOldest => R(nameof(ChatScrollToOldest));
     public static string ChatShowReplyOptions => R(nameof(ChatShowReplyOptions));
     public static string ChatStressTestTitle => R(nameof(ChatStressTestTitle));
+    public static string DialogueStep(int step) => F(nameof(DialogueStep), step);
+    public static string DialogueStepProgress(int step, int total) => F(nameof(DialogueStepProgress), step, total);
 
     public static string ChatReminderTitle => R(nameof(ChatReminderTitle));
 

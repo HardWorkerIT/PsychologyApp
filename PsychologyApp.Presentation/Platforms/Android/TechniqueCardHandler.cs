@@ -84,7 +84,7 @@ public sealed class TechniqueCardHandler : ViewHandler<TechniqueCardNativeView, 
 /// </summary>
 public sealed class TechniqueCardPlatformView : LinearLayout
 {
-    private const float TileDp = 52;
+    private const float TileDp = 48;
     private const float TileCornerDp = 12;
     private const float IconDp = 28;
     private const float PictureDp = 40;
@@ -103,6 +103,7 @@ public sealed class TechniqueCardPlatformView : LinearLayout
     private readonly LinearLayout _status;
     private readonly GradientDrawable _surface = new();
     private readonly GradientDrawable _tileBackground = new();
+    private readonly GradientDrawable _metaBackground = new();
     private ImageView? _picture;
     private string _flavor = string.Empty;
 
@@ -110,15 +111,8 @@ public sealed class TechniqueCardPlatformView : LinearLayout
     {
         _fonts = fonts;
         Orientation = global::Android.Widget.Orientation.Vertical;
-        SetPadding(Px(16), Px(14), Px(16), Px(14));
+        SetPadding(Px(12), Px(10), Px(12), Px(10));
         Background = _surface;
-        Elevation = Px(2);
-        if (OperatingSystem.IsAndroidVersionAtLeast(28))
-        {
-            // As soft as the cards drawn by MAUI (BrandCardShadowLight); the system default shadow is a hard grey edge.
-            SetOutlineSpotShadowColor(global::Android.Graphics.Color.Argb(48, 21, 34, 56));
-            SetOutlineAmbientShadowColor(global::Android.Graphics.Color.Argb(24, 21, 34, 56));
-        }
         // The whole card is one item for screen readers: its description is the title (SemanticProperties on the MAUI view).
         DescendantFocusability = DescendantFocusability.BlockDescendants;
         // The card takes the tap itself (see TechniqueCardHandler.OnClick); clickable also makes TalkBack announce it as a button.
@@ -139,9 +133,12 @@ public sealed class TechniqueCardPlatformView : LinearLayout
         _title = Text(context, maxLines: 2);
         _subtitle = Text(context, maxLines: 1);
         _meta = Text(context, maxLines: 1);
+        _meta.SetPadding(Px(7), 0, Px(7), 0);
+        _metaBackground.SetCornerRadius(Px(10));
+        _meta.Background = _metaBackground;
         texts.AddView(_title);
         texts.AddView(_subtitle, Margins(top: 2));
-        texts.AddView(_meta, Margins(top: 4));
+        texts.AddView(_meta, new LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { TopMargin = Px(3) });
 
         LinearLayout status = new(context) { Orientation = global::Android.Widget.Orientation.Horizontal, Visibility = ViewStates.Gone };
         _status = status;
@@ -170,7 +167,11 @@ public sealed class TechniqueCardPlatformView : LinearLayout
 
     public void SetSubtitle(string text) => _subtitle.Text = text;
 
-    public void SetMeta(string text) => _meta.Text = text;
+    public void SetMeta(string text)
+    {
+        _meta.Text = text;
+        _meta.Visibility = string.IsNullOrWhiteSpace(text) ? ViewStates.Gone : ViewStates.Visible;
+    }
 
     public void SetDate(string text)
     {
@@ -229,6 +230,7 @@ public sealed class TechniqueCardPlatformView : LinearLayout
         bool dark = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         _surface.SetColor(Resource(dark ? "SurfaceElevatedDark" : "SurfaceElevatedLight", Colors.White).ToPlatform());
         _surface.SetCornerRadius(Px((float)Number("UiButtonCornerRadius", 8)));
+        _surface.SetStroke(Px(1), Resource(dark ? "InputBorderDark" : "NeutralBorder", Colors.Gray).ToPlatform());
 
         double body = Number("BodyFontSize", 16);
         double caption = Number("CaptionFontSize", 14);
@@ -238,6 +240,7 @@ public sealed class TechniqueCardPlatformView : LinearLayout
         Style(_title, semiBold, body, Number("BodyLineHeight", 1.45), dark ? "TextPrimaryDark" : "TextPrimaryLight");
         Style(_subtitle, bodyFamily, caption, Number("CaptionLineHeight", 1.35), dark ? "TextSecondaryDark" : "TextSecondaryLight");
         Style(_meta, bodyFamily, caption, Number("CaptionLineHeight", 1.35), dark ? "TextSecondaryDark" : "TextSecondaryLight");
+        _metaBackground.SetColor(Resource(dark ? "InputBackgroundDark" : "PageBackground", Colors.Transparent).ToPlatform());
         Style(_date, bodyFamily, caption, Number("CaptionLineHeight", 1.35), dark ? "TextSecondaryDark" : "TextSecondaryLight");
         Style(_author, bodyFamily, caption, Number("CaptionLineHeight", 1.35), dark ? "TextSecondaryDark" : "TextSecondaryLight");
         Style(_chevron, "MaterialIcons", 14, 1, dark ? "TextSecondaryDark" : "TextTertiaryLight");

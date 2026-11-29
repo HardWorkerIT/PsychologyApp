@@ -70,6 +70,7 @@ public partial class TechniquesViewModel : BaseViewModel
         PageName = AppStrings.PracticeTechniquesList;
 
         WireCommands();
+        BuildCatalogFilters();
         SubscribeToTechniqueChanges();
     }
 }

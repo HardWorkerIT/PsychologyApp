@@ -228,7 +228,8 @@ public partial class AppOptionsSheetPopup : Popup
                 continue;
             }
 
-            if (index > 0 && !options[index - 1].IsSectionHeader && HasSupportingText(option))
+            if (index > 0 && !options[index - 1].IsSectionHeader &&
+                (HasSupportingText(option) || !string.IsNullOrWhiteSpace(option.IconName)))
             {
                 OptionsStack.Add(new BoxView
                 {
@@ -432,6 +433,46 @@ public partial class AppOptionsSheetPopup : Popup
             var labelTap = new TapGestureRecognizer();
             labelTap.Tapped += (_, _) => ToggleOption(option.Value);
             labels.GestureRecognizers.Add(labelTap);
+        }
+        else if (!hasSupportingText && !string.IsNullOrWhiteSpace(option.IconName))
+        {
+            var content = new Grid
+            {
+                ColumnDefinitions = [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star)],
+                ColumnSpacing = 12,
+                VerticalOptions = LayoutOptions.Center
+            };
+            var icon = new PsychologyApp.Presentation.Shared.UI.Components.MaterialIconView
+            {
+                IconName = option.IconName,
+                IconSize = 20,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                InputTransparent = true
+            };
+            icon.SetDynamicResource(
+                PsychologyApp.Presentation.Shared.UI.Components.MaterialIconView.IconColorProperty,
+                "Primary");
+            var iconTile = new Border
+            {
+                Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["IconTileStyle"],
+                WidthRequest = 36,
+                HeightRequest = 36,
+                InputTransparent = true,
+                Content = icon
+            };
+            content.Add(iconTile, 0, 0);
+            content.Add(new Label
+            {
+                Text = option.Title,
+                Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["BodyStyle"],
+                InputTransparent = true,
+                VerticalTextAlignment = TextAlignment.Center,
+                LineBreakMode = LineBreakMode.WordWrap
+            }, 1, 0);
+            row.Content = content;
+            row.Padding = new Thickness(12, 6);
+            row.MinimumHeightRequest = 52;
         }
         else if (!hasSupportingText)
         {

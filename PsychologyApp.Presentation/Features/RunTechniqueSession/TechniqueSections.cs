@@ -12,6 +12,59 @@ public static class TechniqueSections
 {
     private static readonly TechniqueFlavor[] Order = [TechniqueFlavor.Body, TechniqueFlavor.Mind, TechniqueFlavor.Heart, TechniqueFlavor.Action];
 
+    /// <summary>
+    /// Shuffles practices within each flavor, then interleaves the flavors in a randomized round-robin order.
+    /// This keeps the All catalog visibly varied even when one flavor has many more practices than another.
+    /// </summary>
+    internal static TechniqueItem[] MixForAll(IReadOnlyList<TechniqueItem> items, Random random)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+
+        Dictionary<TechniqueFlavor, List<TechniqueItem>> byFlavor = [];
+        foreach (TechniqueItem item in items)
+        {
+            TechniqueFlavor flavor = TechniqueFlavors.Parse(item.Flavor);
+            if (!byFlavor.TryGetValue(flavor, out List<TechniqueItem>? practices))
+            {
+                practices = [];
+                byFlavor.Add(flavor, practices);
+            }
+
+            practices.Add(item);
+        }
+
+        TechniqueFlavor[] flavorOrder = [.. byFlavor.Keys];
+        Shuffle(flavorOrder, random);
+        foreach (List<TechniqueItem> practices in byFlavor.Values)
+        {
+            Shuffle(practices, random);
+        }
+
+        List<TechniqueItem> mixed = new(items.Count);
+        int round = 0;
+        bool addedInRound;
+        do
+        {
+            addedInRound = false;
+            foreach (TechniqueFlavor flavor in flavorOrder)
+            {
+                List<TechniqueItem> practices = byFlavor[flavor];
+                if (round >= practices.Count)
+                {
+                    continue;
+                }
+
+                mixed.Add(practices[round]);
+                addedInRound = true;
+            }
+
+            round++;
+        }
+        while (addedInRound);
+
+        return [.. mixed];
+    }
+
     public static IReadOnlyList<TechniqueGroup> Build(
         IReadOnlyList<TechniqueItem> items,
         Func<TechniqueFlavor, string> titleOf,
@@ -45,5 +98,14 @@ public static class TechniqueSections
         }
 
         return sections;
+    }
+
+    private static void Shuffle<T>(IList<T> items, Random random)
+    {
+        for (int index = items.Count - 1; index > 0; index--)
+        {
+            int other = random.Next(index + 1);
+            (items[index], items[other]) = (items[other], items[index]);
+        }
     }
 }

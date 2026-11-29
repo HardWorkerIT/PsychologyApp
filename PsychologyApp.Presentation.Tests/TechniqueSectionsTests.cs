@@ -60,6 +60,25 @@ public class TechniqueSectionsTests
     {
         Assert.Empty(TechniqueSections.Build([], Title));
     }
+
+    [Fact]
+    public void AllCatalogMixesFlavorsWithoutDroppingPractices()
+    {
+        TechniqueItem[] items =
+        [
+            Item("Body 1", "Body"), Item("Body 2", "Body"), Item("Body 3", "Body"),
+            Item("Mind 1", "Mind"), Item("Mind 2", "Mind"),
+            Item("Heart 1", "Heart"), Item("Action 1", "Action")
+        ];
+
+        TechniqueItem[] mixed = TechniqueSections.MixForAll(items, new Random(17));
+
+        Assert.Equal(items.Length, mixed.Length);
+        Assert.Equal(mixed.Length, mixed.Distinct().Count());
+        Assert.All(items, item => Assert.Contains(item, mixed));
+        Assert.Equal(4, mixed.Take(4).Select(item => item.Flavor).Distinct().Count());
+        Assert.False(items.SequenceEqual(mixed));
+    }
 }
 
 /// <summary>Folded sections: the heading stays, the cards are not in the list.</summary>

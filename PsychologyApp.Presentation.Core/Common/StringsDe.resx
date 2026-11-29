@@ -4088,6 +4088,9 @@
   <data name="ProfileActiveDaysValue" xml:space="preserve">
     <value>{0} von 7</value>
   </data>
+  <data name="PracticeCompletionActiveDaysLabel" xml:space="preserve">
+    <value>Aktive Tage in den letzten 7 Tagen</value>
+  </data>
   <data name="JournalCheckInDaysLabel" xml:space="preserve">
     <value>Tage mit Eintrag</value>
   </data>
@@ -4717,5 +4720,35 @@
   </data>
   <data name="AppLockPinEntryReady" xml:space="preserve">
     <value>Du kannst deine PIN wieder eingeben.</value>
+  </data>
+  <data name="PracticeCatalogSearch" xml:space="preserve">
+    <value>Übung suchen</value>
+  </data>
+  <data name="PracticeCatalogNoResults" xml:space="preserve">
+    <value>Keine Übungen gefunden</value>
+  </data>
+  <data name="PracticeResumeLater" xml:space="preserve">
+    <value>Später fortsetzen</value>
+  </data>
+  <data name="BreathSessionInstruction" xml:space="preserve">
+    <value>Setz dich bequem hin. Atme sanft und etwas länger aus, wenn es angenehm ist.</value>
+  </data>
+  <data name="BreathSeconds" xml:space="preserve">
+    <value>{0} Sek.</value>
+  </data>
+  <data name="PracticeCatalogEmotions" xml:space="preserve">
+    <value>Gefühle</value>
+  </data>
+  <data name="DialogueStep" xml:space="preserve">
+    <value>Schritt {0}</value>
+  </data>
+  <data name="DialogueStepProgress" xml:space="preserve">
+    <value>Schritt {0} von {1}</value>
+  </data>
+  <data name="AdsRewardTitle" xml:space="preserve">
+    <value>Werbefreie Pause</value>
+  </data>
+  <data name="AdsInviteCodeText" xml:space="preserve">
+    <value>Haben Sie einen Einladungscode? Eingeben</value>
   </data>
 </root>

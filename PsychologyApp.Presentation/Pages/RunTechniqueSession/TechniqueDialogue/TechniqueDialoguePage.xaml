@@ -17,7 +17,7 @@
         <behaviors:PageAnalyticsBehavior />
     </ContentPage.Behaviors>
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
         <!-- The same header as the main chat: the practice talks with the same companion. -->
         <avatar:CompanionHeaderView
             Grid.Row="0"
@@ -27,8 +27,25 @@
             BackCommand="{Binding BackCommand}"
             ProfileCommand="{Binding OpenProfileCommand}" />
 
-        <chat:DialogueChatView Grid.Row="1" Margin="12,8,12,12" />
-        <Label Grid.Row="2" Margin="12,0,12,12"
+        <Grid Grid.Row="1" IsVisible="{Binding ShowPracticeProgress}" Margin="20,8,20,4">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding HasFixedPracticeProgress}">
+                <Label Text="{Binding PracticeProgressText}"
+                       Style="{StaticResource CaptionStyle}"
+                       VerticalOptions="Center" />
+                <ProgressBar Grid.Column="1"
+                             Progress="{Binding PracticeProgress}"
+                             HeightRequest="4"
+                             VerticalOptions="Center"
+                             SemanticProperties.Description="{Binding PracticeProgressText}" />
+            </Grid>
+            <Label Text="{Binding PracticeProgressText}"
+                   IsVisible="{Binding HasUnknownPracticeProgress}"
+                   Style="{StaticResource CaptionStyle}"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <chat:DialogueChatView Grid.Row="2" Margin="12,8,12,12" />
+        <Label Grid.Row="3" Margin="12,0,12,12"
                IsVisible="{Binding CompletionSaveFailed}"
                Text="{Binding CompletionSaveFailedText}"
                Style="{StaticResource CaptionStyle}"

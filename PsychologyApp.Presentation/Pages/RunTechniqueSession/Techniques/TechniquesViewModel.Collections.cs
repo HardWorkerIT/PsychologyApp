@@ -31,6 +31,7 @@ public partial class TechniquesViewModel
         _staticItemsAll.RemoveAll(_programmeItems.Contains);
         _programmeItems = [CreateFearLadderItem(), CreateTraumaItem()];
         _staticItemsAll.InsertRange(0, _programmeItems);
+        _mixedStaticItems = TechniqueSections.MixForAll(_staticItemsAll, Random.Shared);
 
         // The person's own practices keep one group object for as long as the list lives: paging and inserting work on it.
         _customGroup = uiState.IsGrouped && uiState.Groups.Count > 1

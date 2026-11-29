@@ -118,7 +118,7 @@ public sealed class PageRegistry(
         WithPressFeedback(reviewPageFactory().CreateFormPage());
 
     public SettingsPage CreateSettingsPage() =>
-        profilePageFactory().CreateSettingsPage();
+        WithPressFeedback(profilePageFactory().CreateSettingsPage());
 
     public DataBackupPage CreateDataBackupPage() =>
         WithPressFeedback(profilePageFactory().CreateDataBackupPage());

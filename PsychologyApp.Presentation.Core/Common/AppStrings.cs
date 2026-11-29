@@ -48,7 +48,9 @@ public static partial class AppStrings
     public static string AdsDisabledStatus => R(nameof(AdsDisabledStatus));
     public static string AdsInvalidCode => R(nameof(AdsInvalidCode));
     public static string AdsRewardDescription(int minutes) => F(nameof(AdsRewardDescription), minutes);
+    public static string AdsRewardTitle => R(nameof(AdsRewardTitle));
     public static string AdsRewardWatch => R(nameof(AdsRewardWatch));
+    public static string AdsInviteCodeText => R(nameof(AdsInviteCodeText));
     public static string AdsRewardLoading => R(nameof(AdsRewardLoading));
     public static string AdsRewardActive => R(nameof(AdsRewardActive));
     public static string AdsRewardClosedEarly => R(nameof(AdsRewardClosedEarly));
@@ -258,6 +260,7 @@ public static partial class AppStrings
     public static string ProfileTestsCompleted => R(nameof(ProfileTestsCompleted));
     public static string ProfileActiveDaysLabel => R(nameof(ProfileActiveDaysLabel));
     public static string ProfileActiveDaysValue(int days) => F(nameof(ProfileActiveDaysValue), days);
+    public static string PracticeCompletionActiveDaysLabel => R(nameof(PracticeCompletionActiveDaysLabel));
 
     public static string TodayForYou => R(nameof(TodayForYou));
     public static string TodayRecommended => R(nameof(TodayRecommended));

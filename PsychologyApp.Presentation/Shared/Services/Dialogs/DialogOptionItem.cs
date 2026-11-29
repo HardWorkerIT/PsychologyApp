@@ -7,7 +7,8 @@ public sealed record DialogOptionItem(
     string Title,
     string? Description = null,
     string? Detail = null,
-    bool IsSectionHeader = false)
+    bool IsSectionHeader = false,
+    string? IconName = null)
 {
     public static DialogOptionItem SectionHeader(string title) => new(string.Empty, title, IsSectionHeader: true);
 }

@@ -45,7 +45,7 @@ public sealed class TechniqueSessionCompletionService(
         }
 
         await PracticeCompletionNavigator.NavigateAfterCompletionAsync(navigation, progress, itemKey, completion.ResultId);
-        SyncReminderAsync(cancellationToken).FireAndForget();
+        RescheduleReminderAsync(cancellationToken).FireAndForget();
     }
 
     private async Task<long> SaveSessionAsync(
@@ -97,11 +97,11 @@ public sealed class TechniqueSessionCompletionService(
             cancellationToken);
     }
 
-    private async Task SyncReminderAsync(CancellationToken cancellationToken)
+    private async Task RescheduleReminderAsync(CancellationToken cancellationToken)
     {
         try
         {
-            await practiceReminderCoordinator.SyncAsync(cancellationToken);
+            await practiceReminderCoordinator.RescheduleAsync(cancellationToken);
         }
         catch (Exception error)
         {

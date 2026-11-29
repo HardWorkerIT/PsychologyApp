@@ -203,7 +203,7 @@ public partial class TechniqueSessionPage : ContentPage
         VerticalStackLayout content = new() { Spacing = 8 };
         View? exercise = _techniqueId switch
         {
-            TechniqueId.Breathing => new BreathingPacerView { Pattern = BreathingPattern.Calm, FullscreenCommand = new Command(OpenImmersiveBreathing) },
+            TechniqueId.Breathing => new BreathingPacerView { Pattern = BreathingPattern.Calm },
             TechniqueId.Balloons => new BalloonPopView(),
             TechniqueId.CyclicSigh => new BreathingPacerView { Pattern = BreathingPattern.CyclicSigh },
             TechniqueId.MuscleRelax => new MuscleRelaxView(),
@@ -213,7 +213,14 @@ public partial class TechniqueSessionPage : ContentPage
         if (exercise is not null)
         {
             content.Children.Add(exercise);
-            ShowExerciseOnItsStep(exercise);
+            if (_techniqueId == TechniqueId.Breathing && exercise is BreathingPacerView pacer)
+            {
+                pacer.UseSessionLayout(
+                    $"{AppStrings.PracticeFilterBody.ToUpperInvariant()} · {AppStrings.TechniqueDuration(definition.ListDurationMinutes)}",
+                    AppStrings.BreathSessionInstruction);
+            }
+
+            ShowExerciseOnItsStep(exercise, body as EntryFormBody);
         }
 
         content.Children.Add(body);
@@ -234,13 +241,14 @@ public partial class TechniqueSessionPage : ContentPage
 
         SessionShell.BodyContent = content;
         _bodyLoaded = true;
+        _applyStepVisibility?.Invoke();
     }
 
     /// <summary>
     /// The exercise belongs to the step of the practice itself, between the ratings: shown over "tension before" it came first on the
     /// screen, and people started breathing before rating how they felt, which left nothing to compare the "after" with.
     /// </summary>
-    private void ShowExerciseOnItsStep(View exercise)
+    private void ShowExerciseOnItsStep(View exercise, EntryFormBody? form)
     {
         if (BindingContext is not TechniqueSessionViewModel session)
         {
@@ -248,8 +256,31 @@ public partial class TechniqueSessionPage : ContentPage
         }
 
         // The steps may arrive after the body is built (a saved draft is read first), so this follows them rather than looking once.
-        void Apply() => exercise.IsVisible = !session.IsWizardMode
-            || session.CurrentEntry?.Kind is not (EntryFieldKind.Rating0To10 or EntryFieldKind.RatingNeg10To10);
+        void Apply()
+        {
+            exercise.IsVisible = !session.IsWizardMode
+                || session.CurrentEntry?.Kind is not (EntryFieldKind.Rating0To10 or EntryFieldKind.RatingNeg10To10);
+            if (_techniqueId == TechniqueId.Breathing && exercise is BreathingPacerView pacer)
+            {
+                SessionShell.OpenExerciseFullscreen = exercise.IsVisible ? OpenImmersiveBreathing : null;
+                SessionShell.SetExerciseFocused(exercise.IsVisible);
+                SessionShell.SetExerciseActionsInline(exercise.IsVisible && form is not null);
+                if (form is not null)
+                {
+                    form.SetExerciseFocused(exercise.IsVisible);
+                    form.IsVisible = !exercise.IsVisible;
+                    SessionShell.SetExerciseNotes(session.CurrentEntry?.Title ?? string.Empty, exercise.IsVisible
+                        ? async () =>
+                        {
+                            form.IsVisible = true;
+                            SessionShell.SetExerciseActionsInline(false);
+                            await SessionShell.ScrollToContentAsync(form);
+                        }
+                        : null);
+                }
+                pacer.SetSessionProgress(session.StepProgressText, session.StepProgress);
+            }
+        }
         DetachStepVisibilityHandler();
         _stepVisibilityViewModel = session;
         _applyStepVisibility = Apply;
@@ -259,6 +290,10 @@ public partial class TechniqueSessionPage : ContentPage
                 or nameof(TechniqueSessionViewModel.IsWizardMode))
             {
                 Apply();
+                if (e.PropertyName == nameof(TechniqueSessionViewModel.CurrentStepIndex))
+                {
+                    SessionShell.ScrollToStartAsync().FireAndForget();
+                }
             }
         };
         AttachStepVisibilityHandler();

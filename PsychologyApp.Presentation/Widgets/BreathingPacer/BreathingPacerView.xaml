@@ -5,6 +5,10 @@
              x:Class="PsychologyApp.Presentation.Widgets.BreathingPacer.BreathingPacerView">
     <Border x:Name="Card" Style="{StaticResource BrandCardStyle}" Margin="{StaticResource CardBottomMargin}">
         <VerticalStackLayout Spacing="12">
+            <Label x:Name="SessionMeta" Style="{StaticResource CaptionStyle}"
+                   HorizontalTextAlignment="Center" IsVisible="False" />
+            <Label x:Name="SessionInstruction" Style="{StaticResource BodyStyle}"
+                   HorizontalTextAlignment="Center" IsVisible="False" />
             <Grid x:Name="CircleHost" HeightRequest="260" WidthRequest="260" HorizontalOptions="Center">
                 <Border x:Name="Halo" WidthRequest="220" HeightRequest="220" StrokeThickness="0"
                         HorizontalOptions="Center" VerticalOptions="Center">
@@ -22,8 +26,15 @@
                     <Label x:Name="PhaseLabel" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center" />
                     <Label x:Name="CountLabel" Style="{StaticResource SectionTitleStyle}" FontSize="34" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
+                <Button x:Name="SessionCircleButton" IsVisible="False" BackgroundColor="Transparent"
+                        BorderWidth="0" CornerRadius="100" Padding="0" Clicked="OnSessionCircleClicked" />
             </Grid>
             <Label x:Name="CycleLabel" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+            <VerticalStackLayout x:Name="SessionProgress" Spacing="6" IsVisible="False">
+                <Label x:Name="SessionStepLabel" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                <ProgressBar x:Name="SessionStepBar" AutomationProperties.IsInAccessibleTree="False"
+                             ProgressColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryTextDark}}" />
+            </VerticalStackLayout>
             <ui:ButtonView x:Name="ToggleButton" />
             <ui:ButtonView x:Name="FullscreenButton" Variant="Secondary" IsVisible="False" />
         </VerticalStackLayout>

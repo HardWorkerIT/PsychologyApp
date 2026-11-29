@@ -24,7 +24,9 @@ public partial class TechniquesViewModel
 
     protected override void RefreshLocalizedProperties()
     {
+        BuildCatalogFilters();
         RebuildSections();
+        Notify(nameof(CatalogSearchPlaceholder), nameof(CatalogNoResultsText));
         Notify(
             nameof(PageTitle),
             nameof(MyTechniquesLabel),

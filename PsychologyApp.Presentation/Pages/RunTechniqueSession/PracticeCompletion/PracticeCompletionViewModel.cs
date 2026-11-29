@@ -110,8 +110,10 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         500 or 1000 => MaterialIconNames.WorkspacePremium,
         _ => MaterialIconNames.CheckCircle
     };
-    public string ActiveDaysValueText => ActiveDays > 0 ? AppStrings.ProfileActiveDaysValue(ActiveDays) : string.Empty;
-    public string ActiveDaysLabelText => AppStrings.ProfileActiveDaysLabel;
+    public string ActiveDaysValueText => ActiveDays > 0
+        ? ActiveDays.ToString(System.Globalization.CultureInfo.CurrentCulture)
+        : string.Empty;
+    public string ActiveDaysLabelText => AppStrings.PracticeCompletionActiveDaysLabel;
     public bool HasActiveDays => ActiveDays > 0;
     public string FinishText => AppStrings.PracticeCompletionDone;
     public string FinishVariant => IsCrisis ? "Secondary" : "Primary";

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows.Input;
+using PsychologyApp.Presentation.Common;
 
 namespace PsychologyApp.Presentation.Entities.Technique;
 
@@ -14,6 +15,7 @@ public class TechniqueItem
     public string? IconName { get; set; }
     public string? DurationText { get; set; }
     public string? MetaText { get; set; }
+    public string? CatalogCardMetaText => Theme == AppStrings.TechniqueContinueBadge ? MetaText : DurationText ?? MetaText;
     public string? Title { get; set; }
     public string? Subtitle { get; set; }
     public string? Theme { get; set; }

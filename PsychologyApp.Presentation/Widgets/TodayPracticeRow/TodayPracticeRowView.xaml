@@ -20,70 +20,56 @@
     <ContentView.ControlTemplate>
         <ControlTemplate x:DataType="self:TodayPracticeRowView">
             <Border Style="{StaticResource TechniqueListCardStyle}"
-                    Padding="16,12"
-                    SemanticProperties.Description="{TemplateBinding AccessibilityDescription}">
+                    Padding="10,6" Shadow="{x:Null}" StrokeThickness="1"
+                    Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource InputBorderDark}}"
+                    SemanticProperties.Description="{TemplateBinding AccessibilityDescription}"
+                    SemanticProperties.Hint="{TemplateBinding CaptionText}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{TemplateBinding TapCommand}" />
                 </Border.GestureRecognizers>
-                <Grid RowDefinitions="Auto,Auto" RowSpacing="6">
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Border
+                        Grid.Column="0"
+                        Style="{StaticResource IconTileStyle}"
+                        WidthRequest="36"
+                        HeightRequest="36"
+                        VerticalOptions="Center">
+                        <ui:MaterialIconView
+                            WidthRequest="22"
+                            HeightRequest="22"
+                            VerticalOptions="Center"
+                            HorizontalOptions="Center"
+                            IconName="{TemplateBinding IconName}" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
                         <Label
-                            Grid.Column="0"
-                            Text="{TemplateBinding CaptionText}"
-                            Style="{StaticResource HeroCaptionStyle}"
-                            FontFamily="{StaticResource SemiBoldFontFamily}"
-                            MaxLines="1"
-                            LineBreakMode="TailTruncation" />
+                            Text="{TemplateBinding Title}"
+                            Style="{StaticResource ListRowTitleStyle}"
+                            MaxLines="2"
+                            LineBreakMode="WordWrap" />
                         <Label
-                            Grid.Column="1"
+                            Text="{TemplateBinding Subtitle}"
+                            Style="{StaticResource CaptionStyle}"
+                            MaxLines="2"
+                            LineBreakMode="WordWrap" />
+                        <Label
                             IsVisible="{TemplateBinding HasStreak}"
                             Text="{TemplateBinding StreakText}"
-                            Style="{StaticResource CaptionStyle}"
-                            HorizontalTextAlignment="End" />
-                    </Grid>
-
-                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                        <Border
-                            Grid.Column="0"
-                            Style="{StaticResource IconTileStyle}"
-                            VerticalOptions="Start">
-                            <ui:MaterialIconView
-                                WidthRequest="28"
-                                HeightRequest="28"
-                                VerticalOptions="Center"
-                                HorizontalOptions="Center"
-                                IconName="{TemplateBinding IconName}" />
-                        </Border>
-                        <VerticalStackLayout
-                            Grid.Column="1"
-                            Spacing="2"
-                            VerticalOptions="Center">
-                            <Label
-                                Text="{TemplateBinding Title}"
-                                Style="{StaticResource ListRowTitleStyle}"
-                                MaxLines="2"
-                                LineBreakMode="WordWrap" />
-                            <Label
-                                Text="{TemplateBinding Subtitle}"
-                                Style="{StaticResource CaptionStyle}"
-                                MaxLines="2"
-                                LineBreakMode="WordWrap" />
-                            <!-- The resume instruction is meaningful content, so keep it readable on narrow screens. -->
-                            <Label
-                                IsVisible="{TemplateBinding HasHint}"
-                                Margin="0,4,0,0"
-                                Text="{TemplateBinding HintText}"
-                                Style="{StaticResource CaptionStyle}"
-                                MaxLines="2"
-                                LineBreakMode="WordWrap" />
-                        </VerticalStackLayout>
+                            Style="{StaticResource CaptionStyle}" />
+                        <!-- Keep resume guidance available, while allowing the card to grow for larger text. -->
                         <Label
-                            Grid.Column="2"
-                            VerticalOptions="Center"
-                            TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextSecondaryDark}}"
-                            Text="{mi:Material Icon=KeyboardArrowRight}" />
-                    </Grid>
-
+                            IsVisible="{TemplateBinding HasHint}"
+                            Margin="0,3,0,0"
+                            Text="{TemplateBinding HintText}"
+                            Style="{StaticResource CaptionStyle}"
+                            MaxLines="2"
+                            LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                    <Label
+                        Grid.Column="2"
+                        VerticalOptions="Center"
+                        TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                        Text="{mi:Material Icon=KeyboardArrowRight}" />
                 </Grid>
             </Border>
         </ControlTemplate>

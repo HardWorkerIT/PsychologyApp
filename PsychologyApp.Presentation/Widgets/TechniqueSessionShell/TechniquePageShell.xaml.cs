@@ -1,5 +1,8 @@
 using System.Collections;
 using System.Windows.Input;
+using CommunityToolkit.Maui.Extensions;
+using PsychologyApp.Presentation.Shared.UI.Overlays;
+using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Features.RunTechniqueSession;
 using PsychologyApp.Presentation.Shared.Common;
 
@@ -99,14 +102,147 @@ public partial class TechniquePageShell : ContentView
 
         bool footer = FooterContent?.IsVisible == true;
         FooterHost.IsVisible = footer;
-        ActionButtons.ColumnDefinitions[0].Width = footer && !HasForwardStep ? GridLength.Auto : GridLength.Star;
-        ActionButtons.ColumnDefinitions[1].Width = !footer ? new GridLength(0) : HasForwardStep ? GridLength.Auto : GridLength.Star;
-        Grid.SetColumn(FinishButton, footer ? 1 : 0);
-        Grid.SetColumnSpan(FinishButton, footer ? 1 : 2);
-        bool hasEarlyFinish = footer && HasForwardStep;
-        FinishButton.IsVisible = FinishEnabled && !hasEarlyFinish;
-        EarlyFinishButton.IsVisible = FinishEnabled && hasEarlyFinish;
+        FinishButton.IsVisible = FinishEnabled && !HasForwardStep;
+        ResumeLaterButton.IsVisible = HasForwardStep;
         ActionBar.IsVisible = footer || FinishEnabled;
+    }
+
+    private Page? FindHostPage()
+    {
+        for (Element? parent = Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent is Page page)
+            {
+                return page;
+            }
+        }
+
+        return null;
+    }
+
+    internal Action? OpenExerciseFullscreen { get; set; }
+    private Func<Task>? OpenExerciseNotesAsync { get; set; }
+
+    internal Task ScrollToContentAsync(VisualElement view) =>
+        SessionScroll.ScrollToAsync(view, ScrollToPosition.Start, animated: !ReduceMotion.IsEnabled);
+
+    internal Task ScrollToStartAsync() => SessionScroll.ScrollToAsync(0, 0, animated: false);
+
+    internal void SetExerciseFocused(bool focused)
+    {
+        Hero.IsVisible = HasHero && !focused;
+        StepsSummary.IsVisible = !focused && AlgorithmFolded && Algorithm?.Cast<object>().Any() == true;
+        if (focused)
+        {
+            _algorithmOpened = false;
+            Steps.IsVisible = false;
+        }
+        else
+        {
+            ApplyFold();
+        }
+    }
+
+    internal void SetExerciseActionsInline(bool inline)
+    {
+        if (inline && ReferenceEquals(ActionBar.Parent, ShellLayout))
+        {
+            ShellLayout.Children.Remove(ActionBar);
+            SessionContent.Children.Add(ActionBar);
+        }
+        else if (!inline && ReferenceEquals(ActionBar.Parent, SessionContent))
+        {
+            SessionContent.Children.Remove(ActionBar);
+            ShellLayout.Children.Add(ActionBar);
+        }
+
+        ActionBar.Padding = inline ? new Thickness(0, 0, 0, 8) : new Thickness(16, 10, 16, 14);
+        ActionBarDivider.IsVisible = !inline;
+    }
+
+    private string _exerciseNotesTitle = string.Empty;
+
+    internal void SetExerciseNotes(string title, Func<Task>? openNotesAsync)
+    {
+        _exerciseNotesTitle = title;
+        OpenExerciseNotesAsync = openNotesAsync;
+    }
+
+    private bool _optionsOpen;
+
+    private void OnOptionsTapped(object? sender, TappedEventArgs e) => ShowOptionsAsync().FireAndForget();
+
+    private async Task ShowOptionsAsync()
+    {
+        if (_optionsOpen || FindHostPage() is not { } page)
+        {
+            return;
+        }
+
+        _optionsOpen = true;
+        string? selection;
+        try
+        {
+            List<DialogOptionItem> options = [new("theory", TheoryText, IconName: "MenuBook")];
+            if (Algorithm?.Cast<object>().Any() == true)
+            {
+                options.Add(new("instructions", AppStrings.TechniqueInstructions, IconName: "Checklist"));
+            }
+            if (OpenExerciseFullscreen is not null)
+            {
+                options.Add(new("fullscreen", AppStrings.BreathFullscreen, IconName: "Fullscreen"));
+            }
+            if (OpenExerciseNotesAsync is not null && !string.IsNullOrWhiteSpace(_exerciseNotesTitle))
+            {
+                options.Add(new("notes", _exerciseNotesTitle, IconName: "EditNote"));
+            }
+            if (FinishEnabled && HasForwardStep)
+            {
+                options.Add(new("finish", FinishText, IconName: "CheckCircle"));
+            }
+
+            var popup = new AppOptionsSheetPopup(TitleText, options, AppStrings.Cancel);
+            await page.ShowPopupAsync(popup, AppPopupOptions.OptionsSheet);
+            selection = popup.SelectedValue;
+        }
+        finally
+        {
+            _optionsOpen = false;
+        }
+
+        if (selection == "instructions")
+        {
+            if (!_algorithmOpened)
+            {
+                OnStepsSummaryTapped(null, null);
+            }
+
+            await SessionScroll.ScrollToAsync(Steps, ScrollToPosition.Start, animated: !ReduceMotion.IsEnabled);
+            return;
+        }
+
+        if (selection == "notes" && OpenExerciseNotesAsync is { } openNotes)
+        {
+            await openNotes();
+            return;
+        }
+
+        if (selection == "fullscreen")
+        {
+            OpenExerciseFullscreen?.Invoke();
+            return;
+        }
+
+        ICommand? action = selection switch
+        {
+            "theory" => TheoryCommand,
+            "finish" => FinishCommand,
+            _ => null
+        };
+        if (action?.CanExecute(null) == true)
+        {
+            action.Execute(null);
+        }
     }
 
     public static readonly BindableProperty BodyContentProperty =
@@ -239,7 +375,7 @@ public partial class TechniquePageShell : ContentView
 
     private bool _algorithmOpened;
 
-    private void OnStepsSummaryTapped(object? sender, TappedEventArgs e)
+    private void OnStepsSummaryTapped(object? sender, TappedEventArgs? e)
     {
         _algorithmOpened = !_algorithmOpened;
         UiHaptics.Tick();

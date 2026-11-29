@@ -1,3 +1,7 @@
+using CommunityToolkit.Maui.Extensions;
+using PsychologyApp.Presentation.Common;
+using PsychologyApp.Presentation.Shared.Services.Dialogs;
+using PsychologyApp.Presentation.Shared.UI.Overlays;
 using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Features.RunTechniqueSession.DependencyInjection;
 using PsychologyApp.Presentation.Shared.Navigation;
@@ -62,7 +66,10 @@ public partial class TechniquesPage : ContentPage
     private void OnPracticeBannerFooterReady(object? sender, EventArgs e)
     {
 #if ANDROID
-        if (sender is not VerticalStackLayout footer || footer.BindingContext is not TechniqueGroup { Key: "Body", Count: > 0 })
+        if (sender is not VerticalStackLayout footer
+            || footer.BindingContext is not TechniqueGroup group
+            || group.Count == 0
+            || (group.Key != "Body" && group.Key != "All"))
         {
             if (sender is VerticalStackLayout unused && unused.Children.OfType<ContentView>().FirstOrDefault() is { } unusedHost)
             {
@@ -125,6 +132,47 @@ public partial class TechniquesPage : ContentPage
         }
     }
 #endif
+
+    private bool _catalogActionsOpen;
+
+    private async void OnCatalogActionsTapped(object? sender, EventArgs e)
+    {
+        if (_catalogActionsOpen || _viewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        _catalogActionsOpen = true;
+        try
+        {
+            DialogOptionItem[] options =
+            [
+                new("find", viewModel.PracticeFinderButtonText, IconName: "Search"),
+                new("create", viewModel.CreateButtonText, IconName: "Add")
+            ];
+            var popup = new AppOptionsSheetPopup(
+                viewModel.PracticeCatalogLabel,
+                options,
+                AppStrings.Cancel);
+
+            await this.ShowPopupAsync(popup, AppPopupOptions.OptionsSheet);
+
+            switch (popup.SelectedValue)
+            {
+                case "find":
+                    viewModel.FindPracticeCommand.Execute(null);
+                    break;
+                case "create":
+                    viewModel.ConstructorTapped.Execute(null);
+                    break;
+            }
+        }
+        finally
+        {
+            _catalogActionsOpen = false;
+        }
+    }
+
 
     private void OnRemainingItemsThresholdReached(object? sender, EventArgs e)
     {

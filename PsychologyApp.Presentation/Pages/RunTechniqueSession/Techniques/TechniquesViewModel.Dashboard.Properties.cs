@@ -100,6 +100,7 @@ public partial class TechniquesViewModel
         && IsDone
         && _clinicalDashboardLoaded
         && !HasClinicalRiskBanner
+        && IsBrowsingCatalog
         && TechniqueGroups.Any(group => group.Count > 0)
         && !UserPreferencesStore.Load().AdsDisabled;
 
