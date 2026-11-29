@@ -203,7 +203,11 @@ public partial class TechniqueSessionPage : ContentPage
         VerticalStackLayout content = new() { Spacing = 8 };
         View? exercise = _techniqueId switch
         {
-            TechniqueId.Breathing => new BreathingPacerView { Pattern = BreathingPattern.Calm },
+            TechniqueId.Breathing => new BreathingPacerView
+            {
+                Pattern = BreathingPattern.Calm,
+                FullscreenCommand = new Command(OpenImmersiveBreathing)
+            },
             TechniqueId.Balloons => new BalloonPopView(),
             TechniqueId.CyclicSigh => new BreathingPacerView { Pattern = BreathingPattern.CyclicSigh },
             TechniqueId.MuscleRelax => new MuscleRelaxView(),
@@ -262,21 +266,12 @@ public partial class TechniqueSessionPage : ContentPage
                 || session.CurrentEntry?.Kind is not (EntryFieldKind.Rating0To10 or EntryFieldKind.RatingNeg10To10);
             if (_techniqueId == TechniqueId.Breathing && exercise is BreathingPacerView pacer)
             {
-                SessionShell.OpenExerciseFullscreen = exercise.IsVisible ? OpenImmersiveBreathing : null;
                 SessionShell.SetExerciseFocused(exercise.IsVisible);
                 SessionShell.SetExerciseActionsInline(exercise.IsVisible && form is not null);
                 if (form is not null)
                 {
                     form.SetExerciseFocused(exercise.IsVisible);
                     form.IsVisible = !exercise.IsVisible;
-                    SessionShell.SetExerciseNotes(session.CurrentEntry?.Title ?? string.Empty, exercise.IsVisible
-                        ? async () =>
-                        {
-                            form.IsVisible = true;
-                            SessionShell.SetExerciseActionsInline(false);
-                            await SessionShell.ScrollToContentAsync(form);
-                        }
-                        : null);
                 }
                 pacer.SetSessionProgress(session.StepProgressText, session.StepProgress);
             }

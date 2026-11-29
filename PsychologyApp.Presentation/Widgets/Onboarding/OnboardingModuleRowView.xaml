@@ -14,7 +14,7 @@
 
     <ContentView.ControlTemplate>
         <ControlTemplate x:DataType="self:OnboardingModuleRowView">
-            <Border Style="{StaticResource BrandCardStyle}">
+            <Border Style="{StaticResource ListCardItemStyle}">
                 <Grid ColumnDefinitions="3,Auto,*" ColumnSpacing="12">
                     <BoxView
                         Grid.Column="0"

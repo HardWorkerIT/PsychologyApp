@@ -45,7 +45,7 @@
                 <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Questions}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:ExposureQuestionItem">
-                            <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="16,14">
+                            <Border Style="{StaticResource ListCardItemStyle}" Margin="0" Padding="16,14">
                                 <ui:YesNoSelectorView
                                     LabelText="{Binding Text}"
                                     YesText="{x:Static common:AppStrings.Yes}"
@@ -82,7 +82,7 @@
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding FearKinds}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:ExposureChoiceItem">
-                            <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="16,12" SemanticProperties.Description="{Binding Title}">
+                            <Border Style="{StaticResource ListCardItemStyle}" Margin="0" Padding="16,12" SemanticProperties.Description="{Binding Title}">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding SelectCommand}" />
                                 </Border.GestureRecognizers>
@@ -138,7 +138,7 @@
                 <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding ChosenSteps}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:ExposureStepRow">
-                            <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="14,8">
+                            <Border Style="{StaticResource ListCardItemStyle}" Margin="0" Padding="14,8">
                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
                                     <Label Text="{Binding Text}" Style="{StaticResource BodyStyle}" VerticalOptions="Center" />
                                     <Border Grid.Column="1" Style="{StaticResource ExposureStepButtonStyle}" SemanticProperties.Description="{Binding EasierAccessibilityDescription}">
@@ -173,7 +173,7 @@
                     <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding ExampleSteps}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:ExposureStepRow">
-                                <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="14,10" SemanticProperties.Description="{Binding Text}">
+                                <Border Style="{StaticResource ListCardItemStyle}" Margin="0" Padding="14,10" SemanticProperties.Description="{Binding Text}">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding ToggleCommand}" />
                                     </Border.GestureRecognizers>
@@ -339,7 +339,7 @@
                 <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Insights}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
-                            <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="16,14">
+                            <Border Style="{StaticResource ListCardItemStyle}" Margin="0" Padding="16,14">
                                 <Label Text="{Binding .}" Style="{StaticResource BodyStyle}" />
                             </Border>
                         </DataTemplate>

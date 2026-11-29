@@ -15,8 +15,6 @@
         <ControlTemplate x:DataType="self:TechniqueListCardView">
             <Border
                 Style="{StaticResource TechniqueListCardStyle}" Margin="4,2" Padding="12,10"
-                Shadow="{x:Null}" StrokeThickness="1"
-                Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource InputBorderDark}}"
                 IsVisible="{TemplateBinding Active}"
                 SemanticProperties.Description="{TemplateBinding AccessibilityDescription}">
                 <Border.GestureRecognizers>

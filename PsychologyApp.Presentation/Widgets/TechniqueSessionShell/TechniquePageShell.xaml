@@ -12,7 +12,7 @@
              x:Name="Root">
 
     <Grid x:Name="ShellLayout" RowDefinitions="Auto,*,Auto">
-    <Grid ColumnDefinitions="48,*,48" Padding="8,0" MinimumHeightRequest="56"
+    <Grid ColumnDefinitions="48,*,Auto" Padding="8,0,12,0" MinimumHeightRequest="56"
           BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
         <Border Style="{StaticResource NavBackButtonStyle}" SemanticProperties.Description="{x:Static common:AppStrings.Back}">
             <Border.GestureRecognizers>
@@ -30,12 +30,22 @@
         <Label Grid.Column="1" Text="{Binding Source={x:Reference Root}, Path=TitleText}"
                Style="{StaticResource NavTitleStyle}" VerticalOptions="Center"
                MaxLines="2" LineBreakMode="WordWrap" SemanticProperties.HeadingLevel="Level1" />
-        <Border Grid.Column="2" Style="{StaticResource NavBackButtonStyle}"
-                SemanticProperties.Description="{x:Static common:AppStrings.OptionsTitle}">
+        <Border Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0"
+                MinimumHeightRequest="48" Padding="8,0"
+                SemanticProperties.Description="{Binding Source={x:Reference Root}, Path=TheoryText}"
+                HorizontalOptions="End" VerticalOptions="Center">
+            <Border.Behaviors>
+                <behaviors:PressFeedbackBehavior />
+            </Border.Behaviors>
             <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnOptionsTapped" />
+                <TapGestureRecognizer Command="{Binding Source={x:Reference Root}, Path=TheoryCommand}" />
             </Border.GestureRecognizers>
-            <ui:MaterialIconView IconName="Tune" IconSize="22" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Label Text="{Binding Source={x:Reference Root}, Path=TheoryText}"
+                   Style="{StaticResource BodyStyle}"
+                   FontFamily="{StaticResource SemiBoldFontFamily}"
+                   TextColor="{DynamicResource Primary}"
+                   VerticalTextAlignment="Center"
+                   InputTransparent="True" />
         </Border>
         <BoxView Grid.ColumnSpan="3" Style="{StaticResource SubtleDividerStyle}" VerticalOptions="End" InputTransparent="True" />
     </Grid>

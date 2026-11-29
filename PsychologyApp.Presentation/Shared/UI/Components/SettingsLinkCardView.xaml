@@ -13,7 +13,7 @@
 
     <ContentView.ControlTemplate>
         <ControlTemplate x:DataType="self:SettingsLinkCardView">
-            <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="16">
+            <Border Style="{StaticResource ListCardItemStyle}" Margin="0" Padding="16">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{TemplateBinding TapCommand}" />
                 </Border.GestureRecognizers>

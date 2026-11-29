@@ -31,7 +31,7 @@
         HorizontalOptions="FillAndExpand">
 
         <!-- Keep the input outside the list so replacing results does not recreate the focused field. -->
-        <VerticalStackLayout Grid.Row="0" Margin="20,20,20,0" Spacing="0" IsVisible="{Binding IsDone}">
+        <VerticalStackLayout Grid.Row="0" Margin="20,12,20,0" Spacing="0" IsVisible="{Binding IsDone}">
             <VerticalStackLayout.Behaviors>
                 <behaviors:StaggerChildrenBehavior />
             </VerticalStackLayout.Behaviors>
@@ -49,24 +49,6 @@
                 </Border.GestureRecognizers>
                 <Label Text="{Binding ClinicalRiskBanner}" Style="{StaticResource BodyStyle}" />
             </Border>
-
-            <today:TodayPracticeRowView
-                CaptionText="{Binding TodayForYouLabel}"
-                IconName="{Binding TodayTechniqueItem.IconName}"
-                Title="{Binding TodayTechniqueItem.Title}"
-                Subtitle="{Binding TodayTechniqueItem.Subtitle}"
-                AccessibilityDescription="{Binding TodayTechniqueItem.AccessibilityDescription}"
-                NudgeText="{Binding EngagementNudgeText}"
-                HideHint="{Binding HasClinicalRiskBanner}"
-                HasNudge="{Binding ShowEngagementNudge}"
-                ReasonText="{Binding TodayReasonText}"
-                MetaText="{Binding TherapyProgramBanner}"
-                HasMeta="{Binding HasTherapyProgramBanner}"
-                TapCommand="{Binding StartTodayPracticeCommand}">
-                <today:TodayPracticeRowView.Behaviors>
-                    <behaviors:RevealOnAppearingBehavior />
-                </today:TodayPracticeRowView.Behaviors>
-            </today:TodayPracticeRowView>
 
             <ui:TextEntryView
                 Margin="4,4,4,8"
@@ -95,6 +77,25 @@
             SelectionMode="None"
             VerticalScrollBarVisibility="Never"
             HorizontalScrollBarVisibility="Never">
+            <CollectionView.Header>
+                <today:TodayPracticeRowView
+                    CaptionText="{Binding TodayForYouLabel}"
+                    IconName="{Binding TodayTechniqueItem.IconName}"
+                    Title="{Binding TodayTechniqueItem.Title}"
+                    Subtitle="{Binding TodayTechniqueItem.Subtitle}"
+                    AccessibilityDescription="{Binding TodayTechniqueItem.AccessibilityDescription}"
+                    NudgeText="{Binding EngagementNudgeText}"
+                    HideHint="{Binding HasClinicalRiskBanner}"
+                    HasNudge="{Binding ShowEngagementNudge}"
+                    ReasonText="{Binding TodayReasonText}"
+                    MetaText="{Binding TherapyProgramBanner}"
+                    HasMeta="{Binding HasTherapyProgramBanner}"
+                    TapCommand="{Binding StartTodayPracticeCommand}">
+                    <today:TodayPracticeRowView.Behaviors>
+                        <behaviors:RevealOnAppearingBehavior />
+                    </today:TodayPracticeRowView.Behaviors>
+                </today:TodayPracticeRowView>
+            </CollectionView.Header>
             <CollectionView.Behaviors>
                 <behaviors:RevealOnAppearingBehavior RevealOnTabAppearOnly="True" />
             </CollectionView.Behaviors>

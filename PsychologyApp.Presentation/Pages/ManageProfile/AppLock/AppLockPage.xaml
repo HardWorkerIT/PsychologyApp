@@ -43,13 +43,25 @@
             Spacing="12"
             Padding="0,18,0,20"
             VerticalOptions="Start">
-            <Border WidthRequest="72" HeightRequest="72" StrokeThickness="0"
-                    HorizontalOptions="Center" StrokeShape="{DynamicResource UiCornerRadiusShape}"
-                    AutomationProperties.IsInAccessibleTree="False"
-                    BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}">
-                <ui:MaterialIconView IconName="Lock" IconSize="34" IconColor="{DynamicResource PrimaryFill}"
-                                     HorizontalOptions="Center" VerticalOptions="Center" />
-            </Border>
+            <Grid WidthRequest="92" HeightRequest="92" HorizontalOptions="Center"
+                  AutomationProperties.IsInAccessibleTree="False">
+                <Border WidthRequest="76" HeightRequest="76"
+                        HorizontalOptions="Center" VerticalOptions="Center"
+                        Stroke="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}"
+                        StrokeThickness="1" StrokeShape="RoundRectangle 26"
+                        BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}">
+                    <ui:MaterialIconView IconName="Lock" IconSize="36" IconColor="{DynamicResource PrimaryFill}"
+                                         HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Border WidthRequest="12" HeightRequest="12" Margin="3,8,0,0"
+                        HorizontalOptions="End" VerticalOptions="Start"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 6"
+                        BackgroundColor="{StaticResource Cyan100Accent}" />
+                <Border WidthRequest="8" HeightRequest="8" Margin="11,0,0,7"
+                        HorizontalOptions="Start" VerticalOptions="End"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 4"
+                        BackgroundColor="{StaticResource Yellow200Accent}" />
+            </Grid>
 
             <VerticalStackLayout Spacing="5" HorizontalOptions="Fill">
                 <Label

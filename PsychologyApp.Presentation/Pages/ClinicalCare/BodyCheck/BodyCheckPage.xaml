@@ -164,7 +164,7 @@
                 <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Recent}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:BodyEntryItem">
-                            <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="16,12">
+                            <Border Style="{StaticResource ListCardItemStyle}" Margin="0" Padding="16,12">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                     <VerticalStackLayout Spacing="2">
                                         <Label Text="{Binding Title}" Style="{StaticResource BodyStyle}" FontFamily="{StaticResource SemiBoldFontFamily}" />

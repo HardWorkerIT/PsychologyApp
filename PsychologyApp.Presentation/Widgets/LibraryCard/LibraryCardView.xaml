@@ -7,7 +7,7 @@
              x:Class="PsychologyApp.Presentation.Widgets.LibraryCard.LibraryCardView"
              x:DataType="local:LibraryCardItem">
     <!-- One card for an article, a course and a pick: a pick adds why it is there, a read one gets a check. -->
-    <Border Style="{StaticResource BrandCardStyle}" Margin="0" Padding="14,12" SemanticProperties.Description="{Binding Title}">
+    <Border Style="{StaticResource ListCardItemStyle}" Margin="0" Padding="14,12" SemanticProperties.Description="{Binding Title}">
         <Border.Behaviors>
             <behaviors:PressFeedbackBehavior />
         </Border.Behaviors>

@@ -43,7 +43,7 @@
                     BindableLayout.ItemsSource="{Binding Sections}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="practice:TheorySection">
-                            <Border Style="{StaticResource BrandCardStyle}" Margin="0">
+                            <Border Style="{StaticResource ListCardItemStyle}" Margin="0">
                                 <Border.Behaviors>
                                     <behaviors:ListItemRevealBehavior />
                                 </Border.Behaviors>

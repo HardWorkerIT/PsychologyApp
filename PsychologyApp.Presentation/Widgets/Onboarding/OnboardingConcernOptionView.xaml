@@ -13,7 +13,7 @@
 
     <ContentView.ControlTemplate>
         <ControlTemplate x:DataType="self:OnboardingConcernOptionView">
-            <Border x:Name="OptionBorder" Style="{StaticResource BrandCardStyle}">
+            <Border x:Name="OptionBorder" Style="{StaticResource ListCardItemStyle}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnOptionTapped" />
                 </Border.GestureRecognizers>

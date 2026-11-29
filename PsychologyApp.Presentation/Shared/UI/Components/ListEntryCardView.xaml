@@ -11,7 +11,7 @@
         <behaviors:PressFeedbackBehavior AttachToAllTapTargets="True" />
     </ContentView.Behaviors>
 
-    <Border x:Name="CardBorder" Style="{StaticResource BrandCardStyle}">
+    <Border x:Name="CardBorder" Style="{StaticResource ListEntryCardStyle}">
         <Border.GestureRecognizers>
             <TapGestureRecognizer Command="{Binding TapCommand, Source={x:Reference Root}}" />
         </Border.GestureRecognizers>
