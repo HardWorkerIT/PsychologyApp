@@ -21,13 +21,12 @@
     <ContentPage.Resources>
         <ResourceDictionary>
             <system:Double x:Key="AppLockPinKeyHeight">56</system:Double>
-            <Color x:Key="AppLockPinKeyLight">#E4ECF7</Color>
             <Style x:Key="AppLockPinKeyStyle" TargetType="Button">
                 <Setter Property="MinimumHeightRequest" Value="{DynamicResource AppLockPinKeyHeight}" />
                 <Setter Property="Padding" Value="0,8" />
-                <Setter Property="CornerRadius" Value="24" />
+                <Setter Property="CornerRadius" Value="{StaticResource UiButtonCornerRadius}" />
                 <Setter Property="BorderWidth" Value="0" />
-                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AppLockPinKeyLight}, Dark={DynamicResource PrimaryTintDark}}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AnswerChipLight}, Dark={StaticResource AnswerChipDark}}" />
                 <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
                 <Setter Property="FontSize" Value="26" />
                 <Setter Property="FontFamily" Value="{StaticResource SemiBoldFontFamily}" />
@@ -45,7 +44,7 @@
             Padding="0,18,0,20"
             VerticalOptions="Start">
             <Border WidthRequest="72" HeightRequest="72" StrokeThickness="0"
-                    HorizontalOptions="Center" StrokeShape="RoundRectangle 36"
+                    HorizontalOptions="Center" StrokeShape="{DynamicResource UiCornerRadiusShape}"
                     AutomationProperties.IsInAccessibleTree="False"
                     BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}">
                 <ui:MaterialIconView IconName="Lock" IconSize="34" IconColor="{DynamicResource PrimaryFill}"

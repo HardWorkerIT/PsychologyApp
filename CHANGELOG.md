@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file.
 This project follows a Keep a Changelog style and Semantic Versioning principles for release notes.
 
 ## [Unreleased]
+- Клавиши PIN-экрана и плашка замка приведены к общим скруглениям и поверхностям приложения; компоновка экрана сохранена.
 
 - Экран ПИН-кода приведён к согласованному макету. Карточка стала шире, клавиши используют доступную высоту, а кнопка восстановления расположена ближе к карточке. На эмуляторе Android 16 проверены ввод и удаление цифры, внешний вид в светлой теме и в тёмной теме со шрифтом 150%.
 
