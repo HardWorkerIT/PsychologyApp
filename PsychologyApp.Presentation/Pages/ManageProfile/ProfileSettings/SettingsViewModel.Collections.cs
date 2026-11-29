@@ -97,6 +97,8 @@ public partial class SettingsViewModel
     {
         OnPropertyChanged(nameof(AdsTitle));
         OnPropertyChanged(nameof(AdsSupportSubtitle));
+        OnPropertyChanged(nameof(AdsRewardTitle));
+        OnPropertyChanged(nameof(AdsInviteCodeText));
         OnPropertyChanged(nameof(AdsDataDetails));
         OnPropertyChanged(nameof(AdsPersonalizationLabel));
         OnPropertyChanged(nameof(AdsPersonalizationHelp));

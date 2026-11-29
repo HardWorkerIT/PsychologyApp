@@ -13,6 +13,8 @@ public partial class SettingsViewModel
 
     public string AdsTitle => AppStrings.AdsTitle;
     public string AdsSupportSubtitle => AppStrings.AdsSupportSubtitle;
+    public string AdsRewardTitle => AppStrings.AdsRewardTitle;
+    public string AdsInviteCodeText => AppStrings.AdsInviteCodeText;
     public string AdsDataDetails => AppStrings.AdsDataDetails;
     public string AdsPersonalizationLabel => AppStrings.AdsPersonalizationLabel;
     public string AdsPersonalizationHelp => AppStrings.AdsPersonalizationHelp;

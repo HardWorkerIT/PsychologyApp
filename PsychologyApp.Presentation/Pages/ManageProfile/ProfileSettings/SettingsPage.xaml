@@ -198,97 +198,107 @@
             </Border>
             </VerticalStackLayout>
 
-            <VerticalStackLayout Spacing="6" IsVisible="{Binding CanOfferAds}">
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding CanOfferAds}">
                 <Label Text="{Binding AdsTitle}"
                        Style="{StaticResource CaptionStyle}"
                        FontFamily="{StaticResource SemiBoldFontFamily}"
                        Margin="4,0" />
-            <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
-                <VerticalStackLayout Spacing="8">
-                    <Label
-                        Text="{Binding AdsSupportSubtitle}"
-                        Style="{StaticResource CaptionStyle}"
-                        Margin="0,0,0,2" />
-                    <Border
-                        BackgroundColor="Transparent"
-                        StrokeThickness="0"
-                        MinimumHeightRequest="48"
-                        Padding="4,6"
-                        SemanticProperties.Description="{Binding AdsDataDetails}">
-                        <Border.Behaviors>
-                            <behaviors:PressFeedbackBehavior />
-                        </Border.Behaviors>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnAdsDisclosureTapped" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
-                            <ui:MaterialIconView
-                                IconName="InfoOutline"
-                                IconSize="20"
-                                IconColor="{DynamicResource Primary}"
-                                InputTransparent="True" />
-                            <Label
-                                Grid.Column="1"
-                                Text="{Binding AdsDataDetails}"
-                                Style="{StaticResource BodyStyle}"
-                                TextColor="{DynamicResource Primary}"
-                                VerticalTextAlignment="Center"
-                                InputTransparent="True" />
-                            <ui:MaterialIconView
-                                Grid.Column="2"
-                                IconName="ChevronRight"
-                                IconSize="20"
-                                IconColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
-                                InputTransparent="True" />
-                        </Grid>
-                    </Border>
-                    <ui:SettingSwitchRowView
-                        LabelText="{Binding AdsPersonalizationLabel}"
-                        IsToggled="{Binding PersonalizedAdsConsent}"
-                        ShowDivider="False" />
-                    <VerticalStackLayout x:Name="RewardPanel" Spacing="6" IsVisible="False">
-                        <Label x:Name="RewardDescription" Style="{StaticResource CaptionStyle}" />
-                        <ui:ButtonView x:Name="RewardButton" Variant="Secondary" />
-                        <Label x:Name="RewardStatus" Style="{StaticResource CaptionStyle}" IsVisible="False" />
+                <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
+                    <VerticalStackLayout Spacing="0">
+                        <Label
+                            Text="{Binding AdsSupportSubtitle}"
+                            Style="{StaticResource CaptionStyle}"
+                            Margin="0,0,0,8" />
+                        <Border
+                            BackgroundColor="Transparent"
+                            StrokeThickness="0"
+                            MinimumHeightRequest="48"
+                            Padding="4,6"
+                            SemanticProperties.Description="{Binding AdsDataDetails}">
+                            <Border.Behaviors>
+                                <behaviors:PressFeedbackBehavior />
+                            </Border.Behaviors>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnAdsDisclosureTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                <ui:MaterialIconView
+                                    IconName="InfoOutline"
+                                    IconSize="20"
+                                    IconColor="{DynamicResource Primary}"
+                                    InputTransparent="True" />
+                                <Label
+                                    Grid.Column="1"
+                                    Text="{Binding AdsDataDetails}"
+                                    Style="{StaticResource BodyStyle}"
+                                    TextColor="{DynamicResource Primary}"
+                                    VerticalTextAlignment="Center"
+                                    InputTransparent="True" />
+                                <ui:MaterialIconView
+                                    Grid.Column="2"
+                                    IconName="ChevronRight"
+                                    IconSize="20"
+                                    IconColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                                    InputTransparent="True" />
+                            </Grid>
+                        </Border>
+                        <BoxView Style="{StaticResource SettingRowDividerStyle}" />
+                        <ui:SettingSwitchRowView
+                            LabelText="{Binding AdsPersonalizationLabel}"
+                            IsToggled="{Binding PersonalizedAdsConsent}"
+                            ShowDivider="False" />
+                        <Label
+                            Text="{Binding AdsPersonalizationHelp}"
+                            Style="{StaticResource CaptionStyle}"
+                            Margin="0,0,0,2" />
                     </VerticalStackLayout>
-                    <Label
-                        Text="{Binding AdCodeStatus}"
-                        Style="{StaticResource CaptionStyle}"
-                        IsVisible="{Binding HasAdCodeStatus}" />
-                    <ui:ButtonView
-                        IsVisible="{Binding CanEnterAdCode}"
-                        Variant="Secondary"
-                        BodyText="{Binding ApplyAdCodeText}"
-                        TapCommand="{Binding ApplyAdCodeCommand}"
-                        Margin="0,4,0,0" />
-                    <Border
-                        BackgroundColor="Transparent"
-                        StrokeThickness="0"
-                        MinimumHeightRequest="44"
-                        SemanticProperties.Description="{Binding AdsPrivacyPolicyText}"
-                        HorizontalOptions="Fill">
-                        <Border.Behaviors>
-                            <behaviors:PressFeedbackBehavior />
-                        </Border.Behaviors>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding OpenAdsPrivacyPolicyCommand}" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalOptions="Center">
+                </Border>
+
+                <Border x:Name="RewardPanel"
+                        IsVisible="False"
+                        Style="{StaticResource SettingsSectionCardStyle}"
+                        Margin="0">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="10">
+                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource IconTileStyle}" VerticalOptions="Start">
                             <ui:MaterialIconView
-                                IconName="Policy"
-                                IconSize="18"
+                                IconName="PlayArrow"
+                                IconSize="24"
                                 IconColor="{DynamicResource Primary}"
-                                VerticalOptions="Center" />
-                            <Label
-                                Grid.Column="1"
-                                Text="{Binding AdsPrivacyPolicyText}"
-                                Style="{StaticResource CaptionStyle}"
-                                TextColor="{DynamicResource Primary}"
-                                VerticalTextAlignment="Center" />
-                        </Grid>
-                    </Border>
-                </VerticalStackLayout>
-            </Border>
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                AutomationProperties.IsInAccessibleTree="False" />
+                        </Border>
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                            <Label Text="{Binding AdsRewardTitle}"
+                                   Style="{StaticResource BodyStyle}"
+                                   FontFamily="{StaticResource SemiBoldFontFamily}" />
+                            <Label x:Name="RewardDescription" Style="{StaticResource CaptionStyle}" />
+                        </VerticalStackLayout>
+                        <ui:ButtonView x:Name="RewardButton"
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Variant="Secondary"
+                                        HorizontalOptions="Start" />
+                        <Label x:Name="RewardStatus"
+                               Grid.Row="2"
+                               Grid.Column="1"
+                               Style="{StaticResource CaptionStyle}"
+                               IsVisible="False" />
+                    </Grid>
+                </Border>
+
+                <ui:SettingsLinkCardView
+                    IsVisible="{Binding CanEnterAdCode}"
+                    Title="{Binding AdsInviteCodeText}"
+                    TapCommand="{Binding ApplyAdCodeCommand}" />
+                <Label Text="{Binding AdCodeStatus}"
+                       Style="{StaticResource CaptionStyle}"
+                       Margin="4,-6,4,0"
+                       IsVisible="{Binding HasAdCodeStatus}" />
+                <ui:SettingsLinkCardView
+                    Title="{Binding AdsPrivacyPolicyText}"
+                    IconName="Policy"
+                    TapCommand="{Binding OpenAdsPrivacyPolicyCommand}" />
             </VerticalStackLayout>
 
             <ui:ButtonView
