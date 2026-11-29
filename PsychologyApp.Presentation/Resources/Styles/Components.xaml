@@ -200,6 +200,68 @@
         <Setter Property="FontSize" Value="{DynamicResource SectionTitleFontSize}" />
     </Style>
 
+    <Style x:Key="TextActionBorderStyle" TargetType="Border">
+        <Setter Property="Padding" Value="0,8" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="StrokeShape" Value="{DynamicResource UiCornerRadiusCompactShape}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="{StaticResource DisabledButtonOpacity}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="TextActionLabelStyle" TargetType="Label" BasedOn="{StaticResource OutlinedActionLabelStyle}">
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}" />
+    </Style>
+
+    <Style x:Key="KeypadActionBorderStyle" TargetType="Border">
+        <Setter Property="Padding" Value="0,8" />
+        <Setter Property="MinimumHeightRequest" Value="56" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AnswerChipLight}, Dark={StaticResource AnswerChipDark}}" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="{StaticResource DisabledButtonOpacity}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="KeypadActionLabelStyle" TargetType="Label" BasedOn="{StaticResource OutlinedActionLabelStyle}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontFamily" Value="{StaticResource SemiBoldFontFamily}" />
+    </Style>
+
     <Style x:Key="CompactPrimaryBorderStyle" TargetType="Border">
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="StrokeShape" Value="{DynamicResource UiCornerRadiusCompactShape}" />

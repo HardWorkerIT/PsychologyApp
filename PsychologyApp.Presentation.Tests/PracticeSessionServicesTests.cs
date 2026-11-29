@@ -120,7 +120,7 @@ public sealed class TechniqueSessionCompletionServiceTests
         else
         {
             progress.Setup(p => p.GetActiveDaysThisWeekAsync(It.IsAny<CancellationToken>())).ReturnsAsync(3);
-            reminder.Setup(r => r.SyncAsync(It.IsAny<CancellationToken>()))
+            reminder.Setup(r => r.RescheduleAsync(It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new IOException("Reminder unavailable"));
         }
 
@@ -128,7 +128,7 @@ public sealed class TechniqueSessionCompletionServiceTests
         await service.CompleteStandardSessionAsync(progress.Object, navigation.Object, "Paper", "Practice", "Paper", DateTime.UtcNow, new());
 
         navigation.Verify(n => n.GoToPracticeCompletionAsync(weeklyActivityFails ? 0 : 3, "Paper", 42L), Times.Once);
-        reminder.Verify(r => r.SyncAsync(It.IsAny<CancellationToken>()), Times.Once);
+        reminder.Verify(r => r.RescheduleAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
