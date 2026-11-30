@@ -15,6 +15,16 @@ public sealed class TechniqueCardNativeView : View
     public static readonly BindableProperty AuthorProperty = Text(nameof(Author));
     public static readonly BindableProperty IconNameProperty = Text(nameof(IconName));
     public static readonly BindableProperty ImageProperty = Text(nameof(Image));
+    internal static readonly BindableProperty IsDarkProperty =
+        BindableProperty.Create(nameof(IsDark), typeof(bool), typeof(TechniqueCardNativeView), false);
+
+    public TechniqueCardNativeView()
+    {
+        // Follow the same MAUI theme binding as the XAML cards, including when the app overrides the system theme.
+        this.SetAppTheme(IsDarkProperty, false, true);
+    }
+
+    internal bool IsDark => (bool)GetValue(IsDarkProperty);
 
     /// <summary>A <c>TechniqueFlavor</c> name; colours the icon tile.</summary>
     public static readonly BindableProperty FlavorProperty = Text(nameof(Flavor));

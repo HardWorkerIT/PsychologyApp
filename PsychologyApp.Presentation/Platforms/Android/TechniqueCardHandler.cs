@@ -31,7 +31,8 @@ public sealed class TechniqueCardHandler : ViewHandler<TechniqueCardNativeView, 
             [nameof(TechniqueCardNativeView.Author)] = (handler, view) => handler.PlatformView.SetAuthor(view.Author),
             [nameof(TechniqueCardNativeView.IconName)] = MapPicture,
             [nameof(TechniqueCardNativeView.Image)] = MapPicture,
-            [nameof(TechniqueCardNativeView.Flavor)] = (handler, view) => handler.PlatformView.SetFlavor(view.Flavor)
+            [nameof(TechniqueCardNativeView.Flavor)] = (handler, view) => handler.PlatformView.SetFlavor(view.Flavor),
+            [nameof(TechniqueCardNativeView.IsDark)] = (handler, view) => handler.PlatformView.ApplyAppearance(view.IsDark)
         };
 
     public TechniqueCardHandler() : base(Mapper)
@@ -45,20 +46,11 @@ public sealed class TechniqueCardHandler : ViewHandler<TechniqueCardNativeView, 
     {
         base.ConnectHandler(platformView);
         platformView.Click += OnClick;
-        if (Microsoft.Maui.Controls.Application.Current is { } app)
-        {
-            app.RequestedThemeChanged += OnThemeChanged;
-        }
     }
 
     protected override void DisconnectHandler(TechniqueCardPlatformView platformView)
     {
         platformView.Click -= OnClick;
-        if (Microsoft.Maui.Controls.Application.Current is { } app)
-        {
-            app.RequestedThemeChanged -= OnThemeChanged;
-        }
-
         base.DisconnectHandler(platformView);
     }
 
@@ -69,8 +61,6 @@ public sealed class TechniqueCardHandler : ViewHandler<TechniqueCardNativeView, 
             command.Execute(null);
         }
     }
-
-    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => PlatformView?.ApplyAppearance();
 
     private static void MapPicture(TechniqueCardHandler handler, TechniqueCardNativeView view) =>
         handler.PlatformView.SetPicture(view.IconName, view.Image);
@@ -106,6 +96,7 @@ public sealed class TechniqueCardPlatformView : LinearLayout
     private readonly GradientDrawable _metaBackground = new();
     private ImageView? _picture;
     private string _flavor = string.Empty;
+    private bool _isDark;
 
     public TechniqueCardPlatformView(Context context, IFontManager fonts) : base(context)
     {
@@ -160,7 +151,6 @@ public sealed class TechniqueCardPlatformView : LinearLayout
         AddView(top, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
 
         _chevron.Text = Glyph("KeyboardArrowRight");
-        ApplyAppearance();
     }
 
     public void SetTitle(string text) => _title.Text = text;
@@ -225,9 +215,9 @@ public sealed class TechniqueCardPlatformView : LinearLayout
     }
 
     /// <summary>Colours, fonts and sizes from the current theme and settings.</summary>
-    public void ApplyAppearance()
+    public void ApplyAppearance(bool dark)
     {
-        bool dark = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
+        _isDark = dark;
         _surface.SetColor(Resource(dark ? "SurfaceElevatedDark" : "SurfaceElevatedLight", Colors.White).ToPlatform());
         _surface.SetCornerRadius(Px((float)Number("UiButtonCornerRadius", 8)));
         _surface.SetStroke(Px(1), Resource(dark ? "InputBorderDark" : "NeutralBorder", Colors.Gray).ToPlatform());
@@ -266,7 +256,7 @@ public sealed class TechniqueCardPlatformView : LinearLayout
     protected override void OnAttachedToWindow()
     {
         base.OnAttachedToWindow();
-        ApplyAppearance();
+        ApplyAppearance(_isDark);
     }
 
     /// <summary>
@@ -292,16 +282,15 @@ public sealed class TechniqueCardPlatformView : LinearLayout
 
     private void ApplyTileColours()
     {
-        bool dark = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         _tileBackground.SetCornerRadius(Px(TileCornerDp));
-        if (TechniqueFlavors.Colors(TechniqueFlavors.Parse(_flavor), dark) is { } colours)
+        if (TechniqueFlavors.Colors(TechniqueFlavors.Parse(_flavor), _isDark) is { } colours)
         {
             _tileBackground.SetColor(MauiColor.FromArgb(colours.Tile).ToPlatform());
             _icon.SetTextColor(MauiColor.FromArgb(colours.Icon).ToPlatform());
             return;
         }
 
-        _tileBackground.SetColor(Resource(dark ? "PrimaryTintDark" : "PrimaryTint", Colors.LightBlue).ToPlatform());
+        _tileBackground.SetColor(Resource(_isDark ? "PrimaryTintDark" : "PrimaryTint", Colors.LightBlue).ToPlatform());
         _icon.SetTextColor(Resource("Primary", Colors.RoyalBlue).ToPlatform());
     }
 
