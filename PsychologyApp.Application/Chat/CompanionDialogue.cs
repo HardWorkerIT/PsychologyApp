@@ -51,6 +51,9 @@ public sealed partial class CompanionDialogue(
     IReadOnlyDictionary<string, int>? earlierTopicChats = null,
     IReadOnlyDictionary<TechniqueId, int>? techniqueTryCounts = null)
 {
+    private static readonly TimeSpan CrisisContinuationWindow = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan PracticeBaselineWindow = TimeSpan.FromMinutes(2);
+    private const string PlanQuestionId = "saved-plan";
     /// <summary>For each topic, how many earlier chats of the last month it came up in (<see cref="RecurringTopics"/>).</summary>
     private readonly IReadOnlyDictionary<string, int> _earlierTopicChats = earlierTopicChats ?? new Dictionary<string, int>();
 
@@ -122,7 +125,7 @@ public sealed partial class CompanionDialogue(
                 [CompanionProtocolContent.PlanQuestion(plan, english)],
                 CompanionProtocolContent.PlanChips(english),
                 null,
-                state,
+                state with { LastQuestionId = PlanQuestionId },
                 CompanionEmotion.Unknown,
                 null));
         }
@@ -154,8 +157,8 @@ public sealed partial class CompanionDialogue(
     /// </summary>
     public CompanionReply Respond(CompanionState state, CompanionInput input)
     {
-        if (IsCrisisInput(crisisDetector, english, input)
-            || IsCrisisContinuation(crisisDetector, english, state, input))
+        DateTime now = _time.GetUtcNow().UtcDateTime;
+        if (IsCrisisInput(crisisDetector, english, input, state, now))
         {
             return CrisisReply(state);
         }
@@ -188,7 +191,8 @@ public sealed partial class CompanionDialogue(
             {
                 RecentReplies = Remember(state.RecentReplies, reply.Messages),
                 LastQuestionId = lastQuestionId,
-                PreviousCrisisFragment = fragment
+                PreviousCrisisFragment = fragment,
+                PreviousCrisisFragmentAtUtc = fragment is null ? null : now
             }
         };
     }
@@ -301,7 +305,7 @@ public sealed partial class CompanionDialogue(
         [CompanionDialogueContent.FollowUpAfterPractice(english)],
         RatingReplies(),
         null,
-        state with { LastPractice = state.PendingPractice ?? state.LastPractice, PendingPractice = null, PendingPracticeStartedUtc = null, AwaitingPostPracticeRating = true, ScaleAsked = true },
+        state with { LastPractice = state.PendingPractice, PendingPractice = null, PendingPracticeStartedUtc = null, PendingPracticeLaunchId = null, AwaitingPostPracticeRating = true, ScaleAsked = true },
         ParseEmotion(state.Emotion),
         null));
 
@@ -343,7 +347,7 @@ public sealed partial class CompanionDialogue(
         // An explicit interrupt or question about the current prompt must not be recorded as an exercise answer.
         if (previous.Protocol is not null)
         {
-            previous = previous with { LastQuestionId = null };
+            previous = previous with { LastQuestionId = null, LastIntensityAtUtc = null };
 
             // Belief ratings can be typed just like they can be tapped; keep numeric answers out of the "unclear" path.
             if (TryParseRating(text, out int protocolRating)
@@ -403,6 +407,7 @@ public sealed partial class CompanionDialogue(
             return RespondToQuickReply(previous, new ChatQuickReply(ChatQuickReplyKinds.Practice, string.Empty, offered));
         }
 
+        previous = previous with { LastIntensityAtUtc = null };
         SituationAnalysis single = analyzer.Analyze(text);
         if (single.AllowsBodyFocus)
         {
@@ -415,7 +420,8 @@ public sealed partial class CompanionDialogue(
 
         single = single with { AvoidsBodyFocus = previous.AvoidsBodyFocus };
 
-        if (previous.OpenPlan is not null && CompanionCaseContent.ReadPlanOutcome(text) is { } planOutcome)
+        if (previous is { OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
+            && CompanionCaseContent.ReadPlanOutcome(text) is { } planOutcome)
         {
             CompanionState answeredPlan = previous with { OpenPlan = null, PlanResolved = true };
             if (WordCount(text) <= 3 && single.Emotion == CompanionEmotion.Unknown && !HasSpecificSituationContext(single))
@@ -1312,9 +1318,14 @@ public sealed partial class CompanionDialogue(
         detector.IsCrisis(text)
         || (!english && UtteranceClassifier.TryFixLayout(text) is { } mapped && detector.IsCrisis(mapped));
 
-    internal static bool IsCrisisContinuation(ICrisisDetector detector, bool english, CompanionState state, CompanionInput input)
+    public static bool IsCrisisInput(ICrisisDetector detector, bool english, CompanionInput input, CompanionState? state, DateTime nowUtc) =>
+        IsCrisisInput(detector, english, input) || (state is not null && IsCrisisContinuation(detector, english, state, input, nowUtc));
+
+    internal static bool IsCrisisContinuation(ICrisisDetector detector, bool english, CompanionState state, CompanionInput input, DateTime nowUtc)
     {
         if (state.PreviousCrisisFragment is not { Length: > 0 and <= 512 } previous
+            || state.PreviousCrisisFragmentAtUtc is not { } recordedAt
+            || nowUtc < recordedAt || nowUtc - recordedAt > CrisisContinuationWindow
             || input is not CompanionInput.FreeText current)
         {
             return false;
@@ -1336,20 +1347,32 @@ public sealed partial class CompanionDialogue(
 
     private CompanionReply RespondToQuickReply(CompanionState state, ChatQuickReply reply)
     {
+        if (reply.Kind != ChatQuickReplyKinds.Practice)
+        {
+            state = state with { LastIntensityAtUtc = null };
+        }
         CompanionEmotion emotion = ParseEmotion(state.Emotion);
         CompanionTheme? theme = ParseTheme(state.Theme);
 
         switch (reply.Kind)
         {
             case ChatQuickReplyKinds.Practice when Enum.TryParse(reply.Payload, out TechniqueId id) && Enum.IsDefined(id):
+                Guid launchId = Guid.NewGuid();
+                DateTime startedAt = _time.GetUtcNow().UtcDateTime;
+                int? baseline = state.LastIntensityAtUtc is { } ratedAt && startedAt >= ratedAt && startedAt - ratedAt <= PracticeBaselineWindow
+                    ? state.LastIntensity
+                    : null;
                 return new CompanionReply(
                     [CompanionDialogueContent.PracticeStarted(english)],
                     [],
-                    new DialogueAction(DialogueActionKind.StartTechnique, id),
+                    new DialogueAction(DialogueActionKind.StartTechnique, id, PracticeLaunchId: launchId),
                     state with
                     {
                         PendingPractice = id.ToString(),
-                        PendingPracticeStartedUtc = _time.GetUtcNow().UtcDateTime,
+                        PendingPracticeStartedUtc = startedAt,
+                        PendingPracticeLaunchId = launchId,
+                        PracticeBaseline = baseline,
+                        LastIntensityAtUtc = null,
                         TurnsSinceOffer = 0
                     },
                     emotion,
@@ -1438,7 +1461,8 @@ public sealed partial class CompanionDialogue(
                     ? StopProtocol(state, emotion, theme)
                     : StartProtocol(state, protocol["protocol:".Length..], emotion, theme);
 
-            case { } plan when plan.StartsWith("plan:", StringComparison.Ordinal):
+            case { } plan when state is { OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
+                && plan.StartsWith("plan:", StringComparison.Ordinal):
                 return AnswerPlan(state, plan["plan:".Length..], emotion, theme);
 
             case { } test when test is "test:phq9" or "test:gad7" or "test:pcl5":
@@ -1495,19 +1519,19 @@ public sealed partial class CompanionDialogue(
 
     private CompanionReply RespondToRating(CompanionState previous, int rating, CompanionEmotion emotion, CompanionTheme? theme)
     {
-        int? before = previous.LastIntensity ?? previous.FirstIntensity;
         CompanionState state = previous with
         {
             FirstIntensity = previous.FirstIntensity ?? rating,
             LastIntensity = rating,
+            LastIntensityAtUtc = previous.AwaitingPostPracticeRating ? null : _time.GetUtcNow().UtcDateTime,
             ScaleAsked = true,
             AwaitingPostPracticeRating = false
         };
 
         if (previous.AwaitingPostPracticeRating)
         {
-            state = state with { LastPractice = null };
-            if (before is not { } reference)
+            state = state with { LastPractice = null, PracticeBaseline = null };
+            if (previous.PracticeBaseline is not { } reference)
             {
                 return Reply([CompanionDialogueContent.PostPracticeFirstRating(rating, english)], [], state, emotion, theme);
             }
@@ -1878,10 +1902,14 @@ public sealed partial class CompanionDialogue(
         {
             NamePending = false,
             PreviousCrisisFragment = null,
+            PreviousCrisisFragmentAtUtc = null,
             UnclearStreak = 0,
             AwaitingPostPracticeRating = false,
             PendingPractice = null,
             PendingPracticeStartedUtc = null,
+            PendingPracticeLaunchId = null,
+            PracticeBaseline = null,
+            LastIntensityAtUtc = null,
             OfferedPrimary = null,
             OfferedAlternative = null,
             QuestionPending = false,

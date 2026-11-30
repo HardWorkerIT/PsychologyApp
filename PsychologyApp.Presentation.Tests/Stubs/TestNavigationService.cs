@@ -12,6 +12,7 @@ public class TestNavigationService(INavigation navigation) : INavigationService
     public virtual Task GoToRootAsync() => navigation.PopToRootAsync(true);
 
     public virtual Task GoToTechniqueAsync(TechniqueId techniqueId) => Task.CompletedTask;
+    public virtual Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted) => Task.CompletedTask;
     public virtual Task<NavigationRunStatus> OpenNextPracticeAsync(TechniqueId techniqueId) =>
         Task.FromResult(NavigationRunStatus.Completed);
 

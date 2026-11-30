@@ -1,6 +1,7 @@
 using Moq;
 using PsychologyApp.Application.Chat;
 using PsychologyApp.Application.Conversation;
+using PsychologyApp.Application.Conversation.Companion;
 using PsychologyApp.Presentation.Pages.Chat.Conversation;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using Xunit;
@@ -197,11 +198,19 @@ public sealed class ChatViewModelTests
         Assert.DoesNotContain(vm.Messages, message => message.IsUser);
     }
 
-    [Fact]
-    public async Task ARecognizedCrisisOpensHelpBeforeStorageAndKeepsTheActionAfterReopening()
+    [Theory]
+    [InlineData(null, "Я не хочу жить")]
+    [InlineData("Я больше не хочу.", "Жить.")]
+    public async Task ARecognizedCrisisOpensHelpBeforeStorageAndKeepsTheActionAfterReopening(string? first, string input)
     {
         History(Message(ChatRole.Companion, "hi", Now));
-        const string input = "Я не хочу жить";
+        if (first is not null)
+        {
+            CompanionDialogue dialogue = new(new LexiconSituationAnalyzer(), new KeywordCrisisDetector(), false, time: new FixedTime());
+            string state = dialogue.Respond(new CompanionState(), new CompanionInput.FreeText(first)).State.Serialize();
+            _chat.Setup(c => c.GetChatAsync(5, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ChatSessionDTO { Id = 5, Title = "My chat", StateJson = state });
+        }
         var write = new TaskCompletionSource<ChatTurnResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         _chat.Setup(c => c.SendTextAsync(5, input, It.IsAny<CancellationToken>())).Returns(write.Task);
         ChatViewModel vm = Create();
@@ -408,6 +417,34 @@ public sealed class ChatViewModelTests
         await VmTestHelpers.WaitUntilAsync(() => _navigation.Invocations.Any(i => i.Method.Name == nameof(INavigationService.GoToTechniqueAsync)), 5000);
 
         _navigation.Verify(n => n.GoToTechniqueAsync(TechniqueId.Grounding), Times.Once);
+    }
+
+    [Fact]
+    public async Task A_chat_practice_requires_the_completion_callback_from_its_own_launch()
+    {
+        History();
+        Guid launch = Guid.NewGuid();
+        Action? complete = null;
+        _navigation.Setup(n => n.GoToChatPracticeAsync(TechniqueId.Grounding, It.IsAny<Action>()))
+            .Callback<TechniqueId, Action>((_, callback) => complete = callback)
+            .Returns(Task.CompletedTask);
+        _chat.Setup(c => c.SendTextAsync(5, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Turn(new DialogueAction(DialogueActionKind.StartTechnique, TechniqueId.Grounding, PracticeLaunchId: launch), "Let us try"));
+        _chat.Setup(c => c.CompletePracticeFollowUpAsync(5, launch, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ChatTurnResult?)null);
+        ChatViewModel viewModel = Create();
+        await viewModel.LoadAsync();
+        viewModel.DraftText = "ok";
+        await VmTestHelpers.RunAsync(viewModel.SendCommand);
+        await VmTestHelpers.WaitUntilAsync(() => complete is not null);
+
+        await viewModel.OnAppearedAsync();
+        _chat.Verify(c => c.CompletePracticeFollowUpAsync(5, It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+
+        complete!();
+        await viewModel.OnAppearedAsync();
+        await viewModel.OnAppearedAsync();
+        _chat.Verify(c => c.CompletePracticeFollowUpAsync(5, launch, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

@@ -422,7 +422,9 @@ public class ChatServiceTests
 
         ChatTurnResult result = await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Practice, "Начнём: Заземление 5-4-3-2-1", "Grounding"));
 
-        Assert.Equal(new DialogueAction(DialogueActionKind.StartTechnique, TechniqueId.Grounding), result.Action);
+        Assert.Equal(DialogueActionKind.StartTechnique, result.Action?.Kind);
+        Assert.Equal(TechniqueId.Grounding, result.Action?.TechniqueId);
+        Assert.NotNull(result.Action?.PracticeLaunchId);
         Assert.Equal("Начнём: Заземление 5-4-3-2-1", result.NewMessages[0].Text);
     }
 
@@ -432,35 +434,36 @@ public class ChatServiceTests
         ChatService service = CreateService();
         long id = (await service.StartNewChatAsync()).Session.Id;
         await service.SendTextAsync(id, "Паническая атака, не могу дышать, сердце колотится");
-        await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Practice, "Начнём", "Grounding"));
+        ChatTurnResult launch = await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Practice, "Начнём", "Grounding"));
+        Guid launchId = launch.Action!.PracticeLaunchId!.Value;
 
-        Assert.Null(await service.CheckPracticeFollowUpAsync(id));
-
-        _progress.Setup(p => p.GetRecentTechniqueCompletionsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new CompletionDTO { ItemKey = "Grounding", CompletedAt = _clock.Utc.AddMinutes(4) }]);
-        ChatTurnResult? followUp = await service.CheckPracticeFollowUpAsync(id);
+        Assert.Null(await service.CompletePracticeFollowUpAsync(id, Guid.Empty));
+        ChatTurnResult? followUp = await service.CompletePracticeFollowUpAsync(id, launchId);
 
         Assert.NotNull(followUp);
         Assert.Contains("С возвращением", followUp!.NewMessages[0].Text);
         Assert.Equal(11, followUp.NewMessages[^1].QuickReplies.Count);
-        Assert.Null(await service.CheckPracticeFollowUpAsync(id));
+        Assert.Null(await service.CompletePracticeFollowUpAsync(id, launchId));
     }
 
     [Fact]
-    public async Task A_completion_of_another_technique_or_before_the_start_does_not_count()
+    public async Task Catalog_completion_and_superseded_launch_do_not_count()
     {
         ChatService service = CreateService();
         long id = (await service.StartNewChatAsync()).Session.Id;
         await service.SendTextAsync(id, "Паническая атака, не могу дышать, сердце колотится");
-        await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Practice, "Начнём", "Grounding"));
+        ChatQuickReply practice = new(ChatQuickReplyKinds.Practice, "Начнём", "Grounding");
+        ChatTurnResult abandoned = await service.SendQuickReplyAsync(id, practice);
+        ChatTurnResult current = await service.SendQuickReplyAsync(id, practice);
         _progress.Setup(p => p.GetRecentTechniqueCompletionsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                new CompletionDTO { ItemKey = "Observer", CompletedAt = _clock.Utc.AddMinutes(4) },
-                new CompletionDTO { ItemKey = "Grounding", CompletedAt = _clock.Utc.AddMinutes(-30) }
+                new CompletionDTO { ItemKey = "Grounding", CompletedAt = _clock.Utc.AddMinutes(4) }
             ]);
 
-        Assert.Null(await service.CheckPracticeFollowUpAsync(id));
+        Assert.Null(await service.CompletePracticeFollowUpAsync(id, Guid.Empty));
+        Assert.Null(await service.CompletePracticeFollowUpAsync(id, abandoned.Action!.PracticeLaunchId!.Value));
+        Assert.NotNull(await service.CompletePracticeFollowUpAsync(id, current.Action!.PracticeLaunchId!.Value));
     }
 
     [Fact]
@@ -552,6 +555,44 @@ public class ChatServiceTests
         Assert.NotEqual(DialogueActionKind.OpenCrisisHub, (await service.SendTextAsync(second, "Жить.")).Action?.Kind);
         await service.SendTextAsync(first, "Спасибо.");
         Assert.NotEqual(DialogueActionKind.OpenCrisisHub, (await service.SendTextAsync(first, "Жить.")).Action?.Kind);
+    }
+
+    [Fact]
+    public async Task A_crisis_fragment_from_yesterday_does_not_change_today_s_topic()
+    {
+        ChatService service = CreateService();
+        long id = (await service.StartNewChatAsync()).Session.Id;
+        await service.SendTextAsync(id, "Я больше не хочу.");
+        _clock.Utc = _clock.Utc.AddDays(1);
+
+        ChatTurnResult result = await service.SendTextAsync(id, "Жить в Москве дорого.");
+
+        Assert.NotEqual(DialogueActionKind.OpenCrisisHub, result.Action?.Kind);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task An_old_or_unrelated_rating_does_not_mark_a_practice_as_helpful(bool changedTopic)
+    {
+        ChatService service = CreateService();
+        long id = (await service.StartNewChatAsync()).Session.Id;
+        await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Rating, "8", "8"));
+        if (changedTopic)
+        {
+            await service.SendTextAsync(id, "Теперь хочу поговорить про работу.");
+        }
+        else
+        {
+            _clock.Utc = _clock.Utc.AddDays(1);
+        }
+        ChatTurnResult launch = await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Practice, "Начнём", "Grounding"));
+        await service.CompletePracticeFollowUpAsync(id, launch.Action!.PracticeLaunchId!.Value);
+
+        ChatTurnResult rating = await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Rating, "5", "5"));
+
+        Assert.Contains(rating.NewMessages, message => message.Text.StartsWith("Сейчас напряжение на 5", StringComparison.Ordinal));
+        Assert.Empty(CompanionState.Deserialize(rating.Session.StateJson).HelpedPractices);
     }
 
     [Fact]
@@ -781,10 +822,8 @@ public class ChatServiceTests
         long id = (await service.StartNewChatAsync()).Session.Id;
         await service.SendTextAsync(id, "Мне тревожно из-за работы");
         await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Rating, "8", "8"));
-        await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Practice, "Начнём", "Grounding"));
-        _progress.Setup(p => p.GetRecentTechniqueCompletionsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new CompletionDTO { ItemKey = "Grounding", CompletedAt = _clock.Utc.AddMinutes(4) }]);
-        await service.CheckPracticeFollowUpAsync(id);
+        ChatTurnResult launch = await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Practice, "Начнём", "Grounding"));
+        await service.CompletePracticeFollowUpAsync(id, launch.Action!.PracticeLaunchId!.Value);
 
         ChatTurnResult better = await service.SendQuickReplyAsync(id, new ChatQuickReply(ChatQuickReplyKinds.Rating, "3", "3"));
 

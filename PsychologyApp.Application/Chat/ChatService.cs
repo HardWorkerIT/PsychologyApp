@@ -77,7 +77,7 @@ public interface IChatService
     Task<ChatTurnResult> SendQuickReplyAsync(long sessionId, ChatQuickReply reply, CancellationToken cancellationToken = default);
 
     /// <summary>If a practice started from this chat has been completed since, asks how the person feels now. Null otherwise.</summary>
-    Task<ChatTurnResult?> CheckPracticeFollowUpAsync(long sessionId, CancellationToken cancellationToken = default);
+    Task<ChatTurnResult?> CompletePracticeFollowUpAsync(long sessionId, Guid launchId, CancellationToken cancellationToken = default);
 
     Task RenameAsync(long sessionId, string title, CancellationToken cancellationToken = default);
 
@@ -254,16 +254,16 @@ public sealed class ChatService(
     public Task<ChatTurnResult> SendQuickReplyAsync(long sessionId, ChatQuickReply reply, CancellationToken cancellationToken = default) =>
         WithMutationResultLeaseAsync(() => TakeTurnAsync(sessionId, reply.Label, new CompanionInput.QuickReply(reply), cancellationToken));
 
-    public Task<ChatTurnResult?> CheckPracticeFollowUpAsync(long sessionId, CancellationToken cancellationToken = default) =>
-        WithMutationResultLeaseAsync(() => RunPracticeFollowUpAsync(sessionId, cancellationToken));
+    public Task<ChatTurnResult?> CompletePracticeFollowUpAsync(long sessionId, Guid launchId, CancellationToken cancellationToken = default) =>
+        WithMutationResultLeaseAsync(() => RunPracticeFollowUpAsync(sessionId, launchId, cancellationToken));
 
-    private async Task<ChatTurnResult?> RunPracticeFollowUpAsync(long sessionId, CancellationToken cancellationToken)
+    private async Task<ChatTurnResult?> RunPracticeFollowUpAsync(long sessionId, Guid launchId, CancellationToken cancellationToken)
     {
         // The shared memory gate already serializes same-chat turns; a separate per-session gate would accumulate forever.
         await _memoryGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return await CheckPracticeFollowUpCoreAsync(sessionId, cancellationToken).ConfigureAwait(false);
+            return await CheckPracticeFollowUpCoreAsync(sessionId, launchId, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -271,7 +271,7 @@ public sealed class ChatService(
         }
     }
 
-    private async Task<ChatTurnResult?> CheckPracticeFollowUpCoreAsync(long sessionId, CancellationToken cancellationToken)
+    private async Task<ChatTurnResult?> CheckPracticeFollowUpCoreAsync(long sessionId, Guid launchId, CancellationToken cancellationToken)
     {
         ChatSessionDTO? session = await repository.GetSessionAsync(sessionId, cancellationToken).ConfigureAwait(false);
         if (session is null)
@@ -280,14 +280,7 @@ public sealed class ChatService(
         }
 
         CompanionState state = CompanionState.Deserialize(session.StateJson);
-        if (state.PendingPractice is not { } technique || state.PendingPracticeStartedUtc is not { } startedAt)
-        {
-            return null;
-        }
-
-        IReadOnlyList<Models.CompletionDTO> completions = await progress.GetRecentTechniqueCompletionsAsync(20, cancellationToken).ConfigureAwait(false);
-        bool completed = completions.Any(c => c.ItemKey == technique && c.CompletedAt.ToUniversalTime() >= startedAt);
-        if (!completed)
+        if (state.PendingPractice is null || launchId == Guid.Empty || state.PendingPracticeLaunchId != launchId)
         {
             return null;
         }
@@ -531,6 +524,7 @@ public sealed class ChatService(
 
     private async Task<ChatTurnResult> TakeTurnCoreAsync(long sessionId, string userText, CompanionInput input, CancellationToken cancellationToken)
     {
+        DateTime receivedAt = Now();
         bool isCrisis = CompanionDialogue.IsCrisisInput(crisisDetector, language.IsEnglish, input);
         await _memoryGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -545,7 +539,7 @@ public sealed class ChatService(
             }
 
             CompanionState state = CompanionState.Deserialize(session.StateJson);
-            isCrisis |= CompanionDialogue.IsCrisisContinuation(crisisDetector, language.IsEnglish, state, input);
+            isCrisis |= CompanionDialogue.IsCrisisContinuation(crisisDetector, language.IsEnglish, state, input, receivedAt);
             if (isCrisis)
             {
                 DateTime now = Now();

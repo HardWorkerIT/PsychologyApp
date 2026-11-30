@@ -18,6 +18,8 @@ namespace PsychologyApp.Presentation.App.Routes;
 
 public sealed class MauiNavigationService : INavigationService
 {
+    // The owning page identifies this launch, including when the same technique is opened elsewhere.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ContentPage, Action> ChatPracticeCompletions = new();
     private readonly INavigation? _navigation;
     private readonly WeakReference<ContentPage>? _ownerPage;
     private readonly IPageFactory _pageFactory;
@@ -77,13 +79,21 @@ public sealed class MauiNavigationService : INavigationService
     public Task GoToRootAsync() =>
         NavigationCoordinator.RunAsync(() => ResolveNavigation().PopToRootAsync(true));
 
-    public Task GoToTechniqueAsync(TechniqueId techniqueId) =>
+    public Task GoToTechniqueAsync(TechniqueId techniqueId) => PushTechniqueAsync(techniqueId, null);
+
+    public Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted) =>
+        PushTechniqueAsync(techniqueId, onCompleted);
+
+    private Task PushTechniqueAsync(TechniqueId techniqueId, Action? onCompleted) =>
         NavigationCoordinator.RunPushAsync(() =>
         {
             INavigation hostNavigation = ResolveNavigation();
-            return hostNavigation.PushAsync(
-                PrepareSecondaryPage(_pageFactory.CreateTechniquePage(techniqueId, hostNavigation)),
-                true);
+            ContentPage page = PrepareSecondaryPage(_pageFactory.CreateTechniquePage(techniqueId, hostNavigation));
+            if (onCompleted is not null)
+            {
+                ChatPracticeCompletions.Add(page, onCompleted);
+            }
+            return hostNavigation.PushAsync(page, true);
         });
 
     public Task GoToCreatedAsync(long techniqueId) =>
@@ -175,10 +185,19 @@ public sealed class MauiNavigationService : INavigationService
     /// The finished practice leaves the stack once its result is shown: Back from the result used to land on the practice again,
     /// and its "Finish" recorded the same session a second time.
     /// </summary>
-    public Task<NavigationRunStatus> GoToPracticeCompletionAsync(int activeDays, string? completedItemKey = null, long? sessionResultId = null) =>
-        ReplaceOwnerPageAsync(
+    public Task<NavigationRunStatus> GoToPracticeCompletionAsync(int activeDays, string? completedItemKey = null, long? sessionResultId = null)
+    {
+        if (sessionResultId is not null && _ownerPage?.TryGetTarget(out ContentPage? owner) == true
+            && ChatPracticeCompletions.TryGetValue(owner, out Action? completed)
+            && ChatPracticeCompletions.Remove(owner))
+        {
+            completed();
+        }
+
+        return ReplaceOwnerPageAsync(
             _ => _pageFactory.CreatePracticeCompletionPage(activeDays, completedItemKey, sessionResultId),
             $"{nameof(GoToPracticeCompletionAsync)}:{sessionResultId}");
+    }
 
     public Task<NavigationRunStatus> OpenNextPracticeAsync(TechniqueId techniqueId) =>
         ReplaceOwnerPageAsync(navigation => _pageFactory.CreateTechniquePage(techniqueId, navigation), nameof(OpenNextPracticeAsync));

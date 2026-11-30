@@ -56,6 +56,8 @@ public sealed class ChatViewModel : BaseViewModel
     private readonly CancellationTokenSource _lifetime = new();
 
     private long? _sessionId;
+    private CompanionState? _companionState;
+    private Guid? _completedPracticeLaunch;
 
     /// <summary>A chat opened on a topic (trauma, from its articles) starts with that topic's choices instead of a plain greeting.</summary>
     private readonly string? _topic;
@@ -337,6 +339,7 @@ public sealed class ChatViewModel : BaseViewModel
 
         // Visible history changes only after both the session and its first page have loaded.
         Title = HeaderTitle(session.Title);
+        _companionState = CompanionState.Deserialize(session.StateJson);
         Messages.AddRange(history.Messages.Select(m => CreateBubble(m, animate: false)).ToList());
         _oldestLoadedMessageId = history.Messages.FirstOrDefault()?.Id;
         HasOlderMessages = history.HasOlderMessages;
@@ -484,10 +487,17 @@ public sealed class ChatViewModel : BaseViewModel
 
             try
             {
-                ChatTurnResult? followUp = await Task.Run(() => _chat.CheckPracticeFollowUpAsync(id, _lifetime.Token));
+                if (_completedPracticeLaunch is not { } launchId)
+                {
+                    return;
+                }
+
+                ChatTurnResult? followUp = await Task.Run(() => _chat.CompletePracticeFollowUpAsync(id, launchId, _lifetime.Token));
+                _completedPracticeLaunch = null;
                 if (followUp is not null)
                 {
                     Title = HeaderTitle(followUp.Session.Title);
+                    _companionState = CompanionState.Deserialize(followUp.Session.StateJson);
                     await RevealAsync(followUp.NewMessages);
                 }
             }
@@ -600,7 +610,7 @@ public sealed class ChatViewModel : BaseViewModel
         ChatBubble userBubble = CreateBubble(userText, isUser: true, Now(), animate: true);
         Messages.Add(userBubble);
         SetQuickReplies([]);
-        bool isCrisis = CompanionDialogue.IsCrisisInput(_crisisDetector, _language.IsEnglish, input);
+        bool isCrisis = CompanionDialogue.IsCrisisInput(_crisisDetector, _language.IsEnglish, input, _companionState, Now());
         ChatBubble? immediateHelp = null;
         IsTyping = !isCrisis;
         if (isCrisis)
@@ -668,6 +678,7 @@ public sealed class ChatViewModel : BaseViewModel
         }
 
         Title = HeaderTitle(result.Session.Title);
+        _companionState = CompanionState.Deserialize(result.Session.StateJson);
 
         if (result.Action?.Kind == DialogueActionKind.OpenCrisisHub)
         {
@@ -720,7 +731,14 @@ public sealed class ChatViewModel : BaseViewModel
             case { Kind: DialogueActionKind.StartTechnique, TechniqueId: { } technique }:
                 await Task.Delay(HandOverDelayMs, _lifetime.Token);
                 TechniqueNavigationStarting?.Invoke(this, EventArgs.Empty);
-                await NavigationService!.GoToTechniqueAsync(technique);
+                if (action.PracticeLaunchId is { } launchId)
+                {
+                    await NavigationService!.GoToChatPracticeAsync(technique, () => _completedPracticeLaunch = launchId);
+                }
+                else
+                {
+                    await NavigationService!.GoToTechniqueAsync(technique);
+                }
                 break;
 
             case { Kind: DialogueActionKind.OpenTests }:

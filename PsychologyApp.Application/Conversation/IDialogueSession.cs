@@ -36,7 +36,8 @@ public sealed record DialogueAction(
     string? TestId = null,
     int? MoodLevel = null,
     string? Note = null,
-    string? ArticleId = null);
+    string? ArticleId = null,
+    Guid? PracticeLaunchId = null);
 
 /// <summary>
 /// A turn-based dialogue the chat UI can drive without knowing whether it is a scripted scenario or the companion.

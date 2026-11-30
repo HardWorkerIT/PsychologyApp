@@ -394,7 +394,9 @@ public class CompanionDialogueTests
     {
         CompanionReply reply = Tap(Create(), new CompanionState { Emotion = "Anger" }, ChatQuickReplyKinds.Practice, "Начнём", "Observer");
 
-        Assert.Equal(new DialogueAction(DialogueActionKind.StartTechnique, TechniqueId.Observer), reply.Action);
+        Assert.Equal(DialogueActionKind.StartTechnique, reply.Action?.Kind);
+        Assert.Equal(TechniqueId.Observer, reply.Action?.TechniqueId);
+        Assert.NotNull(reply.Action?.PracticeLaunchId);
         Assert.Equal("Observer", reply.State.PendingPractice);
         Assert.Equal(Now, reply.State.PendingPracticeStartedUtc);
         Assert.Contains("вернитесь сюда", reply.Messages[0]);
@@ -404,13 +406,9 @@ public class CompanionDialogueTests
     public void After_a_practice_the_tension_is_compared_with_the_earlier_rating()
     {
         CompanionDialogue d = Create();
-        CompanionState state = new()
+        CompanionState rated = Tap(d, new CompanionState { Emotion = "Anger" }, ChatQuickReplyKinds.Rating, "8", "8").State;
+        CompanionState state = Tap(d, rated, ChatQuickReplyKinds.Practice, "Начнём", "Observer").State with
         {
-            Emotion = "Anger",
-            FirstIntensity = 8,
-            LastIntensity = 8,
-            PendingPractice = "Observer",
-            PendingPracticeStartedUtc = Now,
             OfferedAlternative = nameof(TechniqueId.ExternalOrientation)
         };
 
@@ -446,14 +444,14 @@ public class CompanionDialogueTests
     public void Unchanged_tension_does_not_offer_the_completed_or_excluded_practice()
     {
         CompanionDialogue dialogue = Create();
-        CompanionReply follow = dialogue.FollowUpAfterPractice(new CompanionState
+        CompanionState rated = Tap(dialogue, new CompanionState(), ChatQuickReplyKinds.Rating, "6", "6").State;
+        CompanionState launched = Tap(dialogue, rated, ChatQuickReplyKinds.Practice, "Начнём", "ExternalOrientation").State with
         {
-            LastIntensity = 6,
-            PendingPractice = nameof(TechniqueId.ExternalOrientation),
             OfferedPrimary = nameof(TechniqueId.ExternalOrientation),
             OfferedAlternative = nameof(TechniqueId.Breathing),
             AvoidsBodyFocus = true
-        });
+        };
+        CompanionReply follow = dialogue.FollowUpAfterPractice(launched);
 
         CompanionReply result = Tap(dialogue, follow.State, ChatQuickReplyKinds.Rating, "6", "6");
 

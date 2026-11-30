@@ -54,6 +54,7 @@ public sealed record CompanionState
     public IReadOnlyList<string> AskedQuestions { get; init; } = [];
     public IReadOnlyList<string> RecentTexts { get; init; } = [];
     internal string? PreviousCrisisFragment { get; init; }
+    internal DateTime? PreviousCrisisFragmentAtUtc { get; init; }
 
     /// <summary>Short excerpts, optionally tagged with a theme, person or event, beyond the rolling recent-text window.</summary>
     internal IReadOnlyList<CompanionContextNote> ContextNotes { get; init; } = [];
@@ -64,6 +65,9 @@ public sealed record CompanionState
     /// <summary>Technique started from this chat whose result the companion still wants to ask about.</summary>
     public string? PendingPractice { get; init; }
     public DateTime? PendingPracticeStartedUtc { get; init; }
+    internal Guid? PendingPracticeLaunchId { get; init; }
+    internal int? PracticeBaseline { get; init; }
+    internal DateTime? LastIntensityAtUtc { get; init; }
 
     public string? OfferedPrimary { get; init; }
     public string? OfferedAlternative { get; init; }
@@ -333,10 +337,14 @@ public sealed record CompanionState
             WriteArray(w, "asked", AskedQuestions);
             WriteArray(w, "recent", RecentTexts);
             WriteOptional(w, "previousCrisisFragment", PreviousCrisisFragment);
+            WriteOptional(w, "previousCrisisFragmentAt", PreviousCrisisFragmentAtUtc?.ToString("O"));
             WriteContextNotes(w, ContextNotes);
             w.WriteNumber("lastContextRecall", LastRecalledContextTurn);
             WriteOptional(w, "pending", PendingPractice);
             WriteOptional(w, "pendingAt", PendingPracticeStartedUtc?.ToUniversalTime().ToString("O"));
+            WriteOptional(w, "pendingPracticeLaunch", PendingPracticeLaunchId?.ToString("D"));
+            WriteOptional(w, "practiceBaseline", PracticeBaseline);
+            WriteOptional(w, "lastIntensityAt", LastIntensityAtUtc?.ToString("O"));
             WriteOptional(w, "primary", OfferedPrimary);
             WriteOptional(w, "alternative", OfferedAlternative);
             WriteOptional(w, "person", Person);
@@ -417,9 +425,13 @@ public sealed record CompanionState
                 AskedQuestions = Array(r, "asked").Distinct(StringComparer.Ordinal).TakeLast(MaxAsked).ToArray(),
                 RecentTexts = Array(r, "recent"),
                 PreviousCrisisFragment = Str(r, "previousCrisisFragment"),
+                PreviousCrisisFragmentAtUtc = ReadUtc(r, "previousCrisisFragmentAt"),
                 ContextNotes = ReadContextNotes(r),
                 LastRecalledContextTurn = Int(r, "lastContextRecall") ?? 0,
                 PendingPractice = EnumName<TechniqueId>(r, "pending"),
+                PendingPracticeLaunchId = Guid.TryParse(Str(r, "pendingPracticeLaunch"), out Guid launch) ? launch : null,
+                PracticeBaseline = Int(r, "practiceBaseline") is >= 0 and <= 10 and { } baseline ? baseline : null,
+                LastIntensityAtUtc = ReadUtc(r, "lastIntensityAt"),
                 PendingPracticeStartedUtc = Str(r, "pendingAt") is { } at
                     && DateTime.TryParse(at, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime parsed)
                         ? parsed.ToUniversalTime()
@@ -563,6 +575,11 @@ public sealed record CompanionState
 
     private static string? Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out JsonElement p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
+
+    private static DateTime? ReadUtc(JsonElement e, string name) =>
+        DateTime.TryParse(Str(e, name), null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime result)
+            ? result.ToUniversalTime()
+            : null;
 
     private static string? EnumName<TEnum>(JsonElement e, string name) where TEnum : struct, Enum =>
         Str(e, name) is { } text && Enum.TryParse(text, out TEnum value) && Enum.IsDefined(value) ? value.ToString() : null;

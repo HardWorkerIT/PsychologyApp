@@ -173,6 +173,31 @@ public sealed class CompanionGuidedTests
     }
 
     [Fact]
+    public void A_short_answer_after_switching_topics_does_not_resolve_the_saved_plan()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply opened = dialogue.Open(new CompanionState { OpenPlan = "Позвонить маме" }, previous: null);
+        CompanionReply switched = Say(dialogue, opened.State, "Начальник завалил задачами, я тревожусь");
+
+        CompanionReply answered = Say(dialogue, switched.State, "Да");
+
+        Assert.False(answered.State.PlanResolved);
+        Assert.Equal("Позвонить маме", answered.State.OpenPlan);
+    }
+
+    [Fact]
+    public void A_short_answer_to_the_saved_plan_question_resolves_it()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply opened = dialogue.Open(new CompanionState { OpenPlan = "Позвонить маме" }, previous: null);
+
+        CompanionReply answered = Say(dialogue, opened.State, "Да");
+
+        Assert.True(answered.State.PlanResolved);
+        Assert.Null(answered.State.OpenPlan);
+    }
+
+    [Fact]
     public void An_offer_for_an_anxious_thought_includes_checking_it_and_an_article_once()
     {
         CompanionDialogue dialogue = Create();

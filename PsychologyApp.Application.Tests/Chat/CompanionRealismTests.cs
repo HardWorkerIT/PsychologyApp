@@ -351,7 +351,10 @@ public class CompanionRealismTests
     public void A_typed_number_after_a_practice_is_the_new_tension()
     {
         CompanionDialogue d = Create();
-        CompanionState after = d.FollowUpAfterPractice(new CompanionState { Turns = 3, Emotion = "Anxiety", LastIntensity = 8 }).State;
+        CompanionState rated = d.Respond(new CompanionState { Turns = 3, Emotion = "Anxiety" },
+            new CompanionInput.QuickReply(new ChatQuickReply(ChatQuickReplyKinds.Rating, "8", "8"))).State;
+        CompanionState launched = d.Respond(rated, new CompanionInput.QuickReply(new ChatQuickReply(ChatQuickReplyKinds.Practice, "Start", "Grounding"))).State;
+        CompanionState after = d.FollowUpAfterPractice(launched).State;
 
         CompanionReply reply = Say(d, after, "4");
 
