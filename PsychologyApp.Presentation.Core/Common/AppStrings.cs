@@ -784,6 +784,7 @@ public static partial class AppStrings
     public static string JournalCrisisPromptAccept => R(nameof(JournalCrisisPromptAccept));
     public static string JournalCrisisPromptDecline => R(nameof(JournalCrisisPromptDecline));
     public static string CrisisHubTitle => R(nameof(CrisisHubTitle));
+    public static string ChatCrisisMessage => R(nameof(ChatCrisisMessage));
     public static string CrisisHubLead => R(nameof(CrisisHubLead));
     public static string CrisisHubEmergencyTitle => R(nameof(CrisisHubEmergencyTitle));
     public static string CrisisHubSafetyPlanTitle => R(nameof(CrisisHubSafetyPlanTitle));

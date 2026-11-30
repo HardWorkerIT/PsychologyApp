@@ -1412,6 +1412,9 @@
   <data name="JournalCrisisPromptDecline" xml:space="preserve">
     <value>Не сейчас</value>
   </data>
+  <data name="ChatCrisisMessage" xml:space="preserve">
+    <value>То, что вы написали, очень важно, и я переживаю за вас. Сейчас лучше всего поговорить с живым человеком. Я открою раздел срочной помощи с номерами, по которым можно позвонить.</value>
+  </data>
   <data name="CrisisHubTitle" xml:space="preserve">
     <value>Срочная помощь</value>
   </data>

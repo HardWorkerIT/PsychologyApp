@@ -27,6 +27,7 @@ public sealed class ChatViewModelTests
     {
         Mock<IChatLanguageProvider> language = new();
         language.SetupGet(l => l.IsEnglish).Returns(false);
+        language.SetupGet(l => l.CrisisMessage).Returns("Помощь доступна сейчас.");
         _navigation.Setup(n => n.GoToCrisisHubAsync()).Returns(Task.CompletedTask);
         _navigation.Setup(n => n.GoToTechniqueAsync(It.IsAny<TechniqueId>())).Returns(Task.CompletedTask);
         _navigation.Setup(n => n.GoToTestsTabAsync()).Returns(Task.CompletedTask);
@@ -212,6 +213,7 @@ public sealed class ChatViewModelTests
         _navigation.Verify(n => n.GoToCrisisHubAsync(), Times.Once);
         Assert.False(write.Task.IsCompleted);
         Assert.True(vm.Messages[^1].HasCrisisHelp);
+        Assert.Equal("Помощь доступна сейчас.", vm.Messages[^1].Text);
         Assert.False(vm.IsTyping);
 
         var helpMessage = Message(ChatRole.Companion, "Help", Now, new ChatQuickReply(ChatQuickReplyKinds.CrisisHelp, ""));

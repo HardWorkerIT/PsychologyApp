@@ -13,6 +13,7 @@ namespace PsychologyApp.Application.Chat;
 public interface IChatLanguageProvider
 {
     bool IsEnglish { get; }
+    string CrisisMessage => CompanionContent.Crisis(IsEnglish);
 }
 
 /// <summary>Drains chat writes before the database is replaced and rejects new writes until erasure is complete.</summary>
@@ -543,12 +544,13 @@ public sealed class ChatService(
                 return new ChatTurnResult(session, [], null);
             }
 
+            CompanionState state = CompanionState.Deserialize(session.StateJson);
+            isCrisis |= CompanionDialogue.IsCrisisContinuation(crisisDetector, language.IsEnglish, state, input);
             if (isCrisis)
             {
                 DateTime now = Now();
                 var dialogue = new CompanionDialogue(analyzer, crisisDetector, language.IsEnglish);
-                CompanionState state = CompanionState.Deserialize(session.StateJson);
-                CompanionReply reply = dialogue.CrisisReply(state);
+                CompanionReply reply = dialogue.CrisisReply(state, language.CrisisMessage);
                 ApplyReply(session, state, reply, now, firstText: null);
                 IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session,
                     [UserMessage(sessionId, userText, now), .. CompanionMessages(session, reply, now)], [], cancellationToken)
@@ -556,11 +558,11 @@ public sealed class ChatService(
                 return new ChatTurnResult(session, added, reply.Action);
             }
 
-            return await TakeTurnWithMemoryAsync(sessionId, userText, input, session, cancellationToken).ConfigureAwait(false);
+            return await TakeTurnWithMemoryAsync(sessionId, userText, input, session, state, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception error) when (isCrisis && error is not OperationCanceledException)
         {
-            throw new ChatCrisisTurnNotSavedException(CompanionContent.Crisis(language.IsEnglish), error);
+            throw new ChatCrisisTurnNotSavedException(language.CrisisMessage, error);
         }
         finally
         {
@@ -573,10 +575,11 @@ public sealed class ChatService(
         string userText,
         CompanionInput input,
         ChatSessionDTO session,
+        CompanionState sessionState,
         CancellationToken cancellationToken)
     {
         IReadOnlyDictionary<string, string> memory = await repository.GetMemoryAsync(cancellationToken).ConfigureAwait(false);
-        CompanionState state = WithMemory(CompanionState.Deserialize(session.StateJson), memory);
+        CompanionState state = WithMemory(sessionState, memory);
         DateTime now = Now();
 
         CompanionDialogue dialogue = await DialogueAsync(

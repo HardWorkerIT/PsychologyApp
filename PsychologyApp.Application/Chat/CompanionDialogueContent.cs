@@ -171,9 +171,17 @@ public static class CompanionDialogueContent
         ? $"It was {before}, now {after}: a real drop. What do you think helped?"
         : $"Было {before}, стало {after}. Это заметное снижение. Что, по-вашему, помогло?";
 
-    public static string PostPracticeSame(int now, bool english) => english
-        ? $"The tension is still around {now}. Sometimes one practice is not enough. Would you like to try another, or talk?"
-        : $"Напряжение всё ещё около {now}. Иногда одной практики мало. Хотите попробовать другую или поговорить?";
+    public static string PostPracticeFirstRating(int now, bool english) => english
+        ? $"Your tension is at {now} now. Compared with before the practice, does it feel easier, about the same, or harder?"
+        : $"Сейчас напряжение на {now}. По сравнению с тем, что было до практики, вам легче, примерно так же или тяжелее?";
+
+    public static string PostPracticeSame(int now, bool english, bool hasAlternative) => (english, hasAlternative) switch
+    {
+        (true, true) => $"Your tension is still at {now}. Would you like to try another practice or talk?",
+        (true, false) => $"Your tension is still at {now}. Would you like to talk about how you feel?",
+        (false, true) => $"Напряжение всё ещё на {now}. Хотите попробовать другую практику или поговорить?",
+        _ => $"Напряжение всё ещё на {now}. Хотите поговорить о том, как вы себя чувствуете?"
+    };
 
     public static string PostPracticeWorse(int before, int after, bool english) => english
         ? $"Your tension is stronger now: it was {before}, and it is {after}. Thanks for telling me. We can stop this practice here. Would you rather talk, or end here for today?"

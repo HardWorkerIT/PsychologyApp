@@ -525,6 +525,49 @@ public class ChatServiceTests
         Assert.Equal(ChatQuickReplyKinds.CrisisHelp, Assert.Single(result.NewMessages[1].QuickReplies).Kind);
     }
 
+    [Theory]
+    [InlineData("Я больше не хочу.", "Жить.")]
+    [InlineData("I don’t want to.", "Live.")]
+    [InlineData("我不想。", "活了。")]
+    public async Task Consecutive_fragments_open_crisis_help(string first, string second)
+    {
+        ChatService service = CreateService();
+        long id = (await service.StartNewChatAsync()).Session.Id;
+
+        Assert.NotEqual(DialogueActionKind.OpenCrisisHub, (await service.SendTextAsync(id, first)).Action?.Kind);
+        ChatTurnResult result = await service.SendTextAsync(id, second);
+
+        Assert.Equal(DialogueActionKind.OpenCrisisHub, result.Action?.Kind);
+        Assert.Equal(ChatQuickReplyKinds.CrisisHelp, Assert.Single(result.NewMessages[1].QuickReplies).Kind);
+    }
+
+    [Fact]
+    public async Task Crisis_fragments_do_not_cross_chats_or_intervening_user_messages()
+    {
+        ChatService service = CreateService();
+        long first = (await service.StartNewChatAsync()).Session.Id;
+        await service.SendTextAsync(first, "Я больше не хочу.");
+        long second = (await service.StartNewChatAsync()).Session.Id;
+
+        Assert.NotEqual(DialogueActionKind.OpenCrisisHub, (await service.SendTextAsync(second, "Жить.")).Action?.Kind);
+        await service.SendTextAsync(first, "Спасибо.");
+        Assert.NotEqual(DialogueActionKind.OpenCrisisHub, (await service.SendTextAsync(first, "Жить.")).Action?.Kind);
+    }
+
+    [Fact]
+    public async Task Split_crisis_keeps_help_available_when_saving_fails()
+    {
+        ChatService service = CreateService();
+        long id = (await service.StartNewChatAsync()).Session.Id;
+        await service.SendTextAsync(id, "Я больше не хочу.");
+        _repository.TurnWriteFailure = new IOException("Storage unavailable");
+
+        ChatCrisisTurnNotSavedException error = await Assert.ThrowsAsync<ChatCrisisTurnNotSavedException>(
+            () => service.SendTextAsync(id, "Жить."));
+
+        Assert.Equal(CompanionContent.Crisis(english: false), error.Reply);
+    }
+
     [Fact]
     public async Task A_crisis_turn_does_not_read_optional_test_history()
     {

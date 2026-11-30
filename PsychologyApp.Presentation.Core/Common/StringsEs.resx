@@ -1412,6 +1412,9 @@
   <data name="JournalCrisisPromptDecline" xml:space="preserve">
     <value>Ahora no</value>
   </data>
+  <data name="ChatCrisisMessage" xml:space="preserve">
+    <value>Lo que has escrito es importante. Habla ahora con alguien que pueda ayudarte. Voy a abrir la sección de ayuda urgente con números de teléfono.</value>
+  </data>
   <data name="CrisisHubTitle" xml:space="preserve">
     <value>Ayuda en crisis</value>
   </data>

@@ -53,6 +53,7 @@ public sealed record CompanionState
     /// <summary>Distinct ids of questions already asked; retained long enough to avoid restarting the question cycle in long chats.</summary>
     public IReadOnlyList<string> AskedQuestions { get; init; } = [];
     public IReadOnlyList<string> RecentTexts { get; init; } = [];
+    internal string? PreviousCrisisFragment { get; init; }
 
     /// <summary>Short excerpts, optionally tagged with a theme, person or event, beyond the rolling recent-text window.</summary>
     internal IReadOnlyList<CompanionContextNote> ContextNotes { get; init; } = [];
@@ -331,6 +332,7 @@ public sealed record CompanionState
             w.WriteBoolean("awaitingPost", AwaitingPostPracticeRating);
             WriteArray(w, "asked", AskedQuestions);
             WriteArray(w, "recent", RecentTexts);
+            WriteOptional(w, "previousCrisisFragment", PreviousCrisisFragment);
             WriteContextNotes(w, ContextNotes);
             w.WriteNumber("lastContextRecall", LastRecalledContextTurn);
             WriteOptional(w, "pending", PendingPractice);
@@ -414,6 +416,7 @@ public sealed record CompanionState
                 AwaitingPostPracticeRating = Bool(r, "awaitingPost"),
                 AskedQuestions = Array(r, "asked").Distinct(StringComparer.Ordinal).TakeLast(MaxAsked).ToArray(),
                 RecentTexts = Array(r, "recent"),
+                PreviousCrisisFragment = Str(r, "previousCrisisFragment"),
                 ContextNotes = ReadContextNotes(r),
                 LastRecalledContextTurn = Int(r, "lastContextRecall") ?? 0,
                 PendingPractice = EnumName<TechniqueId>(r, "pending"),

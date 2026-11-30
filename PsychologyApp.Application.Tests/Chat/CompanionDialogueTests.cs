@@ -404,7 +404,15 @@ public class CompanionDialogueTests
     public void After_a_practice_the_tension_is_compared_with_the_earlier_rating()
     {
         CompanionDialogue d = Create();
-        CompanionState state = new() { Emotion = "Anger", FirstIntensity = 8, LastIntensity = 8, PendingPractice = "Observer", PendingPracticeStartedUtc = Now };
+        CompanionState state = new()
+        {
+            Emotion = "Anger",
+            FirstIntensity = 8,
+            LastIntensity = 8,
+            PendingPractice = "Observer",
+            PendingPracticeStartedUtc = Now,
+            OfferedAlternative = nameof(TechniqueId.ExternalOrientation)
+        };
 
         CompanionReply follow = d.FollowUpAfterPractice(state);
         CompanionReply better = Tap(d, follow.State, ChatQuickReplyKinds.Rating, "4", "4");
@@ -415,10 +423,47 @@ public class CompanionDialogueTests
         Assert.True(follow.State.AwaitingPostPracticeRating);
         Assert.Equal(11, follow.QuickReplies.Count);
         Assert.Contains("Было 8, стало 4", better.Messages[0]);
-        Assert.Contains("около 8", same.Messages[0]);
-        Assert.Equal(2, same.QuickReplies.Count);
+        Assert.Contains("всё ещё на 8", same.Messages[0]);
+        Assert.Equal(nameof(TechniqueId.ExternalOrientation), Assert.Single(same.QuickReplies, q => q.Kind == ChatQuickReplyKinds.Practice).Payload);
         Assert.Contains("напряжение сильнее", worse.Messages[0]);
         Assert.False(better.State.AwaitingPostPracticeRating);
+    }
+
+    [Fact]
+    public void First_rating_after_practice_does_not_invent_a_baseline()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply follow = dialogue.FollowUpAfterPractice(new CompanionState { PendingPractice = "Observer" });
+
+        CompanionReply result = Tap(dialogue, follow.State, ChatQuickReplyKinds.Rating, "6", "6");
+
+        Assert.Contains("Сейчас напряжение на 6", result.Messages[0]);
+        Assert.DoesNotContain("всё ещё", result.Messages[0]);
+        Assert.Equal(6, result.State.LastIntensity);
+    }
+
+    [Fact]
+    public void Unchanged_tension_does_not_offer_the_completed_or_excluded_practice()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply follow = dialogue.FollowUpAfterPractice(new CompanionState
+        {
+            LastIntensity = 6,
+            PendingPractice = nameof(TechniqueId.ExternalOrientation),
+            OfferedPrimary = nameof(TechniqueId.ExternalOrientation),
+            OfferedAlternative = nameof(TechniqueId.Breathing),
+            AvoidsBodyFocus = true
+        });
+
+        CompanionReply result = Tap(dialogue, follow.State, ChatQuickReplyKinds.Rating, "6", "6");
+
+        Assert.Equal(ChatQuickReplyKinds.More, Assert.Single(result.QuickReplies).Kind);
+    }
+
+    [Fact]
+    public void A_chinese_sentence_is_not_treated_as_keyboard_noise()
+    {
+        Assert.Equal(Utterance.Statement, UtteranceClassifier.Classify("最近工作很累", hasFeeling: false));
     }
 
     [Theory]

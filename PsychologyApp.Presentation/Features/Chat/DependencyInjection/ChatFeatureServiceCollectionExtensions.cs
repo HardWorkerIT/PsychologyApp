@@ -19,4 +19,5 @@ public static class ChatFeatureServiceCollectionExtensions
 public sealed class AppChatLanguageProvider : IChatLanguageProvider
 {
     public bool IsEnglish => AppStrings.IsEnglish(AppStrings.Language);
+    public string CrisisMessage => AppStrings.ChatCrisisMessage;
 }

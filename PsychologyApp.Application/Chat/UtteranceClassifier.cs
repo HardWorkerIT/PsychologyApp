@@ -680,7 +680,9 @@ public static class UtteranceClassifier
             return true;
         }
 
-        return token.Length >= MinVowelessLength && !token.Any(c => CyrillicVowels.Contains(c) || LatinVowels.Contains(c));
+        return token.Length >= MinVowelessLength
+            && token.All(c => c is >= 'a' and <= 'z' or >= 'а' and <= 'я')
+            && !token.Any(c => CyrillicVowels.Contains(c) || LatinVowels.Contains(c));
     }
 
     private static string Reversed(string value) => new(value.Reverse().ToArray());

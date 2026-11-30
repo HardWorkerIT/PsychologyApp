@@ -154,7 +154,8 @@ public sealed partial class CompanionDialogue(
     /// </summary>
     public CompanionReply Respond(CompanionState state, CompanionInput input)
     {
-        if (IsCrisisInput(crisisDetector, english, input))
+        if (IsCrisisInput(crisisDetector, english, input)
+            || IsCrisisContinuation(crisisDetector, english, state, input))
         {
             return CrisisReply(state);
         }
@@ -178,7 +179,18 @@ public sealed partial class CompanionDialogue(
             : reply.State.LastQuestionId == state.LastQuestionId && !repeatedQuestion && !retryingAfterUnclearInput
                 ? null
                 : reply.State.LastQuestionId;
-        return reply with { State = reply.State with { RecentReplies = Remember(state.RecentReplies, reply.Messages), LastQuestionId = lastQuestionId } };
+        string? fragment = input is CompanionInput.FreeText { Value: { Length: > 0 and <= 512 } } message
+            ? message.Value.Trim()
+            : null;
+        return reply with
+        {
+            State = reply.State with
+            {
+                RecentReplies = Remember(state.RecentReplies, reply.Messages),
+                LastQuestionId = lastQuestionId,
+                PreviousCrisisFragment = fragment
+            }
+        };
     }
 
     private CompanionReply Compute(CompanionState state, bool namePending, CompanionInput input) => WithPending(input switch
@@ -1300,6 +1312,28 @@ public sealed partial class CompanionDialogue(
         detector.IsCrisis(text)
         || (!english && UtteranceClassifier.TryFixLayout(text) is { } mapped && detector.IsCrisis(mapped));
 
+    internal static bool IsCrisisContinuation(ICrisisDetector detector, bool english, CompanionState state, CompanionInput input)
+    {
+        if (state.PreviousCrisisFragment is not { Length: > 0 and <= 512 } previous
+            || input is not CompanionInput.FreeText current)
+        {
+            return false;
+        }
+
+        // Keep internal sentence boundaries so unrelated clauses are not merged.
+        string prefix = previous.TrimEnd(' ', '.', '…', '。');
+        string continuation = current.Value.TrimStart();
+        if (prefix.Length == 0 || continuation.Length == 0)
+        {
+            return false;
+        }
+
+        string separator = IsHan(prefix[^1]) && IsHan(continuation[0]) ? string.Empty : " ";
+        return IsCrisisWithoutAnalysis(detector, english, $"{prefix}{separator}{continuation}");
+    }
+
+    private static bool IsHan(char character) => character is >= '\u3400' and <= '\u9FFF';
+
     private CompanionReply RespondToQuickReply(CompanionState state, ChatQuickReply reply)
     {
         CompanionEmotion emotion = ParseEmotion(state.Emotion);
@@ -1472,11 +1506,16 @@ public sealed partial class CompanionDialogue(
 
         if (previous.AwaitingPostPracticeRating)
         {
-            int reference = before ?? rating;
+            state = state with { LastPractice = null };
+            if (before is not { } reference)
+            {
+                return Reply([CompanionDialogueContent.PostPracticeFirstRating(rating, english)], [], state, emotion, theme);
+            }
+
             if (rating < reference)
             {
                 List<string> good = [CompanionDialogueContent.PostPracticeBetter(reference, rating, english)];
-                if (state.LastPractice is { } helpful && Enum.TryParse(helpful, out TechniqueId helpedId) && Enum.IsDefined(helpedId))
+                if (previous.LastPractice is { } helpful && Enum.TryParse(helpful, out TechniqueId helpedId) && Enum.IsDefined(helpedId))
                 {
                     // Said once per practice per chat; every drop is still counted.
                     if (!state.HelpedPractices.Contains(helpful))
@@ -1484,7 +1523,7 @@ public sealed partial class CompanionDialogue(
                         good.Add(CompanionSmallTalk.Remembered(helpedId, english));
                     }
 
-                    state = state with { HelpedPractices = [.. state.HelpedPractices, helpful], LastPractice = null };
+                    state = state with { HelpedPractices = [.. state.HelpedPractices, helpful] };
                 }
 
                 return Reply(good, [], state, emotion, theme);
@@ -1492,10 +1531,20 @@ public sealed partial class CompanionDialogue(
 
             if (rating == reference)
             {
-                string alternative = state.OfferedAlternative ?? state.OfferedPrimary ?? TechniqueId.Breathing.ToString();
+                TechniqueId? alternative = new[] { state.OfferedAlternative, state.OfferedPrimary }
+                    .Select(name => Enum.TryParse(name, out TechniqueId id) && Enum.IsDefined(id) ? (TechniqueId?)id : null)
+                    .FirstOrDefault(candidate => candidate is { } id
+                        && id.ToString() != previous.LastPractice
+                        && (!state.AvoidsBodyFocus || !IsBodyFocusedPractice(id)));
+                List<ChatQuickReply> choices = [];
+                if (alternative is { } next)
+                {
+                    choices.Add(PracticeReply(next.ToString(), CompanionDialogueContent.AnotherPracticeLabel(english)));
+                }
+                choices.Add(new(ChatQuickReplyKinds.More, CompanionDialogueContent.TalkLabel(english)));
                 return Reply(
-                    [CompanionDialogueContent.PostPracticeSame(rating, english)],
-                    [PracticeReply(alternative, CompanionDialogueContent.AnotherPracticeLabel(english)), new(ChatQuickReplyKinds.More, CompanionDialogueContent.TalkLabel(english))],
+                    [CompanionDialogueContent.PostPracticeSame(rating, english, alternative is not null)],
+                    choices,
                     state,
                     emotion,
                     theme);
@@ -1823,11 +1872,12 @@ public sealed partial class CompanionDialogue(
         CompanionTheme? theme) =>
         new(messages, quick, null, state, emotion, theme);
 
-    internal CompanionReply CrisisReply(CompanionState state)
+    internal CompanionReply CrisisReply(CompanionState state, string? message = null)
     {
         CompanionState interrupted = EndProtocol(state) with
         {
             NamePending = false,
+            PreviousCrisisFragment = null,
             UnclearStreak = 0,
             AwaitingPostPracticeRating = false,
             PendingPractice = null,
@@ -1841,7 +1891,7 @@ public sealed partial class CompanionDialogue(
         };
 
         return new CompanionReply(
-            [CompanionContent.Crisis(english)],
+            [message ?? CompanionContent.Crisis(english)],
             [],
             new DialogueAction(DialogueActionKind.OpenCrisisHub),
             interrupted,

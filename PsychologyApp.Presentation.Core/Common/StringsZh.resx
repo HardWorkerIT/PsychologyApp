@@ -1412,6 +1412,9 @@
   <data name="JournalCrisisPromptDecline" xml:space="preserve">
     <value>暂时不用</value>
   </data>
+  <data name="ChatCrisisMessage" xml:space="preserve">
+    <value>你刚刚说的话很重要。请现在联系能帮助你的人。我会打开紧急求助页面，里面有可以拨打的电话号码。</value>
+  </data>
   <data name="CrisisHubTitle" xml:space="preserve">
     <value>危机求助</value>
   </data>

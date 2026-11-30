@@ -1412,6 +1412,9 @@
   <data name="JournalCrisisPromptDecline" xml:space="preserve">
     <value>Not now</value>
   </data>
+  <data name="ChatCrisisMessage" xml:space="preserve">
+    <value>What you wrote is very important, and I&apos;m worried about you. Right now it&apos;s best to talk to a real person. I&apos;ll open the urgent help section with phone numbers you can call.</value>
+  </data>
   <data name="CrisisHubTitle" xml:space="preserve">
     <value>Crisis help</value>
   </data>
