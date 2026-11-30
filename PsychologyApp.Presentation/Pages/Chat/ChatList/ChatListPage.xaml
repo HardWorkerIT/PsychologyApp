@@ -282,7 +282,7 @@
                                 Padding="16,10"
                                 MinimumHeightRequest="44"
                                 StrokeThickness="1"
-                                Stroke="{AppThemeBinding Light={StaticResource BorderSubtleLight}, Dark={StaticResource BorderSubtleDark}}"
+                                Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource InputBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
                                 StrokeShape="RoundRectangle 22"
                                 SemanticProperties.Description="{Binding Text}">
@@ -330,7 +330,7 @@
             StrokeThickness="0"
             StrokeShape="RoundRectangle 18"
             BackgroundColor="{DynamicResource PrimaryFill}"
-            Shadow="{AppThemeBinding Light={StaticResource BrandCardShadowLight}, Dark={StaticResource BrandCardShadowDark}}"
+            Shadow="{AppThemeBinding Light={StaticResource FloatingActionShadowLight}, Dark={StaticResource FloatingActionShadowDark}}"
             SemanticProperties.Description="{Binding NewChatText}">
             <Border.Behaviors>
                 <behaviors:PressFeedbackBehavior />

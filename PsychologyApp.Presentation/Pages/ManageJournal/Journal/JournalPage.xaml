@@ -206,7 +206,7 @@
                         </Border>
                         <Border IsVisible="{Binding IsMorningEmpty}" Style="{StaticResource IconTileStyle}"
                                 BackgroundColor="Transparent" StrokeThickness="1"
-                                Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource Gray600}}">
+                                Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource InputBorderDark}}">
                             <ui:MaterialIconView
                                 IconName="Add"
                                 IconSize="22"
@@ -276,7 +276,7 @@
                         </Border>
                         <Border IsVisible="{Binding IsEveningEmpty}" Style="{StaticResource IconTileStyle}"
                                 BackgroundColor="Transparent" StrokeThickness="1"
-                                Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource Gray600}}">
+                                Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource InputBorderDark}}">
                             <ui:MaterialIconView
                                 IconName="Add"
                                 IconSize="22"
@@ -378,15 +378,12 @@
 
             <VerticalStackLayout IsVisible="{Binding ShowEmptyState}" Spacing="16" Padding="12,8,12,0">
                 <Border
+                    Style="{StaticResource BrandCardStyle}"
                     WidthRequest="264"
                     HorizontalOptions="Center"
+                    Margin="0"
                     Padding="20,18"
-                    StrokeThickness="0"
-                    AutomationProperties.IsInAccessibleTree="False"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="20" />
-                    </Border.StrokeShape>
+                    AutomationProperties.IsInAccessibleTree="False">
                     <VerticalStackLayout Spacing="16">
                         <Grid ColumnDefinitions="*,*,*,*,*,*,*" HeightRequest="64">
                             <Ellipse Grid.Column="0" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="End"

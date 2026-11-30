@@ -57,15 +57,23 @@ public partial class TechniquesViewModel
 
     private void SelectCatalogFilter(string? key)
     {
-        if (key is null || key == _selectedCategory)
+        FilterChipTabItem? selectedFilter = CatalogFilters.FirstOrDefault(filter =>
+            string.Equals(filter.Key, key, StringComparison.Ordinal));
+
+        if (selectedFilter is null)
         {
             return;
         }
 
-        _selectedCategory = key;
+        if (selectedFilter.IsSelected && CatalogFilters.Count(filter => filter.IsSelected) == 1)
+        {
+            return;
+        }
+
+        _selectedCategory = selectedFilter.Key;
         foreach (FilterChipTabItem filter in CatalogFilters)
         {
-            filter.IsSelected = filter.Key == key;
+            filter.IsSelected = ReferenceEquals(filter, selectedFilter);
         }
 
         RefreshCatalogFilter();

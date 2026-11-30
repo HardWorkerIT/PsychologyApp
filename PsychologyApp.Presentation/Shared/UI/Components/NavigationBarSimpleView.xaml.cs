@@ -18,6 +18,15 @@ public partial class NavigationBarSimpleView : ContentView
         set => SetValue(TitleTextProperty, value);
     }
 
+    public static readonly BindableProperty IsBackButtonVisibleProperty =
+        BindableProperty.Create(nameof(IsBackButtonVisible), typeof(bool), typeof(NavigationBarSimpleView), true);
+
+    public bool IsBackButtonVisible
+    {
+        get => (bool)GetValue(IsBackButtonVisibleProperty);
+        set => SetValue(IsBackButtonVisibleProperty, value);
+    }
+
     public static readonly BindableProperty BackTextProperty =
         BindableProperty.Create(nameof(BackText), typeof(string), typeof(NavigationBarSimpleView), string.Empty);
 

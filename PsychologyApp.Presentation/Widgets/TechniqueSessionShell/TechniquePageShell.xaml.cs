@@ -341,7 +341,6 @@ public partial class TechniquePageShell : ContentView
 
         if (TechniqueFlavors.Colors(flavor, dark) is { } colours)
         {
-            Hero.Background = new SolidColorBrush(Color.FromArgb(dark ? "#282828" : "#FFFFFF"));
             HeroTile.BackgroundColor = Color.FromArgb(colours.Tile);
             HeroIconView.IconColor = Color.FromArgb(colours.Icon);
             StepsSummaryIcon.IconColor = Color.FromArgb(colours.Icon);
@@ -350,7 +349,6 @@ public partial class TechniquePageShell : ContentView
             return;
         }
 
-        Hero.Background = new SolidColorBrush(Color.FromArgb(dark ? "#1E1E1E" : "#FFFFFF"));
         HeroTile.BackgroundColor = Color.FromArgb(dark ? "#1A2A3D" : "#D6EBFF");
         HeroIconView.ClearValue(PsychologyApp.Presentation.Shared.UI.Components.MaterialIconView.IconColorProperty);
         Steps.ClearValue(PsychologyApp.Presentation.Shared.UI.Components.AlgorithmBoxView.BadgeTintProperty);

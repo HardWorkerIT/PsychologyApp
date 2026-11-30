@@ -20,13 +20,7 @@
               VerticalOptions="End">
             <Border Style="{StaticResource AppOptionsSheetPopupCardStyle}">
                 <VerticalStackLayout Spacing="0">
-                    <Border WidthRequest="36"
-                            HeightRequest="4"
-                            Margin="0,10,0,8"
-                            HorizontalOptions="Center"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 4"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+                    <Border Style="{StaticResource AppOptionsSheetGrabberStyle}" />
 
                     <Label x:Name="TitleLabel"
                            Style="{StaticResource AppOptionsSheetTitleStyle}"
@@ -40,7 +34,7 @@
                             <Border Padding="12"
                                     BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}"
                                     StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 14">
+                                    StrokeShape="{DynamicResource UiCornerRadiusCompactShape}">
                                 <VerticalStackLayout Spacing="4">
                                     <Label x:Name="PaymentMethodLabel"
                                            Style="{StaticResource CaptionStyle}"

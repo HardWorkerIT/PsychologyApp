@@ -43,16 +43,20 @@
             Spacing="12"
             Padding="0,18,0,20"
             VerticalOptions="Start">
-            <Grid WidthRequest="92" HeightRequest="92" HorizontalOptions="Center"
+            <Grid WidthRequest="96" HeightRequest="96" HorizontalOptions="Center"
                   AutomationProperties.IsInAccessibleTree="False">
-                <Border WidthRequest="76" HeightRequest="76"
-                        HorizontalOptions="Center" VerticalOptions="Center"
-                        Stroke="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}"
-                        StrokeThickness="1" StrokeShape="RoundRectangle 26"
-                        BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}">
-                    <ui:MaterialIconView IconName="Lock" IconSize="36" IconColor="{DynamicResource PrimaryFill}"
-                                         HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
+                <Ellipse WidthRequest="88" HeightRequest="88"
+                         HorizontalOptions="Center" VerticalOptions="Center"
+                         Fill="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}" />
+                <Path Data="M 48,6 L 76,18 V 39 C 76,57 65,72 48,82 C 31,72 20,57 20,39 V 18 Z"
+                      WidthRequest="82" HeightRequest="88"
+                      HorizontalOptions="Center" VerticalOptions="Center"
+                      Fill="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                      Stroke="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTextDark}}"
+                      StrokeThickness="2" />
+                <ui:MaterialIconView IconName="Lock" IconSize="34"
+                                     IconColor="{AppThemeBinding Light={StaticResource PrimaryFill}, Dark={StaticResource PrimaryTextDark}}"
+                                     HorizontalOptions="Center" VerticalOptions="Center" />
                 <Border WidthRequest="12" HeightRequest="12" Margin="3,8,0,0"
                         HorizontalOptions="End" VerticalOptions="Start"
                         StrokeThickness="0" StrokeShape="RoundRectangle 6"
@@ -61,6 +65,12 @@
                         HorizontalOptions="Start" VerticalOptions="End"
                         StrokeThickness="0" StrokeShape="RoundRectangle 4"
                         BackgroundColor="{StaticResource Yellow200Accent}" />
+                <Ellipse WidthRequest="8" HeightRequest="14" Margin="0,0,13,22"
+                         HorizontalOptions="End" VerticalOptions="Center" Rotation="35"
+                         Fill="{StaticResource SuccessDark}" />
+                <Ellipse WidthRequest="8" HeightRequest="14" Margin="13,20,0,0"
+                         HorizontalOptions="Start" VerticalOptions="Center" Rotation="-35"
+                         Fill="{StaticResource Cyan100Accent}" />
             </Grid>
 
             <VerticalStackLayout Spacing="5" HorizontalOptions="Fill">
@@ -81,8 +91,8 @@
                 x:Name="PinEntryPanel"
                 IsVisible="{Binding IsPinEntryVisible}"
                 Padding="20,22"
-                Stroke="{AppThemeBinding Light={StaticResource BorderSubtleLight}, Dark={StaticResource BorderSubtleDark}}"
-                StrokeThickness="0.5"
+                Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource InputBorderDark}}"
+                StrokeThickness="1"
                 StrokeShape="{DynamicResource UiCornerRadiusShape}"
                 BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}">
               <VerticalStackLayout Spacing="16">

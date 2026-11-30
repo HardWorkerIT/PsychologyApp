@@ -12,13 +12,9 @@
              BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
 
     <ContentPage.Resources>
-        <Style x:Key="ChatProfileCardStyle" TargetType="Border">
+        <Style x:Key="ChatProfileCardStyle" TargetType="Border" BasedOn="{StaticResource BrandCardStyle}">
             <Setter Property="Padding" Value="18" />
-            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderSubtleLight}, Dark={StaticResource BorderSubtleDark}}" />
-            <Setter Property="StrokeThickness" Value="1" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}" />
-            <Setter Property="StrokeShape" Value="{DynamicResource UiCornerRadiusShape}" />
-            <Setter Property="Shadow" Value="{x:Null}" />
+            <Setter Property="Margin" Value="0" />
         </Style>
 
         <Style x:Key="ChatProfileActionRowStyle" TargetType="Border">

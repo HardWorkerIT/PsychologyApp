@@ -28,9 +28,7 @@
 
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding DesignSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
             <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                 <Border.Behaviors>
                     <behaviors:ListItemRevealBehavior RevealIndex="0" />
@@ -61,9 +59,7 @@
 
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding FontSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
             <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                 <Border.Behaviors>
                     <behaviors:ListItemRevealBehavior RevealIndex="1" />
@@ -87,9 +83,7 @@
 
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding PrimaryConcernSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
             <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                 <Border.Behaviors>
                     <behaviors:ListItemRevealBehavior RevealIndex="2" />
@@ -116,9 +110,7 @@
 
             <VerticalStackLayout Spacing="6" IsVisible="{Binding AreRemindersSupported}">
                 <Label Text="{Binding RemindersSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
             <Border
                 Style="{StaticResource SettingsSectionCardStyle}"
                 Margin="0">
@@ -182,9 +174,7 @@
 
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding TestsSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
             <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                 <Border.Behaviors>
                     <behaviors:ListItemRevealBehavior RevealIndex="4" />
@@ -200,9 +190,7 @@
 
             <VerticalStackLayout Spacing="12" IsVisible="{Binding CanOfferAds}">
                 <Label Text="{Binding AdsTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
                 <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                     <VerticalStackLayout Spacing="0">
                         <Label

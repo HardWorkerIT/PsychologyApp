@@ -159,7 +159,7 @@
                 HeightRequest="44"
                 StrokeThickness="0"
                 StrokeShape="RoundRectangle 22"
-                Shadow="{AppThemeBinding Light={StaticResource BrandCardShadowLight}, Dark={StaticResource BrandCardShadowDark}}"
+                Shadow="{AppThemeBinding Light={StaticResource FloatingActionShadowLight}, Dark={StaticResource FloatingActionShadowDark}}"
                 BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
                 SemanticProperties.Description="{Binding ScrollToOldestText}">
                 <Border.Behaviors>
@@ -182,7 +182,7 @@
                 HeightRequest="44"
                 StrokeThickness="0"
                 StrokeShape="RoundRectangle 22"
-                Shadow="{AppThemeBinding Light={StaticResource BrandCardShadowLight}, Dark={StaticResource BrandCardShadowDark}}"
+                Shadow="{AppThemeBinding Light={StaticResource FloatingActionShadowLight}, Dark={StaticResource FloatingActionShadowDark}}"
                 BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
                 SemanticProperties.Description="{Binding ScrollToNewestText}">
                 <Border.Behaviors>

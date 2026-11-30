@@ -7,7 +7,7 @@
              x:Name="Root">
 
     <VerticalStackLayout Spacing="16">
-        <Border Style="{StaticResource TodayBannerStyle}">
+        <Border Style="{StaticResource ListCardItemStyle}" Padding="16">
             <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
                 <Grid
                     WidthRequest="128"

@@ -16,14 +16,14 @@
 
             <VerticalStackLayout Grid.Row="0" Spacing="{StaticResource CompactSpacing}">
                 <ui:NavigationBarSimpleView
-                    IsVisible="{Binding IsBackVisible}"
                     TitleText="{Binding StepLabel}"
-                    BackCommand="{Binding BackCommand}" />
+                    BackCommand="{Binding BackCommand}"
+                    IsBackButtonVisible="{Binding IsBackVisible}" />
                 <onboarding:OnboardingStepIndicatorView
                     Step="{Binding Step}"
                     StepCount="{x:Static vm:OnboardingViewModel.StepCount}"
                     StepLabel="{Binding StepLabel}"
-                    ShowStepLabel="{Binding IsStepLabelOnIndicatorVisible}" />
+                    ShowStepLabel="False" />
             </VerticalStackLayout>
 
             <ScrollView x:Name="StepScrollView" Grid.Row="1">

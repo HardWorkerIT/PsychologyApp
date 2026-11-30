@@ -59,10 +59,9 @@
             <Border
                 x:Name="Hero"
                 IsVisible="{Binding Source={x:Reference Root}, Path=HasHero}"
+                Style="{StaticResource HeroCardStyle}"
                 Margin="0"
-                Padding="16,12"
-                StrokeThickness="0"
-                StrokeShape="{DynamicResource UiCornerRadiusCompactShape}">
+                Padding="16,12">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                     <Border
                         x:Name="HeroTile"

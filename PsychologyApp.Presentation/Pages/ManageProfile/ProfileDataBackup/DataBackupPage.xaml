@@ -41,9 +41,7 @@
 
             <VerticalStackLayout Spacing="6" IsVisible="{Binding IsAppLockOffered}">
                 <Label Text="{Binding ProtectionSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
                 <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                     <VerticalStackLayout Spacing="4" Padding="0,4">
                         <ui:SettingSwitchRowView
@@ -65,9 +63,7 @@
 
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding BackupSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
                 <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                     <VerticalStackLayout Spacing="0">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="56"
@@ -99,9 +95,7 @@
 
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding ShareSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}" />
                 <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                     <VerticalStackLayout Spacing="0">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="56"
@@ -133,10 +127,8 @@
 
             <VerticalStackLayout Spacing="6" Margin="0,4,0,0">
                 <Label Text="{Binding IrreversibleSectionTitle}"
-                       Style="{StaticResource CaptionStyle}"
-                       FontFamily="{StaticResource SemiBoldFontFamily}"
-                       TextColor="{AppThemeBinding Light={StaticResource Danger}, Dark={StaticResource DangerDark}}"
-                       Margin="4,0" />
+                       Style="{StaticResource SettingsSectionTitleStyle}"
+                       TextColor="{AppThemeBinding Light={StaticResource Danger}, Dark={StaticResource DangerDark}}" />
                 <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="56"
                           SemanticProperties.Description="{Binding EraseTitle}">

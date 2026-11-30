@@ -16,9 +16,7 @@
             <Border
                 x:Name="OptionBorder"
                 Style="{StaticResource TestFlatCardStyle}"
-                Margin="2,0,2,8"
-                Stroke="Transparent"
-                StrokeThickness="1.5">
+                Margin="2,0,2,8">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnOptionTapped" />
                 </Border.GestureRecognizers>
@@ -28,6 +26,7 @@
                         TargetType="Border"
                         Value="True">
                         <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                        <Setter Property="StrokeThickness" Value="1.5" />
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}" />
                     </DataTrigger>
                     <DataTrigger

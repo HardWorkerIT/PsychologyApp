@@ -26,6 +26,7 @@
                 <Border
                     Grid.Column="0"
                     Style="{StaticResource NavBackButtonStyle}"
+                    IsVisible="{TemplateBinding IsBackButtonVisible}"
                     SemanticProperties.Description="{x:Static common:AppStrings.Back}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{TemplateBinding BackCommand}" />

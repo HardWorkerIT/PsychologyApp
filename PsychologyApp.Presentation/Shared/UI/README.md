@@ -6,7 +6,7 @@ Design tokens, reusable components, and layouts used by `Pages/` and `Widgets/`.
 
 ```
 Resources/Styles/
-  Colors.xaml       — palette (Primary, Secondary, Surface*, PageBackground, BrandCardShadowLight/Dark)
+  Colors.xaml       — palette (Primary, Secondary, Surface*, PageBackground)
   Typography.xaml   — spacing tokens (LayoutSpacing, CompactSpacing, SectionSpacing), text styles, EmphasisBodyStyle
   Components.xaml   — CardFrameStyle, BrandCardStyle, EmptyStateIconHaloStyle, PrimaryAction* (min height 48)
 Shared/UI/Components/   — generic ContentView building blocks
@@ -129,7 +129,7 @@ Onboarding widgets (`Widgets/Onboarding/`):
 5. **Press feedback:** `ButtonView`, `SettingsLinkCardView`, `RetryView`, `FilterChipView`, `MetricTileView`, list-card widgets, `MoodStripView`, `TodayPracticeRowView`, and `PhysicsReasonCardView` attach `PressFeedbackBehavior`; pages use `PressFeedbackHost.AttachToPage` via `PageRegistry`.
 6. **Settings pickers:** always set `LabelKind` on `SettingPickerRowView`; use `PassThrough` when `ItemsSource` already contains display strings (e.g. `07:00`…`22:00`). Selection uses ActionSheet — no native `Picker` on the page.
 7. **Empty states:** prefer `EmptyStateView` with a resolvable `IconName` from `MaterialIconNames`; do not re-attach `EmptyStateRevealBehavior` on the page.
-8. **Card shadows:** use `BrandCardShadowLight` / `BrandCardShadowDark` via `AppThemeBinding` in styles — not a single hard-coded shadow color.
+8. **Card outlines:** content cards use `BrandCardStyle` or a derived style, with the shared 1 px theme-aware outline and no shadow. Keep elevation shadows limited to floating controls, using `FloatingActionShadowLight` / `FloatingActionShadowDark`.
 9. **Run `dotnet build`** after adding or migrating a component.
 
 ## Screen checklist

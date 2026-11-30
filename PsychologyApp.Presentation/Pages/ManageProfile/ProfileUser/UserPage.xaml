@@ -16,19 +16,23 @@
              Shell.NavBarIsVisible="False"
              Title="{Binding PageTitle}">
 
-    <Grid VerticalOptions="FillAndExpand">
-        <ScrollView VerticalScrollBarVisibility="Never">
+    <Grid
+        Margin="{StaticResource LayoutPageMarginThickness}"
+        RowDefinitions="Auto,*"
+        RowSpacing="{StaticResource CompactSpacing}">
+        <ui:NavigationBarSimpleView
+            Grid.Row="0"
+            TitleText="{Binding PageTitle}"
+            BackCommand="{Binding Finish}" />
+
+        <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
             <VerticalStackLayout
                 x:Name="ProfileContent"
-                Margin="{StaticResource LayoutPageMarginThickness}"
+                Margin="0,0,0,8"
                 Spacing="{StaticResource LayoutSpacing}">
                 <VerticalStackLayout.Behaviors>
                     <behaviors:StaggerChildrenBehavior />
                 </VerticalStackLayout.Behaviors>
-
-                <ui:NavigationBarSimpleView
-                    TitleText="{Binding PageTitle}"
-                    BackCommand="{Binding Finish}" />
 
                 <VerticalStackLayout Spacing="{StaticResource CompactSpacing}" Margin="0,0,0,4">
                     <Label Text="{Binding ProfileJourneyTitle}" Style="{StaticResource SectionTitleStyle}" />
@@ -38,8 +42,7 @@
                 <VerticalStackLayout Spacing="{StaticResource CompactSpacing}">
                     <Label
                         Text="{Binding ProfileActivityTitle}"
-                        Style="{StaticResource CaptionStyle}"
-                        FontFamily="{StaticResource SemiBoldFontFamily}" />
+                        Style="{StaticResource SettingsSectionTitleStyle}" />
                     <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0" Padding="12,8">
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource CompactSpacing}">
                             <VerticalStackLayout Grid.Column="0" Spacing="2" MinimumHeightRequest="44" VerticalOptions="Center">
@@ -229,6 +232,7 @@
         </ScrollView>
 
         <ui:RetryView
+            Grid.RowSpan="2"
             VerticalOptions="Center"
             HorizontalOptions="Center"
             IsVisible="{Binding IsFail}"
@@ -237,6 +241,7 @@
             RetryCommand="{Binding ReloadCommand}" />
 
         <ui:RetryView
+            Grid.RowSpan="2"
             VerticalOptions="Center"
             HorizontalOptions="Center"
             IsVisible="{Binding IsQuotesFailed}"
@@ -245,12 +250,13 @@
             RetryCommand="{Binding ReloadQuotesCommand}" />
 
         <ui:SkeletonView
+            Grid.RowSpan="2"
             Kind="Profile"
-            Margin="{StaticResource LayoutPageMarginThickness}"
             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}"
             IsActive="{Binding IsLoadingOverlayVisible}" />
 
         <ui:ProgressBarView
+            Grid.RowSpan="2"
             VerticalOptions="Center"
             HorizontalOptions="Center"
             IsVisible="{Binding IsSlowLoadingVisible}"

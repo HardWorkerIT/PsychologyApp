@@ -605,7 +605,7 @@ public sealed class ChatViewModel : BaseViewModel
         IsTyping = !isCrisis;
         if (isCrisis)
         {
-            immediateHelp = CreateBubble(CompanionContent.Crisis(_language.IsEnglish), isUser: false, Now(),
+            immediateHelp = CreateBubble(_language.CrisisMessage, isUser: false, Now(),
                 animate: false, isCrisisHelp: true);
             Messages.Add(immediateHelp);
             OpenCrisisHelpCommand.Execute(null);
@@ -642,7 +642,7 @@ public sealed class ChatViewModel : BaseViewModel
                 {
                     IsTyping = false;
                     string response = error is ChatCrisisTurnNotSavedException crisis
-                        ? crisis.Reply : CompanionContent.Crisis(_language.IsEnglish);
+                        ? crisis.Reply : _language.CrisisMessage;
                     Messages.Add(CreateBubble(response, isUser: false, Now(), animate: false, isCrisisHelp: true));
                     BestEffort.Report(error);
                     if (!isCrisis)

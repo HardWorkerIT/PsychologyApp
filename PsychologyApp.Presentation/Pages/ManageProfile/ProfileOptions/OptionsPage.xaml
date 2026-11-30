@@ -39,7 +39,7 @@
             VerticalScrollBarVisibility="Never">
             <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="{Binding AppSectionTitle}" Style="{StaticResource CaptionStyle}" Margin="4,0" />
+                    <Label Text="{Binding AppSectionTitle}" Style="{StaticResource SettingsSectionTitleStyle}" />
                     <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                         <VerticalStackLayout Spacing="0">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="52"
@@ -82,7 +82,7 @@
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="{Binding SafetySectionTitle}" Style="{StaticResource CaptionStyle}" Margin="4,0" />
+                    <Label Text="{Binding SafetySectionTitle}" Style="{StaticResource SettingsSectionTitleStyle}" />
                     <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                         <VerticalStackLayout Spacing="0">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="52"
@@ -107,7 +107,7 @@
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="{Binding SupportSectionTitle}" Style="{StaticResource CaptionStyle}" Margin="4,0" />
+                    <Label Text="{Binding SupportSectionTitle}" Style="{StaticResource SettingsSectionTitleStyle}" />
                     <Border Style="{StaticResource SettingsSectionCardStyle}" Margin="0">
                         <VerticalStackLayout Spacing="0">
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="60"
