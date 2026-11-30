@@ -54,6 +54,15 @@ public sealed partial class CompanionDialogue(
     private static readonly TimeSpan CrisisContinuationWindow = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan PracticeBaselineWindow = TimeSpan.FromMinutes(2);
     private const string PlanQuestionId = "saved-plan";
+    private const string PracticeFeedbackQuestionId = "practice-feedback";
+    private static readonly string[] TopicSwitchPhrases =
+    [
+        "давай поговорим о другом", "давайте поговорим о другом", "давай о другом", "давайте о другом",
+        "сменим тему", "другая тема", "можно сменить тему", "можно о другом", "хочу поговорить о другом",
+        "теперь хочу поговорить о", "теперь хочу поговорить про",
+        "let's talk about something else", "let’s talk about something else", "can we talk about something else",
+        "let's change the subject", "let’s change the subject", "can we change the subject", "different topic", "new topic"
+    ];
     /// <summary>For each topic, how many earlier chats of the last month it came up in (<see cref="RecurringTopics"/>).</summary>
     private readonly IReadOnlyDictionary<string, int> _earlierTopicChats = earlierTopicChats ?? new Dictionary<string, int>();
 
@@ -334,7 +343,7 @@ public sealed partial class CompanionDialogue(
             : reply with { State = reply.State with { UnclearStreak = 0 } };
     }
 
-    private CompanionReply RespondToTextCore(CompanionState previous, string raw, bool namePending)
+    private CompanionReply RespondToTextCore(CompanionState previous, string raw, bool namePending, bool allowTopicSwitch = true)
     {
         string text = raw.Trim();
         if (text.Length == 0)
@@ -343,6 +352,17 @@ public sealed partial class CompanionDialogue(
         }
 
         text = FixWrongLayout(text);
+
+        if (allowTopicSwitch && TryReadTopicSwitch(text, out string nextTopic))
+        {
+            CompanionState next = StartNewTopic(previous);
+            if (nextTopic.Length > 0)
+            {
+                return RespondToTextCore(next, nextTopic, namePending: false, allowTopicSwitch: false);
+            }
+
+            return AskForNewTopic(next);
+        }
 
         // An explicit interrupt or question about the current prompt must not be recorded as an exercise answer.
         if (previous.Protocol is not null)
@@ -419,6 +439,20 @@ public sealed partial class CompanionDialogue(
         }
 
         single = single with { AvoidsBodyFocus = previous.AvoidsBodyFocus };
+
+        if ((previous.AwaitingPostPracticeRating || previous.LastQuestionId == PracticeFeedbackQuestionId)
+            && ReadPracticeFeedback(text) is { } feedback)
+        {
+            string response = CompanionDialogueContent.PracticeFeedback(feedback, english);
+            return Reply([response], [], previous with
+            {
+                Turns = previous.Turns + 1,
+                AwaitingPostPracticeRating = false,
+                PracticeBaseline = null,
+                LastPractice = null,
+                LastQuestionId = null
+            }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+        }
 
         if (previous is { OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
             && CompanionCaseContent.ReadPlanOutcome(text) is { } planOutcome)
@@ -549,6 +583,61 @@ public sealed partial class CompanionDialogue(
         return trimmed.Length is >= 1 and <= 3 && trimmed.All(char.IsDigit);
     }
 
+    private static CompanionState StartNewTopic(CompanionState previous) => EndProtocol(previous) with
+    {
+        Emotion = nameof(CompanionEmotion.Unknown),
+        EmotionExplicitlyCleared = false,
+        Secondary = nameof(CompanionEmotion.Unknown),
+        Theme = null,
+        Person = null,
+        Event = null,
+        RecentTexts = [],
+        FirstQuote = null,
+        AskedQuestions = [],
+        LastQuestion = null,
+        LastQuestionId = null,
+        QuestionPending = false,
+        AwaitingPostPracticeRating = false,
+        LastPractice = null,
+        PracticeBaseline = null,
+        LastIntensityAtUtc = null,
+        HasSwitchedTopic = true,
+        TopicFirstIntensity = null,
+        ScaleAsked = false,
+        OfferedPrimary = null,
+        OfferedAlternative = null,
+        TurnsSinceOffer = 0,
+        LastRecapTurn = previous.Turns,
+        UnknownStreak = 0
+    };
+
+    private CompanionReply AskForNewTopic(CompanionState next) =>
+        Reply([CompanionActContent.OtherTopic(english)], [], next with { Turns = next.Turns + 1 }, CompanionEmotion.Unknown, null);
+
+    private static bool TryReadTopicSwitch(string text, out string topic)
+    {
+        foreach (string phrase in TopicSwitchPhrases)
+        {
+            if (text.StartsWith(phrase, StringComparison.OrdinalIgnoreCase)
+                && (text.Length == phrase.Length || !char.IsLetterOrDigit(text[phrase.Length])))
+            {
+                topic = text[phrase.Length..].TrimStart(' ', ',', ':', '.', '!', '?', '—', '–', '-', '\n', '\r');
+                return true;
+            }
+        }
+
+        topic = string.Empty;
+        return false;
+    }
+
+    private static int? ReadPracticeFeedback(string text) => UtteranceText.Normalize(text) switch
+    {
+        "легче" or "стало легче" or "мне легче" or "лучше" or "немного легче" or "better" or "a bit better" or "easier" => 1,
+        "так же" or "все так же" or "без изменений" or "никаких изменений" or "same" or "the same" or "about the same" or "no change" => 0,
+        "тяжелее" or "стало тяжелее" or "хуже" or "стало хуже" or "мне хуже" or "worse" or "harder" or "a bit worse" => -1,
+        _ => null
+    };
+
     private static bool IsTypedRecapCorrection(string text)
     {
         string normalized = text.Trim().TrimEnd('.', '!', '?', '…').Trim().ToLowerInvariant().Replace('ё', 'е');
@@ -609,7 +698,19 @@ public sealed partial class CompanionDialogue(
         CompanionTheme? theme,
         bool rephrase)
     {
-        if (previous.LastQuestion is not { } question)
+        if (previous.Protocol is { } protocol)
+        {
+            CompanionReply prompt = AskProtocol(state with { LastQuestionId = null }, emotion, theme);
+            string? wording = rephrase ? CompanionProtocolContent.RephraseQuestion(protocol, previous.ProtocolStep, english) : null;
+            string protocolLead = !rephrase
+                ? CompanionSmallTalk.ProtocolRepeatLead(english)
+                : wording is not null
+                    ? CompanionSmallTalk.ProtocolRephraseLead(english)
+                    : CompanionSmallTalk.ProtocolRephraseUnavailableLead(english);
+            return prompt with { Messages = [protocolLead, wording ?? prompt.Messages[^1]] };
+        }
+
+        if (previous is not { QuestionPending: true, LastQuestion: { } question })
         {
             string message = rephrase
                 ? CompanionSmallTalk.NoQuestionToRephrase(english)
@@ -617,28 +718,15 @@ public sealed partial class CompanionDialogue(
             return Reply([message], [], state, emotion, theme);
         }
 
-        string? alternate = rephrase
-            ? previous.Protocol is { } protocol
-                ? CompanionProtocolContent.RephraseQuestion(protocol, previous.ProtocolStep, english)
-                : CompanionDialogueContent.RephraseQuestion(previous.LastQuestionId, english)
-            : null;
-
-        CompanionState responseState = previous.Protocol is null ? state : state with { LastQuestionId = null };
+        string? alternate = rephrase ? CompanionDialogueContent.RephraseQuestion(previous.LastQuestionId, english) : null;
+        CompanionState responseState = state with { AwaitingPostPracticeRating = previous.AwaitingPostPracticeRating };
         if (alternate is not null)
         {
-            string rephraseLead = previous.Protocol is null
-                ? CompanionSmallTalk.RephraseLead(english, _random)
-                : CompanionSmallTalk.ProtocolRephraseLead(english);
+            string rephraseLead = CompanionSmallTalk.RephraseLead(english, _random);
             return Reply([rephraseLead, alternate], [], responseState, emotion, theme);
         }
 
-        string lead = previous.Protocol is null
-            ? rephrase
-                ? CompanionSmallTalk.RephraseUnavailableLead(english)
-                : CompanionSmallTalk.RepeatLead(english, _random)
-            : rephrase
-                ? CompanionSmallTalk.ProtocolRephraseUnavailableLead(english)
-                : CompanionSmallTalk.ProtocolRepeatLead(english);
+        string lead = rephrase ? CompanionSmallTalk.RephraseUnavailableLead(english) : CompanionSmallTalk.RepeatLead(english, _random);
         return Reply([lead, question], [], responseState, emotion, theme);
     }
 
@@ -672,7 +760,8 @@ public sealed partial class CompanionDialogue(
                 return RespondToStatement(previous, text, single);
             }
 
-            return Reply([CompanionSmallTalk.ScaleHelp(english)], RatingReplies(), state, emotion, theme);
+            return Reply([CompanionSmallTalk.ScaleHelp(english)], RatingReplies(),
+                state with { AwaitingPostPracticeRating = previous.AwaitingPostPracticeRating }, emotion, theme);
         }
 
         return act switch
@@ -749,7 +838,8 @@ public sealed partial class CompanionDialogue(
                 emotion,
                 theme),
             Utterance.Yes => Reply([CompanionCaseContent.FollowUp(previous.LastQuestionId, yes: true, english) ?? CompanionActContent.YesProbe(english, _random)], [], ClearAnsweredContextRecall(state, previous.LastQuestionId), emotion, theme),
-            Utterance.No => Reply([CompanionCaseContent.FollowUp(previous.LastQuestionId, yes: false, english) ?? CompanionActContent.NoProbe(english, _random)], [], ClearAnsweredContextRecall(state, previous.LastQuestionId), emotion, theme),
+            Utterance.No when previous.LastQuestionId == "context_recall" => RejectContextRecall(state),
+            Utterance.No => Reply([CompanionCaseContent.FollowUp(previous.LastQuestionId, yes: false, english) ?? CompanionActContent.NoProbe(english, _random)], [], state, emotion, theme),
             _ => CompanionReply.Empty(state)
         };
     }
@@ -851,6 +941,7 @@ public sealed partial class CompanionDialogue(
                 EmotionExplicitlyCleared = true,
                 FirstIntensity = null,
                 LastIntensity = null,
+                TopicFirstIntensity = null,
                 Theme = correctingRecalledContext ? null : previous.Theme,
                 Person = correctingRecalledContext ? null : previous.Person,
                 Event = correctingRecalledContext ? null : previous.Event,
@@ -1037,6 +1128,17 @@ public sealed partial class CompanionDialogue(
 
     private static CompanionState ClearAnsweredContextRecall(CompanionState state, string? questionId) =>
         questionId == "context_recall" ? state with { LastQuestionId = null } : state;
+
+    private CompanionReply RejectContextRecall(CompanionState state)
+    {
+        CompanionState next = StartNewTopic(state) with
+        {
+            ContextNotes = state.ContextNotes.Where(note => note.Turn != state.LastRecalledContextTurn).ToArray(),
+            LastRecalledContextTurn = 0
+        };
+        string question = english ? "Got it. What's happening now?" : "Понял. Что происходит сейчас?";
+        return Reply([question], [], next, CompanionEmotion.Unknown, null);
+    }
 
     private CompanionReply RespondToStatement(CompanionState previous, string text, SituationAnalysis analysis, bool repairing = false)
     {
@@ -1270,8 +1372,8 @@ public sealed partial class CompanionDialogue(
                 emotion,
                 theme,
                 person,
-                state.FirstIntensity,
-                state.LastIntensity,
+                state.CurrentTopicFirstIntensity,
+                state.CurrentTopicLastIntensity,
                 english,
                 recapContextNote?.Text,
                 state.Goal));
@@ -1430,7 +1532,7 @@ public sealed partial class CompanionDialogue(
                 return Reply([CompanionActContent.Goodbye(english)], [], state, emotion, theme);
 
             case "other":
-                return Reply([CompanionActContent.OtherTopic(english)], [], state, emotion, theme);
+                return AskForNewTopic(StartNewTopic(state));
 
             case "understand":
                 return RespondToGoal(state, CompanionCaseContent.GoalUnderstand);
@@ -1500,7 +1602,12 @@ public sealed partial class CompanionDialogue(
                     theme);
 
             case "journal:log":
-                int? intensity = state.LastIntensity ?? state.FirstIntensity;
+                int? intensity = state.CurrentTopicLastIntensity ?? state.CurrentTopicFirstIntensity;
+                if (intensity is null)
+                {
+                    return Reply([CompanionDialogueContent.ScaleQuestion(english)], RatingReplies(),
+                        state with { ScaleAsked = true }, emotion, theme);
+                }
                 return new CompanionReply(
                     [CompanionResourceContent.JournalLoggedMessage(english)],
                     [],
@@ -1523,6 +1630,7 @@ public sealed partial class CompanionDialogue(
         {
             FirstIntensity = previous.FirstIntensity ?? rating,
             LastIntensity = rating,
+            TopicFirstIntensity = previous.HasSwitchedTopic ? previous.TopicFirstIntensity ?? rating : null,
             LastIntensityAtUtc = previous.AwaitingPostPracticeRating ? null : _time.GetUtcNow().UtcDateTime,
             ScaleAsked = true,
             AwaitingPostPracticeRating = false
@@ -1533,7 +1641,8 @@ public sealed partial class CompanionDialogue(
             state = state with { LastPractice = null, PracticeBaseline = null };
             if (previous.PracticeBaseline is not { } reference)
             {
-                return Reply([CompanionDialogueContent.PostPracticeFirstRating(rating, english)], [], state, emotion, theme);
+                return Reply([CompanionDialogueContent.PostPracticeFirstRating(rating, english)], [],
+                    state with { LastQuestionId = PracticeFeedbackQuestionId }, emotion, theme);
             }
 
             if (rating < reference)
@@ -1686,6 +1795,12 @@ public sealed partial class CompanionDialogue(
     {
         if (Enum.TryParse(state.OfferedAlternative, out TechniqueId alternative) && Enum.IsDefined(alternative))
         {
+            if (state.AvoidsBodyFocus && IsBodyFocusedPractice(alternative))
+            {
+                return Offer(state with { OfferedAlternative = null }, [],
+                    new SituationAnalysis(emotion, 1, false, false, []), emotion, theme, calming: false, asked: true);
+            }
+
             List<ChatQuickReply> chips =
             [
                 PracticeReply(alternative.ToString(), CompanionContent.StartLabel(alternative, english)),
@@ -1933,7 +2048,7 @@ public sealed partial class CompanionDialogue(
     /// <summary>Offers to log the conversation to the journal — once per chat, and only once there is something to log
     /// (a recognised feeling with a tension value).</summary>
     private IReadOnlyList<ChatQuickReply> JournalChipIfFitting(CompanionState state, CompanionEmotion emotion) =>
-        !state.JournalLogged && emotion != CompanionEmotion.Unknown && (state.LastIntensity ?? state.FirstIntensity) is not null
+        !state.JournalLogged && emotion != CompanionEmotion.Unknown && (state.CurrentTopicLastIntensity ?? state.CurrentTopicFirstIntensity) is not null
             ? [CompanionResourceContent.JournalChip(english)]
             : [];
 
@@ -1971,9 +2086,10 @@ public sealed partial class CompanionDialogue(
     private static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 
     private static bool IsScaleQuestion(CompanionState state) =>
-        state.QuestionPending
+        state.AwaitingPostPracticeRating
+        || (state.QuestionPending
         && state.LastQuestion is { } question
-        && (question.Contains("от 0 до 10", StringComparison.Ordinal) || question.Contains("from 0 to 10", StringComparison.Ordinal));
+        && (question.Contains("от 0 до 10", StringComparison.Ordinal) || question.Contains("from 0 to 10", StringComparison.Ordinal)));
 
     // Open invitations still offer feeling choices after repeated uncertainty; a specific unanswered question should be easy to skip.
     private static bool SoftenDontKnowAfterSpecificQuestion(CompanionState state) =>

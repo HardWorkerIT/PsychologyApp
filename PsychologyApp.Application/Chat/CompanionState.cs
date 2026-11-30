@@ -36,6 +36,10 @@ public sealed record CompanionState
     public string? Theme { get; init; }
     public int? FirstIntensity { get; init; }
     public int? LastIntensity { get; init; }
+    internal bool HasSwitchedTopic { get; init; }
+    internal int? TopicFirstIntensity { get; init; }
+    internal int? CurrentTopicFirstIntensity => HasSwitchedTopic ? TopicFirstIntensity : FirstIntensity;
+    internal int? CurrentTopicLastIntensity => HasSwitchedTopic && TopicFirstIntensity is null ? null : LastIntensity;
 
     /// <summary>User turns since a practice was last offered. Large at the start so the first offer is not blocked.</summary>
     public int TurnsSinceOffer { get; init; } = 99;
@@ -329,6 +333,8 @@ public sealed record CompanionState
             WriteOptional(w, "theme", Theme);
             WriteOptional(w, "first", FirstIntensity);
             WriteOptional(w, "last", LastIntensity);
+            w.WriteBoolean("switchedTopic", HasSwitchedTopic);
+            WriteOptional(w, "topicFirstIntensity", TopicFirstIntensity);
             w.WriteNumber("sinceOffer", TurnsSinceOffer);
             w.WriteNumber("unknownStreak", UnknownStreak);
             w.WriteNumber("unclearStreak", UnclearStreak);
@@ -417,6 +423,8 @@ public sealed record CompanionState
                 Theme = EnumName<CompanionTheme>(r, "theme"),
                 FirstIntensity = Int(r, "first"),
                 LastIntensity = Int(r, "last"),
+                HasSwitchedTopic = Bool(r, "switchedTopic"),
+                TopicFirstIntensity = Int(r, "topicFirstIntensity"),
                 TurnsSinceOffer = Int(r, "sinceOffer") ?? 99,
                 UnknownStreak = Int(r, "unknownStreak") ?? 0,
                 UnclearStreak = Int(r, "unclearStreak") ?? 0,

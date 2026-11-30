@@ -202,8 +202,8 @@ public static class CompanionSmallTalk
     // ----- the scale question, answered in words -----
 
     public static string ScaleHelp(bool english) => english
-        ? "An approximate number is enough: 0 is completely calm, 10 is as strong as it gets. You can tap a number below."
-        : "Достаточно примерно: 0 — совсем спокойно, 10 — сильнее не бывает. Можно нажать цифру ниже.";
+        ? "An approximate number is enough: 0 is completely calm, 10 is as strong as it gets. What number from 0 to 10 feels closest?"
+        : "Достаточно примерно: 0 — совсем спокойно, 10 — сильнее не бывает. Какое число от 0 до 10 ближе к вашему состоянию?";
 
     // ----- input that is not a message -----
 

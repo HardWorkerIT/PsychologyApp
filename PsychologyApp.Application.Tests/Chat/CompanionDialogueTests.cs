@@ -428,6 +428,213 @@ public class CompanionDialogueTests
     }
 
     [Fact]
+    public void An_explicit_change_of_topic_does_not_reuse_the_old_emotion()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState previous = new()
+        {
+            Emotion = "Panic",
+            Theme = "Work",
+            RecentTexts = ["Мне страшно из-за работы"],
+            QuestionPending = true,
+            LastQuestionId = "trigger",
+            AvoidsBodyFocus = true
+        };
+
+        CompanionReply result = Say(dialogue, previous, "Давай поговорим о другом.");
+
+        Assert.Equal(CompanionEmotion.Unknown, result.Emotion);
+        Assert.Null(result.State.Theme);
+        Assert.Null(result.State.LastQuestionId);
+        Assert.True(result.State.AvoidsBodyFocus);
+        Assert.Empty(result.QuickReplies);
+        Assert.Contains("О чём хотите поговорить?", result.Messages[0]);
+    }
+
+    [Fact]
+    public void A_new_topic_in_the_same_message_is_understood_on_its_own()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState previous = new() { Emotion = "Anger", Theme = "Work", RecentTexts = ["Меня бесит начальник."] };
+
+        CompanionReply result = Say(dialogue, previous, "Сменим тему. Мне грустно.");
+
+        Assert.Equal(CompanionEmotion.Sadness, result.Emotion);
+        Assert.Null(result.State.Theme);
+        Assert.Equal("Мне грустно.", Assert.Single(result.State.RecentTexts));
+    }
+
+    [Theory]
+    [InlineData("легче", "стало легче")]
+    [InlineData("так же", "без изменений")]
+    [InlineData("хуже", "стало тяжелее")]
+    public void A_short_answer_to_the_practice_feedback_question_gets_a_matching_reply(string answer, string expected)
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply follow = dialogue.FollowUpAfterPractice(new CompanionState { PendingPractice = "Observer" });
+        CompanionReply rated = Say(dialogue, follow.State, "6");
+
+        CompanionReply result = Say(dialogue, CompanionState.Deserialize(rated.State.Serialize()), answer);
+
+        Assert.Contains(expected, Assert.Single(result.Messages));
+        Assert.Equal(6, result.State.LastIntensity);
+        Assert.Empty(result.QuickReplies);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Scale_help_keeps_the_next_rating_linked_to_the_completed_practice(bool tap)
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply follow = dialogue.FollowUpAfterPractice(new CompanionState { PendingPractice = "Observer" });
+        CompanionReply help = Say(dialogue, follow.State, "Не знаю");
+
+        CompanionState restored = CompanionState.Deserialize(help.State.Serialize());
+        CompanionReply result = tap
+            ? Tap(dialogue, restored, ChatQuickReplyKinds.Rating, "7", "7")
+            : Say(dialogue, restored, "7");
+
+        Assert.Contains("Сейчас напряжение на 7", Assert.Single(result.Messages));
+        Assert.Equal(7, result.State.LastIntensity);
+    }
+
+    [Fact]
+    public void A_new_topic_requires_a_new_rating_for_the_journal()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState rated = Tap(dialogue, new CompanionState { Emotion = "Anxiety" }, ChatQuickReplyKinds.Rating, "9", "9").State;
+        CompanionState next = Say(dialogue, rated, "Сменим тему. Мне грустно.").State;
+        CompanionReply thanks = Say(dialogue, CompanionState.Deserialize(next.Serialize()), "Спасибо");
+
+        Assert.DoesNotContain(thanks.QuickReplies, chip => chip.Payload == "journal:log");
+        CompanionReply blocked = Tap(dialogue, thanks.State, ChatQuickReplyKinds.Act, "Записать в дневник", "journal:log");
+        Assert.Null(blocked.Action);
+        CompanionState ratedAgain = Say(dialogue, blocked.State, "3").State;
+        CompanionReply saved = Tap(dialogue, ratedAgain, ChatQuickReplyKinds.Act, "Записать в дневник", "journal:log");
+        Assert.Equal(DialogueActionKind.LogMood, saved.Action?.Kind);
+        Assert.Equal(4, saved.Action?.MoodLevel);
+        Assert.Equal(9, saved.State.FirstIntensity);
+    }
+
+    [Fact]
+    public void The_change_topic_chip_starts_without_the_previous_emotion()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState previous = new() { Emotion = "Anger", Theme = "Work", RecentTexts = ["Меня бесит начальник."] };
+        CompanionReply switched = Tap(dialogue, previous, ChatQuickReplyKinds.Act, "Поговорить о другом", "other");
+        CompanionReply result = Say(dialogue, switched.State, "У сына завтра собрание в школе.");
+
+        Assert.Equal(CompanionEmotion.Unknown, result.Emotion);
+        Assert.NotEqual("Work", result.State.Theme);
+        Assert.Equal("У сына завтра собрание в школе.", Assert.Single(result.State.RecentTexts));
+    }
+
+    [Fact]
+    public void A_request_to_listen_after_switching_topics_sets_the_support_goal()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState previous = new() { Emotion = "Anger", Theme = "Work", Turns = 5 };
+        CompanionReply result = Say(dialogue, previous, "Сменим тему. Просто выслушай, мне тревожно.");
+
+        Assert.Equal("vent", result.State.Goal);
+        Assert.Equal(CompanionEmotion.Anxiety, result.Emotion);
+        Assert.DoesNotContain(result.QuickReplies, chip => chip.Kind is ChatQuickReplyKinds.Rating or ChatQuickReplyKinds.Practice);
+    }
+
+    [Fact]
+    public void A_closed_question_is_not_repeated_after_goodbye()
+    {
+        CompanionDialogue dialogue = Create();
+        const string oldQuestion = "Что случилось на работе?";
+        CompanionState previous = new() { LastQuestion = oldQuestion, QuestionPending = true };
+        CompanionReply goodbye = Say(dialogue, previous, "До свидания");
+
+        CompanionReply result = Say(dialogue, goodbye.State, "Повтори вопрос");
+
+        Assert.False(goodbye.State.QuestionPending);
+        Assert.False(result.State.QuestionPending);
+        Assert.DoesNotContain(oldQuestion, result.Messages);
+    }
+
+    [Fact]
+    public void Asking_for_another_practice_respects_a_later_body_focus_refusal()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState offered = new()
+        {
+            Emotion = "Anxiety",
+            OfferedPrimary = "ThoughtDefusion",
+            OfferedAlternative = "Breathing",
+            TurnsSinceOffer = 0
+        };
+        CompanionReply declined = Say(dialogue, offered, "Я не хочу дыхательные упражнения.");
+        CompanionReply other = Say(dialogue, CompanionState.Deserialize(declined.State.Serialize()), "Есть что-то другое?");
+
+        Assert.True(other.State.AvoidsBodyFocus);
+        string?[] practices = other.QuickReplies.Where(chip => chip.Kind == ChatQuickReplyKinds.Practice).Select(chip => chip.Payload).ToArray();
+        Assert.NotEmpty(practices);
+        Assert.DoesNotContain("Breathing", practices);
+        Assert.DoesNotContain("Grounding", practices);
+    }
+
+    [Fact]
+    public void The_first_exercise_prompt_can_be_repeated_even_when_it_ends_with_an_instruction()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply opened = Tap(dialogue, new CompanionState { Emotion = "Anxiety" }, ChatQuickReplyKinds.Act, "Проверить мысль", "protocol:think");
+
+        CompanionReply repeated = Say(dialogue, opened.State, "Повтори вопрос.");
+        CompanionReply answered = Say(dialogue, repeated.State, "Я сорву презентацию.");
+
+        Assert.Equal(opened.Messages[^1], repeated.Messages[^1]);
+        Assert.Equal(0, repeated.State.ProtocolStep);
+        Assert.Equal(1, answered.State.ProtocolStep);
+    }
+
+    [Fact]
+    public void Rephrasing_a_belief_scale_keeps_the_numbers_and_stop_button()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply opened = Tap(dialogue, new CompanionState { Emotion = "Anxiety" }, ChatQuickReplyKinds.Act, "Проверить мысль", "protocol:think");
+        CompanionReply scale = Say(dialogue, opened.State, "Я сорву презентацию.");
+        CompanionReply rephrased = Say(dialogue, scale.State, "Переформулируй.");
+        ChatQuickReply seven = Assert.Single(rephrased.QuickReplies, chip => chip.Kind == ChatQuickReplyKinds.Rating && chip.Payload == "7");
+        CompanionReply answered = dialogue.Respond(rephrased.State, new CompanionInput.QuickReply(seven));
+
+        Assert.Equal(11, rephrased.QuickReplies.Count(chip => chip.Kind == ChatQuickReplyKinds.Rating));
+        Assert.Contains(rephrased.QuickReplies, chip => chip.Payload == "protocol:stop");
+        Assert.Equal(1, rephrased.State.ProtocolStep);
+        Assert.Equal(2, answered.State.ProtocolStep);
+        Assert.Equal(7, answered.State.ProtocolBelief);
+    }
+
+    [Fact]
+    public void Rejecting_a_recalled_situation_does_not_carry_it_into_the_next_reply()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState recalled = new()
+        {
+            Emotion = "Anger",
+            Theme = "Work",
+            Person = "Boss",
+            Event = "Conflict",
+            RecentTexts = ["Я злюсь на начальника."],
+            LastQuestionId = "context_recall",
+            LastQuestion = "Это снова та же ситуация?",
+            QuestionPending = true
+        };
+        CompanionReply rejected = Say(dialogue, recalled, "Нет.");
+        CompanionReply next = Say(dialogue, CompanionState.Deserialize(rejected.State.Serialize()), "Мне тяжело.");
+
+        Assert.Null(next.State.Theme);
+        Assert.Null(next.State.Person);
+        Assert.Null(next.State.Event);
+        Assert.NotEqual(CompanionEmotion.Anger, next.Emotion);
+        Assert.DoesNotContain("Я злюсь на начальника.", next.State.RecentTexts);
+    }
+
+    [Fact]
     public void First_rating_after_practice_does_not_invent_a_baseline()
     {
         CompanionDialogue dialogue = Create();

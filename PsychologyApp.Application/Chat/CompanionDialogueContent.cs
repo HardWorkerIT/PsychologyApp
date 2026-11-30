@@ -164,8 +164,8 @@ public static class CompanionDialogueContent
         : "Похоже, вы рассказываете о чувствах другого человека. Я не буду считать, что вы чувствуете то же самое. Как эта ситуация влияет на вас?";
 
     public static string FollowUpAfterPractice(bool english) => english
-        ? "Welcome back. How are you now? Rate the tension from 0 to 10."
-        : "С возвращением. Как вы сейчас? Оцените напряжение от 0 до 10.";
+        ? "Welcome back. How would you rate your tension now, from 0 to 10?"
+        : "С возвращением. Как бы вы оценили напряжение сейчас по шкале от 0 до 10?";
 
     public static string PostPracticeBetter(int before, int after, bool english) => english
         ? $"It was {before}, now {after}: a real drop. What do you think helped?"
@@ -174,6 +174,16 @@ public static class CompanionDialogueContent
     public static string PostPracticeFirstRating(int now, bool english) => english
         ? $"Your tension is at {now} now. Compared with before the practice, does it feel easier, about the same, or harder?"
         : $"Сейчас напряжение на {now}. По сравнению с тем, что было до практики, вам легче, примерно так же или тяжелее?";
+
+    internal static string PracticeFeedback(int outcome, bool english) => (outcome, english) switch
+    {
+        (1, true) => "I hear that it feels a little easier. What feels different now?",
+        (1, false) => "Понял, стало легче. Что сейчас ощущается иначе?",
+        (0, true) => "I hear that it feels about the same. Would you like to tell me how you feel now?",
+        (0, false) => "Понял, пока без изменений. Хотите рассказать, как вы сейчас себя чувствуете?",
+        (_, true) => "I hear that it feels harder. We can pause here. Would you like to tell me what became harder?",
+        _ => "Понял, стало тяжелее. Можно остановиться. Хотите рассказать, что стало тяжелее?"
+    };
 
     public static string PostPracticeSame(int now, bool english, bool hasAlternative) => (english, hasAlternative) switch
     {
