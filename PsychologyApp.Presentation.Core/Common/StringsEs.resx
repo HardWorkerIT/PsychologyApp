@@ -4433,6 +4433,9 @@
   <data name="PracticeFinderSituationsSection" xml:space="preserve">
     <value>Situaciones</value>
   </data>
+  <data name="PracticeFinderHiddenOptions" xml:space="preserve">
+    <value>{0} más</value>
+  </data>
   <data name="PracticeFinderQuickMatchReason" xml:space="preserve">
     <value>Formato breve</value>
   </data>

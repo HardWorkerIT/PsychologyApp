@@ -2,6 +2,7 @@
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:behaviors="clr-namespace:PsychologyApp.Presentation.Shared.Common.Behaviors"
                x:Class="PsychologyApp.Presentation.Shared.UI.Overlays.AppOptionsSheetPopup"
                BackgroundColor="Transparent"
                CanBeDismissedByTappingOutsideOfPopup="True">
@@ -62,6 +63,9 @@
                                 MinimumHeightRequest="48"
                                 Padding="0,4"
                                 IsVisible="False">
+                            <Border.Behaviors>
+                                <behaviors:PressFeedbackBehavior />
+                            </Border.Behaviors>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnAcceptTapped" />
                             </Border.GestureRecognizers>
@@ -75,6 +79,9 @@
                                 Stroke="Transparent"
                                 MinimumHeightRequest="48"
                                 Padding="0,4">
+                            <Border.Behaviors>
+                                <behaviors:PressFeedbackBehavior />
+                            </Border.Behaviors>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnCancelTapped" />
                             </Border.GestureRecognizers>

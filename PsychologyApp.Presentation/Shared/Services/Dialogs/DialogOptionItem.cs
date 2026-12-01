@@ -8,7 +8,18 @@ public sealed record DialogOptionItem(
     string? Description = null,
     string? Detail = null,
     bool IsSectionHeader = false,
-    string? IconName = null)
+    string? IconName = null,
+    IReadOnlyList<DialogOptionItem>? ExpandableOptions = null,
+    int PreviewOptionCount = 0)
 {
     public static DialogOptionItem SectionHeader(string title) => new(string.Empty, title, IsSectionHeader: true);
+
+    public static DialogOptionItem ExpandableSection(
+        string title,
+        IReadOnlyList<DialogOptionItem> options,
+        int previewOptionCount) =>
+        new(string.Empty, title, IsSectionHeader: true, ExpandableOptions: options, PreviewOptionCount: previewOptionCount);
+
+    public bool IsExpandableSection => ExpandableOptions is not null;
+    public bool IsSelectable => !IsSectionHeader && !IsExpandableSection;
 }

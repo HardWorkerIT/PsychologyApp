@@ -3,6 +3,7 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                xmlns:ui="clr-namespace:PsychologyApp.Presentation.Shared.UI.Components"
+               xmlns:behaviors="clr-namespace:PsychologyApp.Presentation.Shared.Common.Behaviors"
                x:Class="PsychologyApp.Presentation.Shared.UI.Overlays.DonationSupportPopup"
                BackgroundColor="Transparent"
                CanBeDismissedByTappingOutsideOfPopup="True">
@@ -57,6 +58,9 @@
                             Stroke="Transparent"
                             MinimumHeightRequest="48"
                             Padding="0,4">
+                        <Border.Behaviors>
+                            <behaviors:PressFeedbackBehavior />
+                        </Border.Behaviors>
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnCancelTapped" />
                         </Border.GestureRecognizers>

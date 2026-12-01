@@ -4433,6 +4433,9 @@
   <data name="PracticeFinderSituationsSection" xml:space="preserve">
     <value>情境</value>
   </data>
+  <data name="PracticeFinderHiddenOptions" xml:space="preserve">
+    <value>还有 {0} 项</value>
+  </data>
   <data name="PracticeFinderQuickMatchReason" xml:space="preserve">
     <value>短时练习</value>
   </data>

@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="PsychologyApp.Presentation.Pages.RunTechniqueSession.Techniques.TechniquesPage"
              xmlns:vm="clr-namespace:PsychologyApp.Presentation.Pages.RunTechniqueSession.Techniques"
-             xmlns:common="clr-namespace:PsychologyApp.Presentation.Common;assembly=PsychologyApp.Presentation.Core"
              xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
              xmlns:ui="clr-namespace:PsychologyApp.Presentation.Shared.UI.Components"
              xmlns:practiceUi="clr-namespace:PsychologyApp.Presentation.Widgets.TechniqueListCard"
@@ -16,11 +15,19 @@
              Title="{Binding PageTitle}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="{x:Static common:AppStrings.OptionsTitle}"
+        <ToolbarItem Text="{Binding PracticeFinderShortActionText}"
                      Order="Primary"
-                     Clicked="OnCatalogActionsTapped">
+                     Command="{Binding FindPracticeCommand}">
             <ToolbarItem.IconImageSource>
-                <FontImageSource FontFamily="MaterialIcons" Glyph="{mi:Material Icon=Tune}" Size="22"
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{mi:Material Icon=Search}" Size="22"
+                                 Color="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+        <ToolbarItem Text="{Binding CreateButtonText}"
+                     Order="Primary"
+                     Command="{Binding ConstructorTapped}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{mi:Material Icon=Add}" Size="22"
                                  Color="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>

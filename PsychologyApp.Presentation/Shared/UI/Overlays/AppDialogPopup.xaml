@@ -2,6 +2,7 @@
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:behaviors="clr-namespace:PsychologyApp.Presentation.Shared.Common.Behaviors"
                x:Class="PsychologyApp.Presentation.Shared.UI.Overlays.AppDialogPopup"
                x:Name="Root"
                BackgroundColor="Transparent"
@@ -57,6 +58,9 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnCancelTapped" />
                         </Border.GestureRecognizers>
+                        <Border.Behaviors>
+                            <behaviors:PressFeedbackBehavior />
+                        </Border.Behaviors>
                         <Label
                             x:Name="CancelLabel"
                             Style="{StaticResource AppDialogActionLabelStyle}"
@@ -79,6 +83,9 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnAcceptTapped" />
                         </Border.GestureRecognizers>
+                        <Border.Behaviors>
+                            <behaviors:PressFeedbackBehavior />
+                        </Border.Behaviors>
                         <Label
                             x:Name="AcceptLabel"
                             Style="{StaticResource AppDialogPrimaryActionLabelStyle}"

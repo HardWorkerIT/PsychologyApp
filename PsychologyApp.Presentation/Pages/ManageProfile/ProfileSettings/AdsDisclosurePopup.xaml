@@ -38,8 +38,7 @@
                                 BackgroundColor="Transparent"
                                 StrokeThickness="0"
                                 MinimumHeightRequest="44"
-                                MinimumWidthRequest="44"
-                                SemanticProperties.Description="Close">
+                                MinimumWidthRequest="44">
                             <Border.Behaviors>
                                 <behaviors:PressFeedbackBehavior />
                             </Border.Behaviors>
@@ -80,8 +79,7 @@
                             BackgroundColor="Transparent"
                             StrokeThickness="0"
                             MinimumHeightRequest="48"
-                            Padding="20,6"
-                            SemanticProperties.Description="Privacy policy">
+                            Padding="20,6">
                         <Border.Behaviors>
                             <behaviors:PressFeedbackBehavior />
                         </Border.Behaviors>

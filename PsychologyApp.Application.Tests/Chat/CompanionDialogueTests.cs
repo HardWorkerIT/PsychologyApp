@@ -652,6 +652,44 @@ public class CompanionDialogueTests
         Assert.Contains("Что обычно запускает такие ссоры?", answer.Messages[^1]);
     }
 
+    [Theory]
+    [InlineData(true, "I lost my job again.", "Was this the first time, or does it keep happening?", "sets these quarrels off")]
+    [InlineData(false, "Меня снова уволили.", "Это случилось впервые или такое повторяется?", "Что обычно запускает такие ссоры?")]
+    public void A_short_reply_about_a_new_event_does_not_answer_the_previous_conflict_question(
+        bool english, string text, string question, string unrelatedFollowUp)
+    {
+        CompanionDialogue dialogue = Create(english);
+        CompanionState before = new()
+        {
+            Event = "Conflict",
+            QuestionPending = true,
+            LastQuestionId = "e:Conflict",
+            LastQuestion = question
+        };
+
+        CompanionReply reply = Say(dialogue, CompanionState.Deserialize(before.Serialize()), text);
+
+        Assert.Equal("JobLoss", reply.State.Event);
+        Assert.DoesNotContain(reply.Messages, message => message.Contains(unrelatedFollowUp, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_closed_question_in_a_saved_chat_does_not_capture_a_short_reply()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState before = new()
+        {
+            Event = "Conflict",
+            QuestionPending = false,
+            LastQuestionId = "e:Conflict",
+            LastQuestion = "Это случилось впервые или такое повторяется?"
+        };
+
+        CompanionReply reply = Say(dialogue, CompanionState.Deserialize(before.Serialize()), "Не в первый раз.");
+
+        Assert.DoesNotContain(reply.Messages, message => message.Contains("Что обычно запускает такие ссоры?", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Uncertainty_after_a_completed_plan_keeps_the_discussion_about_the_plan()
     {

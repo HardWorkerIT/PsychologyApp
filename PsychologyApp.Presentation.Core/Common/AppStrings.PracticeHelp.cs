@@ -72,6 +72,7 @@ public static partial class AppStrings
     public static string PracticeFinderSituationDescription => R(nameof(PracticeFinderSituationDescription));
     public static string PracticeFinderConditionsSection => R(nameof(PracticeFinderConditionsSection));
     public static string PracticeFinderSituationsSection => R(nameof(PracticeFinderSituationsSection));
+    public static string PracticeFinderHiddenOptions(int count) => F(nameof(PracticeFinderHiddenOptions), count);
     public static string PracticeFinderQuick => R(nameof(PracticeFinderQuick));
     public static string PracticeFinderEyesOpen => R(nameof(PracticeFinderEyesOpen));
     public static string PracticeFinderNoBreath => R(nameof(PracticeFinderNoBreath));

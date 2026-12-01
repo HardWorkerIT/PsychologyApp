@@ -1,6 +1,7 @@
 using CommunityToolkit.Maui.Views;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Controls.Shapes;
+using PsychologyApp.Presentation.Shared.Common.Behaviors;
 using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
@@ -15,6 +16,7 @@ public partial class AppOptionsSheetPopup : Popup
     private readonly List<string> _selectionOrder = [];
     private readonly Dictionary<string, CheckBox> _selectionCheckboxes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (Border Row, Border Radio, Border Dot)> _singleSelectionRows = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _expandedSections = new(StringComparer.Ordinal);
     private bool _isSingleSelectionConfirmation;
     private bool _isMultiSelect;
     private bool _isRestoringCheckbox;
@@ -26,8 +28,10 @@ public partial class AppOptionsSheetPopup : Popup
     private Func<int, string> _selectionSummaryFactory = _ => string.Empty;
     private string? _pendingValue;
     private Entry? _dialogInputEntry;
+    private KeyboardResize? _keyboardResize;
     private bool _requiresPin;
     private bool _isDecisionSheet;
+    private bool _usesCompactFinderRows;
     private bool? _dialogResult;
 
     public AppOptionsSheetPopup(
@@ -75,6 +79,8 @@ public partial class AppOptionsSheetPopup : Popup
 
         if (input is not null)
         {
+            _keyboardResize = new KeyboardResize();
+            Unloaded += OnUnloaded;
             _requiresPin = input.IsPin;
             var entry = new Entry
             {
@@ -89,9 +95,6 @@ public partial class AppOptionsSheetPopup : Popup
             _dialogInputEntry = entry;
             if (_requiresPin)
             {
-                var keyboardResize = new KeyboardResize();
-                Loaded += (_, _) => keyboardResize.Enable();
-                Unloaded += (_, _) => keyboardResize.Restore();
                 SheetHost.SafeAreaEdges = Microsoft.Maui.SafeAreaEdges.All;
                 entry.Keyboard = Keyboard.Numeric;
                 entry.TextChanged += OnPinChanged;
@@ -105,6 +108,8 @@ public partial class AppOptionsSheetPopup : Popup
                 Content = entry
             });
         }
+
+        PreparePopupLayout();
     }
 
     public AppOptionsSheetPopup(string title, IReadOnlyList<string> options, string cancelLabel)
@@ -116,6 +121,7 @@ public partial class AppOptionsSheetPopup : Popup
     {
         InitializeComponent();
         Configure(title, options, cancelLabel);
+        PreparePopupLayout();
     }
 
     public AppOptionsSheetPopup(string title, string message, IReadOnlyList<string> options, string acceptLabel, string cancelLabel)
@@ -130,6 +136,7 @@ public partial class AppOptionsSheetPopup : Popup
         SemanticProperties.SetDescription(AcceptHost, acceptLabel);
         Configure(title, options.Select(option => new DialogOptionItem(option, option)).ToArray(), cancelLabel);
         OptionsStack.Children.Insert(0, CreateMessageLabel(message));
+        PreparePopupLayout();
     }
 
     private static Label CreateMessageLabel(string message) => new()
@@ -166,8 +173,7 @@ public partial class AppOptionsSheetPopup : Popup
         _selectionHint = selectionHint;
         _selectedItemHint = selectedItemHint;
         _selectionLimitMessage = selectionLimitMessage;
-        HashSet<string> availableValues = options
-            .Where(option => !option.IsSectionHeader)
+        HashSet<string> availableValues = GetSelectableOptions(options)
             .Select(option => option.Value)
             .ToHashSet(StringComparer.Ordinal);
         foreach (string value in selectedValues)
@@ -188,10 +194,12 @@ public partial class AppOptionsSheetPopup : Popup
         AcceptHost.IsVisible = true;
         Grid.SetColumn(CancelHost, 1);
         Configure(title, options, cancelLabel);
+        PreparePopupLayout();
     }
 
     private void Configure(string title, IReadOnlyList<DialogOptionItem> options, string cancelLabel)
     {
+        _usesCompactFinderRows = options.Any(option => option.IsExpandableSection);
         TitleLabel.Text = title;
         CancelLabel.Text = cancelLabel;
         SemanticProperties.SetDescription(CancelHost, cancelLabel);
@@ -212,9 +220,26 @@ public partial class AppOptionsSheetPopup : Popup
             SemanticProperties.SetDescription(AcceptHost, AcceptLabel.Text);
         }
 
+        RenderOptions(options);
+    }
+
+    private void PreparePopupLayout()
+    {
+        ApplyHostSize();
+        Loaded += OnLoaded;
+    }
+
+    private void RenderOptions(IReadOnlyList<DialogOptionItem> options)
+    {
         for (int index = 0; index < options.Count; index++)
         {
             DialogOptionItem option = options[index];
+            if (option.IsExpandableSection)
+            {
+                AddExpandableSection(option, options);
+                continue;
+            }
+
             if (option.IsSectionHeader)
             {
                 OptionsStack.Add(new Label
@@ -239,10 +264,118 @@ public partial class AppOptionsSheetPopup : Popup
             }
 
             AddOptionRow(option);
+            if (_usesCompactFinderRows && index + 1 < options.Count && options[index + 1].IsSelectable)
+            {
+                AddFinderDivider();
+            }
         }
-
-        Loaded += OnLoaded;
     }
+
+    private static IEnumerable<DialogOptionItem> GetSelectableOptions(IEnumerable<DialogOptionItem> options)
+    {
+        foreach (DialogOptionItem option in options)
+        {
+            if (option.IsExpandableSection)
+            {
+                foreach (DialogOptionItem child in GetSelectableOptions(option.ExpandableOptions!))
+                {
+                    yield return child;
+                }
+            }
+            else if (option.IsSelectable)
+            {
+                yield return option;
+            }
+        }
+    }
+
+    private void AddExpandableSection(DialogOptionItem section, IReadOnlyList<DialogOptionItem> options)
+    {
+        bool expanded = _expandedSections.Contains(section.Title);
+        var header = new Border
+        {
+            BackgroundColor = Colors.Transparent,
+            Stroke = Colors.Transparent,
+            MinimumHeightRequest = 48,
+            Padding = new Thickness(12, 4),
+            Content = new Grid
+            {
+                ColumnDefinitions =
+                [
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                ],
+                ColumnSpacing = 8,
+                VerticalOptions = LayoutOptions.Center
+            }
+        };
+        var content = (Grid)header.Content;
+        IReadOnlyList<DialogOptionItem> children = section.ExpandableOptions!;
+        int previewCount = Math.Clamp(section.PreviewOptionCount, 0, children.Count);
+        int hiddenCount = children.Count - previewCount;
+        string headerTitle = expanded || hiddenCount == 0
+            ? section.Title
+            : $"{section.Title} · {AppStrings.PracticeFinderHiddenOptions(hiddenCount)}";
+        content.Add(new Label
+        {
+            Text = headerTitle,
+            Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["CaptionStyle"],
+            FontFamily = (string)Microsoft.Maui.Controls.Application.Current.Resources["SemiBoldFontFamily"],
+            VerticalTextAlignment = TextAlignment.Center,
+            InputTransparent = true
+        }, 0, 0);
+        var chevron = new PsychologyApp.Presentation.Shared.UI.Components.MaterialIconView
+        {
+            IconName = expanded ? "ExpandLess" : "ExpandMore",
+            IconSize = 22,
+            WidthRequest = 32,
+            HeightRequest = 32,
+            InputTransparent = true
+        };
+        ResourceDictionary resources = Microsoft.Maui.Controls.Application.Current!.Resources;
+        chevron.SetAppThemeColor(
+            PsychologyApp.Presentation.Shared.UI.Components.MaterialIconView.IconColorProperty,
+            (Color)resources["TextSecondaryLight"],
+            (Color)resources["TextSecondaryDark"]);
+        content.Add(chevron, 1, 0);
+        SemanticProperties.SetDescription(header, headerTitle);
+        SemanticProperties.SetHint(header, AppStrings.NextStepToggleHint);
+        header.Behaviors.Add(new PressFeedbackBehavior());
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) =>
+        {
+            if (expanded)
+            {
+                _expandedSections.Remove(section.Title);
+            }
+            else
+            {
+                _expandedSections.Clear();
+                _expandedSections.Add(section.Title);
+            }
+
+            OptionsStack.Clear();
+            RenderOptions(options);
+        };
+        header.GestureRecognizers.Add(tap);
+        OptionsStack.Add(header);
+
+        int visibleCount = expanded ? children.Count : previewCount;
+        for (int index = 0; index < visibleCount; index++)
+        {
+            AddOptionRow(children[index]);
+            if (index + 1 < visibleCount)
+            {
+                AddFinderDivider();
+            }
+        }
+    }
+
+    private void AddFinderDivider() => OptionsStack.Add(new BoxView
+    {
+        Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["AppDialogDividerStyle"],
+        Margin = new Thickness(12, 0)
+    });
 
     public string? SelectedValue { get; private set; }
     public IReadOnlyList<string>? SelectedValues { get; private set; }
@@ -252,7 +385,7 @@ public partial class AppOptionsSheetPopup : Popup
 
     private void OnLoaded(object? sender, EventArgs e)
     {
-        ApplyHostSize();
+        _keyboardResize?.Enable();
         UiAnimations.AnimateToastPopInAsync(SheetCardHost, slideOffset: 12).FireAndForget();
         if (_dialogInputEntry is { IsPassword: false } entry)
         {
@@ -261,6 +394,8 @@ public partial class AppOptionsSheetPopup : Popup
         }
     }
 
+    private void OnUnloaded(object? sender, EventArgs e) => _keyboardResize?.Restore();
+
     private void ApplyHostSize()
     {
         // Use the MAUI window (usable area), not raw display pixels — full display
@@ -268,7 +403,7 @@ public partial class AppOptionsSheetPopup : Popup
         if (GetUsableWindowSize() is (double width, double height))
         {
             SheetHost.WidthRequest = width;
-            if (!_requiresPin)
+            if (_keyboardResize is null)
             {
                 SheetHost.HeightRequest = height;
             }
@@ -278,7 +413,7 @@ public partial class AppOptionsSheetPopup : Popup
 
         DisplayInfo display = DeviceDisplay.MainDisplayInfo;
         SheetHost.WidthRequest = display.Width / display.Density;
-        if (!_requiresPin)
+        if (_keyboardResize is null)
         {
             SheetHost.HeightRequest = display.Height / display.Density;
         }
@@ -356,11 +491,51 @@ public partial class AppOptionsSheetPopup : Popup
             row.MinimumHeightRequest = 56;
             SemanticProperties.SetDescription(row, option.Title);
             SetSingleSelectionAppearance(row, radio, dot, selected: false);
+            row.Behaviors.Add(new PressFeedbackBehavior());
             string captured = option.Value;
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => StageSingleSelection(captured);
             row.GestureRecognizers.Add(tap);
             _singleSelectionRows[option.Value] = (row, radio, dot);
+        }
+        else if (_usesCompactFinderRows && !_isMultiSelect && !hasSupportingText)
+        {
+            var content = new Grid
+            {
+                ColumnDefinitions =
+                [
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                ],
+                ColumnSpacing = 8,
+                VerticalOptions = LayoutOptions.Center
+            };
+            content.Add(new Label
+            {
+                Text = option.Title,
+                Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["BodyStyle"],
+                HorizontalTextAlignment = TextAlignment.Start,
+                VerticalTextAlignment = TextAlignment.Center,
+                LineBreakMode = LineBreakMode.WordWrap,
+                InputTransparent = true
+            }, 0, 0);
+            var chevron = new PsychologyApp.Presentation.Shared.UI.Components.MaterialIconView
+            {
+                IconName = "ChevronRight",
+                IconSize = 18,
+                WidthRequest = 28,
+                HeightRequest = 28,
+                InputTransparent = true
+            };
+            ResourceDictionary resources = Microsoft.Maui.Controls.Application.Current!.Resources;
+            chevron.SetAppThemeColor(
+                PsychologyApp.Presentation.Shared.UI.Components.MaterialIconView.IconColorProperty,
+                (Color)resources["TextSecondaryLight"],
+                (Color)resources["TextSecondaryDark"]);
+            content.Add(chevron, 1, 0);
+            row.Content = content;
+            row.Padding = new Thickness(12, 4);
+            row.MinimumHeightRequest = 48;
         }
         else if (_isMultiSelect)
         {
@@ -411,6 +586,7 @@ public partial class AppOptionsSheetPopup : Popup
             }
 
             content.Add(labels, 0, 0);
+            labels.Behaviors.Add(new PressFeedbackBehavior());
             bool selected = _selectedValues.Contains(option.Value);
             var checkbox = new CheckBox
             {
@@ -546,6 +722,7 @@ public partial class AppOptionsSheetPopup : Popup
 
         if (!_isMultiSelect && !_isSingleSelectionConfirmation)
         {
+            row.Behaviors.Add(new PressFeedbackBehavior());
             SemanticProperties.SetDescription(row, string.Join(". ", new[] { option.Title, option.Description, option.Detail }
                 .Where(value => !string.IsNullOrWhiteSpace(value))));
             string captured = option.Value;
