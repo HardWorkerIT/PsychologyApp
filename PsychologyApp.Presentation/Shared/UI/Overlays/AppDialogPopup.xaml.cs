@@ -7,6 +7,7 @@ namespace PsychologyApp.Presentation.Shared.UI.Overlays;
 public partial class AppDialogPopup : Popup
 {
     private readonly AppDialogInput? _input;
+    private readonly KeyboardResize? _keyboardResize;
     private bool _isClosing;
 
     public AppDialogPopup(
@@ -21,6 +22,8 @@ public partial class AppDialogPopup : Popup
         _input = input;
         if (input is not null)
         {
+            _keyboardResize = new KeyboardResize();
+            Unloaded += OnUnloaded;
             DialogCardHost.HorizontalOptions = LayoutOptions.Fill;
             DialogCard.HorizontalOptions = LayoutOptions.Fill;
 
@@ -56,6 +59,7 @@ public partial class AppDialogPopup : Popup
             CancelLabel.Text = cancel;
         }
 
+        ApplyHostSize();
         Loaded += OnLoaded;
     }
 
@@ -68,22 +72,30 @@ public partial class AppDialogPopup : Popup
 
     private void OnLoaded(object? sender, EventArgs e)
     {
-        if (Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault() is { Height: > 0, Width: > 0 } window)
-        {
-            // Cap the scroll area independently so short dialogs shrink to their content.
-            MessageScroll.MaximumHeightRequest = Math.Max(1, Math.Min(420, window.Height * 0.55));
-            if (_input is not null)
-            {
-                DialogCard.WidthRequest = Math.Min(320, Math.Max(1, window.Width - DialogCardHost.Margin.HorizontalThickness));
-            }
-        }
-
+        _keyboardResize?.Enable();
         UiAnimations.AnimateAlertPopInAsync(DialogCardHost).FireAndForget();
         // A text to edit gets the keyboard at once, the cursor after the current text; a secret waits for a tap, as before.
         if (_input is { IsPassword: false })
         {
             InputEntry.Focus();
             InputEntry.CursorPosition = InputEntry.Text?.Length ?? 0;
+        }
+    }
+
+    private void OnUnloaded(object? sender, EventArgs e) => _keyboardResize?.Restore();
+
+    private void ApplyHostSize()
+    {
+        if (Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault() is not { Height: > 0, Width: > 0 } window)
+        {
+            return;
+        }
+
+        // Establish layout limits before the popup's first frame; changing them in Loaded made long dialogs visibly jump.
+        MessageScroll.MaximumHeightRequest = Math.Max(1, Math.Min(420, window.Height * 0.55));
+        if (_input is not null)
+        {
+            DialogCard.WidthRequest = Math.Min(320, Math.Max(1, window.Width - DialogCardHost.Margin.HorizontalThickness));
         }
     }
 

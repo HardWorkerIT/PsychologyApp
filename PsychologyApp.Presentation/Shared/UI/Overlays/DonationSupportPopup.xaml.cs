@@ -29,12 +29,12 @@ public partial class DonationSupportPopup : Popup
         CancelLabel.Text = AppStrings.Cancel;
         SemanticProperties.SetDescription(CancelHost, AppStrings.Cancel);
 
+        ApplyHostSize();
         Loaded += OnLoaded;
     }
 
     private void OnLoaded(object? sender, EventArgs e)
     {
-        ApplyHostSize();
         UiAnimations.AnimateToastPopInAsync(SheetCardHost, slideOffset: 12).FireAndForget();
     }
 

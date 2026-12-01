@@ -22,12 +22,12 @@ public partial class AdsDisclosurePopup : Popup
         DoneButton.TapCommand = new Command(ClosePopup);
         SemanticProperties.SetDescription(CloseButton, AppStrings.Cancel);
         SemanticProperties.SetDescription(PrivacyPolicyLink, AppStrings.AdsPrivacyPolicy);
+        ApplyHostSize();
         Loaded += OnLoaded;
     }
 
     private void OnLoaded(object? sender, EventArgs e)
     {
-        ApplyHostSize();
         UiAnimations.AnimateToastPopInAsync(SheetCardHost, slideOffset: 12).FireAndForget();
     }
 

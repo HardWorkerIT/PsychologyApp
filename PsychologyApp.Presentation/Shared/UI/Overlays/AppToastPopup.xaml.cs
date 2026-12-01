@@ -13,6 +13,7 @@ public partial class AppToastPopup : Popup
         InitializeComponent();
         MessageLabel.Text = message;
         ApplyKind(kind);
+        ApplyHostSize();
         Loaded += OnLoaded;
     }
 
@@ -42,7 +43,7 @@ public partial class AppToastPopup : Popup
     {
         try
         {
-            ApplyHostSize();
+            SemanticScreenReader.Default.Announce(MessageLabel.Text);
             PrepareEnterAnimation();
             await AnimateInAsync();
         }
@@ -55,6 +56,15 @@ public partial class AppToastPopup : Popup
 
     private void ApplyHostSize()
     {
+        // A popup must follow the app window, especially in split-screen and resizable windows.
+        if (Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()
+            is { Height: > 0, Width: > 0 } window)
+        {
+            ToastHost.HeightRequest = window.Height;
+            ToastHost.WidthRequest = window.Width;
+            return;
+        }
+
         DisplayInfo display = DeviceDisplay.MainDisplayInfo;
         ToastHost.HeightRequest = display.Height / display.Density;
         ToastHost.WidthRequest = display.Width / display.Density;
@@ -64,15 +74,18 @@ public partial class AppToastPopup : Popup
     {
         ResourceDictionary resources = Microsoft.Maui.Controls.Application.Current!.Resources;
 
-        (string iconName, Color accentColor) = kind switch
+        (string iconName, Color lightColor, Color darkColor) = kind switch
         {
-            AppToastKind.Success => ("CheckCircle", (Color)resources["Primary"]),
-            AppToastKind.Error => ("ErrorOutline", (Color)resources["Yellow100Accent"]),
-            _ => ("Info", (Color)resources["Primary"]),
+            AppToastKind.Success => ("CheckCircle", (Color)resources["Success"], (Color)resources["SuccessDark"]),
+            AppToastKind.Error => ("ErrorOutline", (Color)resources["Danger"], (Color)resources["DangerDark"]),
+            _ => ("Info", (Color)resources["Primary"], (Color)resources["Primary"]),
         };
 
         ToastIcon.IconName = iconName;
-        ToastIcon.IconColor = accentColor;
-        AccentBar.BackgroundColor = accentColor;
+        ToastIcon.SetAppThemeColor(
+            PsychologyApp.Presentation.Shared.UI.Components.MaterialIconView.IconColorProperty,
+            lightColor,
+            darkColor);
+        AccentBar.SetAppThemeColor(Border.BackgroundColorProperty, lightColor, darkColor);
     }
 }
