@@ -68,6 +68,9 @@ public sealed class AppLockViewModel : BaseViewModel
         ? AppStrings.AppLockSetupTitle
         : AppStrings.AppLockTitle;
 
+    public string BrandTitle => AppStrings.AppLockBrandTitle;
+    public string BrandSubtitle => AppStrings.AppLockBrandSubtitle;
+
     public string LeadText => _state switch
     {
         EntryState.Create => _isResetting ? AppStrings.AppLockPinResetLead : AppStrings.AppLockSetupLead,
@@ -150,6 +153,8 @@ public sealed class AppLockViewModel : BaseViewModel
 
     protected override void RefreshLocalizedProperties() =>
         Notify(
+            nameof(BrandTitle),
+            nameof(BrandSubtitle),
             nameof(TitleText),
             nameof(LeadText),
             nameof(PinPromptText),

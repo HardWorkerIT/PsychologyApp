@@ -1520,10 +1520,16 @@
     <value>Activez d’abord le verrouillage du téléphone ; il est nécessaire pour réinitialiser le code.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>Protégez votre application</value>
+    <value>Saisissez votre code PIN</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Saisissez votre code PIN</value>
+    <value>Pour ouvrir l’application</value>
+  </data>
+  <data name="AppLockBrandTitle" xml:space="preserve">
+    <value>Psychologue IA :</value>
+  </data>
+  <data name="AppLockBrandSubtitle" xml:space="preserve">
+    <value>chat, pratiques et tests</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>

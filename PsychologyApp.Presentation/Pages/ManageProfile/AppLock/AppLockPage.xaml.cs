@@ -120,7 +120,7 @@ public partial class AppLockPage : ContentPage
 #endif
         PinContent.Spacing = compact ? 10 : 16;
         PinContent.Padding = compact ? new Thickness(0, 12, 0, 8) : new Thickness(0, 24, 0, 8);
-        double keyHeight = compact ? 56 : Math.Clamp(Math.Floor((PinScroll.Height - 390) / 4), 56, 84);
+        double keyHeight = compact ? 48 : Math.Clamp(Math.Floor((PinScroll.Height - 390) / 4), 48, 84);
         if (Resources["AppLockPinKeyHeight"] is double currentHeight && currentHeight != keyHeight)
         {
             Resources["AppLockPinKeyHeight"] = keyHeight;

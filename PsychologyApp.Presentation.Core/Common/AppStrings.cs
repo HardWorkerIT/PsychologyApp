@@ -827,6 +827,8 @@ public static partial class AppStrings
     public static string AppLockNoScreenLock => R(nameof(AppLockNoScreenLock));
     public static string AppLockTitle => R(nameof(AppLockTitle));
     public static string AppLockLead => R(nameof(AppLockLead));
+    public static string AppLockBrandTitle => R(nameof(AppLockBrandTitle));
+    public static string AppLockBrandSubtitle => R(nameof(AppLockBrandSubtitle));
     public static string AppLockPromptTitle => R(nameof(AppLockPromptTitle));
     public static string AppLockPromptSubtitle => R(nameof(AppLockPromptSubtitle));
     public static string AppLockEnableTitle => R(nameof(AppLockEnableTitle));

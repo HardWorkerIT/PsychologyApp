@@ -1520,10 +1520,16 @@
     <value>请先设置手机锁屏；重置 PIN 时需要验证身份。</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>保护应用</value>
+    <value>输入 PIN 码</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>输入 PIN 码</value>
+    <value>打开应用</value>
+  </data>
+  <data name="AppLockBrandTitle" xml:space="preserve">
+    <value>AI 心理咨询师：</value>
+  </data>
+  <data name="AppLockBrandSubtitle" xml:space="preserve">
+    <value>聊天、练习和测试</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>

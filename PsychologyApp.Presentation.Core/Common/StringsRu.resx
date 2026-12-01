@@ -1520,10 +1520,16 @@
     <value>Включите блокировку телефона — она нужна для сброса PIN.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>Защитите приложение</value>
+    <value>Введите ПИН-код</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Введите ПИН-код</value>
+    <value>Чтобы открыть приложение</value>
+  </data>
+  <data name="AppLockBrandTitle" xml:space="preserve">
+    <value>ИИ-психолог:</value>
+  </data>
+  <data name="AppLockBrandSubtitle" xml:space="preserve">
+    <value>чат, практики и тесты</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>

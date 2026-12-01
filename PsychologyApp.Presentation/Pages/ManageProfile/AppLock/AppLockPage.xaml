@@ -20,10 +20,10 @@
 
     <ContentPage.Resources>
         <ResourceDictionary>
-            <system:Double x:Key="AppLockPinKeyHeight">56</system:Double>
+            <system:Double x:Key="AppLockPinKeyHeight">48</system:Double>
             <Style x:Key="AppLockPinKeyStyle" TargetType="Button">
                 <Setter Property="MinimumHeightRequest" Value="{DynamicResource AppLockPinKeyHeight}" />
-                <Setter Property="Padding" Value="0,8" />
+                <Setter Property="Padding" Value="0,6" />
                 <Setter Property="CornerRadius" Value="{StaticResource UiButtonCornerRadius}" />
                 <Setter Property="BorderWidth" Value="0" />
                 <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AnswerChipLight}, Dark={StaticResource AnswerChipDark}}" />
@@ -35,72 +35,65 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="*,Auto">
-    <ScrollView x:Name="PinScroll" VerticalScrollBarVisibility="Never" SizeChanged="OnPinScrollSizeChanged">
+      <ScrollView x:Name="PinScroll" VerticalScrollBarVisibility="Never" SizeChanged="OnPinScrollSizeChanged">
         <VerticalStackLayout
             x:Name="PinContent"
             Margin="16,0"
             MaximumWidthRequest="420"
             Spacing="12"
-            Padding="0,18,0,20"
+            Padding="0,16,0,16"
             VerticalOptions="Start">
-            <Grid WidthRequest="96" HeightRequest="96" HorizontalOptions="Center"
-                  AutomationProperties.IsInAccessibleTree="False">
-                <Ellipse WidthRequest="88" HeightRequest="88"
-                         HorizontalOptions="Center" VerticalOptions="Center"
-                         Fill="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}" />
-                <Path Data="M 48,6 L 76,18 V 39 C 76,57 65,72 48,82 C 31,72 20,57 20,39 V 18 Z"
-                      WidthRequest="82" HeightRequest="88"
-                      HorizontalOptions="Center" VerticalOptions="Center"
-                      Fill="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
-                      Stroke="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTextDark}}"
-                      StrokeThickness="2" />
-                <ui:MaterialIconView IconName="Lock" IconSize="34"
-                                     IconColor="{AppThemeBinding Light={StaticResource PrimaryFill}, Dark={StaticResource PrimaryTextDark}}"
-                                     HorizontalOptions="Center" VerticalOptions="Center" />
-                <Border WidthRequest="12" HeightRequest="12" Margin="3,8,0,0"
-                        HorizontalOptions="End" VerticalOptions="Start"
-                        StrokeThickness="0" StrokeShape="RoundRectangle 6"
-                        BackgroundColor="{StaticResource Cyan100Accent}" />
-                <Border WidthRequest="8" HeightRequest="8" Margin="11,0,0,7"
-                        HorizontalOptions="Start" VerticalOptions="End"
-                        StrokeThickness="0" StrokeShape="RoundRectangle 4"
-                        BackgroundColor="{StaticResource Yellow200Accent}" />
-                <Ellipse WidthRequest="8" HeightRequest="14" Margin="0,0,13,22"
-                         HorizontalOptions="End" VerticalOptions="Center" Rotation="35"
-                         Fill="{StaticResource SuccessDark}" />
-                <Ellipse WidthRequest="8" HeightRequest="14" Margin="13,20,0,0"
-                         HorizontalOptions="Start" VerticalOptions="Center" Rotation="-35"
-                         Fill="{StaticResource Cyan100Accent}" />
-            </Grid>
-
-            <VerticalStackLayout Spacing="5" HorizontalOptions="Fill">
-                <Label
-                    Text="{Binding TitleText}"
-                    Style="{StaticResource PageTitleStyle}"
-                    FontSize="26"
-                    SemanticProperties.HeadingLevel="Level1"
-                    HorizontalTextAlignment="Center" />
-                <Label
-                    Text="{Binding LeadText}"
-                    Style="{StaticResource BodyStyle}"
-                    TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
-                    HorizontalTextAlignment="Center" />
-            </VerticalStackLayout>
+            <Border Style="{StaticResource ListCardItemStyle}" Padding="12,10" Margin="4,4,4,4">
+                <Grid ColumnDefinitions="64,*" ColumnSpacing="12" VerticalOptions="Center">
+                    <Border WidthRequest="60" HeightRequest="60" Padding="4"
+                            Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource InputBorderDark}}"
+                            StrokeThickness="1"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}"
+                            StrokeShape="{DynamicResource UiCornerRadiusCompactShape}"
+                            VerticalOptions="Center">
+                        <Image Source="onboarding_app_logo"
+                               Aspect="AspectFit"
+                               SemanticProperties.Description="{Binding BrandTitle}" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding BrandTitle}"
+                               Style="{StaticResource ListRowTitleStyle}"
+                               LineBreakMode="WordWrap" />
+                        <Label Text="{Binding BrandSubtitle}"
+                               Style="{StaticResource HeroCaptionStyle}"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
 
             <Border
                 x:Name="PinEntryPanel"
                 IsVisible="{Binding IsPinEntryVisible}"
-                Padding="20,22"
+                Padding="18,20"
                 Stroke="{AppThemeBinding Light={StaticResource NeutralBorder}, Dark={StaticResource InputBorderDark}}"
                 StrokeThickness="1"
                 StrokeShape="{DynamicResource UiCornerRadiusShape}"
                 BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}">
-              <VerticalStackLayout Spacing="16">
+              <VerticalStackLayout Spacing="14">
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Fill" Margin="0,2,0,0">
+                    <Label
+                        Text="{Binding TitleText}"
+                        Style="{StaticResource PageTitleStyle}"
+                        FontSize="24"
+                        SemanticProperties.HeadingLevel="Level1"
+                        HorizontalTextAlignment="Center" />
+                    <Label
+                        Text="{Binding LeadText}"
+                        Style="{StaticResource BodyStyle}"
+                        TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
                 <HorizontalStackLayout
                     x:Name="PinCellsLayout"
                     BindableLayout.ItemsSource="{Binding PinCells}"
                     Spacing="12"
-                    Margin="0,8"
+                    Margin="0,8,0,12"
                     HorizontalOptions="Center"
                     SemanticProperties.Description="{Binding PinProgressText}"
                     SemanticProperties.Hint="{Binding PinEntryDescription}">
@@ -133,8 +126,8 @@
                     IsEnabled="{Binding CanEnterPin}"
                     RowDefinitions="Auto,Auto,Auto,Auto"
                     ColumnDefinitions="*,*,*"
-                    RowSpacing="10"
-                    ColumnSpacing="14"
+                    RowSpacing="8"
+                    ColumnSpacing="12"
                     SemanticProperties.Description="{Binding PinPromptText}">
                     <Button Grid.Row="0" Grid.Column="0" Style="{StaticResource AppLockPinKeyStyle}" Text="1" Command="{Binding AddPinDigitCommand}" CommandParameter="1" />
                     <Button Grid.Row="0" Grid.Column="1" Style="{StaticResource AppLockPinKeyStyle}" Text="2" Command="{Binding AddPinDigitCommand}" CommandParameter="2" />
@@ -146,7 +139,29 @@
                     <Button Grid.Row="2" Grid.Column="1" Style="{StaticResource AppLockPinKeyStyle}" Text="8" Command="{Binding AddPinDigitCommand}" CommandParameter="8" />
                     <Button Grid.Row="2" Grid.Column="2" Style="{StaticResource AppLockPinKeyStyle}" Text="9" Command="{Binding AddPinDigitCommand}" CommandParameter="9" />
                     <Button Grid.Row="3" Grid.Column="1" Style="{StaticResource AppLockPinKeyStyle}" Text="0" Command="{Binding AddPinDigitCommand}" CommandParameter="0" />
-                    <Button Grid.Row="3" Grid.Column="2" Style="{StaticResource AppLockPinKeyStyle}" Text="⌫" IsEnabled="{Binding CanDeletePin}" Command="{Binding DeletePinDigitCommand}" SemanticProperties.Description="{Binding DeletePinDigitText}" />
+                    <Grid Grid.Row="3" Grid.Column="2" MinimumHeightRequest="{DynamicResource AppLockPinKeyHeight}">
+                        <Border
+                            StrokeThickness="0"
+                            StrokeShape="{DynamicResource UiCornerRadiusEntryShape}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource AnswerChipLight}, Dark={StaticResource AnswerChipDark}}">
+                            <Path
+                                Data="M22,3 H7 C6,3 5.5,3.4 5.2,3.9 L0.5,12 5.2,20.1 C5.5,20.6 6,21 7,21 H22 C23.1,21 24,20.1 24,19 V5 C24,3.9 23.1,3 22,3 Z M10,8 L17,16 M17,8 L10,16"
+                                WidthRequest="26"
+                                HeightRequest="26"
+                                Fill="Transparent"
+                                Stroke="{AppThemeBinding Light={StaticResource PrimaryFill}, Dark={StaticResource PrimaryTextDark}}"
+                                StrokeThickness="2"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                        </Border>
+                        <Button
+                            BackgroundColor="Transparent"
+                            BorderWidth="0"
+                            MinimumHeightRequest="{DynamicResource AppLockPinKeyHeight}"
+                            IsEnabled="{Binding CanDeletePin}"
+                            Command="{Binding DeletePinDigitCommand}"
+                            SemanticProperties.Description="{Binding DeletePinDigitText}" />
+                    </Grid>
                 </Grid>
                 <Label HorizontalTextAlignment="Center" Margin="0,2,0,0">
                     <Label.Style>
@@ -166,6 +181,19 @@
                 </Label>
               </VerticalStackLayout>
             </Border>
+
+            <VerticalStackLayout x:Name="RecoveryHeading" Spacing="4" HorizontalOptions="Fill">
+                <VerticalStackLayout.Triggers>
+                    <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IsPinEntryVisible}" Value="True">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </VerticalStackLayout.Triggers>
+                <Label Text="{Binding TitleText}" Style="{StaticResource PageTitleStyle}" FontSize="24"
+                       SemanticProperties.HeadingLevel="Level1" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding LeadText}" Style="{StaticResource BodyStyle}"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
 
             <Label Text="{Binding StatusText}" HorizontalTextAlignment="Center">
                 <Label.Style>
@@ -196,13 +224,17 @@
                              Margin="36,8,36,12"
                              MaximumWidthRequest="400"
                              Spacing="6">
-            <ui:ButtonView Variant="Secondary"
-                           IsCompact="True"
-                           MinimumHeightRequest="48"
-                           BodyText="{Binding RecoveryText}"
-                           TapCommand="{Binding RecoverPinCommand}"
-                           IsEnabled="{Binding CanUseRecoveryActions}"
-                           IsVisible="{Binding HasSystemRecovery}" />
+            <Button MinimumHeightRequest="48"
+                    BackgroundColor="Transparent"
+                    BorderWidth="0"
+                    FontFamily="{StaticResource MediumFontFamily}"
+                    FontSize="{DynamicResource CaptionFontSize}"
+                    TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                    TextTransform="None"
+                    Text="{Binding RecoveryText}"
+                    Command="{Binding RecoverPinCommand}"
+                    IsEnabled="{Binding CanUseRecoveryActions}"
+                    IsVisible="{Binding HasSystemRecovery}" />
             <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowRecoveryUnavailable}">
                 <Label Text="{Binding RecoveryUnavailableText}"
                        Style="{StaticResource CaptionStyle}"

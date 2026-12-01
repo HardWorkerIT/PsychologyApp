@@ -1520,10 +1520,16 @@
     <value>Richte zuerst eine Bildschirmsperre ein. Sie wird zum Zurücksetzen der PIN benötigt.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>App schützen</value>
+    <value>PIN eingeben</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Gib deine PIN ein</value>
+    <value>Zum Öffnen der App</value>
+  </data>
+  <data name="AppLockBrandTitle" xml:space="preserve">
+    <value>KI-Psychologe:</value>
+  </data>
+  <data name="AppLockBrandSubtitle" xml:space="preserve">
+    <value>Chat, Übungen und Tests</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>

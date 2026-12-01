@@ -1520,10 +1520,16 @@
     <value>Set a phone screen lock first; it is needed to reset your PIN.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>Protect your app</value>
+    <value>Enter your PIN</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Enter your PIN</value>
+    <value>To open the app</value>
+  </data>
+  <data name="AppLockBrandTitle" xml:space="preserve">
+    <value>AI psychologist:</value>
+  </data>
+  <data name="AppLockBrandSubtitle" xml:space="preserve">
+    <value>chat, practices and tests</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>

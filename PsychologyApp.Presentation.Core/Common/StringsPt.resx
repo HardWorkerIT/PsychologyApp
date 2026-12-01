@@ -1520,10 +1520,16 @@
     <value>Configure primeiro o bloqueio do celular; ele é necessário para redefinir o PIN.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>Proteja o aplicativo</value>
+    <value>Digite seu PIN</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Digite seu PIN</value>
+    <value>Para abrir o aplicativo</value>
+  </data>
+  <data name="AppLockBrandTitle" xml:space="preserve">
+    <value>Psicólogo com IA:</value>
+  </data>
+  <data name="AppLockBrandSubtitle" xml:space="preserve">
+    <value>chat, práticas e testes</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>

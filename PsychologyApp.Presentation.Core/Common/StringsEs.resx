@@ -1520,10 +1520,16 @@
     <value>Configura primero el bloqueo del teléfono; se necesita para restablecer el PIN.</value>
   </data>
   <data name="AppLockTitle" xml:space="preserve">
-    <value>Protege tu aplicación</value>
+    <value>Introduce tu PIN</value>
   </data>
   <data name="AppLockLead" xml:space="preserve">
-    <value>Introduce tu PIN</value>
+    <value>Para abrir la aplicación</value>
+  </data>
+  <data name="AppLockBrandTitle" xml:space="preserve">
+    <value>Psicólogo con IA:</value>
+  </data>
+  <data name="AppLockBrandSubtitle" xml:space="preserve">
+    <value>chat, prácticas y tests</value>
   </data>
   <data name="AppLockPromptTitle" xml:space="preserve">
     <value>Psychology App</value>
