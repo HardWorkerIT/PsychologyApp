@@ -54,6 +54,31 @@ public partial class TechniquesViewModel
 
     private async Task FindPracticeAsync()
     {
+        PracticeFinderChoice[] choices =
+        [
+            new(PracticeFinderNeed.Quick, AppStrings.PracticeFinderQuick),
+            new(PracticeFinderNeed.EyesOpen, AppStrings.PracticeFinderEyesOpen),
+            new(PracticeFinderNeed.NoBreathFocus, AppStrings.PracticeFinderNoBreath),
+            new(PracticeFinderNeed.NoTyping, AppStrings.PracticeFinderNoTyping),
+            new(PracticeFinderNeed.Public, AppStrings.PracticeFinderPublic),
+            new(PracticeFinderNeed.BeforeConversation, AppStrings.PracticeFinderBeforeConversation, IsSituationBundle: true),
+            new(PracticeFinderNeed.PassengerCommute, AppStrings.PracticeFinderPassengerCommute, IsSituationBundle: true),
+            new(PracticeFinderNeed.BeforeSleep, AppStrings.PracticeFinderBeforeSleep, IsSituationBundle: true),
+            new(PracticeFinderNeed.AfterConflict, AppStrings.PracticeFinderAfterConflict, IsSituationBundle: true),
+            new(PracticeFinderNeed.Connection, AppStrings.PracticeFinderConnection, IsSituationBundle: true)
+        ];
+
+        if (!await ReloadSavedNextStepsAsync())
+        {
+            if (await RouteToCrisisHubIfNeededAsync())
+            {
+                return;
+            }
+
+            await _dialogService.ShowAsync(AppStrings.ErrorTitle, AppStrings.UnexpectedErrorMessage);
+            return;
+        }
+
         while (true)
         {
             if (await RouteToCrisisHubIfNeededAsync())
@@ -61,210 +86,141 @@ public partial class TechniquesViewModel
                 return;
             }
 
-            DialogOptionItem[] featureOptions =
-            [
-                new DialogOptionItem(
-                    QuickActionsFeatureOptionId,
-                    AppStrings.NextStepTitle,
-                    AppStrings.PracticeFinderQuickActionsDescription),
-                new DialogOptionItem(
-                    PracticeFinderFeatureOptionId,
-                    AppStrings.PracticeFinderContextHeader,
-                    AppStrings.PracticeFinderSituationDescription)
-            ];
-            string? selectedFeatureId = await _dialogService.PickOptionAsync(
+            List<DialogOptionItem> situationOptions = [];
+            if (_savedNextSteps.Count == 0)
+            {
+                situationOptions.Add(new DialogOptionItem(ManageQuickActionsOptionId, AppStrings.NextStepSetup));
+            }
+            else
+            {
+                situationOptions.Add(DialogOptionItem.SectionHeader(AppStrings.NextStepTitle));
+                situationOptions.AddRange(_savedNextSteps
+                    .Select(step => new DialogOptionItem(GetSavedQuickActionOptionId(step), GetNextStepLabel(step))));
+                situationOptions.Add(new DialogOptionItem(ManageQuickActionsOptionId, AppStrings.NextStepChange));
+            }
+            DialogOptionItem[] conditions = choices
+                .Where(item => !item.IsSituationBundle)
+                .Select(item => new DialogOptionItem(GetPracticeFinderNeedOptionId(item.Need), item.Label))
+                .ToArray();
+            situationOptions.Add(DialogOptionItem.ExpandableSection(
+                AppStrings.PracticeFinderConditionsSection,
+                conditions,
+                previewOptionCount: 2));
+            DialogOptionItem[] situations = choices
+                .Where(item => item.IsSituationBundle)
+                .Select(item => new DialogOptionItem(GetPracticeFinderNeedOptionId(item.Need), item.Label))
+                .ToArray();
+            situationOptions.Add(DialogOptionItem.ExpandableSection(
+                AppStrings.PracticeFinderSituationsSection,
+                situations,
+                previewOptionCount: 2));
+
+            DialogSelection<string> needSelection = await _dialogService.PickOptionStepAsync(
                 AppStrings.PracticeFinderTitle,
-                featureOptions,
+                situationOptions,
                 AppStrings.Cancel);
+            if (needSelection.Value is not { } selectedNeedId)
+            {
+                return;
+            }
+
             if (await RouteToCrisisHubIfNeededAsync())
             {
                 return;
             }
-            if (selectedFeatureId is null)
-            {
-                return;
-            }
 
-            if (selectedFeatureId == QuickActionsFeatureOptionId)
+            if (selectedNeedId == ManageQuickActionsOptionId)
             {
+                await ManageQuickActionsForCategoryAsync(AllQuickActionSteps, AppStrings.NextStepSetup);
+                if (await RouteToCrisisHubIfNeededAsync())
+                {
+                    return;
+                }
                 if (!await ReloadSavedNextStepsAsync())
                 {
-                    if (await RouteToCrisisHubIfNeededAsync())
-                    {
-                        return;
-                    }
-
                     await _dialogService.ShowAsync(AppStrings.ErrorTitle, AppStrings.UnexpectedErrorMessage);
                     return;
                 }
-                if (!await OpenQuickActionsAsync(
-                    AllQuickActionSteps,
-                    AppStrings.NextStepSetup,
-                    AppStrings.PracticeFinderQuickActionsPrompt))
+                continue;
+            }
+
+            if (selectedNeedId.StartsWith(SavedQuickActionOptionPrefix, StringComparison.Ordinal))
+            {
+                string savedValue = selectedNeedId[SavedQuickActionOptionPrefix.Length..];
+                if (Enum.TryParse(savedValue, out SavedNextStep selectedStep)
+                    && Enum.IsDefined(selectedStep)
+                    && _savedNextSteps.Contains(selectedStep))
                 {
-                    continue;
+                    await OpenNextStepAsync(selectedStep);
                 }
                 return;
             }
 
-            if (selectedFeatureId != PracticeFinderFeatureOptionId)
+            PracticeFinderChoice? choice = choices.FirstOrDefault(item =>
+                string.Equals(GetPracticeFinderNeedOptionId(item.Need), selectedNeedId, StringComparison.Ordinal));
+            if (choice is null)
             {
                 return;
             }
 
-            PracticeFinderChoice[] choices =
-            [
-                new(PracticeFinderNeed.Quick, AppStrings.PracticeFinderQuick),
-                new(PracticeFinderNeed.EyesOpen, AppStrings.PracticeFinderEyesOpen),
-                new(PracticeFinderNeed.NoBreathFocus, AppStrings.PracticeFinderNoBreath),
-                new(PracticeFinderNeed.NoTyping, AppStrings.PracticeFinderNoTyping),
-                new(PracticeFinderNeed.Public, AppStrings.PracticeFinderPublic),
-                new(PracticeFinderNeed.BeforeConversation, AppStrings.PracticeFinderBeforeConversation, IsSituationBundle: true),
-                new(PracticeFinderNeed.PassengerCommute, AppStrings.PracticeFinderPassengerCommute, IsSituationBundle: true),
-                new(PracticeFinderNeed.BeforeSleep, AppStrings.PracticeFinderBeforeSleep, IsSituationBundle: true),
-                new(PracticeFinderNeed.AfterConflict, AppStrings.PracticeFinderAfterConflict, IsSituationBundle: true),
-                new(PracticeFinderNeed.Connection, AppStrings.PracticeFinderConnection, IsSituationBundle: true)
-            ];
-            DialogOptionItem[] situationOptions =
-            [
-                DialogOptionItem.SectionHeader(AppStrings.PracticeFinderConditionsSection),
-                .. choices
-                    .Where(item => !item.IsSituationBundle)
-                    .Select(item => new DialogOptionItem(GetPracticeFinderNeedOptionId(item.Need), item.Label)),
-                DialogOptionItem.SectionHeader(AppStrings.PracticeFinderSituationsSection),
-                .. choices
-                    .Where(item => item.IsSituationBundle)
-                    .Select(item => new DialogOptionItem(GetPracticeFinderNeedOptionId(item.Need), item.Label))
-            ];
-            while (true)
+            IReadOnlyList<TechniqueListEntry> suggestions;
+            try
+            {
+                suggestions = await _techniqueListBuilder.FindSuitablePracticesAsync(choice.Need);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 if (await RouteToCrisisHubIfNeededAsync())
                 {
                     return;
                 }
 
-                DialogSelection<string> needSelection = await _dialogService.PickOptionStepAsync(
-                    AppStrings.PracticeFinderNeedPrompt,
-                    situationOptions,
-                    AppStrings.Back);
-                if (needSelection.CancelledWithButton)
-                {
-                    break;
-                }
-                if (needSelection.Value is not { } selectedNeedId)
-                {
-                    return;
-                }
+                _logger.LogWarning("Failed to find suitable practices ({ExceptionType}).", exception.GetType().Name);
+                await _dialogService.ShowAsync(AppStrings.ErrorTitle, AppStrings.UnexpectedErrorMessage);
+                return;
+            }
 
-                if (await RouteToCrisisHubIfNeededAsync())
-                {
-                    return;
-                }
+            if (await RouteToCrisisHubIfNeededAsync())
+            {
+                return;
+            }
 
-                PracticeFinderChoice? choice = choices.FirstOrDefault(item =>
-                    string.Equals(GetPracticeFinderNeedOptionId(item.Need), selectedNeedId, StringComparison.Ordinal));
-                if (choice is null)
-                {
-                    return;
-                }
+            if (suggestions.Count == 0)
+            {
+                await _dialogService.ShowAsync(AppStrings.PracticeFinderNoResultsTitle, AppStrings.PracticeFinderNoResultsBody);
+                continue;
+            }
 
-                IReadOnlyList<TechniqueListEntry> suggestions;
-                try
-                {
-                    suggestions = await _techniqueListBuilder.FindSuitablePracticesAsync(choice.Need);
-                }
-                catch (Exception exception) when (exception is not OperationCanceledException)
-                {
-                    if (await RouteToCrisisHubIfNeededAsync())
-                    {
-                        return;
-                    }
-
-                    _logger.LogWarning("Failed to find suitable practices ({ExceptionType}).", exception.GetType().Name);
-                    await _dialogService.ShowAsync(AppStrings.ErrorTitle, AppStrings.UnexpectedErrorMessage);
-                    return;
-                }
-
-                if (await RouteToCrisisHubIfNeededAsync())
-                {
-                    return;
-                }
-
-                if (suggestions.Count == 0)
-                {
-                    await _dialogService.ShowAsync(AppStrings.PracticeFinderNoResultsTitle, AppStrings.PracticeFinderNoResultsBody);
-                    continue;
-                }
-
-                string resultTitle = AppStrings.PracticeFinderResultsTitle;
-                DialogOptionItem[] practiceOptions =
+            DialogSelection<string> selection = await _dialogService.PickOptionStepAsync(
+                AppStrings.PracticeFinderResultsTitle,
                 [
                     DialogOptionItem.SectionHeader(GetPracticeFinderMatchReason(choice.Need)),
-                    CreatePracticeFinderOption(suggestions[0]),
-                    .. suggestions.Count > 1
-                        ? new[] { new DialogOptionItem(PracticeFinderMoreOptionsOptionId, AppStrings.PracticeFinderMoreOptions) }
-                        : Array.Empty<DialogOptionItem>()
-                ];
-                while (true)
-                {
-                    if (await RouteToCrisisHubIfNeededAsync())
-                    {
-                        return;
-                    }
-
-                    DialogSelection<string> selection = await _dialogService.PickOptionStepAsync(resultTitle, practiceOptions, AppStrings.Back);
-                    string? selectedPracticeId = selection.Value;
-                    if (selectedPracticeId == PracticeFinderMoreOptionsOptionId)
-                    {
-                        if (await RouteToCrisisHubIfNeededAsync())
-                        {
-                            return;
-                        }
-
-                        DialogOptionItem[] otherPracticeOptions =
-                        [
-                            DialogOptionItem.SectionHeader(GetPracticeFinderMatchReason(choice.Need)),
-                            .. suggestions.Skip(1).Select(CreatePracticeFinderOption)
-                        ];
-                        DialogSelection<string> otherSelection = await _dialogService.PickOptionStepAsync(
-                            AppStrings.PracticeFinderOtherOptionsTitle,
-                            otherPracticeOptions,
-                            AppStrings.Back);
-                        if (otherSelection.CancelledWithButton)
-                        {
-                            continue;
-                        }
-                        selectedPracticeId = otherSelection.Value;
-                    }
-
-                    if (selection.CancelledWithButton)
-                    {
-                        break;
-                    }
-                    if (selectedPracticeId is null)
-                    {
-                        return;
-                    }
-
-                    TechniqueListEntry? selectedPractice = suggestions.FirstOrDefault(entry =>
-                        string.Equals(entry.TechniqueId.ToString(), selectedPracticeId, StringComparison.Ordinal));
-                    if (selectedPractice is null || await RouteToCrisisHubIfNeededAsync())
-                    {
-                        return;
-                    }
-
-                    await _navigationService.GoToTechniqueAsync(selectedPractice.TechniqueId);
-                    return;
-                }
+                    .. suggestions.Select(CreatePracticeFinderOption)
+                ],
+                AppStrings.Back);
+            if (selection.CancelledWithButton)
+            {
+                continue;
             }
+            if (selection.Value is not { } selectedPracticeId)
+            {
+                return;
+            }
+
+            TechniqueListEntry? selectedPractice = suggestions.FirstOrDefault(entry =>
+                string.Equals(entry.TechniqueId.ToString(), selectedPracticeId, StringComparison.Ordinal));
+            if (selectedPractice is null || await RouteToCrisisHubIfNeededAsync())
+            {
+                return;
+            }
+
+            await _navigationService.GoToTechniqueAsync(selectedPractice.TechniqueId);
+            return;
         }
     }
 
     private sealed record PracticeFinderChoice(PracticeFinderNeed Need, string Label, bool IsSituationBundle = false);
 
-    private const string QuickActionsFeatureOptionId = "feature:quick-actions";
-    private const string PracticeFinderFeatureOptionId = "feature:practice-finder";
-    private const string PracticeFinderMoreOptionsOptionId = "practice-finder:more-options";
     private const string SavedQuickActionOptionPrefix = "saved-quick-action:";
     private const string ManageQuickActionsOptionId = "manage-quick-actions";
 
@@ -300,85 +256,6 @@ public partial class TechniquesViewModel
             _ => string.Empty
         };
 
-    private async Task<bool> OpenQuickActionsAsync(
-        IReadOnlyList<SavedNextStep> categorySteps,
-        string setupTitle,
-        string quickActionsTitle)
-    {
-        while (true)
-        {
-            if (await RouteToCrisisHubIfNeededAsync())
-            {
-                return true;
-            }
-
-            SavedNextStep[] savedInCategory = _savedNextSteps.Where(categorySteps.Contains).ToArray();
-            if (savedInCategory.Length == 0)
-            {
-                if (!await ManageQuickActionsForCategoryAsync(categorySteps, setupTitle))
-                {
-                    return true;
-                }
-                if (!_savedNextSteps.Any(categorySteps.Contains))
-                {
-                    return false;
-                }
-
-                continue;
-            }
-
-            DialogOptionItem[] options =
-            [
-                .. savedInCategory.Select(step => new DialogOptionItem(GetSavedQuickActionOptionId(step), GetNextStepLabel(step))),
-                new DialogOptionItem(ManageQuickActionsOptionId, AppStrings.NextStepChange)
-            ];
-            DialogSelection<string> selection = await _dialogService.PickOptionStepAsync(quickActionsTitle, options, AppStrings.Back);
-            if (selection.CancelledWithButton)
-            {
-                return false;
-            }
-            if (selection.Value is not { } selectedOptionId)
-            {
-                return true;
-            }
-
-            if (selectedOptionId == ManageQuickActionsOptionId)
-            {
-                if (await RouteToCrisisHubIfNeededAsync())
-                {
-                    return true;
-                }
-
-                if (!await ManageQuickActionsForCategoryAsync(categorySteps, setupTitle))
-                {
-                    return true;
-                }
-                if (!_savedNextSteps.Any(categorySteps.Contains))
-                {
-                    return false;
-                }
-
-                continue;
-            }
-
-            if (selectedOptionId.StartsWith(SavedQuickActionOptionPrefix, StringComparison.Ordinal))
-            {
-                string savedValue = selectedOptionId[SavedQuickActionOptionPrefix.Length..];
-                if (Enum.TryParse(savedValue, out SavedNextStep selectedStep)
-                    && Enum.IsDefined(selectedStep)
-                    && categorySteps.Contains(selectedStep)
-                    && savedInCategory.Contains(selectedStep))
-                {
-                    await OpenNextStepAsync(selectedStep);
-                    return true;
-                }
-            }
-
-            return false;
-        }
-    }
-
-    // False means the whole finder was dismissed, rather than its edit step cancelled.
     private async Task<bool> ManageQuickActionsForCategoryAsync(
         IReadOnlyList<SavedNextStep> categorySteps,
         string categoryTitle)

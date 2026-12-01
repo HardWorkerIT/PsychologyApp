@@ -8,9 +8,6 @@ public partial class TechniquesViewModel
 {
     public string PageTitle => AppStrings.PracticeHomeTitle;
     public string MyTechniquesLabel => AppStrings.PracticeMyTechniques;
-    public string PracticeCatalogLabel => AppStrings.PracticeCatalog;
-    public string PracticeCatalogHint => AppStrings.PracticeCatalogHint;
-    public string PracticeFinderButtonText => AppStrings.PracticeFinderButton;
     public string PracticeFinderShortActionText => AppStrings.PracticeFinderShortAction;
     public string PracticeFinderAccessibilityHint => AppStrings.PracticeFinderAccessibilityHint;
     public string CreateButtonText => AppStrings.PracticeCreate;
@@ -30,9 +27,6 @@ public partial class TechniquesViewModel
         Notify(
             nameof(PageTitle),
             nameof(MyTechniquesLabel),
-            nameof(PracticeCatalogLabel),
-            nameof(PracticeCatalogHint),
-            nameof(PracticeFinderButtonText),
             nameof(PracticeFinderShortActionText),
             nameof(PracticeFinderAccessibilityHint),
             nameof(CreateButtonText),
