@@ -398,6 +398,15 @@ public static class CompanionCaseContent
             char.IsLetterOrDigit(character) || char.IsWhiteSpace(character) ? character : ' '));
         normalized = string.Join(' ', normalized.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
+        string bounded = $" {normalized} ";
+        if (bounded.Contains(" еще не ", StringComparison.Ordinal)
+            || bounded.Contains(" ещё не ", StringComparison.Ordinal)
+            || bounded.Contains(" havent ", StringComparison.Ordinal) && bounded.Contains(" yet ", StringComparison.Ordinal)
+            || bounded.Contains(" have not ", StringComparison.Ordinal) && bounded.Contains(" yet ", StringComparison.Ordinal))
+        {
+            return "pending";
+        }
+
         if (PlanReplyStartsWith(normalized, "частично", "не до конца", "partly", "partially", "not all the way"))
         {
             return "partly";
@@ -414,9 +423,23 @@ public static class CompanionCaseContent
             return "no";
         }
 
+        if (normalized is "да" or "yes")
+        {
+            return "done";
+        }
+
+        if (normalized.StartsWith("да ", StringComparison.Ordinal))
+        {
+            normalized = normalized["да ".Length..];
+        }
+        else if (normalized.StartsWith("yes ", StringComparison.Ordinal))
+        {
+            normalized = normalized["yes ".Length..];
+        }
+
         return PlanReplyStartsWith(
             normalized,
-            "да", "yes", "получилось", "удалось", "сделал", "сделала", "смог", "смогла", "смогли",
+            "получилось", "удалось", "сделал", "сделала", "смог", "смогла", "смогли",
             "поговорил", "поговорила", "позвонил", "позвонила", "написал", "написала",
             "i did it", "i managed", "i talked", "i called", "i wrote", "i sent", "i was able",
             "got it done", "it worked out")
@@ -485,7 +508,7 @@ public static class CompanionCaseContent
                     return false;
                 }
 
-                if (RepeatedCues.Any(t.Contains))
+                if (t.Contains("не в первый раз", StringComparison.Ordinal) || RepeatedCues.Any(t.Contains))
                 {
                     return true;
                 }

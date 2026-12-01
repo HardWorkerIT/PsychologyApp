@@ -54,6 +54,15 @@ public sealed partial class CompanionDialogue(
     private static readonly TimeSpan CrisisContinuationWindow = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan PracticeBaselineWindow = TimeSpan.FromMinutes(2);
     private const string PlanQuestionId = "saved-plan";
+    private const string PlanResultQuestionId = "saved-plan-result";
+
+    internal static CompanionState CloseStalePlanQuestion(CompanionState state)
+    {
+        CompanionState cleared = state with { OpenPlan = null, OpenPlanAt = null };
+        return state.LastQuestionId == PlanQuestionId
+            ? cleared with { LastQuestionId = null, LastQuestion = null, QuestionPending = false }
+            : cleared;
+    }
     private const string PracticeFeedbackQuestionId = "practice-feedback";
     private static readonly string[] TopicSwitchPhrases =
     [
@@ -180,7 +189,8 @@ public sealed partial class CompanionDialogue(
         }
 
         // A rephrased prompt is still the same pending question, so keep its id for the person's answer.
-        bool repeatedQuestion = state.LastQuestion is { } lastQuestion && reply.Messages.LastOrDefault() == lastQuestion;
+        bool repeatedQuestion = state.QuestionPending && state.LastQuestion is { } lastQuestion
+            && reply.Messages.LastOrDefault()?.EndsWith(lastQuestion, StringComparison.Ordinal) == true;
         bool retryingAfterUnclearInput = state.QuestionPending && reply.State.UnclearStreak > state.UnclearStreak;
         bool rephrasedPrompt = !repeatedQuestion
             && state.LastQuestion is not null
@@ -457,6 +467,14 @@ public sealed partial class CompanionDialogue(
         if (previous is { OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
             && CompanionCaseContent.ReadPlanOutcome(text) is { } planOutcome)
         {
+            if (planOutcome == "pending")
+            {
+                string message = english ? "The step is still open. Would you like to talk about what got in the way?"
+                    : "Шаг пока остаётся в плане. Хотите поговорить о том, что помешало?";
+                return Reply([message], [], previous with { Turns = previous.Turns + 1, LastQuestionId = null },
+                    ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
+
             CompanionState answeredPlan = previous with { OpenPlan = null, PlanResolved = true };
             if (WordCount(text) <= 3 && single.Emotion == CompanionEmotion.Unknown && !HasSpecificSituationContext(single))
             {
@@ -846,6 +864,13 @@ public sealed partial class CompanionDialogue(
 
     private CompanionReply RespondToDontKnow(CompanionState state, CompanionState previous, CompanionEmotion emotion, CompanionTheme? theme)
     {
+        if (previous is { QuestionPending: true, LastQuestionId: PlanResultQuestionId })
+        {
+            string message = english ? "You can leave that question open. Would you like to talk about how it went?"
+                : "Можно пока оставить этот вопрос. Хотите рассказать, как всё прошло?";
+            return Reply([message], [], state with { LastQuestionId = null }, emotion, theme);
+        }
+
         if (previous.Goal == CompanionCaseContent.GoalVent)
         {
             return Reply([CompanionActContent.DontKnowWhileListening(english)], [], state with { UnknownStreak = 0 }, emotion, theme);
@@ -1566,6 +1591,10 @@ public sealed partial class CompanionDialogue(
             case { } plan when state is { OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
                 && plan.StartsWith("plan:", StringComparison.Ordinal):
                 return AnswerPlan(state, plan["plan:".Length..], emotion, theme);
+
+            case { } plan when plan.StartsWith("plan:", StringComparison.Ordinal):
+                return Reply([english ? "That plan question is no longer active. What would you like to talk about now?"
+                    : "Этот вопрос о плане уже закрыт. О чём хотите поговорить сейчас?"], [], state, emotion, theme);
 
             case { } test when test is "test:phq9" or "test:gad7" or "test:pcl5":
                 return new CompanionReply(

@@ -232,8 +232,16 @@ public sealed class ChatService(
         (await repository.GetSessionsAsync(cancellationToken).ConfigureAwait(false))
             .FirstOrDefault(s => s.HasConversation());
 
-    public Task<ChatSessionDTO?> GetChatAsync(long sessionId, CancellationToken cancellationToken = default) =>
-        repository.GetSessionAsync(sessionId, cancellationToken);
+    public async Task<ChatSessionDTO?> GetChatAsync(long sessionId, CancellationToken cancellationToken = default)
+    {
+        ChatSessionDTO? session = await repository.GetSessionAsync(sessionId, cancellationToken).ConfigureAwait(false);
+        if (session is not null && CompanionState.Deserialize(session.StateJson) is { OpenPlan: not null } state)
+        {
+            IReadOnlyDictionary<string, string> memory = await repository.GetMemoryAsync(cancellationToken).ConfigureAwait(false);
+            session.StateJson = ValidateOpeningPlan(state, memory, session.CreatedAt, Now()).Serialize();
+        }
+        return session;
+    }
 
     public Task<IReadOnlyList<ChatMessageDTO>> GetMessagesAsync(long sessionId, CancellationToken cancellationToken = default) =>
         repository.GetMessagesAsync(sessionId, cancellationToken);
@@ -519,6 +527,19 @@ public sealed class ChatService(
                 && openedUtc - decided.ToUniversalTime() >= PlanAskAfter;
     }
 
+    private static CompanionState ValidateOpeningPlan(CompanionState state, IReadOnlyDictionary<string, string> memory, DateTime openedUtc, DateTime now)
+    {
+        if (state.OpenPlan is null || (IsOpenedPlan(state, memory, openedUtc)
+            && DateTime.TryParse(memory.GetValueOrDefault(ChatMemoryKeys.PlanAt), CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind, out DateTime decided)
+            && now - decided.ToUniversalTime() <= PlanForgetAfter))
+        {
+            return state;
+        }
+
+        return CompanionDialogue.CloseStalePlanQuestion(state);
+    }
+
     private Task<ChatTurnResult> TakeTurnAsync(long sessionId, string userText, CompanionInput input, CancellationToken cancellationToken) =>
         TakeTurnCoreAsync(sessionId, userText, input, cancellationToken);
 
@@ -573,8 +594,8 @@ public sealed class ChatService(
         CancellationToken cancellationToken)
     {
         IReadOnlyDictionary<string, string> memory = await repository.GetMemoryAsync(cancellationToken).ConfigureAwait(false);
-        CompanionState state = WithMemory(sessionState, memory);
         DateTime now = Now();
+        CompanionState state = ValidateOpeningPlan(WithMemory(sessionState, memory), memory, session.CreatedAt, now);
 
         CompanionDialogue dialogue = await DialogueAsync(
             cancellationToken,

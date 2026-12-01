@@ -345,7 +345,11 @@ public sealed class ChatViewModel : BaseViewModel
         HasOlderMessages = history.HasOlderMessages;
 
         ChatMessageDTO? last = history.Messages.LastOrDefault();
-        SetQuickReplies(last is { Role: ChatRole.Companion } ? last.QuickReplies : []);
+        bool hasOpenPlan = _companionState.OpenPlan is not null;
+        SetQuickReplies(last is { Role: ChatRole.Companion }
+            ? last.QuickReplies.Where(reply => hasOpenPlan
+                || reply.Payload?.StartsWith("plan:", StringComparison.Ordinal) != true).ToArray()
+            : []);
     }
 
     public async Task LoadOlderMessagesAsync()

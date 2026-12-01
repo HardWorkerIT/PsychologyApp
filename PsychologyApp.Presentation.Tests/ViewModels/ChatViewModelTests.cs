@@ -60,6 +60,18 @@ public sealed class ChatViewModelTests
         _chat.Setup(c => c.GetMessagesAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(messages);
     }
 
+    [Fact]
+    public async Task Reopening_a_chat_does_not_restore_actions_for_an_obsolete_plan()
+    {
+        History(Message(ChatRole.Companion, "Как получилось?", Now, new ChatQuickReply(ChatQuickReplyKinds.Act, "Получилось", "plan:done")));
+        ChatViewModel viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        Assert.Single(viewModel.Messages);
+        Assert.Empty(viewModel.QuickReplies);
+    }
+
     private static ChatMessageDTO Message(ChatRole role, string text, DateTime at, params ChatQuickReply[] chips) =>
         new() { Id = Interlocked.Increment(ref _nextMessageId), SessionId = 5, Role = role, Text = text, CreatedAt = at, QuickReplies = chips };
 

@@ -176,8 +176,8 @@ public static class CompanionProtocolContent
     public static string PlanAnswer(string result, bool english) => result switch
     {
         "done" => english
-            ? "That's a real step, and you took it. What helped you do it? Worth remembering for next time."
-            : "Это настоящий шаг, и вы его сделали. Что помогло? Это стоит запомнить на следующий раз.",
+            ? "That's a real step, and you took it. What helped you do it?"
+            : "Это настоящий шаг, и вы его сделали. Что помогло?",
         "partly" => english
             ? "Partly is already movement. What got in the way of the rest?"
             : "Частично — это уже движение. Что помешало сделать остальное?",

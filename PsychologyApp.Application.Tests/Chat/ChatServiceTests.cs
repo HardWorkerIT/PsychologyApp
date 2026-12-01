@@ -661,11 +661,30 @@ public class ChatServiceTests
         string newerAt = _clock.Utc.AddMinutes(5).ToString("O");
         await _repository.SetMemoryAsync(ChatMemoryKeys.PlanAt, newerAt);
 
-        await service.SendQuickReplyAsync(opening.Session.Id, new(ChatQuickReplyKinds.Act, "Получилось", "plan:done"));
+        ChatSessionDTO reopened = (await service.GetChatAsync(opening.Session.Id))!;
+        Assert.Null(CompanionState.Deserialize(reopened.StateJson).OpenPlan);
+        ChatTurnResult stale = await service.SendQuickReplyAsync(opening.Session.Id, new(ChatQuickReplyKinds.Act, "Получилось", "plan:done"));
+        Assert.Contains(stale.NewMessages, message => message.Text.Contains("вопрос о плане уже закрыт", StringComparison.Ordinal));
+        Assert.False(CompanionState.Deserialize(stale.Session.StateJson).PlanResolved);
 
         IReadOnlyDictionary<string, string> memory = await _repository.GetMemoryAsync();
         Assert.Equal(plan, memory[ChatMemoryKeys.Plan]);
         Assert.Equal(newerAt, memory[ChatMemoryKeys.PlanAt]);
+    }
+
+    [Fact]
+    public async Task Acknowledging_an_open_plan_without_doing_it_keeps_the_plan()
+    {
+        ChatService service = CreateService();
+        const string plan = "Позвонить маме";
+        await _repository.SetMemoryAsync(ChatMemoryKeys.Plan, plan);
+        await _repository.SetMemoryAsync(ChatMemoryKeys.PlanAt, _clock.Utc.AddHours(-8).ToString("O"));
+        ChatTurnResult opening = await service.StartNewChatAsync();
+
+        ChatTurnResult reply = await service.SendTextAsync(opening.Session.Id, "Да, я помню, но маме ещё не позвонил.");
+
+        Assert.Contains(reply.NewMessages, message => message.Text.Contains("остаётся в плане", StringComparison.Ordinal));
+        Assert.Equal(plan, (await _repository.GetMemoryAsync())[ChatMemoryKeys.Plan]);
     }
 
     [Fact]

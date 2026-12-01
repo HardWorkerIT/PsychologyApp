@@ -275,5 +275,6 @@ public sealed partial class CompanionDialogue
     }
 
     private CompanionReply AnswerPlan(CompanionState state, string result, CompanionEmotion emotion, CompanionTheme? theme) =>
-        Reply([CompanionProtocolContent.PlanAnswer(result, english)], [], state with { OpenPlan = null, PlanResolved = true }, emotion, theme);
+        Reply([CompanionProtocolContent.PlanAnswer(result, english)], [],
+            state with { OpenPlan = null, OpenPlanAt = null, PlanResolved = true, LastQuestionId = PlanResultQuestionId }, emotion, theme);
 }

@@ -635,6 +635,39 @@ public class CompanionDialogueTests
     }
 
     [Fact]
+    public void Clarifying_an_ambiguous_yes_keeps_the_conflict_question_after_reopening()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionState before = new()
+        {
+            Event = "Conflict",
+            QuestionPending = true,
+            LastQuestionId = "e:Conflict",
+            LastQuestion = "Это случилось впервые или такое повторяется?"
+        };
+        CompanionReply retry = Say(dialogue, CompanionState.Deserialize(before.Serialize()), "Да.");
+        CompanionReply answer = Say(dialogue, CompanionState.Deserialize(retry.State.Serialize()), "Не в первый раз.");
+
+        Assert.Contains("Уточню", retry.Messages[^1]);
+        Assert.Contains("Что обычно запускает такие ссоры?", answer.Messages[^1]);
+    }
+
+    [Fact]
+    public void Uncertainty_after_a_completed_plan_keeps_the_discussion_about_the_plan()
+    {
+        CompanionDialogue dialogue = Create();
+        CompanionReply opened = dialogue.Open(new CompanionState { OpenPlan = "Позвонить маме" }, previous: null);
+        CompanionReply done = Say(dialogue, opened.State, "Да, получилось.");
+
+        CompanionReply unsure = Say(dialogue, CompanionState.Deserialize(done.State.Serialize()), "Не знаю.");
+
+        Assert.True(done.State.PlanResolved);
+        Assert.Contains("Что помогло?", done.Messages[^1]);
+        Assert.Contains("как всё прошло", unsure.Messages[^1]);
+        Assert.Empty(unsure.QuickReplies);
+    }
+
+    [Fact]
     public void First_rating_after_practice_does_not_invent_a_baseline()
     {
         CompanionDialogue dialogue = Create();
