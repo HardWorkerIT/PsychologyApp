@@ -18,16 +18,16 @@
 
 <table>
 <tr>
-<td align="center" width="25%"><img src="store/screenshots/ru/01-chat.png" alt="ИИ-психолог" width="190"><br><sub><b>Собеседник, который слышит</b></sub></td>
-<td align="center" width="25%"><img src="store/screenshots/ru/02-breathing.png" alt="Дыхание на весь экран" width="190"><br><sub><b>Дышите вместе с кругом</b></sub></td>
-<td align="center" width="25%"><img src="store/screenshots/ru/03-practices.png" alt="Каталог практик" width="190"><br><sub><b>Пара минут — и легче</b></sub></td>
-<td align="center" width="25%"><img src="store/screenshots/ru/04-journal.png" alt="Дневник настроения" width="190"><br><sub><b>Настроение — в одно касание</b></sub></td>
+<td align="center" width="25%"><img src="store/screenshots/ru/01-practices.png" alt="Каталог практик" width="190"><br><sub><b>Найдите практику под ситуацию</b></sub></td>
+<td align="center" width="25%"><img src="store/screenshots/ru/02-chat.png" alt="ИИ-психолог" width="190"><br><sub><b>Когда хочется выговориться</b></sub></td>
+<td align="center" width="25%"><img src="store/screenshots/ru/03-tests.png" alt="Тесты" width="190"><br><sub><b>Лучше понимайте своё состояние</b></sub></td>
+<td align="center" width="25%"><img src="store/screenshots/ru/04-journal.png" alt="Дневник настроения" width="190"><br><sub><b>Отмечайте настроение каждый день</b></sub></td>
 </tr>
 <tr>
-<td align="center"><img src="store/screenshots/ru/05-month.png" alt="Обзор месяца" width="190"><br><sub><b>Месяц как на ладони</b></sub></td>
-<td align="center"><img src="store/screenshots/ru/06-what-helps.png" alt="Что мне помогает" width="190"><br><sub><b>Видно, что помогает именно вам</b></sub></td>
-<td align="center"><img src="store/screenshots/ru/07-anchors.png" alt="Опорные мысли" width="190"><br><sub><b>Мысли, на которые можно опереться</b></sub></td>
-<td align="center"><img src="store/screenshots/ru/08-tests.png" alt="Тесты" width="190"><br><sub><b>Тесты с понятным итогом</b></sub></td>
+<td align="center"><img src="store/screenshots/ru/05-courses.png" alt="Курсы" width="190"><br><sub><b>Меняйтесь маленькими шагами</b></sub></td>
+<td align="center"><img src="store/screenshots/ru/06-profile.png" alt="Профиль" width="190"><br><sub><b>Замечайте свой прогресс</b></sub></td>
+<td align="center"><img src="store/screenshots/ru/07-pin-code.png" alt="Защита PIN-кодом" width="190"><br><sub><b>Ваши записи под защитой</b></sub></td>
+<td align="center"><img src="store/screenshots/ru/08-settings.png" alt="Настройки" width="190"><br><sub><b>Настройте приложение под себя</b></sub></td>
 </tr>
 </table>
 

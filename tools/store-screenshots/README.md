@@ -5,7 +5,11 @@ Google Play и RuStore; Google Play берёт до восьми) и `feature-gr
 
 Подписи обещают только то, что видно на снимке. Все данные на снимках вымышленные.
 
-## Как переснять
+Текущая русская серия — финальные слайды в порядке `01-practices`, `02-chat`, `03-tests`, `04-journal`, `05-courses`,
+`06-profile`, `07-pin-code`, `08-settings`. Не пересобирайте её текущим `compose.mjs`: в нём остались прежний порядок
+и набор экранов. Для английской серии генератор остаётся актуальным.
+
+## Как переснять английскую серию
 
 1. Соберите отдельную отладочную копию со своей базой. Ни `.dev`, ни настоящее приложение не затрагиваются:
 
@@ -15,18 +19,18 @@ Google Play и RuStore; Google Play берёт до восьми) и `feature-gr
    adb install -r out/store/com.subconscious.psychologyapp.store-Signed.apk
    ```
 
-2. Создайте демо-данные в часовом поясе телефона (у эмулятора это UTC) и положите их в каталог приложения. Debug-сборка
-   импортирует файл при запуске (`DemoDataImporter`):
+2. Создайте английские демо-данные в часовом поясе телефона (у эмулятора это UTC) и положите их в каталог приложения.
+   Debug-сборка импортирует файл при запуске (`DemoDataImporter`):
 
    ```bash
-   dotnet run --project tools/PsychologyApp.StoreAssets -- demo demo-ru.json tz=UTC        # или: ... demo-en.json en tz=UTC
-   adb push demo-ru.json /data/local/tmp/demo-backup.json
+   dotnet run --project tools/PsychologyApp.StoreAssets -- demo demo-en.json en tz=UTC
+   adb push demo-en.json /data/local/tmp/demo-backup.json
    adb shell run-as com.subconscious.psychologyapp.store mkdir -p files
    adb shell "cat /data/local/tmp/demo-backup.json | run-as com.subconscious.psychologyapp.store sh -c 'cat > files/demo-backup.json'"
    ```
 
-3. Запустите копию (если при первом запуске импорт не прошёл — база ещё не создана, — перезапустите её), пройдите знакомство и выберите язык в настройках. Проверку безопасности закройте кнопкой «Назад», не
-   отвечая на вопросы. Снимите экраны (`adb exec-out screencap -p > raw/ru/chat.png`) под именами из `SLIDES` в
+3. Запустите копию (если при первом запуске импорт не прошёл — база ещё не создана, — перезапустите её), пройдите знакомство и выберите английский язык в настройках. Проверку безопасности закройте кнопкой «Назад», не
+   отвечая на вопросы. Снимите экраны (`adb exec-out screencap -p > raw/en/chat.png`) под именами из `SLIDES` в
    `compose.mjs`:
 
    | файл | экран |
@@ -40,10 +44,9 @@ Google Play и RuStore; Google Play берёт до восьми) и `feature-gr
    | `anchors.png` | меню → «Опорные мысли» |
    | `tests.png` | вкладка «Тесты» |
 
-4. Соберите слайды (нужны Node и Microsoft Edge):
+4. Соберите английскую серию (нужны Node и Microsoft Edge):
 
    ```bash
-   node tools/store-screenshots/compose.mjs raw/ru store/screenshots/ru ru
    node tools/store-screenshots/compose.mjs raw/en store/screenshots/en en
    ```
 
