@@ -492,7 +492,7 @@ public sealed class UserProgressRepository : SqliteRepositoryBase, IUserProgress
         string recordedAt = SqliteTime.ToIso(entry.RecordedAt);
         long id = await connection.ExecuteScalarAsync<long>(DapperCommandFactory.Create(
             UserProgressSql.InsertMoodEntry,
-            new { entry.MoodLevel, entry.Note, RecordedAt = recordedAt },
+            new { entry.MoodLevel, entry.Note, RecordedAt = recordedAt, BackupKey = Guid.NewGuid().ToString("N") },
             transaction, commandTimeoutSeconds, cancellationToken)).ConfigureAwait(false);
 
         await connection.ExecuteAsync(DapperCommandFactory.Create(
@@ -579,7 +579,7 @@ public sealed class UserProgressRepository : SqliteRepositoryBase, IUserProgress
 
     public async Task UpdateSessionResultPostIntensityAsync(
         long sessionResultId,
-        int postIntensity,
+        int? postIntensity,
         CancellationToken cancellationToken = default)
     {
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);

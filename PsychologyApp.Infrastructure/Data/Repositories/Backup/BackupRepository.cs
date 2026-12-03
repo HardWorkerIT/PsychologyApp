@@ -51,7 +51,6 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
 
         DateTime exportedAt = DateTime.UtcNow;
         int limit = rowLimit + 1;
-        string beforeUtc = SqliteTime.ToIso(exportedAt.AddTicks(1));
         var favourites = FavoriteQuoteTextsCodec.Decode(await ReadMetadataAsync(FavouriteTextsKey).ConfigureAwait(false));
         if (favourites.Count > rowLimit)
         {
@@ -96,18 +95,18 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
             });
         }
 
-        SafetyPlanDTO? safetyPlan = await ClinicalCareRepository.GetSafetyPlanAsync(
-            connection, transaction, CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+        SafetyPlanDTO? safetyPlan = await ReadExportDocumentAsync(
+            ClinicalCareRepository.SafetyPlanMetadataKey, ClinicalCareJsonContext.Default.SafetyPlanDTO).ConfigureAwait(false);
         AppBackupDTO snapshot = new()
         {
             ExportedAtUtc = exportedAt,
             MoodEntries = await ReadRowsAsync<MoodEntryDTO>(UserProgressSql.SelectMoodsInRange,
                 new { fromUtc = (string?)null, toUtc = (string?)null, limit }).ConfigureAwait(false),
             TestResults = await ReadRowsAsync<TestResultDTO>(UserProgressSql.SelectAllTestResults, new { limit }).ConfigureAwait(false),
-            Completions = await ReadRowsAsync<CompletionDTO>(UserProgressSql.SelectRecentTechniqueCompletions, new { limit, beforeUtc }).ConfigureAwait(false),
-            SessionResults = await ReadRowsAsync<SessionResultDTO>(UserProgressSql.SelectRecentSessionResults, new { limit, beforeUtc }).ConfigureAwait(false),
+            Completions = await ReadRowsAsync<CompletionDTO>(BackupSql.SelectTechniqueCompletions, new { limit }).ConfigureAwait(false),
+            SessionResults = await ReadRowsAsync<SessionResultDTO>(BackupSql.SelectSessionResults, new { limit }).ConfigureAwait(false),
             ChatSessions = chatSessions,
-            SafetyPlan = safetyPlan is null || safetyPlan.IsEmpty ? null : safetyPlan,
+            SafetyPlan = safetyPlan is { IsEmpty: true, UpdatedAt: null } ? null : safetyPlan,
             ChatMemory = chat.Memory,
             FavoriteQuoteTexts = favourites.OrderBy(text => text, StringComparer.Ordinal).ToList(),
             Techniques = await ReadRowsAsync<BackupTechniqueDTO>(BackupSql.SelectTechniques, new { Limit = limit }).ConfigureAwait(false),
@@ -138,19 +137,18 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
         async Task<T?> ReadExportDocumentAsync<T>(string key, JsonTypeInfo<T> type) where T : class
         {
             string? json = await ReadMetadataAsync(key).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(json))
+            if (json is null)
             {
                 return null;
             }
 
             try
             {
-                return JsonSerializer.Deserialize(json, type);
+                return JsonSerializer.Deserialize(json, type) ?? throw new JsonException("The saved document is null.");
             }
-            catch (JsonException)
+            catch (JsonException error)
             {
-                // Export is read-only. The original document is kept for recovery.
-                return null;
+                throw new BackupExportDataException($"The saved document '{key}' could not be read for export.", error);
             }
         }
     }
@@ -220,11 +218,24 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
             ? RunManyAsync(sql, rows)
             : connection.ExecuteAsync(DapperCommandFactory.Create(sql, parameters, transaction, CommandTimeoutSeconds, cancellationToken));
 
-        int moods = await run(BackupSql.InsertMood, backup.MoodEntries.Select(mood => new
+        Dictionary<string, int> moodsAt = backup.MoodEntries.GroupBy(mood => SqliteTime.ToIso(mood.RecordedAt))
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+        int moods = await run(BackupSql.InsertMood, backup.MoodEntries.Select(mood =>
         {
-            mood.MoodLevel,
-            mood.Note,
-            RecordedAt = SqliteTime.ToIso(mood.RecordedAt)
+            string recordedAt = SqliteTime.ToIso(mood.RecordedAt);
+            string backupKey = !string.IsNullOrWhiteSpace(mood.BackupKey) ? mood.BackupKey
+                : "legacy:" + (mood.MoodEntryId > 0
+                    ? mood.MoodEntryId.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + recordedAt
+                    : Guid.NewGuid().ToString("N"));
+            return new
+            {
+                mood.MoodLevel,
+                mood.Note,
+                RecordedAt = recordedAt,
+                BackupKey = backupKey,
+                Legacy = string.IsNullOrWhiteSpace(mood.BackupKey),
+                AllowTimeMatch = moodsAt[recordedAt] == 1
+            };
         })).ConfigureAwait(false);
         // The journal streak counts mood check-ins as completions; RecordMoodAsync writes both, so a restore must too.
         await run(BackupSql.InsertMoodCompletion, backup.MoodEntries.Select(mood => new
@@ -297,14 +308,21 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
 
         int sessionResults = await run(BackupSql.InsertSessionResult, importedResults).ConfigureAwait(false);
 
+        DateTime importTime = DateTime.UtcNow;
+        DateTime SafeSessionTime(DateTime time) =>
+            time.ToUniversalTime() <= importTime ? time : DateTime.UnixEpoch;
+        DateTime Revision(BackupChatSessionInfoDTO session) =>
+            session.UpdatedAt == default || session.UpdatedAt.ToUniversalTime() > importTime
+                ? SafeSessionTime(session.CreatedAt)
+                : session.UpdatedAt;
         List<(BackupChatSessionDTO Chat, string Key)> chatImports = backup.ChatSessions
             .Select(chat => (chat, GetBackupKey(chat.Session)))
             .ToList();
         int chats = await run(BackupSql.InsertChatSession, chatImports.Select(item => new
         {
             item.Chat.Session.Title,
-            CreatedAt = SqliteTime.ToIso(item.Chat.Session.CreatedAt),
-            UpdatedAt = SqliteTime.ToIso(item.Chat.Session.UpdatedAt == default ? item.Chat.Session.CreatedAt : item.Chat.Session.UpdatedAt),
+            CreatedAt = SqliteTime.ToIso(SafeSessionTime(item.Chat.Session.CreatedAt)),
+            UpdatedAt = SqliteTime.ToIso(Revision(item.Chat.Session)),
             item.Chat.Session.Emotion,
             item.Chat.Session.Theme,
             item.Chat.Session.FirstIntensity,
@@ -328,11 +346,15 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
             }
         }
 
-        await run(BackupSql.UpdateChatSessionIfNewer, chatImports.Select(item => new
+        await run(BackupSql.MergeChatSession, chatImports.Select(item => new
         {
             SessionId = sessionIds[item.Key],
             item.Chat.Session.Title,
-            UpdatedAt = SqliteTime.ToIso(item.Chat.Session.UpdatedAt == default ? item.Chat.Session.CreatedAt : item.Chat.Session.UpdatedAt),
+            Manual = CompanionState.Deserialize(item.Chat.Session.StateJson).HasManualTitle,
+            UpdatedAt = SqliteTime.ToIso(Revision(item.Chat.Session)),
+            ImportTime = SqliteTime.ToIso(importTime),
+            LastMessageAt = SqliteTime.ToIso(item.Chat.Messages.Select(message => message.CreatedAt.ToUniversalTime())
+                .Where(created => created <= importTime).Max(created => (DateTime?)created)),
             item.Chat.Session.Emotion,
             item.Chat.Session.Theme,
             item.Chat.Session.FirstIntensity,
@@ -359,7 +381,7 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
                 BackupChatSessionDTO[] chatBatch = chatBatchItems.Select(item => item.Chat).ToArray();
                 string[] keyBatch = chatBatchItems.Select(item => item.Key).ToArray();
                 ChatMessageDTO[][] orderedMessages = chatBatch
-                    .Select(chat => chat.Messages.OrderBy(item => item.Id).ToArray())
+                    .Select(chat => chat.Messages.OrderBy(item => item.CreatedAt.ToUniversalTime()).ThenBy(item => item.Id).ToArray())
                     .ToArray();
                 long[] batchSessionIds = keyBatch.Select(key => sessionIds[key]).Distinct().ToArray();
                 Dictionary<(long SessionId, int Role, string Text, string CreatedAt), int> keyIds = new();
@@ -377,7 +399,7 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
                                 sessionId,
                                 (int)message.Role,
                                 message.Text,
-                                SqliteTime.ToIso(message.CreatedAt));
+                                SqliteTime.ToIso(message.OriginalCreatedAt ?? message.CreatedAt));
                             if (keyIds.ContainsKey(messageKey))
                             {
                                 continue;
@@ -418,7 +440,7 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
                                 sessionId,
                                 (int)message.Role,
                                 message.Text,
-                                SqliteTime.ToIso(message.CreatedAt));
+                                SqliteTime.ToIso(message.OriginalCreatedAt ?? message.CreatedAt));
                             int keyId = keyIds[messageKey];
                             occurrences.TryGetValue(keyId, out int occurrence);
                             occurrence++;
@@ -430,11 +452,13 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
                                 continue;
                             }
 
+                            bool futureDate = message.CreatedAt.ToUniversalTime() > importTime;
                             yield return new ChatMessageImportParameters(
                                 sessionId,
                                 messageKey.Role,
                                 messageKey.Text,
-                                messageKey.CreatedAt,
+                                SqliteTime.ToIso(futureDate ? importTime : message.CreatedAt),
+                                message.OriginalCreatedAt is not null || futureDate ? messageKey.CreatedAt : null,
                                 ChatQuickReplyJson.Serialize(message.QuickReplies));
                         }
                     }
@@ -548,10 +572,10 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
         }
 
         bool safetyPlanImported = false;
-        if (backup.SafetyPlan is { IsEmpty: false } plan)
+        if (backup.SafetyPlan is { } plan && (!plan.IsEmpty || plan.UpdatedAt is not null))
         {
             var local = await ReadDocument("SafetyPlan", BackupJsonContext.Default.SafetyPlanDTO);
-            bool localIsNewer = local is { IsEmpty: false }
+            bool localIsNewer = local is not null && (!local.IsEmpty || local.UpdatedAt is not null)
                 && (plan.UpdatedAt is null || (local.UpdatedAt is { } localAt && localAt >= plan.UpdatedAt));
             if (!localIsNewer)
             {
@@ -676,5 +700,6 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
         int Role,
         string Text,
         string CreatedAt,
+        string? OriginalCreatedAt,
         string? QuickRepliesJson);
 }

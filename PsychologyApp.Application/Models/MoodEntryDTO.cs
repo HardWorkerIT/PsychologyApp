@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PsychologyApp.Application.Models;
 
 public sealed class MoodEntryDTO
@@ -6,4 +8,6 @@ public sealed class MoodEntryDTO
     public int MoodLevel { get; set; }
     public string? Note { get; set; }
     public DateTime RecordedAt { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BackupKey { get; set; }
 }

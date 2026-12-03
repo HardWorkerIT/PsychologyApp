@@ -607,6 +607,11 @@ public sealed class ExposureViewModel : BaseViewModel
 
         await _service.DeletePlanAsync();
         _plan = null;
+        RestartScreening();
+    }
+
+    private void RestartScreening()
+    {
         foreach (ExposureQuestionItem question in Questions)
         {
             question.Answer = null;
@@ -689,7 +694,15 @@ public sealed class ExposureViewModel : BaseViewModel
             return;
         }
 
-        await _service.StartTaskAsync(step.Id, Prediction, FromScale(BeliefBefore), SplitList(DroppedText));
+        try
+        {
+            await _service.StartTaskAsync(step.Id, Prediction, FromScale(BeliefBefore), SplitList(DroppedText));
+        }
+        catch (ExposureScreeningRequiredException)
+        {
+            RestartScreening();
+            return;
+        }
         _plan = await _service.GetPlanAsync();
         UiHaptics.Tick();
         ShowHome();

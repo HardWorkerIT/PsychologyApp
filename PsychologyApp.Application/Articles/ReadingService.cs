@@ -1,5 +1,6 @@
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Conversation;
+using PsychologyApp.Application.DataBackup;
 
 namespace PsychologyApp.Application.Articles;
 
@@ -34,14 +35,16 @@ public interface IReadingService
     CourseDayState StateOf(int day, CourseProgress? progress);
 }
 
-public sealed class ReadingService(IReadingRepository repository, ICrisisDetector crisisDetector, TimeProvider? timeProvider = null) : IReadingService
+public sealed class ReadingService(
+    IReadingRepository repository, ICrisisDetector crisisDetector, TimeProvider? timeProvider = null,
+    BackupMutationGate? mutationGate = null) : IReadingService
 {
     public const int MaxReflection = 1_000;
 
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
     // Every change is a read-modify-write of one document: two taps in a row must not lose each other's change.
-    private readonly SemaphoreSlim _writeGate = new(1, 1);
+    private readonly SemaphoreSlim _writeGate = mutationGate?.Reading ?? new(1, 1);
 
     public async Task<ReadingState> GetAsync(CancellationToken cancellationToken = default) =>
         await repository.GetAsync(cancellationToken).ConfigureAwait(false) ?? new ReadingState();

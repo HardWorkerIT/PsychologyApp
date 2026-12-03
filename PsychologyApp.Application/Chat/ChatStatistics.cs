@@ -143,7 +143,10 @@ public static class ChatStatistics
         foreach (ChatSessionDTO chat in chats)
         {
             activeDays.Add(LocalDay(chat.CreatedAt, zone));
-            activeDays.Add(LocalDay(chat.UpdatedAt, zone));
+            if (chat.LastMessageAt is { } lastMessage)
+            {
+                activeDays.Add(LocalDay(lastMessage, zone));
+            }
         }
 
         List<PracticeStat> practices = ChatMemoryKeys.Counters(memory, ChatMemoryKeys.TriedPrefix).Select(c => c.Technique)

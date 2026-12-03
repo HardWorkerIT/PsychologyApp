@@ -80,6 +80,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IBodyService, BodyService>();
         services.AddSingleton<IReadingService, ReadingService>();
         services.AddSingleton<IEmotionGuesser>(_ => EmotionGuesser.Bundled);
+        services.AddSingleton<BackupMutationGate>();
         services.AddSingleton<IChatService, ChatService>();
         services.AddSingleton<ISituationAnalyzer, LexiconSituationAnalyzer>();
         services.AddSingleton<IBackupService, BackupService>();

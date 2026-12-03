@@ -166,8 +166,8 @@ internal static class UserProgressSql
         "DELETE FROM AppMetadata WHERE Key = @key;";
 
     internal const string InsertMoodEntry = """
-        INSERT INTO MoodEntries (MoodLevel, Note, RecordedAt)
-        VALUES (@MoodLevel, @Note, @RecordedAt);
+        INSERT INTO MoodEntries (MoodLevel, Note, RecordedAt, BackupKey)
+        VALUES (@MoodLevel, @Note, @RecordedAt, @BackupKey);
         SELECT last_insert_rowid();
         """;
 
@@ -177,7 +177,7 @@ internal static class UserProgressSql
         """;
 
     internal const string SelectRecentMoods = """
-        SELECT MoodEntryId, MoodLevel, Note, RecordedAt
+        SELECT MoodEntryId, MoodLevel, Note, RecordedAt, BackupKey
         FROM MoodEntries
         WHERE RecordedAt < @beforeUtc
         ORDER BY RecordedAt DESC, MoodEntryId DESC
@@ -185,7 +185,7 @@ internal static class UserProgressSql
         """;
 
     internal const string SelectMoodsInRange = """
-        SELECT MoodEntryId, MoodLevel, Note, RecordedAt
+        SELECT MoodEntryId, MoodLevel, Note, RecordedAt, BackupKey
         FROM MoodEntries
         WHERE (@fromUtc IS NULL OR RecordedAt >= @fromUtc)
           AND (@toUtc IS NULL OR RecordedAt < @toUtc)

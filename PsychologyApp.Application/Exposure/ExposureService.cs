@@ -4,6 +4,9 @@ using PsychologyApp.Domain.Exposure;
 
 namespace PsychologyApp.Application.Exposure;
 
+public sealed class ExposureScreeningRequiredException()
+    : InvalidOperationException("The exposure plan requires a current screening.");
+
 /// <param name="WhatHappened">What actually happened, in the person's words.</param>
 /// <param name="BeliefAfter">How sure the person is now of the same prediction, 0..100%.</param>
 /// <param name="PeakDistress">The highest distress during the task, 0..100.</param>
@@ -127,6 +130,11 @@ public sealed class ExposureService(IExposureRepository repository, ICrisisDetec
 
         await UpdateAsync(plan =>
         {
+            if (!ExposureScreening.IsCurrent(plan, Now))
+            {
+                throw new ExposureScreeningRequiredException();
+            }
+
             if (plan.Steps.All(step => step.Id != stepId))
             {
                 throw new InvalidOperationException($"The ladder has no step '{stepId}'.");

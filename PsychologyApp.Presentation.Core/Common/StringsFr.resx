@@ -1603,6 +1603,9 @@
   <data name="DataBackupExportedToast" xml:space="preserve">
     <value>Le fichier est prêt à être partagé</value>
   </data>
+  <data name="DataBackupExportUnreadableToast" xml:space="preserve">
+    <value>Impossible de créer une sauvegarde complète, car certaines données enregistrées sont illisibles.</value>
+  </data>
   <data name="DataBackupExportTooLargeToast" xml:space="preserve">
     <value>La sauvegarde est trop volumineuse. Supprimez une partie de l’historique ou exportez-la sans mot de passe.</value>
   </data>

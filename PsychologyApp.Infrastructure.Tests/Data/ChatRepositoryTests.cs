@@ -32,6 +32,24 @@ public sealed class ChatRepositoryTests
     }
 
     [Fact]
+    public async Task Opening_returns_saved_state_and_a_bounded_first_page()
+    {
+        long id = await _repository.CreateSessionAsync("Chat", T0);
+        ChatSessionDTO session = (await _repository.GetSessionAsync(id))!;
+        session.StateJson = new CompanionState { Turns = 3 }.Serialize();
+        await _repository.SaveTurnAsync(session,
+        [
+            new ChatMessageDTO { SessionId = id, Role = ChatRole.User, Text = "Older message", CreatedAt = T0 },
+            new ChatMessageDTO { SessionId = id, Role = ChatRole.Companion, Text = "Current reply", CreatedAt = T0 }
+        ], []);
+
+        ChatOpeningSnapshot opened = await _repository.GetOpeningSnapshotAsync(id, 1);
+        Assert.Equal(3, CompanionState.Deserialize(opened.Session?.StateJson).Turns);
+        Assert.Equal("Current reply", Assert.Single(opened.History.Messages).Text);
+        Assert.True(opened.History.HasOlderMessages);
+    }
+
+    [Fact]
     public async Task Messages_keep_order_role_and_quick_replies()
     {
         long id = await _repository.CreateSessionAsync("t", T0);
@@ -314,10 +332,15 @@ public sealed class ChatRepositoryTests
             session.FirstIntensity = first;
             session.LastIntensity = last;
             await _repository.UpdateSessionAsync(session);
+            await _repository.AddMessageAsync(new ChatMessageDTO { SessionId = id, Text = "message", CreatedAt = timestamp });
             return id;
         }
 
-        await AddSession(T0.AddDays(-1), 8, null);
+        long renamed = await AddSession(T0.AddDays(-1), 8, null);
+        ChatSessionDTO oldChat = (await _repository.GetSessionAsync(renamed))!;
+        oldChat.Title = "Renamed";
+        oldChat.UpdatedAt = T0;
+        await _repository.UpdateSessionAsync(oldChat);
         await AddSession(T0, 7, null);
         await AddSession(T0.AddDays(1), 3, 9);
         await AddSession(T0.AddDays(1), 9, 3);

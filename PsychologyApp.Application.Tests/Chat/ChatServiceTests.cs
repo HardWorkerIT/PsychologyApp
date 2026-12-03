@@ -4,6 +4,7 @@ using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Chat;
 using PsychologyApp.Application.Conversation;
 using PsychologyApp.Application.Conversation.Companion;
+using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Application.UserProgress;
 using Xunit;
@@ -12,6 +13,76 @@ namespace PsychologyApp.Application.Tests.Chat;
 
 public class ChatServiceTests
 {
+    [Fact]
+    public async Task Reopening_a_dialogue_accepts_only_the_quick_replies_from_its_saved_prompt()
+    {
+        ChatService chat = CreateService();
+        ChatTurnResult opening = await chat.StartTopicChatAsync(CompanionTraumaContent.Topic);
+        ChatMessageDTO prompt = opening.NewMessages[^1];
+        CompanionState saved = CompanionState.Deserialize(opening.Session.StateJson);
+        Assert.True(saved.CanUseQuickReplies(prompt));
+
+        ChatMessageDTO otherBranch = new()
+        {
+            CreatedAt = prompt.CreatedAt.AddMinutes(1), Role = ChatRole.Companion, Text = "Other branch",
+            QuickReplies = [new ChatQuickReply(ChatQuickReplyKinds.Rating, "7", "7")]
+        };
+        Assert.False(saved.CanUseQuickReplies(otherBranch));
+    }
+
+    [Fact]
+    public async Task A_turn_waits_for_an_active_backup_restore_before_reading_chat_state()
+    {
+        using BackupMutationGate gate = new();
+        ChatService chat = CreateService(mutationGate: gate);
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        var restoring = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finishRestore = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var backup = new Mock<IBackupRepository>();
+        backup.Setup(repo => repo.ImportAsync(It.IsAny<AppBackupDTO>(), It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                restoring.SetResult();
+                await finishRestore.Task;
+                await _repository.UpdateSessionAsync(new ChatSessionDTO
+                {
+                    Id = id, Title = "Restored name", CreatedAt = _clock.Utc, UpdatedAt = _clock.Utc,
+                    StateJson = new CompanionState { HasManualTitle = true }.Serialize()
+                });
+                return new BackupImportResult(0, 0, 0, 0, 0, false);
+            });
+        Task restore = new BackupService(backup.Object, gate).ImportAsync("""{"FormatVersion":2}""");
+        await restoring.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        Task<ChatTurnResult> turn;
+        try
+        {
+            turn = chat.SendTextAsync(id, "Мне тревожно");
+            Assert.False(turn.IsCompleted);
+        }
+        finally
+        {
+            finishRestore.TrySetResult();
+        }
+
+        await restore;
+        Assert.Equal("Restored name", (await turn).Session.Title);
+    }
+
+    [Fact]
+    public async Task Reopening_after_clock_rollback_shows_the_last_reply_last()
+    {
+        ChatService service = CreateService();
+        long id = (await service.StartNewChatAsync()).Session.Id;
+        ChatTurnResult previous = await service.SendTextAsync(id, "Мне тревожно");
+        _clock.Utc = _clock.Utc.AddHours(-1);
+        ChatTurnResult current = await service.SendTextAsync(id, "Тревожно из-за работы");
+
+        ChatMessagePage page = await service.GetMessagesPageAsync(id, null, 1);
+        Assert.Equal(current.NewMessages[^1].Id, Assert.Single(page.Messages).Id);
+        Assert.True(current.Session.UpdatedAt > previous.Session.UpdatedAt);
+    }
+
     [Fact]
     public void ChatService_does_not_accept_an_outbound_http_transport()
     {
@@ -40,7 +111,7 @@ public class ChatServiceTests
         public Task<int> CountHighTensionSessionsAsync(
             DateTime fromUtc, DateTime throughUtc, long? excludedSessionId, int minimum, CancellationToken cancellationToken = default) =>
             Task.FromResult(_sessions.Values.Count(session => session.Id != excludedSessionId
-                && session.UpdatedAt >= fromUtc && session.UpdatedAt <= throughUtc
+                && session.LastMessageAt >= fromUtc && session.LastMessageAt <= throughUtc
                 && (session.LastIntensity ?? session.FirstIntensity) is int intensity && intensity >= minimum && intensity <= 10));
 
         public async Task<IReadOnlyList<long>> SaveTurnAsync(
@@ -145,6 +216,13 @@ public class ChatServiceTests
         public Task<IReadOnlyList<ChatMessageDTO>> GetMessagesAsync(long sessionId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ChatMessageDTO>>(_messages.Where(m => m.SessionId == sessionId).ToList());
 
+        public Task<ChatOpeningSnapshot> GetOpeningSnapshotAsync(long sessionId, int pageSize, CancellationToken cancellationToken = default)
+        {
+            ChatSessionDTO? session = _sessions.TryGetValue(sessionId, out ChatSessionDTO? stored) ? Snapshot(stored) : null;
+            ChatMessageDTO[] history = _messages.Where(message => message.SessionId == sessionId).ToArray();
+            return Task.FromResult(new ChatOpeningSnapshot(session, ChatMessagePage.FromHistory(history, null, pageSize)));
+        }
+
         private readonly Dictionary<string, string> _memory = [];
 
         public Task DeleteAllSessionsAsync(CancellationToken cancellationToken = default)
@@ -205,6 +283,7 @@ public class ChatServiceTests
         private ChatSessionDTO Snapshot(ChatSessionDTO s) => new()
         {
             Id = s.Id, Title = s.Title, CreatedAt = s.CreatedAt, UpdatedAt = s.UpdatedAt, Emotion = s.Emotion, Theme = s.Theme,
+            LastMessageAt = s.LastMessageAt,
             FirstIntensity = s.FirstIntensity, LastIntensity = s.LastIntensity, StateJson = s.StateJson,
             Preview = _messages.LastOrDefault(m => m.SessionId == s.Id)?.Text,
             MessageCount = _messages.Count(m => m.SessionId == s.Id),
@@ -244,7 +323,7 @@ public class ChatServiceTests
     private readonly Mock<IUserProgressService> _progress = new();
     private readonly Dictionary<string, TestResultDTO> _latestTests = [];
 
-    private ChatService CreateService(bool english = false)
+    private ChatService CreateService(bool english = false, BackupMutationGate? mutationGate = null)
     {
         _progress.Setup(p => p.GetRecentTechniqueCompletionsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
@@ -254,7 +333,8 @@ public class ChatServiceTests
             .ReturnsAsync((TestResultDTO?)null);
         _progress.Setup(p => p.GetLatestTestResultsAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(_latestTests);
-        return new ChatService(_repository, new LexiconSituationAnalyzer(), new KeywordCrisisDetector(), _progress.Object, new Language(english), _clock, new StubQuotContentProvider());
+        return new ChatService(_repository, new LexiconSituationAnalyzer(), new KeywordCrisisDetector(), _progress.Object,
+            new Language(english), _clock, new StubQuotContentProvider(), mutationGate: mutationGate);
     }
 
     [Fact]

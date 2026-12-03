@@ -56,8 +56,8 @@ public sealed class ChatViewModelTests
 
     private void History(params ChatMessageDTO[] messages)
     {
-        _chat.Setup(c => c.GetChatAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(new ChatSessionDTO { Id = 5, Title = "My chat" });
-        _chat.Setup(c => c.GetMessagesAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(messages);
+        _chat.Setup(c => c.GetOpeningSnapshotAsync(5, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChatOpeningSnapshot(new ChatSessionDTO { Id = 5, Title = "My chat" }, new(messages, false)));
     }
 
     [Fact]
@@ -220,8 +220,9 @@ public sealed class ChatViewModelTests
         {
             CompanionDialogue dialogue = new(new LexiconSituationAnalyzer(), new KeywordCrisisDetector(), false, time: new FixedTime());
             string state = dialogue.Respond(new CompanionState(), new CompanionInput.FreeText(first)).State.Serialize();
-            _chat.Setup(c => c.GetChatAsync(5, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ChatSessionDTO { Id = 5, Title = "My chat", StateJson = state });
+            _chat.Setup(c => c.GetOpeningSnapshotAsync(5, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ChatOpeningSnapshot(new ChatSessionDTO { Id = 5, Title = "My chat", StateJson = state },
+                    new([Message(ChatRole.Companion, "hi", Now)], false)));
         }
         var write = new TaskCompletionSource<ChatTurnResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         _chat.Setup(c => c.SendTextAsync(5, input, It.IsAny<CancellationToken>())).Returns(write.Task);
@@ -258,7 +259,9 @@ public sealed class ChatViewModelTests
         await Task.WhenAll(viewModel.LoadAsync(), viewModel.LoadAsync());
         await viewModel.LoadAsync();
 
-        _chat.Verify(c => c.GetMessagesAsync(5, It.IsAny<CancellationToken>()), Times.Once);
+        _chat.Verify(c => c.GetOpeningSnapshotAsync(5, It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Once);
+        _chat.Verify(c => c.GetChatAsync(5, It.IsAny<CancellationToken>()), Times.Never);
+        _chat.Verify(c => c.GetMessagesAsync(5, It.IsAny<CancellationToken>()), Times.Never);
         Assert.Single(viewModel.Messages);
     }
 
@@ -266,9 +269,10 @@ public sealed class ChatViewModelTests
     public async Task AFailedLoadCanBeRetried()
     {
         int calls = 0;
-        _chat.Setup(c => c.GetChatAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(new ChatSessionDTO { Id = 5, Title = "My chat" });
-        _chat.Setup(c => c.GetMessagesAsync(5, It.IsAny<CancellationToken>()))
-            .Returns(() => ++calls == 1 ? throw new InvalidOperationException("db") : Task.FromResult<IReadOnlyList<ChatMessageDTO>>([Message(ChatRole.Companion, "hi", Now)]));
+        _chat.Setup(c => c.GetOpeningSnapshotAsync(5, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .Returns(() => ++calls == 1 ? throw new InvalidOperationException("db")
+                : Task.FromResult(new ChatOpeningSnapshot(new ChatSessionDTO { Id = 5, Title = "My chat" },
+                    new([Message(ChatRole.Companion, "hi", Now)], false))));
         ChatViewModel viewModel = Create();
 
         await Assert.ThrowsAsync<InvalidOperationException>(viewModel.LoadAsync);

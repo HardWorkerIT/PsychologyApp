@@ -2,6 +2,9 @@ namespace PsychologyApp.Infrastructure.Data.Sql;
 
 internal static class ChatSql
 {
+    // At a corrected time, preserve the original order and put ordinary messages at that same time after the corrected ones.
+    internal const string OriginalOrder = "coalesce(OriginalCreatedAt, '~')";
+
     internal const string InsertSession = """
         INSERT INTO ChatSessions (Title, CreatedAt, UpdatedAt, BackupKey)
         VALUES (@Title, @Now, @Now, @BackupKey);
@@ -9,18 +12,26 @@ internal static class ChatSql
         """;
 
     // One grouped pass over ChatMessages for the counts (it was three correlated subqueries per session); the preview stays an
-    // index seek on (SessionId, CreatedAt, MessageId).
+    // index seek in message order within the session.
     private const string SessionColumns = """
         s.SessionId, s.Title, s.CreatedAt, s.UpdatedAt, s.Emotion, s.Theme, s.FirstIntensity, s.LastIntensity, s.StateJson, s.BackupKey,
-        (SELECT m.Text FROM ChatMessages m WHERE m.SessionId = s.SessionId ORDER BY m.CreatedAt DESC, m.MessageId DESC LIMIT 1) AS Preview,
+        latest.Text AS Preview, latest.CreatedAt AS LastMessageAt,
         COALESCE(c.MessageCount, 0) AS MessageCount,
         COALESCE(c.UserMessageCount, 0) AS UserMessageCount
+        """;
+
+    private const string JoinLatestMessage = $"""
+        LEFT JOIN ChatMessages latest ON latest.MessageId = (
+            SELECT m.MessageId FROM ChatMessages m
+            WHERE m.SessionId = s.SessionId ORDER BY m.CreatedAt DESC, {OriginalOrder} DESC, m.MessageId DESC LIMIT 1
+        )
         """;
 
     internal const string SelectSessions = $"""
         SELECT
             {SessionColumns}
         FROM ChatSessions s
+        {JoinLatestMessage}
         LEFT JOIN (
             SELECT SessionId, COUNT(*) AS MessageCount, SUM(CASE WHEN Role = 0 THEN 1 ELSE 0 END) AS UserMessageCount
             FROM ChatMessages
@@ -29,18 +40,20 @@ internal static class ChatSql
         ORDER BY s.UpdatedAt DESC, s.SessionId DESC;
         """;
 
-    internal const string CountHighTensionSessions = """
+    internal const string CountHighTensionSessions = $"""
         SELECT COUNT(*)
-        FROM ChatSessions
-        WHERE UpdatedAt >= @FromUtc AND UpdatedAt <= @ThroughUtc
-          AND (@ExcludedSessionId IS NULL OR SessionId <> @ExcludedSessionId)
-          AND COALESCE(LastIntensity, FirstIntensity) BETWEEN @Minimum AND 10;
+        FROM ChatSessions s
+        {JoinLatestMessage}
+        WHERE latest.CreatedAt >= @FromUtc AND latest.CreatedAt <= @ThroughUtc
+          AND (@ExcludedSessionId IS NULL OR s.SessionId <> @ExcludedSessionId)
+          AND COALESCE(s.LastIntensity, s.FirstIntensity) BETWEEN @Minimum AND 10;
         """;
 
     internal const string SelectExportSessions = $"""
         SELECT
             {SessionColumns}
         FROM ChatSessions s
+        {JoinLatestMessage}
         LEFT JOIN (
             SELECT SessionId, COUNT(*) AS MessageCount, SUM(CASE WHEN Role = 0 THEN 1 ELSE 0 END) AS UserMessageCount
             FROM ChatMessages
@@ -54,6 +67,7 @@ internal static class ChatSql
         SELECT
             {SessionColumns}
         FROM ChatSessions s
+        {JoinLatestMessage}
         LEFT JOIN (
             SELECT SessionId, COUNT(*) AS MessageCount, SUM(CASE WHEN Role = 0 THEN 1 ELSE 0 END) AS UserMessageCount
             FROM ChatMessages
@@ -112,37 +126,37 @@ internal static class ChatSql
         SELECT last_insert_rowid();
         """;
 
-    internal const string SelectMessages = """
-        SELECT MessageId, SessionId, Role, Text, CreatedAt, QuickRepliesJson
+    internal const string SelectMessages = $"""
+        SELECT MessageId, SessionId, Role, Text, CreatedAt, OriginalCreatedAt, QuickRepliesJson
         FROM ChatMessages
         WHERE SessionId = @SessionId
-        ORDER BY CreatedAt, MessageId;
+        ORDER BY CreatedAt, {OriginalOrder}, MessageId;
         """;
 
-    internal const string SelectMessagesForExport = """
-        SELECT m.MessageId, m.SessionId, m.Role, m.Text, m.CreatedAt, m.QuickRepliesJson
+    internal const string SelectMessagesForExport = $"""
+        SELECT m.MessageId, m.SessionId, m.Role, m.Text, m.CreatedAt, m.OriginalCreatedAt, m.QuickRepliesJson
         FROM ChatMessages m
         INNER JOIN ChatSessions s ON s.SessionId = m.SessionId
-        ORDER BY s.UpdatedAt DESC, s.SessionId DESC, m.CreatedAt, m.MessageId
+        ORDER BY s.UpdatedAt DESC, s.SessionId DESC, m.CreatedAt, {OriginalOrder}, m.MessageId
         LIMIT @Limit;
         """;
 
-    internal const string SelectLatestMessages = """
-        SELECT MessageId, SessionId, Role, Text, CreatedAt, QuickRepliesJson
+    internal const string SelectLatestMessages = $"""
+        SELECT MessageId, SessionId, Role, Text, CreatedAt, OriginalCreatedAt, QuickRepliesJson
         FROM ChatMessages
         WHERE SessionId = @SessionId
-        ORDER BY CreatedAt DESC, MessageId DESC
+        ORDER BY CreatedAt DESC, {OriginalOrder} DESC, MessageId DESC
         LIMIT @Limit;
         """;
 
-    internal const string SelectMessagesBefore = """
-        SELECT MessageId, SessionId, Role, Text, CreatedAt, QuickRepliesJson
+    internal const string SelectMessagesBefore = $"""
+        SELECT MessageId, SessionId, Role, Text, CreatedAt, OriginalCreatedAt, QuickRepliesJson
         FROM ChatMessages
-        WHERE SessionId = @SessionId AND (CreatedAt, MessageId) < (
-            SELECT CreatedAt, MessageId FROM ChatMessages
+        WHERE SessionId = @SessionId AND (CreatedAt, {OriginalOrder}, MessageId) < (
+            SELECT CreatedAt, {OriginalOrder}, MessageId FROM ChatMessages
             WHERE SessionId = @SessionId AND MessageId = @BeforeMessageId
         )
-        ORDER BY CreatedAt DESC, MessageId DESC
+        ORDER BY CreatedAt DESC, {OriginalOrder} DESC, MessageId DESC
         LIMIT @Limit;
         """;
 

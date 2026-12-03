@@ -17,6 +17,12 @@ public sealed class MoodReminderAlarmReceiver : BroadcastReceiver
             return;
         }
 
+        var preferences = UserPreferences.Load();
+        if (!preferences.MoodRemindersEnabled || !preferences.HasCompletedOnboarding)
+        {
+            return;
+        }
+
         if (!AndroidNotificationPermission.CanPost(context))
         {
             ReminderSyncWork.Run<IMoodReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());

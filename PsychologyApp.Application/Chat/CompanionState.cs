@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using PsychologyApp.Application.Conversation.Companion;
@@ -173,6 +174,25 @@ public sealed record CompanionState
     public string? OpenPlan { get; init; }
     public string? OpenPlanAt { get; init; }
     public bool HasManualTitle { get; init; }
+    internal DateTime? ManualTitleChangedAtUtc { get; init; }
+    internal DateTime? DialogueChangedAtUtc { get; init; }
+    // Null represents older local chats. An empty key suppresses buttons when their provenance is unknown.
+    internal string? PromptKey { get; init; }
+
+    public bool CanUseQuickReplies(ChatMessageDTO message) =>
+        message.Role == ChatRole.Companion && message.QuickReplies.Count > 0
+        && (PromptKey is null || (PromptKey.Length > 0 && PromptKey == GetPromptKey(message)));
+
+    internal static string GetPromptKey(ChatMessageDTO message)
+    {
+        if (message.Role != ChatRole.Companion || ChatQuickReplyJson.Serialize(message.QuickReplies) is not { } replies)
+        {
+            return string.Empty;
+        }
+
+        DateTime time = (message.OriginalCreatedAt ?? message.CreatedAt).ToUniversalTime();
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{time:O}:{message.Text.Length}:{message.Text}{replies}")));
+    }
 
     /// <summary>The earlier step has been asked about and answered: it is no longer remembered.</summary>
     public bool PlanResolved { get; init; }
@@ -389,6 +409,12 @@ public sealed record CompanionState
             if (HasManualTitle)
             {
                 w.WriteBoolean("manualTitle", true);
+                WriteOptional(w, "manualTitleChangedAt", ManualTitleChangedAtUtc?.ToString("O"));
+            }
+            WriteOptional(w, "dialogueChangedAt", DialogueChangedAtUtc?.ToString("O"));
+            if (PromptKey is not null)
+            {
+                w.WriteString("promptKey", PromptKey);
             }
             w.WriteBoolean("planResolved", PlanResolved);
             w.WriteBoolean("testSuggested", TestSuggested);
@@ -483,6 +509,9 @@ public sealed record CompanionState
                 OpenPlan = Str(r, "openPlan"),
                 OpenPlanAt = Str(r, "openPlanAt"),
                 HasManualTitle = Bool(r, "manualTitle"),
+                ManualTitleChangedAtUtc = ReadUtc(r, "manualTitleChangedAt"),
+                DialogueChangedAtUtc = ReadUtc(r, "dialogueChangedAt"),
+                PromptKey = Str(r, "promptKey"),
                 PlanResolved = Bool(r, "planResolved"),
                 TestSuggested = Bool(r, "testSuggested"),
                 ArticleOffered = Bool(r, "articleOffered"),

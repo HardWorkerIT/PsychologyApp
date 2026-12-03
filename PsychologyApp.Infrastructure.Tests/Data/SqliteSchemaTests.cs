@@ -1,7 +1,9 @@
 using Dapper;
 using Xunit;
 using Microsoft.Data.Sqlite;
+using PsychologyApp.Application.Chat;
 using PsychologyApp.Infrastructure.Data.Context;
+using PsychologyApp.Infrastructure.Data.Sql;
 
 namespace PsychologyApp.Infrastructure.Tests.Data;
 
@@ -145,7 +147,7 @@ public class SqliteSchemaTests
         await using SqliteConnection connection = await CreateSchemaConnectionAsync();
         await connection.ExecuteAsync("INSERT INTO ChatSessions (Title, CreatedAt, UpdatedAt) VALUES ('saved', '2025-01-01', '2025-01-02');");
         await connection.ExecuteAsync("CREATE INDEX IX_ChatSessions_UpdatedAt_SessionId ON ChatSessions(UpdatedAt DESC, SessionId DESC);");
-        await SqliteSchemaTestSupport.RevertBackupKeyMigrationAsync(connection);
+        await SqliteSchemaTestSupport.RevertChatColumnsAfterVersion15Async(connection);
         await connection.ExecuteAsync("DELETE FROM SchemaVersion WHERE Version > 14;");
 
         await SqliteSchema.EnsureSchemaAsync(connection);
@@ -164,6 +166,34 @@ public class SqliteSchemaTests
         Assert.Contains(plan, row => row.Detail.Contains("IX_ChatSessions_UpdatedAt", StringComparison.Ordinal));
         Assert.DoesNotContain(plan, row => row.Detail.Contains("TEMP B-TREE", StringComparison.OrdinalIgnoreCase));
     }
+    [Fact]
+    public async Task MigrationTo18_PreservesANormalMessageAndKeepsTheOriginalFutureTimestampForDeduplication()
+    {
+        await using SqliteConnection connection = await CreateSchemaConnectionAsync();
+        await SqliteSchemaTestSupport.RevertVersion19Async(connection);
+        const string past = "2020-01-02T03:04:05.0000000Z";
+        string future = DateTime.UtcNow.AddYears(10).ToString("O");
+        string earlier = DateTime.UtcNow.AddYears(9).ToString("O");
+        await connection.ExecuteAsync("""
+            ALTER TABLE ChatMessages DROP COLUMN OriginalCreatedAt;
+            DELETE FROM SchemaVersion WHERE Version > 17;
+            INSERT INTO ChatSessions (SessionId, Title, CreatedAt, UpdatedAt) VALUES (1, 'saved', @past, @future);
+            INSERT INTO ChatMessages (SessionId, Role, Text, CreatedAt)
+            VALUES (1, 0, 'normal', @past), (1, 0, 'clock error', @future), (1, 0, 'earlier import', @earlier);
+            """, new { past, future, earlier });
+
+        await SqliteSchema.EnsureSchemaAsync(connection);
+
+        Assert.Equal(past, await connection.ExecuteScalarAsync<string>("SELECT CreatedAt FROM ChatMessages WHERE Text = 'normal';"));
+        Assert.Equal(future, await connection.ExecuteScalarAsync<string>("SELECT OriginalCreatedAt FROM ChatMessages WHERE Text = 'clock error';"));
+        string corrected = Assert.IsType<string>(
+            await connection.ExecuteScalarAsync<string>("SELECT CreatedAt FROM ChatMessages WHERE Text = 'clock error';"));
+        Assert.True(DateTime.Parse(corrected).ToUniversalTime() <= DateTime.UtcNow);
+        Assert.Equal(["normal", "earlier import", "clock error"],
+            (await connection.QueryAsync<ChatMessageDTO>(ChatSql.SelectMessages, new { SessionId = 1 }))
+                .Select(message => message.Text));
+    }
+
     [Fact]
     public async Task EnsureSchema_CreatesAppMetadataTableForVersion6()
     {

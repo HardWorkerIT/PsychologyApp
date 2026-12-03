@@ -330,7 +330,7 @@ public sealed class ClinicalCareServiceTests
                     && (toUtc is null || entry.RecordedAt < toUtc))
                 .Take(limit)
                 .ToList());
-        public Task UpdateSessionResultPostIntensityAsync(long sessionResultId, int postIntensity, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task UpdateSessionResultPostIntensityAsync(long sessionResultId, int? postIntensity, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task UpdateSessionResultNoteAsync(long sessionResultId, string note, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<string?> GetLastSessionNoteAsync(string itemKey, CancellationToken cancellationToken = default) => Task.FromResult<string?>(null);
         public Task<SessionResultDTO?> GetSessionResultAsync(long sessionResultId, CancellationToken cancellationToken = default) => Task.FromResult<SessionResultDTO?>(null);

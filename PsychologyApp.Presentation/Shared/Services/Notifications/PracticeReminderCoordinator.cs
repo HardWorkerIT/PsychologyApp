@@ -39,20 +39,6 @@ public sealed class PracticeReminderCoordinator(
         }
 
         DateTime? lastPracticeUtc = await progress.GetLastTechniqueCompletionDateAsync(cancellationToken);
-        DateTime nowLocal = DateTime.Now;
-        DateTime? nextFireLocal = PracticeReminderPolicy.ResolveNextFireLocal(
-            state.PracticeRemindersEnabled,
-            state.HasCompletedOnboarding,
-            lastPracticeUtc,
-            state.PracticeReminderHour,
-            nowLocal);
-
-        if (nextFireLocal is null)
-        {
-            scheduler.Cancel();
-            return;
-        }
-
         _ = reasonFormatter;
         TodayRecommendationContext context =
             await TodayRecommendationContextBuilder.BuildAsync(progress, state.OnboardingConcern, cancellationToken);
@@ -61,6 +47,16 @@ public sealed class PracticeReminderCoordinator(
         BuiltInTechniqueDefinition definition = await techniqueCatalog.GetAsync(techniqueId, cancellationToken);
 
 
+        cancellationToken.ThrowIfCancellationRequested();
+        state = preferencesStore.Load();
+        DateTime? nextFireLocal = PracticeReminderPolicy.ResolveNextFireLocal(
+            state.PracticeRemindersEnabled, state.HasCompletedOnboarding, lastPracticeUtc,
+            state.PracticeReminderHour, DateTime.Now);
+        if (nextFireLocal is null)
+        {
+            scheduler.Cancel();
+            return;
+        }
         scheduler.Schedule(
             nextFireLocal.Value,
             techniqueId,

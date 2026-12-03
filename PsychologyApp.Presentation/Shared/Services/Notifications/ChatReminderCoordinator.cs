@@ -33,6 +33,14 @@ public sealed class ChatReminderCoordinator(
         }
 
         DateTime? lastActivityUtc = await GetLastChatActivityUtcAsync(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        state = preferencesStore.Load();
+        if (!AppLanguages.HasChat(state.Language))
+        {
+            scheduler.Cancel();
+            return;
+        }
+
         DateTime? nextFireLocal = ChatReminderPolicy.ResolveNextFireLocal(
             state.ChatRemindersEnabled,
             state.HasCompletedOnboarding,
@@ -54,8 +62,8 @@ public sealed class ChatReminderCoordinator(
         IReadOnlyList<ChatSessionDTO> sessions = await chatRepository.GetSessionsAsync(cancellationToken);
         DateTime nowUtc = DateTime.UtcNow;
         return sessions
-            .Where(session => session.UpdatedAt <= nowUtc)
-            .Select(session => (DateTime?)session.UpdatedAt)
+            .Select(session => session.LastMessageAt)
+            .Where(activity => activity <= nowUtc)
             .Max();
     }
 }

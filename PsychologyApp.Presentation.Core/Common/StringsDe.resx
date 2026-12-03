@@ -1603,6 +1603,9 @@
   <data name="DataBackupExportedToast" xml:space="preserve">
     <value>Die Datei ist zum Teilen bereit</value>
   </data>
+  <data name="DataBackupExportUnreadableToast" xml:space="preserve">
+    <value>Es konnte keine vollständige Sicherung erstellt werden, da einige gespeicherte Daten nicht gelesen werden konnten.</value>
+  </data>
   <data name="DataBackupExportTooLargeToast" xml:space="preserve">
     <value>Das Backup ist zu groß. Löschen Sie einen Teil des Verlaufs oder exportieren Sie ohne Passwortschutz.</value>
   </data>

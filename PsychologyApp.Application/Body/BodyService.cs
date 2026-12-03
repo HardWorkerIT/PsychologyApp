@@ -1,5 +1,6 @@
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Conversation;
+using PsychologyApp.Application.DataBackup;
 
 namespace PsychologyApp.Application.Body;
 
@@ -21,7 +22,9 @@ public interface IBodyService
     Task DeleteAsync(string entryId, CancellationToken cancellationToken = default);
 }
 
-public sealed class BodyService(IBodyRepository repository, ICrisisDetector crisisDetector, TimeProvider? timeProvider = null) : IBodyService
+public sealed class BodyService(
+    IBodyRepository repository, ICrisisDetector crisisDetector, TimeProvider? timeProvider = null,
+    BackupMutationGate? mutationGate = null) : IBodyService
 {
     public const int MaxNote = 600;
 
@@ -31,7 +34,7 @@ public sealed class BodyService(IBodyRepository repository, ICrisisDetector cris
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
     // The log is one document: two quick saves must not each read the old version and overwrite the other.
-    private readonly SemaphoreSlim _writeGate = new(1, 1);
+    private readonly SemaphoreSlim _writeGate = mutationGate?.BodyLog ?? new(1, 1);
 
     public async Task<BodyLog> GetLogAsync(CancellationToken cancellationToken = default) =>
         await repository.GetAsync(cancellationToken).ConfigureAwait(false) ?? new BodyLog();

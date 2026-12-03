@@ -4,6 +4,7 @@ using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Conversation;
 using PsychologyApp.Application.Conversation.Companion;
+using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Application.UserProgress;
 
@@ -28,6 +29,8 @@ public interface IChatEraseLifecycle
 /// <param name="Action">Something the UI must do after showing the messages.</param>
 public sealed record ChatTurnResult(ChatSessionDTO Session, IReadOnlyList<ChatMessageDTO> NewMessages, DialogueAction? Action);
 
+public sealed record ChatOpeningSnapshot(ChatSessionDTO? Session, ChatMessagePage History);
+
 /// <summary>A crisis response that must reach the person even though the turn could not be saved.</summary>
 public sealed class ChatCrisisTurnNotSavedException(string reply, Exception innerException)
     : Exception("The crisis turn could not be saved.", innerException)
@@ -49,11 +52,13 @@ public sealed record ChatMessagePage(IReadOnlyList<ChatMessageDTO> Messages, boo
                 return new([], false);
             }
 
-            candidates = history.Where(message => message.CreatedAt < cursor.CreatedAt
-                || (message.CreatedAt == cursor.CreatedAt && message.Id < cursor.Id));
+            var cursorPosition = (cursor.CreatedAt, cursor.OriginalCreatedAt ?? DateTime.MaxValue, cursor.Id);
+            candidates = history.Where(message =>
+                (message.CreatedAt, message.OriginalCreatedAt ?? DateTime.MaxValue, message.Id).CompareTo(cursorPosition) < 0);
         }
 
         List<ChatMessageDTO> newestFirst = candidates.OrderByDescending(message => message.CreatedAt)
+            .ThenByDescending(message => message.OriginalCreatedAt ?? DateTime.MaxValue)
             .ThenByDescending(message => message.Id).Take(limit + 1).ToList();
         return new(newestFirst.Take(limit).Reverse().ToList(), newestFirst.Count > limit);
     }
@@ -73,6 +78,8 @@ public interface IChatService
     Task<ChatSessionDTO?> GetLastChatAsync(CancellationToken cancellationToken = default);
 
     Task<ChatSessionDTO?> GetChatAsync(long sessionId, CancellationToken cancellationToken = default);
+
+    Task<ChatOpeningSnapshot> GetOpeningSnapshotAsync(long sessionId, int pageSize, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChatMessageDTO>> GetMessagesAsync(long sessionId, CancellationToken cancellationToken = default);
 
@@ -120,7 +127,8 @@ public sealed class ChatService(
     TimeProvider time,
     IQuotContentProvider quotes,
     IEmotionGuesser? emotionGuesser = null,
-    ILogger<ChatService>? logger = null) : IChatService, IChatEraseLifecycle
+    ILogger<ChatService>? logger = null,
+    BackupMutationGate? mutationGate = null) : IChatService, IChatEraseLifecycle
 {
     private const int MaxTitleLength = 60;
     private const int MaxNameLength = 30;
@@ -130,7 +138,7 @@ public sealed class ChatService(
     // A turn reads and writes both its session snapshot and shared cross-chat memory, so mutations are serialized by _memoryGate.
     private readonly SemaphoreSlim _newChatGate = new(1, 1);
     // The session snapshot and cross-chat memory must be read and written with deletes/forgetting as one ordered operation.
-    private readonly SemaphoreSlim _memoryGate = new(1, 1);
+    private readonly SemaphoreSlim _memoryGate = mutationGate?.Chat ?? new(1, 1);
     private readonly object _mutationSync = new();
     private bool _eraseInProgress;
     private int _activeMutations;
@@ -227,8 +235,7 @@ public sealed class ChatService(
             CompanionReply reply = topic is not null
                 ? dialogue.OpenTopic(opening, topic)
                 : dialogue.Open(WithOpeningPlan(opening, memory, now), previous);
-            session.StateJson = reply.State.Serialize();
-            IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session, CompanionMessages(session, reply, now), [], cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session, reply.State, CompanionMessages(session, reply, now), [], cancellationToken).ConfigureAwait(false);
 
             return new ChatTurnResult(session, added, null);
         }
@@ -250,12 +257,24 @@ public sealed class ChatService(
     public async Task<ChatSessionDTO?> GetChatAsync(long sessionId, CancellationToken cancellationToken = default)
     {
         ChatSessionDTO? session = await repository.GetSessionAsync(sessionId, cancellationToken).ConfigureAwait(false);
+        await ValidateOpeningPlanAsync(session, cancellationToken).ConfigureAwait(false);
+        return session;
+    }
+
+    public async Task<ChatOpeningSnapshot> GetOpeningSnapshotAsync(long sessionId, int pageSize, CancellationToken cancellationToken = default)
+    {
+        ChatOpeningSnapshot snapshot = await repository.GetOpeningSnapshotAsync(sessionId, pageSize, cancellationToken).ConfigureAwait(false);
+        await ValidateOpeningPlanAsync(snapshot.Session, cancellationToken).ConfigureAwait(false);
+        return snapshot;
+    }
+
+    private async Task ValidateOpeningPlanAsync(ChatSessionDTO? session, CancellationToken cancellationToken)
+    {
         if (session is not null && CompanionState.Deserialize(session.StateJson) is { OpenPlan: not null } state)
         {
             IReadOnlyDictionary<string, string> memory = await repository.GetMemoryAsync(cancellationToken).ConfigureAwait(false);
             session.StateJson = ValidateOpeningPlan(state, memory, session.CreatedAt, Now()).Serialize();
         }
-        return session;
     }
 
     public Task<IReadOnlyList<ChatMessageDTO>> GetMessagesAsync(long sessionId, CancellationToken cancellationToken = default) =>
@@ -311,8 +330,8 @@ public sealed class ChatService(
         DateTime now = Now();
         CompanionDialogue dialogue = await DialogueAsync(cancellationToken).ConfigureAwait(false);
         CompanionReply reply = dialogue.FollowUpAfterPractice(state);
-        ApplyReply(session, state, reply, now, firstText: null);
-        IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session, CompanionMessages(session, reply, now), [], cancellationToken).ConfigureAwait(false);
+        CompanionState updated = ApplyReply(session, state, reply, now, firstText: null);
+        IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session, updated, CompanionMessages(session, reply, now), [], cancellationToken).ConfigureAwait(false);
         return new ChatTurnResult(session, added, null);
     }
 
@@ -331,12 +350,17 @@ public sealed class ChatService(
                 return;
             }
 
+            CompanionState before = CompanionState.Deserialize(session.StateJson);
+            DateTime dialogueAt = before.DialogueChangedAtUtc ?? session.LastMessageAt ?? session.UpdatedAt;
             session.Title = trimmed.Length > MaxTitleLength ? trimmed[..MaxTitleLength] : trimmed;
             DateTime now = Now();
-            session.UpdatedAt = now > session.UpdatedAt
-                ? now
-                : session.UpdatedAt < DateTime.MaxValue ? session.UpdatedAt.AddTicks(1) : session.UpdatedAt;
-            session.StateJson = (CompanionState.Deserialize(session.StateJson) with { HasManualTitle = true }).Serialize();
+            AdvanceRevision(session, now);
+            session.StateJson = (before with
+            {
+                HasManualTitle = true,
+                ManualTitleChangedAtUtc = session.UpdatedAt,
+                DialogueChangedAtUtc = dialogueAt
+            }).Serialize();
             await repository.UpdateSessionAsync(session, cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -585,8 +609,8 @@ public sealed class ChatService(
                 DateTime now = Now();
                 var dialogue = new CompanionDialogue(analyzer, crisisDetector, language.IsEnglish);
                 CompanionReply reply = dialogue.CrisisReply(state, language.CrisisMessage);
-                ApplyReply(session, state, reply, now, firstText: null);
-                IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session,
+                CompanionState updated = ApplyReply(session, state, reply, now, firstText: null);
+                IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session, updated,
                     [UserMessage(sessionId, userText, now), .. CompanionMessages(session, reply, now)], [], cancellationToken)
                     .ConfigureAwait(false);
                 return new ChatTurnResult(session, added, reply.Action);
@@ -622,7 +646,7 @@ public sealed class ChatService(
             earlierTopicChats: RecurringTopics.EarlierChats(memory, now),
             techniqueTryCounts: PracticeTryCounts(memory)).ConfigureAwait(false);
         CompanionReply reply = dialogue.Respond(state, input);
-        ApplyReply(session, state, reply, now, firstText: input is CompanionInput.FreeText ? userText : null);
+        CompanionState updated = ApplyReply(session, state, reply, now, firstText: input is CompanionInput.FreeText ? userText : null);
 
         // The journal entry and its chat acknowledgement must commit together. Retrying a failed turn then writes one entry.
         MoodEntryDTO? mood = reply.Action is { Kind: DialogueActionKind.LogMood, MoodLevel: { } moodLevel }
@@ -634,7 +658,7 @@ public sealed class ChatService(
             UserMessage(sessionId, userText, now),
             .. CompanionMessages(session, reply, now)
         ];
-        IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session, pending, MemoryChanges(state, reply, memory, now, session.CreatedAt), cancellationToken, mood).ConfigureAwait(false);
+        IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session, updated, pending, MemoryChanges(state, reply, memory, now, session.CreatedAt), cancellationToken, mood).ConfigureAwait(false);
 
         // Logging to the journal is a side effect the companion carries out itself; the UI never sees it as a navigation instruction.
         if (reply.Action?.Kind == DialogueActionKind.LogMood)
@@ -645,13 +669,18 @@ public sealed class ChatService(
     }
 
     /// <summary>Copies what the turn learned onto the session: state, recognised feeling, tension, title, activity time.</summary>
-    private void ApplyReply(ChatSessionDTO session, CompanionState before, CompanionReply reply, DateTime now, string? firstText)
+    private CompanionState ApplyReply(ChatSessionDTO session, CompanionState before, CompanionReply reply, DateTime now, string? firstText)
     {
         bool emotionWasUnknown = string.IsNullOrWhiteSpace(session.Emotion) || session.Emotion == nameof(CompanionEmotion.Unknown);
         bool themeWasUnknown = string.IsNullOrWhiteSpace(session.Theme);
 
-        session.StateJson = reply.State.Serialize();
-        session.UpdatedAt = now;
+        CompanionState updatedState = reply.State;
+        if (updatedState.HasManualTitle && updatedState.ManualTitleChangedAtUtc is null)
+        {
+            updatedState = updatedState with { ManualTitleChangedAtUtc = session.UpdatedAt };
+        }
+        AdvanceRevision(session, now);
+        updatedState = updatedState with { DialogueChangedAtUtc = session.UpdatedAt };
         session.FirstIntensity = reply.State.FirstIntensity;
         session.LastIntensity = reply.State.LastIntensity;
         if (reply.Emotion != CompanionEmotion.Unknown)
@@ -666,7 +695,7 @@ public sealed class ChatService(
 
         if (reply.State.HasManualTitle)
         {
-            return;
+            return updatedState;
         }
 
         bool becameKnown = emotionWasUnknown && reply.Emotion != CompanionEmotion.Unknown;
@@ -686,6 +715,8 @@ public sealed class ChatService(
             // such chats can be told apart. A title the person typed is theirs and stays.
             session.Title = CompanionDialogueContent.Title(named, laterTheme, session.Title, language.IsEnglish);
         }
+
+        return updatedState;
     }
 
     /// <summary>The companion's messages for a reply. Quick replies belong to the last one.</summary>
@@ -704,15 +735,45 @@ public sealed class ChatService(
     private static ChatMessageDTO UserMessage(long sessionId, string text, DateTime now) =>
         new() { SessionId = sessionId, Role = ChatRole.User, Text = text, CreatedAt = now };
 
+    private static void AdvanceRevision(ChatSessionDTO session, DateTime now)
+    {
+        if (now > session.UpdatedAt)
+        {
+            session.UpdatedAt = now;
+        }
+        else if (session.UpdatedAt < DateTime.MaxValue)
+        {
+            session.UpdatedAt = session.UpdatedAt.AddTicks(1);
+        }
+    }
+
     /// <summary>Saves the turn (memory, messages and the session) in one transaction and returns the messages with their ids.</summary>
     private async Task<IReadOnlyList<ChatMessageDTO>> StoreAsync(
         ChatSessionDTO session,
+        CompanionState state,
         IEnumerable<ChatMessageDTO> messages,
         IReadOnlyList<ChatMemoryChange> memory,
         CancellationToken cancellationToken,
         MoodEntryDTO? mood = null)
     {
-        List<ChatMessageDTO> pending = messages.ToList();
+        // After a clock rollback the local message ID breaks ties with the previous turn.
+        List<ChatMessageDTO> pending = messages.Select(message =>
+            session.LastMessageAt is { } previous && message.CreatedAt < previous
+                ? new ChatMessageDTO
+                {
+                    SessionId = message.SessionId,
+                    Role = message.Role,
+                    Text = message.Text,
+                    CreatedAt = previous,
+                    QuickReplies = message.QuickReplies
+                }
+                : message).ToList();
+        ChatMessageDTO? lastMessage = pending.LastOrDefault();
+        session.LastMessageAt = lastMessage?.CreatedAt ?? session.LastMessageAt;
+        session.StateJson = (state with
+        {
+            PromptKey = lastMessage is not null ? CompanionState.GetPromptKey(lastMessage) : string.Empty
+        }).Serialize();
         IReadOnlyList<long> ids = await repository.SaveTurnAsync(session, pending, memory, mood, cancellationToken).ConfigureAwait(false);
         return pending.Select((m, i) => new ChatMessageDTO
         {

@@ -39,8 +39,27 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
             services.AddSingleton<IChatLanguageProvider>(new TestChatLanguage());
             services.AddSingleton<IQuotContentProvider>(new EmptyQuoteCatalog());
         });
-        _target = IntegrationTestServiceCollection.BuildCoreProvider(_targetFactory);
+        _target = IntegrationTestServiceCollection.BuildCoreProvider(_targetFactory, services =>
+        {
+            services.AddSingleton<IChatLanguageProvider>(new TestChatLanguage());
+            services.AddSingleton<IQuotContentProvider>(new EmptyQuoteCatalog());
+        });
         return Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Export_DamagedSavedDocumentFailsInsteadOfReturningAPartialBackup()
+    {
+        await using var connection = await _sourceFactory.CreateOpenConnectionAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO AppMetadata(Key, Value) VALUES ('BodyLog', '{');";
+        await command.ExecuteNonQueryAsync();
+
+        await Assert.ThrowsAsync<BackupExportDataException>(() =>
+            _source.GetRequiredService<IBackupService>().ExportAsync());
+
+        command.CommandText = "SELECT Value FROM AppMetadata WHERE Key = 'BodyLog';";
+        Assert.Equal("{", await command.ExecuteScalarAsync());
     }
 
     [Fact]
@@ -164,6 +183,80 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
 
         Assert.Equal(1, result.MoodEntries);
         Assert.Equal("a private note", Assert.Single(await _target.GetRequiredService<IUserProgressService>().GetMoodsAsync()).Note);
+    }
+
+    [Fact]
+    public async Task Import_ClearedSafetyPlanSurvivesOlderBackupsAndTravelsToAnotherDevice()
+    {
+        IClinicalCareRepository source = _source.GetRequiredService<IClinicalCareRepository>();
+        IClinicalCareRepository target = _target.GetRequiredService<IClinicalCareRepository>();
+        IBackupService exporter = _source.GetRequiredService<IBackupService>();
+        IBackupService importer = _target.GetRequiredService<IBackupService>();
+        await source.SaveSafetyPlanAsync(new SafetyPlanDTO
+        {
+            Contacts = [new SafetyPlanContactDTO { Name = "old contact", Phone = "123" }],
+            UpdatedAt = LongAgo
+        });
+        string old = await exporter.ExportAsync();
+        await importer.ImportAsync(old);
+        Assert.Single((await target.GetSafetyPlanAsync())!.Contacts);
+
+        await source.SaveSafetyPlanAsync(new SafetyPlanDTO { UpdatedAt = LongAgo.AddDays(1) });
+        string cleared = await exporter.ExportAsync();
+        await _source.GetRequiredService<IBackupService>().ImportAsync(old);
+        Assert.True((await source.GetSafetyPlanAsync())!.IsEmpty);
+        await importer.ImportAsync(cleared);
+        await importer.ImportAsync(old);
+
+        SafetyPlanDTO restored = Assert.IsType<SafetyPlanDTO>(await target.GetSafetyPlanAsync());
+        Assert.True(restored.IsEmpty);
+        Assert.Equal(LongAgo.AddDays(1), restored.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task Import_OldMoodSnapshotDoesNotRestoreThePreviousVersionAsAnotherEntry()
+    {
+        IUserProgressService source = _source.GetRequiredService<IUserProgressService>();
+        IBackupService exporter = _source.GetRequiredService<IBackupService>();
+        IBackupService importer = _target.GetRequiredService<IBackupService>();
+        long id = await source.RecordMoodAsync(2, "original note", LongAgo);
+        string old = await exporter.ExportAsync();
+        await source.UpdateMoodEntryAsync(id, 4, "edited note");
+        await importer.ImportAsync(await exporter.ExportAsync());
+        await importer.ImportAsync(old);
+        string legacy = JsonSerializer.Serialize(new AppBackupDTO
+        {
+            MoodEntries = [new MoodEntryDTO { MoodEntryId = id, MoodLevel = 2, Note = "original note", RecordedAt = LongAgo }]
+        }, BackupJsonContext.Default.AppBackupDTO);
+        await importer.ImportAsync(legacy);
+
+        MoodEntryDTO entry = Assert.Single(await _target.GetRequiredService<IUserProgressService>().GetMoodsAsync());
+        Assert.Equal(4, entry.MoodLevel);
+        Assert.Equal("edited note", entry.Note);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Import_DifferentMoodEntriesAtTheSameTimeRemainSeparate(bool migratedLocalEntry)
+    {
+        IUserProgressService source = _source.GetRequiredService<IUserProgressService>();
+        IUserProgressService target = _target.GetRequiredService<IUserProgressService>();
+        await source.RecordMoodAsync(2, "same text", LongAgo);
+        await target.RecordMoodAsync(2, "same text", LongAgo);
+        if (migratedLocalEntry)
+        {
+            await using var connection = await _targetFactory.CreateOpenConnectionAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE MoodEntries SET BackupKey = 'legacy:' || MoodEntryId || ':' || RecordedAt;";
+            await command.ExecuteNonQueryAsync();
+        }
+        string copy = await _source.GetRequiredService<IBackupService>().ExportAsync();
+
+        await _target.GetRequiredService<IBackupService>().ImportAsync(copy);
+        await _target.GetRequiredService<IBackupService>().ImportAsync(copy);
+
+        Assert.Equal(2, (await target.GetMoodsAsync()).Count);
     }
 
     [Fact]
@@ -394,6 +487,149 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         ChatMessagePage older = await target.GetMessagesPageAsync(targetId, last.Id, 3);
         Assert.Equal(["shared", "imported earlier", "latest turn"], older.Messages.Select(message => message.Text));
         Assert.False(older.HasOlderMessages);
+    }
+
+    [Fact]
+    public async Task Export_PracticeRecordedBeforeClockCorrection_IncludesCompletionAndResult()
+    {
+        DateTime future = DateTime.UtcNow.AddDays(1);
+        IBackupService service = _target.GetRequiredService<IBackupService>();
+        await service.ImportAsync(JsonSerializer.Serialize(new AppBackupDTO
+        {
+            Completions = [new CompletionDTO { CompletionKind = "technique", ItemKey = "breathing", CompletedAt = future }],
+            SessionResults = [new SessionResultDTO { ItemKey = "breathing", CompletedAt = future }]
+        }, BackupJsonContext.Default.AppBackupDTO));
+
+        AppBackupDTO copy = JsonSerializer.Deserialize(await service.ExportAsync(), BackupJsonContext.Default.AppBackupDTO)!;
+        Assert.Equal(future, Assert.Single(copy.Completions).CompletedAt);
+        Assert.Equal(future, Assert.Single(copy.SessionResults).CompletedAt);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Import_DivergedChat_MergesManualTitleAndLatestDialogueIndependently(bool manualTitleFirst)
+    {
+        IBackupService service = _target.GetRequiredService<IBackupService>();
+        string Copy(string title, int minutes, bool manual, int turns) => JsonSerializer.Serialize(new AppBackupDTO
+        {
+            ChatSessions = [new BackupChatSessionDTO
+            {
+                Session = new BackupChatSessionInfoDTO
+                {
+                    Title = title,
+                    CreatedAt = LongAgo,
+                    UpdatedAt = LongAgo.AddMinutes(minutes),
+                    BackupKey = "same-chat",
+                    StateJson = new CompanionState { HasManualTitle = manual, Turns = turns }.Serialize()
+                }
+            }]
+        }, BackupJsonContext.Default.AppBackupDTO);
+        string named = Copy("Personal name", 1, true, 1);
+        string continued = Copy("Automatic title", 3, false, 3);
+        await service.ImportAsync(manualTitleFirst ? named : continued);
+        await service.ImportAsync(manualTitleFirst ? continued : named);
+        await service.ImportAsync(Copy("Edited personal name", 2, true, 2));
+        await service.ImportAsync(named);
+
+        ChatSessionDTO session = Assert.Single(await _target.GetRequiredService<IChatRepository>().GetSessionsAsync());
+        CompanionState state = CompanionState.Deserialize(session.StateJson);
+        Assert.Equal("Edited personal name", session.Title);
+        Assert.True(state.HasManualTitle);
+        Assert.Equal(3, state.Turns);
+    }
+
+    [Fact]
+    public async Task Import_LateRenameAndDamagedTitleDate_DoNotReplaceNewerDialogue()
+    {
+        IBackupService service = _target.GetRequiredService<IBackupService>();
+        string Copy(string title, int minutes, string state) => JsonSerializer.Serialize(new AppBackupDTO
+        {
+            ChatSessions = [new BackupChatSessionDTO
+            {
+                Session = new BackupChatSessionInfoDTO
+                {
+                    Title = title, BackupKey = "shared-chat", CreatedAt = LongAgo,
+                    UpdatedAt = LongAgo.AddMinutes(minutes), StateJson = state
+                }
+            }]
+        }, BackupJsonContext.Default.AppBackupDTO);
+        await service.ImportAsync(Copy("automatic title", 10, """{"turns":12}"""));
+        await service.ImportAsync(Copy("manual title", 11,
+            $$"""{"turns":2,"manualTitle":true,"manualTitleChangedAt":{},"dialogueChangedAt":"{{LongAgo:O}}"}"""));
+        await service.ImportAsync(Copy("corrected title", 12,
+            $$"""{"turns":2,"manualTitle":true,"manualTitleChangedAt":"{{LongAgo.AddMinutes(12):O}}","dialogueChangedAt":"{{LongAgo:O}}"}"""));
+
+        ChatSessionDTO chat = Assert.Single(await _target.GetRequiredService<IChatRepository>().GetSessionsAsync());
+        Assert.Equal("corrected title", chat.Title);
+        Assert.Equal(12, CompanionState.Deserialize(chat.StateJson).Turns);
+    }
+
+    [Fact]
+    public async Task Import_FutureMessageDoesNotDateNewTurnsInTheFutureOrDuplicateOnRestore()
+    {
+        DateTime future = DateTime.UtcNow.AddYears(10);
+        string copy = JsonSerializer.Serialize(new AppBackupDTO
+        {
+            ChatSessions = [new BackupChatSessionDTO
+            {
+                Session = new BackupChatSessionInfoDTO
+                {
+                    Title = "chat", BackupKey = "clock-error", CreatedAt = LongAgo, UpdatedAt = future,
+                    StateJson = """{"turns":1}"""
+                },
+                Messages = [new ChatMessageDTO { Id = 1, Text = "before clock correction", CreatedAt = future }]
+            }]
+        }, BackupJsonContext.Default.AppBackupDTO);
+        IBackupService service = _target.GetRequiredService<IBackupService>();
+        IChatService chat = _target.GetRequiredService<IChatService>();
+        await service.ImportAsync(copy);
+        long id = Assert.Single(await chat.GetChatsAsync()).Id;
+        await chat.SendTextAsync(id, "Обычное сообщение");
+        await service.ImportAsync(copy);
+
+        IReadOnlyList<ChatMessageDTO> messages = await chat.GetMessagesAsync(id);
+        Assert.Single(messages, message => message.Text == "before clock correction");
+        Assert.All(messages, message => Assert.True(message.CreatedAt <= DateTime.UtcNow));
+        Assert.NotEqual("before clock correction", messages[^1].Text);
+    }
+
+    [Fact]
+    public async Task Import_ChronologicallyLastReplyFromAnotherBranchDoesNotOfferItsQuickReplies()
+    {
+        IChatService chat = _source.GetRequiredService<IChatService>();
+        ChatTurnResult opening = await chat.StartTopicChatAsync("trauma");
+        ChatMessageDTO prompt = opening.NewMessages[^1];
+        IBackupService importer = _target.GetRequiredService<IBackupService>();
+        IChatService restored = _target.GetRequiredService<IChatService>();
+        await importer.ImportAsync(await _source.GetRequiredService<IBackupService>().ExportAsync());
+        long id = Assert.Single(await restored.GetChatsAsync()).Id;
+        CompanionState initial = CompanionState.Deserialize((await restored.GetChatAsync(id))?.StateJson);
+        Assert.True(initial.CanUseQuickReplies((await restored.GetMessagesAsync(id))[^1]));
+
+        string branch = JsonSerializer.Serialize(new AppBackupDTO
+        {
+            ChatSessions = [new BackupChatSessionDTO
+            {
+                Session = new BackupChatSessionInfoDTO
+                {
+                    Title = "Other branch", BackupKey = opening.Session.BackupKey,
+                    CreatedAt = opening.Session.CreatedAt, UpdatedAt = opening.Session.UpdatedAt.AddMinutes(-1),
+                    StateJson = """{"turns":1}"""
+                },
+                Messages = [new ChatMessageDTO
+                {
+                    Id = 1, Role = ChatRole.Companion, Text = "Rate your tension",
+                    CreatedAt = prompt.CreatedAt.AddMinutes(1),
+                    QuickReplies = [new ChatQuickReply(ChatQuickReplyKinds.Rating, "7", "7")]
+                }]
+            }]
+        }, BackupJsonContext.Default.AppBackupDTO);
+        await importer.ImportAsync(branch);
+
+        ChatMessageDTO last = (await restored.GetMessagesAsync(id))[^1];
+        Assert.Equal("Rate your tension", last.Text);
+        Assert.False(CompanionState.Deserialize((await restored.GetChatAsync(id))?.StateJson).CanUseQuickReplies(last));
     }
 
     [Fact]

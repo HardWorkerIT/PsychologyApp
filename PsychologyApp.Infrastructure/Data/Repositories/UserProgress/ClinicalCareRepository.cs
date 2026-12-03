@@ -20,7 +20,7 @@ public sealed class ClinicalCareRepository : SqliteRepositoryBase, IClinicalCare
 {
     private static string CurrentUtcUpperBound => SqliteTime.ToIso(DateTime.UtcNow.AddTicks(1));
 
-    private const string SafetyPlanMetadataKey = "SafetyPlan";
+    internal const string SafetyPlanMetadataKey = "SafetyPlan";
 
     public ClinicalCareRepository(IDbConnectionFactory connectionFactory, IOptions<AppSettings> settings)
         : base(connectionFactory, settings)

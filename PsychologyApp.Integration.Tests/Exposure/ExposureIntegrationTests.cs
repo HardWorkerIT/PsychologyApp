@@ -52,6 +52,23 @@ public sealed class ExposureIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_report_remains_in_progress_after_its_step_is_removed_and_the_backup_is_restored()
+    {
+        IExposureService source = _source.GetRequiredService<IExposureService>();
+        ExposurePlan completed = await WalkOneTaskAsync(source);
+        await source.SaveStepsAsync([new ExposureStep("other", "Another step", 40)]);
+        string copy = await _source.GetRequiredService<IBackupService>().ExportAsync();
+
+        await _target.GetRequiredService<IBackupService>().ImportAsync(copy);
+
+        ExposurePlan restored = Assert.IsType<ExposurePlan>(await _target.GetRequiredService<IExposureService>().GetPlanAsync());
+        Assert.Equal("other", Assert.Single(restored.Steps).Id);
+        Assert.Equal(Assert.Single(completed.Sessions).Id, Assert.Single(restored.Sessions).Id);
+        Assert.Equal(1, ExposureLadder.Progress(restored).Reported);
+        Assert.Null(ExposureLadder.Pending(restored));
+    }
+
+    [Fact]
     public async Task The_ladder_travels_with_a_backup_and_does_not_overwrite_a_newer_one()
     {
         await WalkOneTaskAsync(_source.GetRequiredService<IExposureService>());

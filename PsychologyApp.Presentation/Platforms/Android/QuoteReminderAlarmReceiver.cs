@@ -17,6 +17,12 @@ public sealed class QuoteReminderAlarmReceiver : BroadcastReceiver
             return;
         }
 
+        var preferences = UserPreferences.Load();
+        if (!preferences.QuoteRemindersEnabled || !preferences.HasCompletedOnboarding)
+        {
+            return;
+        }
+
         if (!AndroidNotificationPermission.CanPost(context))
         {
             ReminderSyncWork.Run<IQuoteReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());

@@ -141,6 +141,17 @@ public sealed class ExposureServiceTests
     }
 
     [Fact]
+    public async Task A_task_cannot_start_when_screening_expires_after_the_ladder_was_opened()
+    {
+        ExposureStep step = await LadderWithOneStepAsync();
+        _clock.Now += ExposureScreening.ValidFor;
+
+        await Assert.ThrowsAsync<ExposureScreeningRequiredException>(() => _service.StartTaskAsync(step.Id, "Prediction", 50, []));
+
+        Assert.Empty(_repository.Plan!.Sessions);
+    }
+
+    [Fact]
     public async Task A_task_cannot_start_on_a_step_that_is_not_on_the_ladder()
     {
         await LadderWithOneStepAsync();

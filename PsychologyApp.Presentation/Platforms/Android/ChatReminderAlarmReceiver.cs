@@ -17,6 +17,12 @@ public sealed class ChatReminderAlarmReceiver : BroadcastReceiver
             return;
         }
 
+        var preferences = UserPreferences.Load();
+        if (!preferences.ChatRemindersEnabled || !preferences.HasCompletedOnboarding || !AppLanguages.HasChat(preferences.Language))
+        {
+            return;
+        }
+
         if (!AndroidNotificationPermission.CanPost(context))
         {
             ReminderSyncWork.Run<IChatReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());

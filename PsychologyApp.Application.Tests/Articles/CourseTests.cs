@@ -1,6 +1,8 @@
+using Moq;
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Articles;
 using PsychologyApp.Application.Conversation;
+using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Application.Models.Practice;
 using PsychologyApp.Application.Practice;
@@ -44,6 +46,43 @@ public sealed class CourseTests
     private static readonly string[] AllLanguages = ["ru", "en", "fr", "de", "es", "pt", "zh"];
 
     public static TheoryData<string> Languages => new(AllLanguages);
+
+    [Fact]
+    public async Task Opening_an_article_during_restore_preserves_restored_bookmarks()
+    {
+        using BackupMutationGate gate = new();
+        MemoryRepository repository = new();
+        ReadingService reading = new(repository, new KeywordCrisisDetector(), mutationGate: gate);
+        var restoring = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finishRestore = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var backup = new Mock<IBackupRepository>();
+        backup.Setup(repo => repo.ImportAsync(It.IsAny<AppBackupDTO>(), It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                restoring.SetResult();
+                await finishRestore.Task;
+                await repository.SaveAsync(new ReadingState { Saved = ["restored"] });
+                return new BackupImportResult(0, 0, 0, 0, 0, false);
+            });
+        Task restore = new BackupService(backup.Object, gate).ImportAsync("""{"FormatVersion":2}""");
+        await restoring.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        Task opening;
+        try
+        {
+            opening = reading.OpenedAsync("another article");
+            Assert.False(opening.IsCompleted);
+        }
+        finally
+        {
+            finishRestore.TrySetResult();
+        }
+
+        await Task.WhenAll(restore, opening);
+        ReadingState state = await reading.GetAsync();
+        Assert.Equal("restored", Assert.Single(state.Saved));
+        Assert.Equal("another article", state.LastArticleId);
+    }
 
     [Theory]
     [MemberData(nameof(Languages))]

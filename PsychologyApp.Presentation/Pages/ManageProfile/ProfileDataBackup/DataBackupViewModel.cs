@@ -350,6 +350,10 @@ public sealed class DataBackupViewModel : BaseViewModel
             string fileName = SharedFileNames.Backup(passphraseProtected, DateTime.Now);
             await SharedExportFile.ShareAsync(fileName, json, AppStrings.DataBackupExportTitle, cancellationToken);
         }
+        catch (BackupExportDataException)
+        {
+            _toastService.LongToast(AppStrings.DataBackupExportUnreadableToast, AppToastKind.Error);
+        }
         catch (BackupFormatException)
         {
             _toastService.LongToast(AppStrings.DataBackupExportTooLargeToast, AppToastKind.Error);

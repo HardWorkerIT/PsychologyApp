@@ -26,10 +26,10 @@ public sealed class MoodReminderCoordinator(
             return Task.CompletedTask;
         }
 
-        return SyncScheduledAsync(state, askPermission, cancellationToken);
+        return SyncScheduledAsync(askPermission, cancellationToken);
     }
 
-    private async Task SyncScheduledAsync(UserPreferencesState state, bool askPermission, CancellationToken cancellationToken)
+    private async Task SyncScheduledAsync(bool askPermission, CancellationToken cancellationToken)
     {
         if (askPermission)
         {
@@ -41,6 +41,14 @@ public sealed class MoodReminderCoordinator(
         }
 
         List<DateTime> checkInsLocal = await LoadCheckInsLocalAsync(cancellationToken);
+
+        cancellationToken.ThrowIfCancellationRequested();
+        UserPreferencesState state = preferencesStore.Load();
+        if (!QuoteReminderPolicy.ShouldSchedule(state.MoodRemindersEnabled, state.HasCompletedOnboarding))
+        {
+            scheduler.Cancel();
+            return;
+        }
 
         int hour = UserPreferences.NormalizeMoodReminderHour(state.MoodReminderHour) == UserPreferences.MoodReminderAutoHour
             ? MoodReminderPolicy.UsualHour(checkInsLocal) ?? UserPreferences.MoodReminderFallbackHour

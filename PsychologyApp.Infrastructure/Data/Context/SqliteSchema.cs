@@ -1,12 +1,13 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
+using PsychologyApp.Infrastructure.Data.Sql;
 using System.Data.Common;
 
 namespace PsychologyApp.Infrastructure.Data.Context;
 
 public static class SqliteSchema
 {
-    public const int CurrentVersion = 17;
+    public const int CurrentVersion = 19;
 
     private static readonly string[] DropTablesSql =
     [
@@ -169,8 +170,41 @@ public static class SqliteSchema
         if (version < 17)
         {
             await ApplyMigrationAsync(connection, 17, MigrateToVersion17Async, cancellationToken).ConfigureAwait(false);
+            version = 17;
+        }
+
+        if (version < 18)
+        {
+            await ApplyMigrationAsync(connection, 18, MigrateToVersion18Async, cancellationToken).ConfigureAwait(false);
+            version = 18;
+        }
+
+        if (version < 19)
+        {
+            await ApplyMigrationAsync(connection, 19, MigrateToVersion19Async, cancellationToken).ConfigureAwait(false);
         }
     }
+
+    private static Task MigrateToVersion19Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(new CommandDefinition(
+            $"""
+            ALTER TABLE MoodEntries ADD COLUMN BackupKey TEXT;
+            UPDATE MoodEntries SET BackupKey = 'legacy:' || MoodEntryId || ':' || RecordedAt;
+            CREATE UNIQUE INDEX UX_MoodEntries_BackupKey ON MoodEntries(BackupKey);
+            DROP INDEX IF EXISTS IX_ChatMessages_Session_Time;
+            CREATE INDEX IX_ChatMessages_Session_Time ON ChatMessages (SessionId, CreatedAt, {ChatSql.OriginalOrder}, MessageId);
+            """,
+            transaction: transaction, cancellationToken: cancellationToken));
+
+    private static Task MigrateToVersion18Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(new CommandDefinition(
+            """
+            ALTER TABLE ChatMessages ADD COLUMN OriginalCreatedAt TEXT;
+            UPDATE ChatMessages SET OriginalCreatedAt = CreatedAt, CreatedAt = @now WHERE CreatedAt > @now;
+            UPDATE ChatSessions SET UpdatedAt = @now WHERE UpdatedAt > @now;
+            """,
+            new { now = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture) },
+            transaction, cancellationToken: cancellationToken));
 
     private static Task MigrateToVersion17Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken) =>
         connection.ExecuteAsync(new CommandDefinition(

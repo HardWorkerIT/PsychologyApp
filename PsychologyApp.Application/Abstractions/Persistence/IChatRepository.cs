@@ -16,6 +16,9 @@ public interface IChatRepository
 
     Task<ChatSessionDTO?> GetSessionAsync(long sessionId, CancellationToken cancellationToken = default);
 
+    /// <summary>Reads the session and its first page from one snapshot.</summary>
+    Task<ChatOpeningSnapshot> GetOpeningSnapshotAsync(long sessionId, int pageSize, CancellationToken cancellationToken = default);
+
     Task UpdateSessionAsync(ChatSessionDTO session, CancellationToken cancellationToken = default);
 
     Task DeleteSessionAsync(long sessionId, CancellationToken cancellationToken = default);

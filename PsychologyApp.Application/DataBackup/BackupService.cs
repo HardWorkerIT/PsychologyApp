@@ -13,7 +13,7 @@ using System.Text.Json;
 
 namespace PsychologyApp.Application.DataBackup;
 
-public sealed class BackupService(IBackupRepository backupRepository) : IBackupService
+public sealed class BackupService(IBackupRepository backupRepository, BackupMutationGate mutationGate) : IBackupService
 {
     private const int ExportLimit = 100_000;
 
@@ -148,7 +148,8 @@ public sealed class BackupService(IBackupRepository backupRepository) : IBackupS
         int sourceRows = clean.MoodEntries.Count + clean.TestResults.Count + clean.Completions.Count
             + clean.SessionResults.Count + clean.Techniques.Count
             + clean.ChatSessions.Sum(chat => chat.Messages.Count + 1);
-        BackupImportResult result = await backupRepository.ImportAsync(clean, cancellationToken).ConfigureAwait(false);
+        BackupImportResult result = await mutationGate.RunRestoreAsync(
+            () => backupRepository.ImportAsync(clean, cancellationToken), cancellationToken).ConfigureAwait(false);
 
         int added = result.MoodEntries + result.TestResults + result.Completions + result.SessionResults
             + result.ChatSessions + result.Techniques + result.ChatMessages;
@@ -243,6 +244,12 @@ public sealed class BackupService(IBackupRepository backupRepository) : IBackupS
     private static void ValidateRequiredData(AppBackupDTO backup)
     {
         RequireItems(backup.MoodEntries);
+        if (backup.MoodEntries.Any(mood => mood.BackupKey is { Length: > 128 })
+            || backup.MoodEntries.Where(mood => !string.IsNullOrWhiteSpace(mood.BackupKey))
+                .GroupBy(mood => mood.BackupKey, StringComparer.Ordinal).Any(group => group.Count() > 1))
+        {
+            throw new BackupFormatException("The backup contains invalid journal entry keys.");
+        }
         RequireItems(backup.TestResults);
         RequireItems(backup.Completions);
         RequireItems(backup.SessionResults);
@@ -631,7 +638,7 @@ public sealed class BackupService(IBackupRepository backupRepository) : IBackupS
                 && session.Id.Length <= 128
                 && session.StepId.Length > 0
                 && session.StepId.Length <= 128
-                && stepIds.Contains(session.StepId)
+                && (session.IsReported || stepIds.Contains(session.StepId))
                 && session.CreatedAt != default
                 && session.CreatedAt <= nowUtc)
             .GroupBy(session => session.Id, StringComparer.Ordinal)

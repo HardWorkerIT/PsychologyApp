@@ -21,7 +21,7 @@ public sealed class QuoteReminderCoordinator(
             return Task.CompletedTask;
         }
 
-        return SyncScheduledAsync(state, askPermission: true, cancellationToken);
+        return SyncScheduledAsync(askPermission: true, cancellationToken);
     }
 
     public Task RescheduleAsync(CancellationToken cancellationToken = default)
@@ -34,24 +34,12 @@ public sealed class QuoteReminderCoordinator(
             return Task.CompletedTask;
         }
 
-        return SyncScheduledAsync(state, askPermission: false, cancellationToken);
+        return SyncScheduledAsync(askPermission: false, cancellationToken);
     }
 
-    private async Task SyncScheduledAsync(UserPreferencesState state, bool askPermission, CancellationToken cancellationToken)
+    private async Task SyncScheduledAsync(bool askPermission, CancellationToken cancellationToken)
     {
         if (askPermission && !await scheduler.RequestPermissionIfNeededAsync(cancellationToken))
-        {
-            scheduler.Cancel();
-            return;
-        }
-
-        DateTime? nextFireLocal = QuoteReminderPolicy.ResolveNextFireLocal(
-            state.QuoteRemindersEnabled,
-            state.HasCompletedOnboarding,
-            state.QuoteReminderHour,
-            DateTime.Now);
-
-        if (nextFireLocal is null)
         {
             scheduler.Cancel();
             return;
@@ -73,6 +61,15 @@ public sealed class QuoteReminderCoordinator(
             BestEffort.Report(bestEffortError);
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+        UserPreferencesState state = preferencesStore.Load();
+        DateTime? nextFireLocal = QuoteReminderPolicy.ResolveNextFireLocal(
+            state.QuoteRemindersEnabled, state.HasCompletedOnboarding, state.QuoteReminderHour, DateTime.Now);
+        if (nextFireLocal is null)
+        {
+            scheduler.Cancel();
+            return;
+        }
         scheduler.Schedule(
             nextFireLocal.Value,
             AppStrings.QuoteReminderTitle,

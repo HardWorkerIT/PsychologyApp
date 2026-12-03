@@ -1,4 +1,6 @@
 using Moq;
+using PsychologyApp.Application.Abstractions.Persistence;
+using PsychologyApp.Application.Chat;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Domain.Practice;
@@ -10,6 +12,48 @@ namespace PsychologyApp.Presentation.Tests;
 
 public sealed class MoodReminderCoordinatorTests
 {
+    [Fact]
+    public async Task DisablingMoodRemindersWhileHistoryLoadsPreventsScheduling()
+    {
+        var store = new InMemoryUserPreferencesStore();
+        UserPreferencesState enabled = new() { HasCompletedOnboarding = true, MoodRemindersEnabled = true, MoodReminderHour = 20 };
+        store.Save(enabled);
+        var history = new TaskCompletionSource<IReadOnlyList<MoodEntryDTO>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(service => service.GetMoodsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>())).Returns(history.Task);
+        var scheduler = new RecordingMoodReminderScheduler();
+        var coordinator = new MoodReminderCoordinator(progress.Object, store, scheduler);
+
+        Task reschedule = coordinator.RescheduleAsync();
+        store.Save(enabled with { MoodRemindersEnabled = false });
+        await coordinator.RescheduleAsync();
+        history.SetResult([]);
+        await reschedule;
+
+        Assert.True(scheduler.WasCancelled);
+        Assert.False(scheduler.WasScheduled);
+    }
+
+    [Fact]
+    public async Task RenamingAnInactiveChatDoesNotPostponeItsReminder()
+    {
+        var store = new InMemoryUserPreferencesStore();
+        store.Save(new UserPreferencesState
+        {
+            HasCompletedOnboarding = true, Language = "ru", ChatRemindersEnabled = true, ChatReminderHour = 20
+        });
+        var repository = new Mock<IChatRepository>();
+        repository.Setup(repo => repo.GetSessionsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            [new ChatSessionDTO { UpdatedAt = DateTime.UtcNow, LastMessageAt = DateTime.UtcNow.AddDays(-7) }]);
+        var scheduler = new Mock<IChatReminderScheduler>();
+        DateTime tomorrow = DateTime.Today.AddDays(1).AddHours(20);
+
+        await new ChatReminderCoordinator(repository.Object, store, scheduler.Object).RescheduleAsync();
+
+        scheduler.Verify(s => s.Schedule(tomorrow, It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+    }
+
     [Fact]
     public async Task SyncAsync_SchedulesWhenEnabledAndOnboarded()
     {

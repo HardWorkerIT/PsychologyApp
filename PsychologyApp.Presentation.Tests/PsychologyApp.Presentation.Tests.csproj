@@ -275,6 +275,8 @@
     <Compile Include="../PsychologyApp.Presentation/Features/SendReviewForm/FormViewModel.Send.cs" Link="Linked/Features/SendReviewForm/FormViewModel.Send.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/IMoodReminderScheduler.cs" Link="Linked/Shared/Services/Notifications/IMoodReminderScheduler.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/MoodReminderCoordinator.cs" Link="Linked/Shared/Services/Notifications/MoodReminderCoordinator.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/IChatReminderScheduler.cs" Link="Linked/Shared/Services/Notifications/IChatReminderScheduler.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/ChatReminderCoordinator.cs" Link="Linked/Shared/Services/Notifications/ChatReminderCoordinator.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageQuotes/QuoteFeedState.cs" Link="Linked/Features/ManageQuotes/QuoteFeedState.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageQuotes/QuoteSearchController.cs" Link="Linked/Features/ManageQuotes/QuoteSearchController.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/TechniqueDashboardApplier.cs" Link="Linked/Features/RunTechniqueSession/TechniqueDashboardApplier.cs" />

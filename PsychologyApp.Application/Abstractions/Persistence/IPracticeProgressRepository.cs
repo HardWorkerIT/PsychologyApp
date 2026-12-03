@@ -21,7 +21,7 @@ public interface IPracticeProgressRepository
     Task<IReadOnlyList<SavedNextStep>> GetSavedNextStepsAsync(CancellationToken cancellationToken = default);
     Task SetSavedNextStepsAsync(IReadOnlyList<SavedNextStep> nextSteps, CancellationToken cancellationToken = default);
 
-    Task UpdateSessionResultPostIntensityAsync(long sessionResultId, int postIntensity, CancellationToken cancellationToken = default);
+    Task UpdateSessionResultPostIntensityAsync(long sessionResultId, int? postIntensity, CancellationToken cancellationToken = default);
     Task UpdateSessionResultNoteAsync(long sessionResultId, string note, CancellationToken cancellationToken = default);
     Task<string?> GetLastSessionNoteAsync(string itemKey, CancellationToken cancellationToken = default);
     Task<SessionResultDTO?> GetSessionResultAsync(long sessionResultId, CancellationToken cancellationToken = default);

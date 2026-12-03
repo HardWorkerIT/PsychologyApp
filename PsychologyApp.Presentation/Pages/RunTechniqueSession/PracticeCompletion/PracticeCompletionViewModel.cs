@@ -28,6 +28,8 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
     private readonly SemaphoreSlim _reflectionGate = new(1, 1);
     private readonly SemaphoreSlim _postIntensityGate = new(1, 1);
     private int? _pendingPostIntensity;
+    private bool _hasPendingPostIntensity;
+    private long _postIntensityRevision;
     private bool _postIntensityEdited;
     private bool _hasPostIntensitySaveError;
     private string _savedReflectionNote = string.Empty;
@@ -140,16 +142,24 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         get => _postIntensityText;
         set
         {
-            if (SetProperty(ref _postIntensityText, value)
-                && int.TryParse(value, out int parsed)
-                && parsed is >= 0 and <= 10)
+            if (!SetProperty(ref _postIntensityText, value))
             {
-                _postIntensityEdited = true;
-                _pendingPostIntensity = parsed;
-                HasPostIntensitySaveError = false;
-                NotifySudsDelta();
-                SavePostIntensityAsync().FireAndForget();
+                return;
             }
+
+            _postIntensityEdited = true;
+            NotifySudsDelta();
+            if (!string.IsNullOrWhiteSpace(value)
+                && (!int.TryParse(value, out int valid) || valid is < 0 or > 10))
+            {
+                return;
+            }
+
+            _pendingPostIntensity = int.TryParse(value, out int parsed) ? parsed : null;
+            _hasPendingPostIntensity = true;
+            _postIntensityRevision++;
+            HasPostIntensitySaveError = false;
+            SavePostIntensityAsync().FireAndForget();
         }
     }
 
@@ -477,24 +487,25 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         await _postIntensityGate.WaitAsync();
         try
         {
-            if (_pendingPostIntensity is not int value)
+            if (!_hasPendingPostIntensity)
             {
                 return;
             }
 
+            long revision = _postIntensityRevision;
             try
             {
-                await _userProgressService.UpdateSessionResultPostIntensityAsync(_sessionResultId.Value, value);
-                if (_pendingPostIntensity == value)
+                await _userProgressService.UpdateSessionResultPostIntensityAsync(_sessionResultId.Value, _pendingPostIntensity);
+                if (_postIntensityRevision == revision)
                 {
-                    _pendingPostIntensity = null;
+                    _hasPendingPostIntensity = false;
                     HasPostIntensitySaveError = false;
                 }
             }
             catch (Exception saveError)
             {
                 BestEffort.Report(saveError);
-                if (_pendingPostIntensity == value)
+                if (_postIntensityRevision == revision)
                 {
                     HasPostIntensitySaveError = true;
                 }
@@ -680,10 +691,24 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         _leaving = true;
         try
         {
-            if (await SaveReflectionNoteAsync())
+            do
             {
-                await navigate();
-            }
+                if (!await SaveReflectionNoteAsync())
+                {
+                    return;
+                }
+
+                if (_sessionResultId.HasValue && _hasPendingPostIntensity)
+                {
+                    await SavePostIntensityAsync();
+                    if (HasPostIntensitySaveError)
+                    {
+                        return;
+                    }
+                }
+            } while (_sessionResultId.HasValue && (_hasPendingPostIntensity || CanSaveReflection));
+
+            await navigate();
         }
         finally
         {

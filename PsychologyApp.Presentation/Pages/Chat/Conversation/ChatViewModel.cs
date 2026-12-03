@@ -324,18 +324,14 @@ public sealed class ChatViewModel : BaseViewModel
         // Keep the new id even if reading its history fails, so retry does not create another empty chat.
         _sessionId = id;
 
-        // The session and its history do not depend on each other: read both at once instead of waiting twice.
-        Task<ChatSessionDTO?> sessionTask = _chat.GetChatAsync(id, _lifetime.Token);
-        Task<ChatMessagePage> historyTask = LoadMessagePageAsync(id, beforeMessageId: null, _lifetime.Token);
-        await Task.WhenAll(sessionTask, historyTask);
-
-        ChatSessionDTO? session = await sessionTask;
+        ChatOpeningSnapshot snapshot = await _chat.GetOpeningSnapshotAsync(id, HistoryPageSize, _lifetime.Token);
+        ChatSessionDTO? session = snapshot.Session;
         if (session is null)
         {
             throw new InvalidOperationException("The chat session could not be loaded.");
         }
 
-        ChatMessagePage history = await historyTask;
+        ChatMessagePage history = snapshot.History;
 
         // Visible history changes only after both the session and its first page have loaded.
         Title = HeaderTitle(session.Title);
@@ -346,7 +342,7 @@ public sealed class ChatViewModel : BaseViewModel
 
         ChatMessageDTO? last = history.Messages.LastOrDefault();
         bool hasOpenPlan = _companionState.OpenPlan is not null;
-        SetQuickReplies(last is { Role: ChatRole.Companion }
+        SetQuickReplies(last is not null && _companionState.CanUseQuickReplies(last)
             ? last.QuickReplies.Where(reply => hasOpenPlan
                 || reply.Payload?.StartsWith("plan:", StringComparison.Ordinal) != true).ToArray()
             : []);

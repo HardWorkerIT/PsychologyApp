@@ -6,6 +6,18 @@ namespace PsychologyApp.Infrastructure.Data.Sql;
 /// </summary>
 internal static class BackupSql
 {
+    internal const string SelectTechniqueCompletions = """
+        SELECT CompletionId, CompletionKind, ItemKey, ModuleName, PageName, CompletedAt, DurationSeconds
+        FROM Completions WHERE CompletionKind = 'technique'
+        ORDER BY CompletedAt DESC, CompletionId DESC LIMIT @limit;
+        """;
+
+    internal const string SelectSessionResults = """
+        SELECT SessionResultId, ItemKey, CompletedAt, DurationSeconds, PayloadJson, PreIntensity,
+            PostIntensity, ProgramType, ProgramWeek, Note
+        FROM SessionResults ORDER BY CompletedAt DESC, SessionResultId DESC LIMIT @limit;
+        """;
+
     internal const string SelectTechniques = """
         SELECT Number, Date, Header, Description, Subject, Author, Algorithm, Image, IsCompleted
         FROM Techniques
@@ -69,11 +81,15 @@ internal static class BackupSql
         """;
 
     internal const string InsertMood = """
-        INSERT INTO MoodEntries (MoodLevel, Note, RecordedAt)
-        SELECT @MoodLevel, @Note, @RecordedAt
-        WHERE NOT EXISTS (
+        INSERT INTO MoodEntries (MoodLevel, Note, RecordedAt, BackupKey)
+        SELECT @MoodLevel, @Note, @RecordedAt, @BackupKey
+        WHERE NOT EXISTS (SELECT 1 FROM MoodEntries WHERE BackupKey = @BackupKey)
+        AND NOT EXISTS (
             SELECT 1 FROM MoodEntries
-            WHERE RecordedAt = @RecordedAt AND MoodLevel = @MoodLevel AND IFNULL(Note, '') = IFNULL(@Note, ''));
+            WHERE RecordedAt = @RecordedAt
+              AND @Legacy
+              AND ((MoodLevel = @MoodLevel AND IFNULL(Note, '') = IFNULL(@Note, ''))
+                   OR (@AllowTimeMatch AND (SELECT COUNT(*) FROM MoodEntries WHERE RecordedAt = @RecordedAt) = 1)));
         """;
 
     internal const string InsertMoodCompletion = """
@@ -126,11 +142,67 @@ internal static class BackupSql
         WHERE NOT EXISTS (SELECT 1 FROM ChatSessions WHERE BackupKey = @BackupKey);
         """;
 
-    internal const string UpdateChatSessionIfNewer = """
-        UPDATE ChatSessions SET Title = @Title, UpdatedAt = @UpdatedAt, Emotion = @Emotion, Theme = @Theme,
-            FirstIntensity = @FirstIntensity, LastIntensity = @LastIntensity, StateJson = @StateJson
-        WHERE SessionId = @SessionId AND UpdatedAt < @UpdatedAt;
+    internal static readonly string MergeChatSession = $$"""
+        WITH docs AS (
+            SELECT UpdatedAt AS LocalRevision,
+                CASE WHEN json_valid(StateJson) THEN StateJson ELSE '{}' END AS LocalDoc,
+                CASE WHEN json_valid(@StateJson) THEN @StateJson ELSE '{}' END AS IncomingDoc,
+                (SELECT CreatedAt FROM ChatMessages WHERE SessionId = @SessionId
+                    ORDER BY CreatedAt DESC, MessageId DESC LIMIT 1) AS LocalMessageTime
+            FROM ChatSessions WHERE SessionId = @SessionId
+        ), revisions AS (
+            SELECT
+                CASE WHEN json_type(LocalDoc, '$.manualTitle') IS 'true' THEN
+                    COALESCE({{UtcRevision("LocalDoc", "manualTitleChangedAt")}}, LocalRevision) END AS LocalTitleAt,
+                CASE WHEN @Manual THEN
+                    COALESCE({{UtcRevision("IncomingDoc", "manualTitleChangedAt")}}, @UpdatedAt) END AS IncomingTitleAt,
+                COALESCE({{UtcRevision("LocalDoc", "dialogueChangedAt")}},
+                    CASE WHEN json_type(LocalDoc, '$.manualTitle') IS 'true' THEN LocalMessageTime END, LocalRevision) AS LocalDialogueAt,
+                COALESCE({{UtcRevision("IncomingDoc", "dialogueChangedAt")}},
+                    CASE WHEN @Manual THEN @LastMessageAt END, @UpdatedAt) AS IncomingDialogueAt
+            FROM docs
+        ), choices AS (
+            SELECT *,
+                IncomingDialogueAt > LocalDialogueAt AS UseIncomingDialogue,
+                CASE WHEN IncomingTitleAt IS NOT NULL THEN LocalTitleAt IS NULL OR IncomingTitleAt > LocalTitleAt
+                    ELSE LocalTitleAt IS NULL AND IncomingDialogueAt > LocalDialogueAt END AS UseIncomingTitle
+            FROM revisions
+        ), merged AS (
+            SELECT *,
+                CASE WHEN UseIncomingTitle THEN IncomingTitleAt ELSE LocalTitleAt END AS TitleAt,
+                CASE WHEN UseIncomingDialogue THEN @StateJson ELSE local.StateJson END AS Dialogue
+            FROM choices JOIN ChatSessions AS local ON local.SessionId = @SessionId
+        )
+        UPDATE ChatSessions AS target SET
+            Title = CASE WHEN UseIncomingTitle THEN @Title ELSE target.Title END,
+            UpdatedAt = max(target.UpdatedAt, @UpdatedAt),
+            Emotion = CASE WHEN UseIncomingDialogue THEN @Emotion ELSE target.Emotion END,
+            Theme = CASE WHEN UseIncomingDialogue THEN @Theme ELSE target.Theme END,
+            FirstIntensity = CASE WHEN UseIncomingDialogue THEN @FirstIntensity ELSE target.FirstIntensity END,
+            LastIntensity = CASE WHEN UseIncomingDialogue THEN @LastIntensity ELSE target.LastIntensity END,
+            StateJson = CASE WHEN TitleAt IS NOT NULL OR
+                    CASE WHEN json_valid(Dialogue) THEN json_type(Dialogue) = 'object' ELSE 0 END
+                THEN json_patch(CASE WHEN json_valid(Dialogue) THEN Dialogue ELSE '{}' END,
+                    json_object('manualTitle', CASE WHEN TitleAt IS NOT NULL THEN json('true') END,
+                        'manualTitleChangedAt', TitleAt, 'dialogueChangedAt', max(LocalDialogueAt, IncomingDialogueAt),
+                        'promptKey', CASE WHEN json_valid(Dialogue) THEN
+                            CASE WHEN json_type(Dialogue, '$.promptKey') = 'text' THEN json_extract(Dialogue, '$.promptKey')
+                                ELSE '' END ELSE '' END))
+                ELSE Dialogue
+            END
+        FROM merged
+        WHERE target.SessionId = @SessionId AND (UseIncomingDialogue OR UseIncomingTitle OR target.UpdatedAt < @UpdatedAt
+            OR CASE WHEN json_valid(Dialogue) THEN json_type(Dialogue) = 'object'
+                AND json_type(Dialogue, '$.promptKey') IS NOT 'text' ELSE 0 END);
         """;
+
+    // Text comparison preserves the ticks that SQLite's date functions would round off.
+    private static string UtcRevision(string json, string key)
+    {
+        string value = $"json_extract({json}, '$.{key}')";
+        return $"CASE WHEN json_type({json}, '$.{key}') = 'text' AND length({value}) = 28"
+            + $" AND substr({value}, 28) = 'Z' AND julianday({value}) IS NOT NULL AND {value} <= @ImportTime THEN {value} END";
+    }
 
     internal const string CreateChatMessageImportKeys = """
         CREATE TEMP TABLE BackupChatMessageImportKeys (
@@ -157,7 +229,7 @@ internal static class BackupSql
             AND keys.SessionId = messages.SessionId
             AND keys.Role = messages.Role
             AND keys.Text = messages.Text
-            AND keys.CreatedAt = messages.CreatedAt
+            AND keys.CreatedAt = COALESCE(messages.OriginalCreatedAt, messages.CreatedAt)
         GROUP BY keys.KeyId;
         """;
 
@@ -165,8 +237,8 @@ internal static class BackupSql
     internal const string DropChatMessageImportKeys = "DROP TABLE temp.BackupChatMessageImportKeys;";
 
     internal const string InsertChatMessage = """
-        INSERT INTO ChatMessages (SessionId, Role, Text, CreatedAt, QuickRepliesJson)
-        VALUES (@SessionId, @Role, @Text, @CreatedAt, @QuickRepliesJson);
+        INSERT INTO ChatMessages (SessionId, Role, Text, CreatedAt, OriginalCreatedAt, QuickRepliesJson)
+        VALUES (@SessionId, @Role, @Text, @CreatedAt, @OriginalCreatedAt, @QuickRepliesJson);
         """;
 
     internal const string InsertChatMemoryIfMissing = """

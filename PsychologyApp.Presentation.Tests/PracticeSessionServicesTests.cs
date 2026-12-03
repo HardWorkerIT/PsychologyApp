@@ -68,7 +68,7 @@ public sealed class TechniqueSessionCompletionServiceTests
                     && request.DurationSeconds >= 110 && request.DurationSeconds <= 130),
                 It.IsAny<CancellationToken>()),
             Times.Once);
-        progress.Verify(p => p.UpdateSessionResultPostIntensityAsync(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+        progress.Verify(p => p.UpdateSessionResultPostIntensityAsync(It.IsAny<long>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never);
         navigation.Verify(n => n.GoToPracticeCompletionAsync(3, "Paper", 42L), Times.Once);
     }
 
@@ -204,6 +204,87 @@ public sealed class TechniqueSessionCompletionServiceTests
 
 public sealed class PracticeCompletionViewModelSafetyTests
 {
+    [Fact]
+    public async Task FinishingSavesAnEditMadeWhileTheRatingIsStillBeingWritten()
+    {
+        var writing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(p => p.GetRecentMoodsAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        progress.Setup(p => p.UpdateSessionResultPostIntensityAsync(42, 7, It.IsAny<CancellationToken>())).Returns(writing.Task);
+        progress.Setup(p => p.UpdateSessionResultNoteAsync(42, "Last edit", It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        var navigation = new Mock<INavigationService>();
+        navigation.Setup(n => n.GoBackAsync()).Callback(() =>
+            progress.Verify(p => p.UpdateSessionResultNoteAsync(42, "Last edit", It.IsAny<CancellationToken>()), Times.Once))
+            .Returns(Task.CompletedTask);
+        var resolver = new NextPracticeResolver(progress.Object, Mock.Of<IUserPreferencesStore>(),
+            Mock.Of<ITechniqueRecommendationService>(), new TechniqueCatalogGateway(Mock.Of<ITechniqueCatalogService>()),
+            Mock.Of<IClinicalCareService>());
+        var viewModel = new PracticeCompletionViewModel(navigation.Object, progress.Object, resolver,
+            Mock.Of<ICrisisDetector>(), Mock.Of<IDonationSupportService>(), 1, sessionResultId: 42);
+
+        viewModel.PostIntensityText = "7";
+        Task closing = viewModel.FinishAsync();
+        Assert.False(closing.IsCompleted);
+        viewModel.ReflectionNote = "Last edit";
+        writing.SetResult();
+        await closing;
+
+        navigation.Verify(n => n.GoBackAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task FinishingWaitsForTheRatingWriteAndStaysOnThePageIfItFails()
+    {
+        var writing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(p => p.GetRecentMoodsAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        progress.SetupSequence(p => p.UpdateSessionResultPostIntensityAsync(42, 7, It.IsAny<CancellationToken>()))
+            .Returns(writing.Task)
+            .ThrowsAsync(new IOException("Storage unavailable"))
+            .Returns(Task.CompletedTask);
+        var navigation = new Mock<INavigationService>();
+        navigation.Setup(n => n.GoBackAsync()).Returns(Task.CompletedTask);
+        var resolver = new NextPracticeResolver(progress.Object, Mock.Of<IUserPreferencesStore>(),
+            Mock.Of<ITechniqueRecommendationService>(), new TechniqueCatalogGateway(Mock.Of<ITechniqueCatalogService>()),
+            Mock.Of<IClinicalCareService>());
+        var viewModel = new PracticeCompletionViewModel(navigation.Object, progress.Object, resolver,
+            Mock.Of<ICrisisDetector>(), Mock.Of<IDonationSupportService>(), 1, sessionResultId: 42);
+
+        viewModel.PostIntensityText = "7";
+        Task closing = viewModel.FinishAsync();
+        Assert.False(closing.IsCompleted);
+        navigation.Verify(n => n.GoBackAsync(), Times.Never);
+        writing.SetException(new IOException("Storage unavailable"));
+        await closing;
+        Assert.True(viewModel.HasPostIntensitySaveError);
+        navigation.Verify(n => n.GoBackAsync(), Times.Never);
+
+        await viewModel.FinishAsync();
+        navigation.Verify(n => n.GoBackAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task ClearingTensionRatingRemovesItFromSavedOutcomeAndHidesTheDelta()
+    {
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(p => p.GetSessionResultAsync(42, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SessionResultDTO { PreIntensity = 9, PostIntensity = 7 });
+        progress.Setup(p => p.GetRecentMoodsAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        progress.Setup(p => p.UpdateSessionResultPostIntensityAsync(42, null, It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var resolver = new NextPracticeResolver(progress.Object, Mock.Of<IUserPreferencesStore>(),
+            Mock.Of<ITechniqueRecommendationService>(), new TechniqueCatalogGateway(Mock.Of<ITechniqueCatalogService>()),
+            Mock.Of<IClinicalCareService>());
+        var viewModel = new PracticeCompletionViewModel(Mock.Of<INavigationService>(), progress.Object, resolver,
+            Mock.Of<ICrisisDetector>(), Mock.Of<IDonationSupportService>(), 1, sessionResultId: 42);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.HasSudsDelta);
+
+        viewModel.PostIntensityText = string.Empty;
+
+        Assert.False(viewModel.HasSudsDelta);
+        progress.Verify(p => p.UpdateSessionResultPostIntensityAsync(42, null, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact]
     public async Task TensionRatingKeepsTheLatestChoiceAndCanRetryAFailedWrite()
     {

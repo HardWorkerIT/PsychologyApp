@@ -1,6 +1,8 @@
+using Moq;
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Body;
 using PsychologyApp.Application.Conversation;
+using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Domain.Practice;
 using Xunit;
 
@@ -32,6 +34,43 @@ public sealed class BodyCheckTests
 
     private static BodyEntry Entry(string id, BodyArea area, BodySensation sensation, DateTime at, params BodyFeeling[] feelings) =>
         new(id, at, area, sensation, 5, feelings, null);
+
+    [Fact]
+    public async Task Saving_a_check_in_during_restore_keeps_both_entries()
+    {
+        using BackupMutationGate gate = new();
+        MemoryRepository repository = new();
+        BodyService body = new(repository, new KeywordCrisisDetector(), mutationGate: gate);
+        var restoring = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finishRestore = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var backup = new Mock<IBackupRepository>();
+        backup.Setup(repo => repo.ImportAsync(It.IsAny<AppBackupDTO>(), It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                restoring.SetResult();
+                await finishRestore.Task;
+                await repository.SaveAsync(new BodyLog { Entries = [Entry("restored", BodyArea.Throat, BodySensation.Lump, Evening)] });
+                return new BackupImportResult(0, 0, 0, 0, 0, false);
+            });
+        Task restore = new BackupService(backup.Object, gate).ImportAsync("""{"FormatVersion":2}""");
+        await restoring.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        Task<BodyCheckResult> save;
+        try
+        {
+            save = body.SaveAsync(BodyArea.Throat, BodySensation.Lump, 4, [], "new");
+            Assert.False(save.IsCompleted);
+        }
+        finally
+        {
+            finishRestore.TrySetResult();
+        }
+
+        await restore;
+        BodyCheckResult result = await save;
+        Assert.Equal(2, (await body.GetLogAsync()).Entries.Count);
+        Assert.Contains((await body.GetLogAsync()).Entries, entry => entry.Id == result.Entry.Id);
+    }
 
     [Fact]
     public void A_lump_in_the_throat_is_first_read_as_sadness_or_hurt()

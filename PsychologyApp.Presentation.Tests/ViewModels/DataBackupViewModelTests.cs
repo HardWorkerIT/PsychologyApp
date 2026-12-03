@@ -74,6 +74,19 @@ public sealed class DataBackupViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task UnreadableBackupDataShowsAnErrorAndDoesNotShareAPartialFile()
+    {
+        Choose(AppStrings.BackupProtectWithout);
+        _backup.Setup(b => b.ExportAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new BackupExportDataException("Unreadable", new InvalidDataException()));
+
+        await VmTestHelpers.RunAsync(Create().ExportBackupCommand);
+
+        Assert.Empty(Share.Shared);
+        _toasts.Verify(t => t.LongToast(AppStrings.DataBackupExportUnreadableToast, AppToastKind.Error), Times.Once);
+    }
+
+    [Fact]
     public async Task AProtectedExportAsksTwiceAndSharesTheEncryptedFile()
     {
         Choose(AppStrings.BackupProtectWith);

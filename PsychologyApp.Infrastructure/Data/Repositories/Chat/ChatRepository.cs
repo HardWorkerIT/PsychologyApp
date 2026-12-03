@@ -58,12 +58,31 @@ public sealed class ChatRepository(IDbConnectionFactory connectionFactory, IOpti
     public async Task<ChatSessionDTO?> GetSessionAsync(long sessionId, CancellationToken cancellationToken = default)
     {
         await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
+        return await ReadSessionAsync(connection, null, sessionId, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<ChatSessionDTO?> ReadSessionAsync(
+        SqliteConnection connection, SqliteTransaction? transaction, long sessionId, CancellationToken cancellationToken)
+    {
         SessionRow? row = await connection.QuerySingleOrDefaultAsync<SessionRow>(DapperCommandFactory.Create(
             ChatSql.SelectSession,
             new { SessionId = sessionId },
+            transaction,
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);
         return row is null ? null : ToDto(row);
+    }
+
+    public async Task<ChatOpeningSnapshot> GetOpeningSnapshotAsync(long sessionId, int pageSize, CancellationToken cancellationToken = default)
+    {
+        await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
+        await using SqliteTransaction transaction = connection.BeginTransaction(deferred: true);
+        ChatSessionDTO? session = await ReadSessionAsync(connection, transaction, sessionId, cancellationToken).ConfigureAwait(false);
+        ChatMessagePage history = session is null
+            ? new([], false)
+            : await ReadMessagesPageAsync(connection, transaction, sessionId, null, pageSize, cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        return new(session, history);
     }
 
     public async Task UpdateSessionAsync(ChatSessionDTO session, CancellationToken cancellationToken = default)
@@ -326,12 +345,20 @@ public sealed class ChatRepository(IDbConnectionFactory connectionFactory, IOpti
         int pageSize,
         CancellationToken cancellationToken = default)
     {
+        await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
+        return await ReadMessagesPageAsync(connection, null, sessionId, beforeMessageId, pageSize, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<ChatMessagePage> ReadMessagesPageAsync(
+        SqliteConnection connection, SqliteTransaction? transaction, long sessionId, long? beforeMessageId,
+        int pageSize, CancellationToken cancellationToken)
+    {
         int limit = Math.Clamp(pageSize, 1, 500);
         string sql = beforeMessageId is null ? ChatSql.SelectLatestMessages : ChatSql.SelectMessagesBefore;
-        await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
         IEnumerable<MessageRow> rows = await connection.QueryAsync<MessageRow>(DapperCommandFactory.Create(
             sql,
             new { SessionId = sessionId, BeforeMessageId = beforeMessageId, Limit = limit + 1 },
+            transaction,
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);
         List<MessageRow> newestFirst = rows.AsList();
@@ -352,6 +379,7 @@ public sealed class ChatRepository(IDbConnectionFactory connectionFactory, IOpti
         Role = (ChatRole)row.Role,
         Text = row.Text,
         CreatedAt = FromIso(row.CreatedAt),
+        OriginalCreatedAt = row.OriginalCreatedAt is { } original ? FromIso(original) : null,
         QuickReplies = ChatQuickReplyJson.Deserialize(row.QuickRepliesJson)
     };
 
@@ -361,6 +389,7 @@ public sealed class ChatRepository(IDbConnectionFactory connectionFactory, IOpti
         Title = r.Title,
         CreatedAt = FromIso(r.CreatedAt),
         UpdatedAt = FromIso(r.UpdatedAt),
+        LastMessageAt = r.LastMessageAt is { } lastMessage ? FromIso(lastMessage) : null,
         Emotion = r.Emotion,
         Theme = r.Theme,
         FirstIntensity = r.FirstIntensity,
@@ -382,6 +411,7 @@ public sealed class ChatRepository(IDbConnectionFactory connectionFactory, IOpti
         public string Title { get; set; } = string.Empty;
         public string CreatedAt { get; set; } = string.Empty;
         public string UpdatedAt { get; set; } = string.Empty;
+        public string? LastMessageAt { get; set; }
         public string? Emotion { get; set; }
         public string? Theme { get; set; }
         public int? FirstIntensity { get; set; }
@@ -406,6 +436,7 @@ public sealed class ChatRepository(IDbConnectionFactory connectionFactory, IOpti
         public int Role { get; set; }
         public string Text { get; set; } = string.Empty;
         public string CreatedAt { get; set; } = string.Empty;
+        public string? OriginalCreatedAt { get; set; }
         public string? QuickRepliesJson { get; set; }
     }
 }

@@ -9,9 +9,8 @@ public interface IBackupRepository
         int rowLimit, int escalationLimit, long payloadLimit, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Adds the backup's rows in one transaction: either all of them or none. A row the database already has (same moment and
-    /// content) is skipped, so importing the same file twice changes nothing. Original timestamps are kept, and nothing is
-    /// derived from the import moment (no new "completed today" rows).
+    /// Merges the backup in one transaction. Stable keys identify records that can be edited. Other records use their
+    /// existing content and time rules. Practice and journal dates are preserved, and malformed future chat dates are corrected.
     /// </summary>
     Task<BackupImportResult> ImportAsync(AppBackupDTO backup, CancellationToken cancellationToken = default);
 }

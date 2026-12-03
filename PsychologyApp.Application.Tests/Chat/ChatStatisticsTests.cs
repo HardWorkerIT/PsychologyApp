@@ -15,6 +15,7 @@ public class ChatStatisticsTests
         Title = "t",
         CreatedAt = Now.AddDays(-daysAgo),
         UpdatedAt = Now.AddDays(-daysAgo),
+        LastMessageAt = Now.AddDays(-daysAgo),
         Emotion = emotion,
         FirstIntensity = first,
         LastIntensity = last,
@@ -42,6 +43,18 @@ public class ChatStatisticsTests
         CompanionProfile profile = Compute([Chat(0, turns: 0), Chat(1)]);
 
         Assert.Equal(1, profile.Chats);
+    }
+
+    [Fact]
+    public void Renaming_an_old_chat_does_not_count_as_activity_today()
+    {
+        ChatSessionDTO chat = Chat(3);
+        chat.UpdatedAt = Now;
+
+        CompanionProfile profile = Compute([chat]);
+
+        Assert.Equal(1, profile.Days);
+        Assert.Equal(0, profile.StreakDays);
     }
 
     [Fact]

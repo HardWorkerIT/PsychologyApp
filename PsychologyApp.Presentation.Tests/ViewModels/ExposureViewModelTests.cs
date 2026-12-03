@@ -12,6 +12,33 @@ public sealed class ExposureViewModelTests
 {
     private readonly Mock<INavigationService> _navigation = new();
 
+    [Fact]
+    public async Task ExpiredScreeningReturnsToUnansweredQuestionsWhenStartingATask()
+    {
+        Mock<IExposureService> service = new();
+        service.Setup(s => s.GetPlanAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new ExposurePlan
+        {
+            Screening = ExposureScreeningResult.Allowed,
+            ScreenedAt = DateTime.UtcNow,
+            Steps = [new ExposureStep("step", "Practice step", 30)]
+        });
+        service.Setup(s => s.StartTaskAsync("step", It.IsAny<string>(), It.IsAny<int>(),
+                It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new ExposureScreeningRequiredException());
+        ExposureViewModel viewModel = new(_navigation.Object, service.Object);
+        await VmTestHelpers.WaitUntilAsync(() => viewModel.IsHome);
+        foreach (ExposureQuestionItem question in viewModel.Questions)
+        {
+            question.Answer = false;
+        }
+
+        viewModel.StartTaskCommand.Execute(null);
+        await VmTestHelpers.RunAsync(viewModel.GoCommand);
+
+        Assert.True(viewModel.IsScreening);
+        Assert.False(viewModel.CanScreen);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

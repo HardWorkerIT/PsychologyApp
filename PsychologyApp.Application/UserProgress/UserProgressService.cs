@@ -199,7 +199,7 @@ public sealed class UserProgressService(IUserProgressRepository repository) : IU
         CancellationToken cancellationToken = default) =>
         repository.GetMoodsAsync(fromUtc, toUtc, limit, cancellationToken);
 
-    public Task UpdateSessionResultPostIntensityAsync(long sessionResultId, int postIntensity, CancellationToken cancellationToken = default) =>
+    public Task UpdateSessionResultPostIntensityAsync(long sessionResultId, int? postIntensity, CancellationToken cancellationToken = default) =>
         repository.UpdateSessionResultPostIntensityAsync(sessionResultId, postIntensity, cancellationToken);
 
     public Task UpdateSessionResultNoteAsync(long sessionResultId, string note, CancellationToken cancellationToken = default) =>

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PsychologyApp.Application.Chat;
 
 public enum ChatRole
@@ -30,6 +32,9 @@ public sealed class ChatMessageDTO
     public ChatRole Role { get; init; }
     public string Text { get; init; } = string.Empty;
     public DateTime CreatedAt { get; init; }
+    /// <summary>Original backup timestamp when a clock error required correcting CreatedAt.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTime? OriginalCreatedAt { get; init; }
     public IReadOnlyList<ChatQuickReply> QuickReplies { get; init; } = [];
 }
 
@@ -39,6 +44,7 @@ public sealed class ChatSessionDTO
     public string Title { get; set; } = string.Empty;
     public DateTime CreatedAt { get; init; }
     public DateTime UpdatedAt { get; set; }
+    public DateTime? LastMessageAt { get; set; }
 
     /// <summary>Last recognised state (a <c>CompanionEmotion</c> name) or null while unknown.</summary>
     public string? Emotion { get; set; }

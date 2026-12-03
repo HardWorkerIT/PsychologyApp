@@ -115,6 +115,7 @@ jobs:
           apk=$(ls out/*-Signed.apk | head -1)
           aab=$(ls out/*-Signed.aab | head -1)
           "$tools/zipalign" -c -P 16 4 "$apk"
+          python3 tools/check-android-elf-alignment.py "$apk"
 
           # Validate the arm64 APKs a store can produce from this bundle with the same tool used to build it.
           bundletool=$(dotnet msbuild PsychologyApp.Presentation/PsychologyApp.Presentation.csproj \
@@ -137,14 +138,10 @@ jobs:
             --device-spec="$bundle_check/device.json" --aapt2="$tools/aapt2"
           unzip -q "$bundle_check/app.apks" '*.apk' -d "$bundle_check/splits"
           mapfile -d '' -t splits < <(find "$bundle_check/splits" -type f -name '*.apk' -print0)
-          arm64_split=false
           for split in "${splits[@]}"; do
             "$tools/zipalign" -c -P 16 4 "$split"
-            if unzip -Z1 "$split" | grep -E '^lib/arm64-v8a/[^/]+\.so$' >/dev/null; then
-              arm64_split=true
-            fi
           done
-          [[ "$arm64_split" == true ]] || { echo "::error::No arm64 native libraries in APKs generated from the AAB"; exit 1; }
+          python3 tools/check-android-elf-alignment.py "${splits[@]}"
 
           badging=$("$tools/aapt" dump badging "$apk")
           grep -q "package: name='com.subconscious.psychologyapp' versionCode='$CODE' versionName='$VERSION'" <<<"$badging" \
