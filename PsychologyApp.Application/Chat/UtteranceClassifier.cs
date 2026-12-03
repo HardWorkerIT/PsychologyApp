@@ -62,6 +62,13 @@ public enum Utterance
     UnsureAboutFeelings
 }
 
+internal enum WordingRequest
+{
+    Decline,
+    AskForTime,
+    DiscussWithoutArguing
+}
+
 /// <summary>
 /// Rule-based recognition of conversational moves ("hi", "thanks", "I don't know", "who are you?", "what should I do?").
 /// Short social phrases are only recognised when the message carries no feeling, so "thanks, but I'm still anxious" stays a statement.
@@ -516,6 +523,77 @@ public static class UtteranceClassifier
 
         return directRequest || (explicitQuestion && (!ContainsAny(padded, NonExplicitAdviceTerms) || ContainsAny(padded, AdviceQuestionTerms)));
     }
+
+    private static readonly string[] DeclineWordingStarts =
+    [
+        "как сказать нет", "как мне сказать нет", "как вежливо отказать", "как отказать",
+        "how do i say no", "how can i say no", "how do i politely decline", "how can i politely decline"
+    ];
+
+    private static readonly string[] TimeWordingStarts =
+    [
+        "как попросить время подумать", "как попросить время на раздумье", "как сказать что мне нужно время подумать",
+        "how do i ask for time to think", "how can i ask for time to think", "how do i say i need time to think"
+    ];
+
+    private static readonly string[] ConflictWordingStarts =
+        ["как сказать", "как мне сказать", "how do i say", "how can i say"];
+
+    internal static WordingRequest? ReadWordingRequest(string text)
+    {
+        string sentence = LastWordingSentence(text);
+        if (sentence.Length == 0 || IsNegatedAdviceRequest(Normalize(text)))
+        {
+            return null;
+        }
+
+        string request = Normalize(sentence);
+        if (StartsWithAny(request, DeclineWordingStarts))
+        {
+            return WordingRequest.Decline;
+        }
+
+        if (StartsWithAny(request, TimeWordingStarts))
+        {
+            return WordingRequest.AskForTime;
+        }
+
+        return HasQuestionEnding(text) && StartsWithAny(request, ConflictWordingStarts)
+            && (request.Contains("без ссоры", StringComparison.Ordinal)
+                || request.Contains("without an argument", StringComparison.Ordinal)
+                || request.Contains("without arguing", StringComparison.Ordinal))
+            ? WordingRequest.DiscussWithoutArguing : null;
+    }
+
+    private static string LastWordingSentence(string text)
+    {
+        int end = text.Length;
+        while (end > 0 && (char.IsWhiteSpace(text[end - 1]) || IsWordingSentenceEnd(text[end - 1])))
+        {
+            end--;
+        }
+
+        // A sentence inside quoted speech cannot start a request, but words quoted inside a request can.
+        int start = 0;
+        char closeQuote = '\0';
+        for (int i = 0; i < end; i++)
+        {
+            char current = text[i];
+            if (closeQuote != '\0')
+            {
+                if (current == closeQuote) closeQuote = '\0';
+                continue;
+            }
+
+            closeQuote = current switch { '«' => '»', '“' => '”', '‘' => '’', '"' => '"', _ => '\0' };
+            if (IsWordingSentenceEnd(current)) start = i + 1;
+        }
+
+        string sentence = text[start..end].TrimStart();
+        return sentence.Length > 0 && char.IsLetter(sentence[0]) ? sentence : string.Empty;
+    }
+
+    private static bool IsWordingSentenceEnd(char value) => value is '.' or '!' or '?' or '…' or '？' or '\n' or '\r';
 
     internal static bool IsExplicitSupportOtherRequest(string text)
     {

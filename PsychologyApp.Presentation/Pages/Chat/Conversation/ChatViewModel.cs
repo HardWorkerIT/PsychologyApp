@@ -423,12 +423,7 @@ public sealed class ChatViewModel : BaseViewModel
 
         // Older test doubles and third-party hosts that have not implemented paging retain the original API behavior.
         IReadOnlyList<ChatMessageDTO> all = await _chat.GetMessagesAsync(sessionId, cancellationToken);
-        IEnumerable<ChatMessageDTO> candidates = beforeMessageId is { } before
-            ? all.Where(message => message.Id < before)
-            : all;
-        List<ChatMessageDTO> newestFirst = candidates.OrderByDescending(message => message.Id).Take(HistoryPageSize + 1).ToList();
-        bool hasOlder = newestFirst.Count > HistoryPageSize;
-        return new ChatMessagePage(newestFirst.Take(HistoryPageSize).Reverse().ToList(), hasOlder);
+        return ChatMessagePage.FromHistory(all, beforeMessageId, HistoryPageSize);
     }
 
     private async Task RetryOlderMessagesAsync()

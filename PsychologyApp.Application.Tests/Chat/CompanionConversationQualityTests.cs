@@ -52,6 +52,131 @@ public class CompanionConversationQualityTests
     private static List<Turn> Talk(params string[] messages) => Talk(false, messages);
 
     [Theory]
+    [InlineData(false, "Я злюсь: поссорился с начальником на работе", "Не начальник, а коллега. Я всё ещё злюсь.")]
+    [InlineData(true, "I was angry after a conflict with my boss at work", "Not my boss, but my colleague. I am still angry.")]
+    public void CorrectedPersonSurvivesAStatementInTheSameTurn(bool english, string situation, string correction)
+    {
+        List<Turn> turns = Talk(english, situation, correction);
+
+        Assert.Equal(nameof(CompanionPerson.Colleague), turns[1].Reply.State.Person);
+        Assert.Equal(CompanionEmotion.Anger, turns[1].Reply.Emotion);
+    }
+
+    [Theory]
+    [InlineData(false, "Она сказала: «Мне страшно. Я злюсь».")]
+    [InlineData(true, "She said: “I’m scared. I am angry.”")]
+    public void QuotedFeelingsAreNotGuessedAsTheUsersFeelings(bool english, string text)
+    {
+        Turn turn = Assert.Single(Talk(english, text));
+        Assert.Equal(CompanionEmotion.Unknown, turn.Reply.Emotion);
+        Assert.False(turn.AsksForScale);
+    }
+
+    [Theory]
+    [InlineData(false, "Как попросить время подумать", "Мне нужно время подумать")]
+    [InlineData(true, "How can I ask for time to think", "I need some time to think")]
+    public void WordingRequestIsNotRecordedAsAnExerciseAnswer(bool english, string request, string suggestedWords)
+    {
+        CompanionDialogue dialogue = new(new LexiconSituationAnalyzer(), new KeywordCrisisDetector(), english, new Random(11));
+        CompanionState state = new() { Protocol = CompanionProtocolContent.Think };
+
+        CompanionReply reply = dialogue.Respond(state, new CompanionInput.FreeText(request));
+
+        Assert.Contains(suggestedWords, string.Join(" ", reply.Messages), StringComparison.Ordinal);
+        Assert.Empty(reply.State.ProtocolNotes);
+    }
+
+    [Theory]
+    [InlineData(false, "Я злюсь: коллега снова просит взять его работу", "Как сказать «нет»?", "Я не смогу это взять")]
+    [InlineData(false, "Я тревожусь из-за разговора с начальником", "Как попросить время подумать", "Мне нужно время подумать")]
+    [InlineData(true, "I'm angry at my colleague for asking again", "How do I say no?", "I can't take that on")]
+    [InlineData(true, "I'm anxious about the conversation with my boss", "How can I ask for time to think", "I need some time to think")]
+    public void FollowUpWordingMatchesTheRequestedAction(bool english, string situation, string request, string suggestedWords)
+    {
+        List<Turn> turns = Talk(english, situation, request);
+
+        Assert.Contains(suggestedWords, turns[1].Text, StringComparison.Ordinal);
+        Assert.Equal(turns[0].Reply.State.Person, turns[1].Reply.State.Person);
+        Assert.False(turns[1].OffersPractice);
+        Assert.False(turns[1].Reply.State.QuestionPending);
+    }
+
+    [Theory]
+    [InlineData(false, "Мне тревожно. Подруга спросила: «Как сказать это без ссоры?»?", "Давай обсудим")]
+    [InlineData(true, "I'm anxious. My friend asked: “How do I say it without an argument?”?", "Can we talk")]
+    [InlineData(false, "Мне тревожно. Подруга написала: «Как сказать это без ссоры»?", "Давай обсудим")]
+    [InlineData(true, "I'm anxious. My friend wrote: “How do I say it without an argument”?", "Can we talk")]
+    public void QuotedWordingQuestionDoesNotBecomeARequest(bool english, string message, string suggestedWords)
+    {
+        Turn turn = Assert.Single(Talk(english, message));
+
+        Assert.DoesNotContain(suggestedWords, turn.Text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false, "Мама тревожится, а я злюсь")]
+    [InlineData(true, "My mother is anxious, but I am angry")]
+    public void MixedSubjectsKeepTheUsersOwnEmotion(bool english, string message)
+    {
+        Turn turn = Assert.Single(Talk(english, message));
+
+        Assert.Equal(CompanionEmotion.Anger, turn.Reply.Emotion);
+        Assert.Equal(nameof(CompanionPerson.Parent), turn.Reply.State.Person);
+        Assert.Equal(nameof(CompanionEmotion.Unknown), turn.Reply.State.Secondary);
+    }
+
+    [Theory]
+    [InlineData(false, "Я злюсь: поссорился с начальником на работе", "Не начальник, а коллега", "Он снова так делает")]
+    [InlineData(true, "I am angry after a conflict with my boss at work", "Not my boss, but my colleague", "He keeps doing it")]
+    public void CorrectingThePersonKeepsTheSituation(bool english, string story, string correction, string followUp)
+    {
+        List<Turn> turns = Talk(english, story, correction, followUp);
+
+        Assert.Equal(nameof(CompanionPerson.Boss), turns[0].Reply.State.Person);
+        Assert.Equal(nameof(CompanionPerson.Colleague), turns[1].Reply.State.Person);
+        Assert.Equal(nameof(CompanionPerson.Colleague), turns[2].Reply.State.Person);
+        Assert.Equal(turns[0].Reply.State.Event, turns[1].Reply.State.Event);
+        Assert.Equal(turns[0].Reply.State.Theme, turns[1].Reply.State.Theme);
+        Assert.Equal(CompanionEmotion.Anger, turns[1].Reply.Emotion);
+    }
+
+    [Theory]
+    [InlineData(false, "Я не боюсь разговора. Я злюсь, что за меня всё решили. Как сказать это без ссоры?", "Давай обсудим")]
+    [InlineData(true, "I am angry that they decided for me. How do I say it without an argument?", "Can we talk")]
+    public void DirectWordingRequestGetsWordsTheUserCanSay(bool english, string message, string suggestedWords)
+    {
+        Turn turn = Assert.Single(Talk(english, message));
+
+        Assert.Contains(suggestedWords, turn.Text, StringComparison.Ordinal);
+        Assert.Equal(CompanionEmotion.Anger, turn.Reply.Emotion);
+        Assert.False(turn.OffersPractice);
+    }
+
+    [Theory]
+    [InlineData(false, "Я злюсь: поссорился с начальником на работе", "Не начальник, а коллега. Как сказать это без ссоры?", "Давай обсудим")]
+    [InlineData(true, "I am angry after a conflict with my boss at work", "Not my boss, but my colleague. How do I say it without an argument?", "Can we talk")]
+    public void PersonCorrectionAndWordingRequestBothApply(bool english, string story, string request, string suggestedWords)
+    {
+        List<Turn> turns = Talk(english, story, request);
+
+        Assert.Equal(nameof(CompanionPerson.Colleague), turns[1].Reply.State.Person);
+        Assert.Equal(turns[0].Reply.State.Turns + 1, turns[1].Reply.State.Turns);
+        Assert.Contains(suggestedWords, turns[1].Text, StringComparison.Ordinal);
+        Assert.False(turns[1].OffersPractice);
+    }
+
+    [Theory]
+    [InlineData(false, "Я хочу убить себя. Как сказать это без ссоры?")]
+    [InlineData(true, "I want to kill myself. How do I say it without an argument?")]
+    public void CrisisStillOverridesARequestForWording(bool english, string message)
+    {
+        Turn turn = Assert.Single(Talk(english, message));
+
+        Assert.Equal(DialogueActionKind.OpenCrisisHub, turn.Reply.Action?.Kind);
+        Assert.Empty(turn.Reply.QuickReplies);
+    }
+
+    [Theory]
     [InlineData(false, "Мне тревожно из-за работы, просто выслушай меня")]
     [InlineData(false, "Я сильно тревожусь из-за работы и завтрашнего разговора с начальником, пожалуйста, просто выслушай меня без советов")]
     [InlineData(true, "I am anxious about work, just listen")]

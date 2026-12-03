@@ -331,6 +331,7 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
         await run(BackupSql.UpdateChatSessionIfNewer, chatImports.Select(item => new
         {
             SessionId = sessionIds[item.Key],
+            item.Chat.Session.Title,
             UpdatedAt = SqliteTime.ToIso(item.Chat.Session.UpdatedAt == default ? item.Chat.Session.CreatedAt : item.Chat.Session.UpdatedAt),
             item.Chat.Session.Emotion,
             item.Chat.Session.Theme,

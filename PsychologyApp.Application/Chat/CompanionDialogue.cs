@@ -387,7 +387,8 @@ public sealed partial class CompanionDialogue(
                 return ContinueProtocol(previous, null, protocolRating);
             }
 
-            if (UtteranceClassifier.IsUnderstandingCorrection(text))
+            if (UtteranceClassifier.IsUnderstandingCorrection(text)
+                || UtteranceClassifier.ReadWordingRequest(text) is not null)
             {
                 return RespondToTextCore(EndProtocol(previous), text, namePending: false);
             }
@@ -482,6 +483,39 @@ public sealed partial class CompanionDialogue(
             }
 
             return RespondToStatement(answeredPlan, text, single);
+        }
+
+        if (TryCorrectPerson(previous, text, out CompanionState corrected))
+        {
+            return Reply([CompanionActContent.PersonCorrected(english)], [], corrected.WithText(text),
+                ParseEmotion(corrected.Emotion), ParseTheme(corrected.Theme));
+        }
+
+        int sentenceEnd = text.IndexOfAny(['.', '!', '?', '\n']);
+        if (sentenceEnd > 0 && TryCorrectPerson(previous, text[..sentenceEnd], out corrected))
+        {
+            previous = corrected;
+            single = single with { Persons = analyzer.Analyze(text[(sentenceEnd + 1)..]).Persons };
+        }
+
+        if (!single.HasLoss && !single.MentionsTrauma && !single.IsFlashback && !single.HasBodySymptoms
+            && !single.EmotionAttributedToOther && !previous.GriefShared
+            && single.Emotion != CompanionEmotion.Panic && ParseEmotion(previous.Emotion) != CompanionEmotion.Panic
+            && CompanionCaseContent.ParseGoal(text, asked: false) != CompanionCaseContent.GoalVent
+            && UtteranceClassifier.ReadWordingRequest(text) is { } wordingRequest)
+        {
+            CompanionState updated = UpdateCurrentContext(previous, single);
+            CompanionEmotion emotion = ParseEmotion(updated.Emotion);
+            updated = RememberMeaningfulContext(updated, previous, text, single, emotion) with
+            {
+                Turns = previous.Turns + 1,
+                OfferedPrimary = null,
+                OfferedAlternative = null,
+                LastQuestionId = null,
+                LastQuestion = null,
+                AwaitingPostPracticeRating = false
+            };
+            return Reply([CompanionActContent.SuggestedWording(wordingRequest, english)], [], updated, emotion, ParseTheme(updated.Theme));
         }
 
         // A support preference can be part of a story: retain both instead of discarding the disclosure.
@@ -1086,6 +1120,43 @@ public sealed partial class CompanionDialogue(
     private const int TellingWords = 8;
 
     private static int WordCount(string text) => text.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).Length;
+
+    private bool TryCorrectPerson(CompanionState state, string text, out CompanionState corrected)
+    {
+        corrected = state;
+        if (state.Person is null || text.Length == 0 || !char.IsLetter(text[0]))
+        {
+            return false;
+        }
+
+        var match = PersonCorrectionPattern().Match(UtteranceText.Normalize(text));
+        if (!match.Success
+            || analyzer.Analyze(match.Groups["rejected"].Value).Persons is not [var rejected]
+            || rejected.ToString() != state.Person
+            || analyzer.Analyze(match.Groups["replacement"].Value).Persons is not [var replacement]
+            || rejected == replacement)
+        {
+            return false;
+        }
+
+        corrected = state with
+        {
+            Person = replacement.ToString(),
+            FirstQuote = null,
+            LastQuestionId = null,
+            LastQuestion = null,
+            LastRecalledContextTurn = 0,
+            OfferedPrimary = null,
+            OfferedAlternative = null,
+            AwaitingPostPracticeRating = false,
+            ContextNotes = state.ContextNotes.Where(note => note.Person != state.Person
+                || note.Theme != state.Theme || note.Event != state.Event).ToArray()
+        };
+        return true;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(?:(?:нет )?не (?<rejected>\p{L}+) а (?<replacement>\p{L}+)|(?:no )?not (?:my )?(?<rejected>\p{L}+) but (?:my )?(?<replacement>\p{L}+))$")]
+    private static partial System.Text.RegularExpressions.Regex PersonCorrectionPattern();
 
     private static bool IsReturningReference(string text)
     {

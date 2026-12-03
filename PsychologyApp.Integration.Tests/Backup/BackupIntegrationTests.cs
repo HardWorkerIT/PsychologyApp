@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Chat;
 using PsychologyApp.Application.DataBackup;
@@ -20,9 +21,24 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
     private ServiceProvider _source = null!;
     private ServiceProvider _target = null!;
 
+    private sealed class TestChatLanguage : IChatLanguageProvider
+    {
+        public bool IsEnglish => true;
+    }
+
+    private sealed class EmptyQuoteCatalog : IQuotContentProvider
+    {
+        public Task<IReadOnlyList<QuotSeed>> LoadAllAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<QuotSeed>>([]);
+    }
+
     public Task InitializeAsync()
     {
-        _source = IntegrationTestServiceCollection.BuildCoreProvider(_sourceFactory);
+        _source = IntegrationTestServiceCollection.BuildCoreProvider(_sourceFactory, services =>
+        {
+            services.AddSingleton<IChatLanguageProvider>(new TestChatLanguage());
+            services.AddSingleton<IQuotContentProvider>(new EmptyQuoteCatalog());
+        });
         _target = IntegrationTestServiceCollection.BuildCoreProvider(_targetFactory);
         return Task.CompletedTask;
     }
@@ -350,6 +366,53 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         ChatSessionDTO session = Assert.Single(await chat.GetSessionsAsync());
         Assert.Equal("2", session.StateJson);
         Assert.Equal(2, (await chat.GetMessagesAsync(session.Id)).Count);
+    }
+
+    [Fact]
+    public async Task Import_DivergedChat_KeepsHistoryPreviewAndPagingInChronologicalOrder()
+    {
+        IChatRepository source = _source.GetRequiredService<IChatRepository>();
+        IChatRepository target = _target.GetRequiredService<IChatRepository>();
+        IBackupService exporter = _source.GetRequiredService<IBackupService>();
+        IBackupService importer = _target.GetRequiredService<IBackupService>();
+        long sourceId = await source.CreateSessionAsync("chat", LongAgo);
+        await source.AddMessageAsync(new ChatMessageDTO { SessionId = sourceId, Role = ChatRole.User, Text = "shared", CreatedAt = LongAgo });
+        await importer.ImportAsync(await exporter.ExportAsync());
+        long targetId = Assert.Single(await target.GetSessionsAsync()).Id;
+        await target.AddMessageAsync(new ChatMessageDTO { SessionId = targetId, Role = ChatRole.User, Text = "latest turn", CreatedAt = LongAgo.AddMinutes(2) });
+        await target.AddMessageAsync(new ChatMessageDTO { SessionId = targetId, Role = ChatRole.Companion, Text = "latest reply", CreatedAt = LongAgo.AddMinutes(2) });
+        await source.AddMessageAsync(new ChatMessageDTO { SessionId = sourceId, Role = ChatRole.User, Text = "imported earlier", CreatedAt = LongAgo.AddMinutes(1) });
+
+        await importer.ImportAsync(await exporter.ExportAsync());
+
+        Assert.Equal("latest reply", Assert.Single(await target.GetSessionsAsync()).Preview);
+        Assert.Equal(["shared", "imported earlier", "latest turn", "latest reply"], (await target.GetMessagesAsync(targetId)).Select(message => message.Text));
+        ChatMessagePage newest = await target.GetMessagesPageAsync(targetId, null, 1);
+        ChatMessageDTO last = Assert.Single(newest.Messages);
+        Assert.Equal("latest reply", last.Text);
+        Assert.True(newest.HasOlderMessages);
+        ChatMessagePage older = await target.GetMessagesPageAsync(targetId, last.Id, 3);
+        Assert.Equal(["shared", "imported earlier", "latest turn"], older.Messages.Select(message => message.Text));
+        Assert.False(older.HasOlderMessages);
+    }
+
+    [Fact]
+    public async Task Import_ChatRenameWithoutNewMessages_UpdatesTitleAndManualFlag()
+    {
+        IChatRepository source = _source.GetRequiredService<IChatRepository>();
+        IBackupService exporter = _source.GetRequiredService<IBackupService>();
+        IBackupService importer = _target.GetRequiredService<IBackupService>();
+        long sourceId = await source.CreateSessionAsync("old title", LongAgo);
+        string oldBackup = await exporter.ExportAsync();
+        await importer.ImportAsync(oldBackup);
+
+        await _source.GetRequiredService<IChatService>().RenameAsync(sourceId, "new title");
+        await importer.ImportAsync(await exporter.ExportAsync());
+        await importer.ImportAsync(oldBackup);
+
+        ChatSessionDTO session = Assert.Single(await _target.GetRequiredService<IChatRepository>().GetSessionsAsync());
+        Assert.Equal("new title", session.Title);
+        Assert.True(CompanionState.Deserialize(session.StateJson).HasManualTitle);
     }
 
     [Fact]

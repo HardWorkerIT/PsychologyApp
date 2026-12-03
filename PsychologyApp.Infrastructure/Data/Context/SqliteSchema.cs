@@ -6,7 +6,7 @@ namespace PsychologyApp.Infrastructure.Data.Context;
 
 public static class SqliteSchema
 {
-    public const int CurrentVersion = 16;
+    public const int CurrentVersion = 17;
 
     private static readonly string[] DropTablesSql =
     [
@@ -163,8 +163,20 @@ public static class SqliteSchema
         if (version < 16)
         {
             await ApplyMigrationAsync(connection, 16, MigrateToVersion16Async, cancellationToken).ConfigureAwait(false);
+            version = 16;
+        }
+
+        if (version < 17)
+        {
+            await ApplyMigrationAsync(connection, 17, MigrateToVersion17Async, cancellationToken).ConfigureAwait(false);
         }
     }
+
+    private static Task MigrateToVersion17Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(new CommandDefinition(
+            "CREATE INDEX IF NOT EXISTS IX_ChatMessages_Session_Time ON ChatMessages (SessionId, CreatedAt, MessageId);",
+            transaction: transaction,
+            cancellationToken: cancellationToken));
 
     /// <summary>A quote is unique by its text: two concurrent seedings (the startup one and "more quotes") used to insert the same text twice.
     /// Existing duplicates are removed first (the lowest id, usually the one already read or favourited first, stays).</summary>

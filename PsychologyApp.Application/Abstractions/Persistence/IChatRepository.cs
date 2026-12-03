@@ -96,14 +96,8 @@ public interface IChatRepository
         int pageSize,
         CancellationToken cancellationToken = default)
     {
-        int limit = Math.Clamp(pageSize, 1, 500);
         IReadOnlyList<ChatMessageDTO> all = await GetMessagesAsync(sessionId, cancellationToken).ConfigureAwait(false);
-        IEnumerable<ChatMessageDTO> candidates = beforeMessageId is { } before
-            ? all.Where(message => message.Id < before)
-            : all;
-        List<ChatMessageDTO> newestFirst = candidates.OrderByDescending(message => message.Id).Take(limit + 1).ToList();
-        bool hasOlder = newestFirst.Count > limit;
-        return new ChatMessagePage(newestFirst.Take(limit).Reverse().ToList(), hasOlder);
+        return ChatMessagePage.FromHistory(all, beforeMessageId, pageSize);
     }
 
     /// <summary>Removes every chat and message. The memory is left to the caller (<see cref="Chat.ChatMemoryKeys.OutlivesChats"/>).</summary>

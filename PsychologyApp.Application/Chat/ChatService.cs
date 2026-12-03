@@ -36,7 +36,28 @@ public sealed class ChatCrisisTurnNotSavedException(string reply, Exception inne
 }
 
 /// <summary>A bounded slice of one chat, oldest first, with a flag for an earlier page.</summary>
-public sealed record ChatMessagePage(IReadOnlyList<ChatMessageDTO> Messages, bool HasOlderMessages);
+public sealed record ChatMessagePage(IReadOnlyList<ChatMessageDTO> Messages, bool HasOlderMessages)
+{
+    public static ChatMessagePage FromHistory(IReadOnlyList<ChatMessageDTO> history, long? beforeMessageId, int pageSize)
+    {
+        int limit = Math.Clamp(pageSize, 1, 500);
+        IEnumerable<ChatMessageDTO> candidates = history;
+        if (beforeMessageId is { } before)
+        {
+            if (history.FirstOrDefault(message => message.Id == before) is not { } cursor)
+            {
+                return new([], false);
+            }
+
+            candidates = history.Where(message => message.CreatedAt < cursor.CreatedAt
+                || (message.CreatedAt == cursor.CreatedAt && message.Id < cursor.Id));
+        }
+
+        List<ChatMessageDTO> newestFirst = candidates.OrderByDescending(message => message.CreatedAt)
+            .ThenByDescending(message => message.Id).Take(limit + 1).ToList();
+        return new(newestFirst.Take(limit).Reverse().ToList(), newestFirst.Count > limit);
+    }
+}
 
 public interface IChatService
 {
@@ -62,14 +83,8 @@ public interface IChatService
         int pageSize,
         CancellationToken cancellationToken = default)
     {
-        int limit = Math.Clamp(pageSize, 1, 500);
         IReadOnlyList<ChatMessageDTO> all = await GetMessagesAsync(sessionId, cancellationToken).ConfigureAwait(false);
-        IEnumerable<ChatMessageDTO> candidates = beforeMessageId is { } before
-            ? all.Where(message => message.Id < before)
-            : all;
-        List<ChatMessageDTO> newestFirst = candidates.OrderByDescending(message => message.Id).Take(limit + 1).ToList();
-        bool hasOlder = newestFirst.Count > limit;
-        return new ChatMessagePage(newestFirst.Take(limit).Reverse().ToList(), hasOlder);
+        return ChatMessagePage.FromHistory(all, beforeMessageId, pageSize);
     }
 
     Task<ChatTurnResult> SendTextAsync(long sessionId, string text, CancellationToken cancellationToken = default);
@@ -317,6 +332,10 @@ public sealed class ChatService(
             }
 
             session.Title = trimmed.Length > MaxTitleLength ? trimmed[..MaxTitleLength] : trimmed;
+            DateTime now = Now();
+            session.UpdatedAt = now > session.UpdatedAt
+                ? now
+                : session.UpdatedAt < DateTime.MaxValue ? session.UpdatedAt.AddTicks(1) : session.UpdatedAt;
             session.StateJson = (CompanionState.Deserialize(session.StateJson) with { HasManualTitle = true }).Serialize();
             await repository.UpdateSessionAsync(session, cancellationToken).ConfigureAwait(false);
         }

@@ -127,7 +127,7 @@ internal static class BackupSql
         """;
 
     internal const string UpdateChatSessionIfNewer = """
-        UPDATE ChatSessions SET UpdatedAt = @UpdatedAt, Emotion = @Emotion, Theme = @Theme,
+        UPDATE ChatSessions SET Title = @Title, UpdatedAt = @UpdatedAt, Emotion = @Emotion, Theme = @Theme,
             FirstIntensity = @FirstIntensity, LastIntensity = @LastIntensity, StateJson = @StateJson
         WHERE SessionId = @SessionId AND UpdatedAt < @UpdatedAt;
         """;

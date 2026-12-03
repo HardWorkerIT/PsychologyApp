@@ -67,6 +67,7 @@ Small documents that are read and written whole (the fear ladder, the reading st
 `AppMetadataDocumentRepository<T>`; a document that cannot be read is copied to `<key>.unreadable` before a save replaces it.
 
 Backup export reads its limits and all included data on one SQLite connection in a single read transaction. The application serializes the snapshot after the connection closes.
+Chat history, previews and pagination use the UTC message timestamp and the local message ID as a tie breaker. The ID in a page cursor identifies its message; the timestamp determines where earlier messages begin, even after importing a diverged backup.
 
 ### Page folder layout
 

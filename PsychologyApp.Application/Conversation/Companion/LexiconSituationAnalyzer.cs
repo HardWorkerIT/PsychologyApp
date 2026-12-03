@@ -172,7 +172,9 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         [CompanionTheme.Feedback] = ["обратн связ", "замечан", "критик", "отзыв", "=feedback", "criticism", "review", "comment"]
     };
 
-    public SituationAnalysis Analyze(string text)
+    public SituationAnalysis Analyze(string text) => AnalyzeCore(text, separateSpeakers: true);
+
+    private SituationAnalysis AnalyzeCore(string text, bool separateSpeakers)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -187,11 +189,23 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
 
         string normalized = UtteranceText.Normalize(text);
         string[] tokens = normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        bool emotionAttributedToOther = HasExplicitOtherEmotion(normalized);
-        int[] offsets = new int[tokens.Length];
-        for (int i = 1; i < tokens.Length; i++)
+        int[] offsets = TokenOffsets(tokens);
+        string outsideQuotes = QuotedSpeech().Replace(text, ". ");
+        string emotionText = outsideQuotes == text ? normalized : UtteranceText.Normalize(outsideQuotes);
+        string[] emotionTokens = emotionText == normalized ? tokens : emotionText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        int[] emotionOffsets = ReferenceEquals(emotionTokens, tokens) ? offsets : TokenOffsets(emotionTokens);
+        bool emotionAttributedToOther = HasExplicitOtherEmotion(emotionText)
+            || (outsideQuotes != text && ReportsOtherSpeech().IsMatch(emotionText));
+
+        static int[] TokenOffsets(string[] words)
         {
-            offsets[i] = offsets[i - 1] + tokens[i - 1].Length + 1;
+            int[] positions = new int[words.Length];
+            for (int i = 1; i < words.Length; i++)
+            {
+                positions[i] = positions[i - 1] + words[i - 1].Length + 1;
+            }
+
+            return positions;
         }
 
         Dictionary<(string Term, bool RespectNegation), int> matchCache = [];
@@ -212,11 +226,11 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
             return index;
         }
 
-        CompanionEmotion[] negatedEmotions = tokens.Any(Negations.Contains)
+        CompanionEmotion[] negatedEmotions = emotionTokens.Any(Negations.Contains)
             ? CachedEmotionEntries.Value
                 .Where(pair => pair.Value.SelectMany(entry => entry.Terms)
                     .Where(term => !LexiconWords(term).Any(Negations.Contains))
-                    .Any(term => HasNegatedMatch(term, tokens)))
+                    .Any(term => HasNegatedMatch(term, emotionTokens)))
                 .Select(pair => pair.Key)
                 .ToArray()
             : [];
@@ -243,7 +257,9 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
             {
                 foreach (string term in entry.Terms)
                 {
-                    int at = MatchIndex(term, respectNegation: true);
+                    int at = ReferenceEquals(emotionTokens, tokens)
+                        ? MatchIndex(term, respectNegation: true)
+                        : IndexOf(term, emotionText, emotionTokens, emotionOffsets, respectNegation: true);
                     if (at >= 0 && countedOffsets.Add(at))
                     {
                         score += entry.Weight;
@@ -334,6 +350,26 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
             .OrderByDescending(p => p.Value)
             .ThenBy(p => firstMention[p.Key])
             .ToList();
+        if (emotionAttributedToOther && separateSpeakers && !hasLoss && !mentionsTrauma && !isFlashback && !mentionsUnsafeAction)
+        {
+            string ownText = string.Join(". ", SpeakerClauseBoundary().Split(outsideQuotes)
+                .Where(clause => ExplicitSelfClause().IsMatch(clause) && !HasExplicitOtherEmotion(UtteranceText.Normalize(clause))));
+            SituationAnalysis own = AnalyzeCore(ownText, separateSpeakers: false);
+            if (own.Emotion != CompanionEmotion.Unknown)
+            {
+                return own with
+                {
+                    Themes = themes,
+                    Persons = persons,
+                    Event = DetectEvent(normalized, tokens, offsets, hasLoss),
+                    NegatedEvents = negatedEvents,
+                    AvoidsBodyFocus = avoidsBodyFocus,
+                    AllowsBodyFocus = allowsBodyFocus,
+                    HasDelayableActionUrge = hasDelayableActionUrge
+                };
+            }
+        }
+
         if (ranked.Count == 0 || ranked[0].Value < MinScore || emotionAttributedToOther)
         {
             return new SituationAnalysis(CompanionEmotion.Unknown, 0, hasBody, intense, themes, CompanionEmotion.Unknown, persons, hasLoss, DetectEvent(normalized, tokens, offsets, hasLoss)) { MentionsTrauma = mentionsTrauma, NegatedEmotions = negatedEmotions, NegatedEvents = negatedEvents, EmotionAttributedToOther = emotionAttributedToOther, HasDelayableActionUrge = hasDelayableActionUrge, AvoidsBodyFocus = avoidsBodyFocus, AllowsBodyFocus = allowsBodyFocus };
@@ -344,6 +380,18 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         CompanionEmotion secondary = ranked.Count > 1 && ranked[1].Value >= 2 && ranked[1].Value >= top * 0.6 ? ranked[1].Key : CompanionEmotion.Unknown;
         return new SituationAnalysis(ranked[0].Key, top / (top + second + 1), hasBody, intense, themes, secondary, persons, hasLoss, DetectEvent(normalized, tokens, offsets, hasLoss)) { IsFlashback = isFlashback, MentionsTrauma = mentionsTrauma, NegatedEmotions = negatedEmotions, NegatedEvents = negatedEvents, EmotionAttributedToOther = emotionAttributedToOther, HasDelayableActionUrge = hasDelayableActionUrge, AvoidsBodyFocus = avoidsBodyFocus, AllowsBodyFocus = allowsBodyFocus };
     }
+
+    [GeneratedRegex("«[^»]*(?:»|$)|“[^”]*(?:”|$)|‘[^’]*(?:’|$)|\"[^\"]*(?:\"|$)", RegexOptions.CultureInvariant)]
+    private static partial Regex QuotedSpeech();
+
+    [GeneratedRegex(@"\b(?:он|она|они|мама|папа|друг|подруга|коллега) (?:мне )?(?:сказал\w*|написал\w*|ответил\w*)\b|\b(?:he|she|they|my (?:mother|father|friend|colleague)) (?:said|wrote|replied|told me)\b", RegexOptions.CultureInvariant)]
+    private static partial Regex ReportsOtherSpeech();
+
+    [GeneratedRegex(@"[.!?;\r\n]+|\s+(?:а|но|и|but|and)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SpeakerClauseBoundary();
+
+    [GeneratedRegex(@"^\s*(?:я|мне|меня|i)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ExplicitSelfClause();
 
     private static bool HasExplicitOtherEmotion(string normalized)
     {

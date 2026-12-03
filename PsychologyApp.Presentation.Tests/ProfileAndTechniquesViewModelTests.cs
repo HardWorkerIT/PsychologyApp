@@ -325,23 +325,24 @@ public sealed class TechniquesViewModelTests
     [Theory]
     [InlineData(false, 1)]
     [InlineData(true, 2)]
-    public async Task OnlyTheBackButtonReturnsFromFinderSituationsToTheMainPicker(bool usedBackButton, int mainPickerOpenCount)
+    public async Task OnlyTheBackButtonReturnsFromFinderResultsToTheSituationPicker(bool usedBackButton, int situationPickerOpenCount)
     {
         var dialogs = new Mock<IDialogService>();
-        dialogs.SetupSequence(d => d.PickOptionAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<DialogOptionItem>>(), It.IsAny<string>()))
-            .ReturnsAsync("feature:practice-finder")
-            .ReturnsAsync((string?)null);
-        dialogs.Setup(d => d.PickOptionStepAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<DialogOptionItem>>(), It.IsAny<string>()))
+        dialogs.SetupSequence(d => d.PickOptionStepAsync(AppStrings.PracticeFinderTitle, It.IsAny<IReadOnlyList<DialogOptionItem>>(), AppStrings.Cancel))
+            .ReturnsAsync(new DialogSelection<string>("practice-need:Quick", false))
+            .ReturnsAsync(new DialogSelection<string>(null, false));
+        dialogs.Setup(d => d.PickOptionStepAsync(AppStrings.PracticeFinderResultsTitle, It.IsAny<IReadOnlyList<DialogOptionItem>>(), AppStrings.Back))
             .ReturnsAsync(new DialogSelection<string>(null, usedBackButton));
-        IUserProgressService progress = Mock.Of<IUserProgressService>();
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(service => service.GetSavedNextStepsAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var viewModel = CreateViewModel(Mock.Of<ITechniqueService>(), Mock.Of<INavigationService>(),
-            CreateDashboardLoader(progress, new InMemoryUserPreferencesStore()), progress, dialogs: dialogs.Object);
+            CreateDashboardLoader(progress.Object, new InMemoryUserPreferencesStore()), progress.Object, dialogs: dialogs.Object);
 
         await ViewModels.VmTestHelpers.RunAsync(viewModel.FindPracticeCommand);
 
-        dialogs.Verify(d => d.PickOptionStepAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<DialogOptionItem>>(), It.IsAny<string>()), Times.Once);
-        dialogs.Verify(d => d.PickOptionAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<DialogOptionItem>>(), It.IsAny<string>()),
-            Times.Exactly(mainPickerOpenCount));
+        dialogs.Verify(d => d.PickOptionStepAsync(AppStrings.PracticeFinderResultsTitle, It.IsAny<IReadOnlyList<DialogOptionItem>>(), AppStrings.Back), Times.Once);
+        dialogs.Verify(d => d.PickOptionStepAsync(AppStrings.PracticeFinderTitle, It.IsAny<IReadOnlyList<DialogOptionItem>>(), AppStrings.Cancel),
+            Times.Exactly(situationPickerOpenCount));
     }
 
     private static PracticeDashboardLoader CreateDashboardLoader(

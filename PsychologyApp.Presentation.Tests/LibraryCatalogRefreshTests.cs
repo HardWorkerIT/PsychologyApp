@@ -102,6 +102,28 @@ public sealed class LibraryCatalogRefreshTests
     }
 
     [Fact]
+    public async Task RetryInSavedArticlesRestartsDatabaseInitialization()
+    {
+        var database = new DatabaseReadySignal();
+        Task retry = database.SignalFailureAndWaitForRetryAsync(new IOException("Database unavailable"));
+        var reading = new Mock<IReadingService>();
+        reading.Setup(service => service.GetAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ReadingState { Saved = [ArticleIds.Sleep] });
+        var viewModel = new ArticlesViewModel(new TestNavigationService(Mock.Of<INavigation>()), reading.Object, database);
+        viewModel.SelectFilterCommand.Execute("saved");
+        await viewModel.RefreshAsync();
+        Assert.True(viewModel.ShowSavedLoadFailure);
+
+        viewModel.RetrySavedCommand.Execute(null);
+        await retry.WaitAsync(TimeSpan.FromSeconds(2));
+        database.SignalReady();
+
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.Sections.Count == 1);
+        Assert.Single(viewModel.Sections[0]);
+        Assert.False(viewModel.ShowSavedLoadFailure);
+    }
+
+    [Fact]
     public void ReselectingAnArticleFilterKeepsItsListInPlace()
     {
         var viewModel = new ArticlesViewModel(new TestNavigationService(Mock.Of<INavigation>()),

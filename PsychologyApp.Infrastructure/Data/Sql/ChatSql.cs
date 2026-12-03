@@ -9,10 +9,10 @@ internal static class ChatSql
         """;
 
     // One grouped pass over ChatMessages for the counts (it was three correlated subqueries per session); the preview stays an
-    // index seek on (SessionId, MessageId).
+    // index seek on (SessionId, CreatedAt, MessageId).
     private const string SessionColumns = """
         s.SessionId, s.Title, s.CreatedAt, s.UpdatedAt, s.Emotion, s.Theme, s.FirstIntensity, s.LastIntensity, s.StateJson, s.BackupKey,
-        (SELECT m.Text FROM ChatMessages m WHERE m.SessionId = s.SessionId ORDER BY m.MessageId DESC LIMIT 1) AS Preview,
+        (SELECT m.Text FROM ChatMessages m WHERE m.SessionId = s.SessionId ORDER BY m.CreatedAt DESC, m.MessageId DESC LIMIT 1) AS Preview,
         COALESCE(c.MessageCount, 0) AS MessageCount,
         COALESCE(c.UserMessageCount, 0) AS UserMessageCount
         """;
@@ -116,14 +116,14 @@ internal static class ChatSql
         SELECT MessageId, SessionId, Role, Text, CreatedAt, QuickRepliesJson
         FROM ChatMessages
         WHERE SessionId = @SessionId
-        ORDER BY MessageId ASC;
+        ORDER BY CreatedAt, MessageId;
         """;
 
     internal const string SelectMessagesForExport = """
         SELECT m.MessageId, m.SessionId, m.Role, m.Text, m.CreatedAt, m.QuickRepliesJson
         FROM ChatMessages m
         INNER JOIN ChatSessions s ON s.SessionId = m.SessionId
-        ORDER BY s.UpdatedAt DESC, s.SessionId DESC, m.MessageId ASC
+        ORDER BY s.UpdatedAt DESC, s.SessionId DESC, m.CreatedAt, m.MessageId
         LIMIT @Limit;
         """;
 
@@ -131,15 +131,18 @@ internal static class ChatSql
         SELECT MessageId, SessionId, Role, Text, CreatedAt, QuickRepliesJson
         FROM ChatMessages
         WHERE SessionId = @SessionId
-        ORDER BY MessageId DESC
+        ORDER BY CreatedAt DESC, MessageId DESC
         LIMIT @Limit;
         """;
 
     internal const string SelectMessagesBefore = """
         SELECT MessageId, SessionId, Role, Text, CreatedAt, QuickRepliesJson
         FROM ChatMessages
-        WHERE SessionId = @SessionId AND MessageId < @BeforeMessageId
-        ORDER BY MessageId DESC
+        WHERE SessionId = @SessionId AND (CreatedAt, MessageId) < (
+            SELECT CreatedAt, MessageId FROM ChatMessages
+            WHERE SessionId = @SessionId AND MessageId = @BeforeMessageId
+        )
+        ORDER BY CreatedAt DESC, MessageId DESC
         LIMIT @Limit;
         """;
 

@@ -5,6 +5,19 @@ namespace PsychologyApp.Application.Chat;
 /// <summary>Wording for conversational moves other than "describing a feeling", plus person-specific questions and summaries.</summary>
 public static class CompanionActContent
 {
+    public static string PersonCorrected(bool english) => english
+        ? "Got it. I mixed up who you meant."
+        : "Понятно, речь о другом человеке.";
+
+    internal static string SuggestedWording(WordingRequest request, bool english) => (request, english) switch
+    {
+        (WordingRequest.Decline, true) => "You could say: ‘Thanks for asking. I can't take that on.’",
+        (WordingRequest.Decline, false) => "Можно сказать так: «Спасибо, что спросили. Я не смогу это взять на себя».",
+        (WordingRequest.AskForTime, true) => "You could say: ‘I need some time to think. I’ll get back to you when I’ve decided.’",
+        (WordingRequest.AskForTime, false) => "Можно сказать так: «Мне нужно время подумать. Я отвечу, когда определюсь».",
+        (_, true) => "You could say: ‘Can we talk about what happened? I’d like to explain how I see it and hear your side.’",
+        _ => "Можно сказать так: «Давай обсудим, что произошло. Мне хочется объяснить, как я это вижу, и услышать твою сторону»."
+    };
     // ----- replies to conversational moves -----
 
     public static string Greeting(bool english, Random random) => Pick(random, english

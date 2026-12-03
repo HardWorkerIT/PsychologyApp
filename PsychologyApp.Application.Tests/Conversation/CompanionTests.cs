@@ -61,12 +61,20 @@ public class LexiconSituationAnalyzerTests
     }
 
     [Fact]
-    public void Asks_instead_of_picking_between_the_users_and_another_persons_emotions()
+    public void Does_not_attribute_another_persons_emotion_to_an_unsure_user()
     {
-        SituationAnalysis analysis = _analyzer.Analyze("Мама тревожится, а я злюсь");
+        SituationAnalysis analysis = _analyzer.Analyze("Мама тревожится, а я не знаю, что чувствую");
 
         Assert.Equal(CompanionEmotion.Unknown, analysis.Emotion);
         Assert.True(analysis.EmotionAttributedToOther);
+    }
+
+    [Theory]
+    [InlineData("Мама тревожится. Она сказала: «Мне страшно. Я злюсь».")]
+    [InlineData("My mother is anxious. She said: “I’m scared. I am angry.”")]
+    public void Does_not_treat_first_person_in_quoted_speech_as_the_user(string text)
+    {
+        Assert.Equal(CompanionEmotion.Unknown, _analyzer.Analyze(text).Emotion);
     }
 
     [Theory]
