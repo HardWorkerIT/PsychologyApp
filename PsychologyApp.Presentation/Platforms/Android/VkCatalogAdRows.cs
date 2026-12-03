@@ -68,9 +68,9 @@ internal sealed class VkCatalogAdRows(object source, string bannerEligibility, s
         {
             VkBannerView banner = new() { Margin = bannerMargin };
             banner.SetBinding(VkBannerView.IsEligibleProperty, new Binding(bannerEligibility) { Source = source });
-            banner.AdLoadedChanged += (_, _) => row.IsVisible = banner.IsAdLoaded;
+            banner.AdLoadedChanged += (_, _) => SetRowVisible(row, banner.IsAdLoaded);
             row.Content = banner;
-            row.IsVisible = banner.IsAdLoaded;
+            SetRowVisible(row, banner.IsAdLoaded);
         }
         else
         {
@@ -80,12 +80,20 @@ internal sealed class VkCatalogAdRows(object source, string bannerEligibility, s
             {
                 if (args.PropertyName == nameof(VkNativeView.IsAdLoaded))
                 {
-                    row.IsVisible = native.IsAdLoaded;
+                    SetRowVisible(row, native.IsAdLoaded);
                 }
             };
             row.Content = native;
-            row.IsVisible = native.IsAdLoaded;
+            SetRowVisible(row, native.IsAdLoaded);
         }
+    }
+
+    private static void SetRowVisible(ContentView row, bool isVisible)
+    {
+        // Group footers can keep their measured size when only IsVisible changes on Android.
+        row.HeightRequest = isVisible ? -1 : 0;
+        row.Margin = Thickness.Zero;
+        row.IsVisible = isVisible;
     }
 
     private static void Unmount(ContentView? row)
@@ -94,6 +102,8 @@ internal sealed class VkCatalogAdRows(object source, string bannerEligibility, s
         {
             row.Content?.Handler?.DisconnectHandler();
             row.Content = null;
+            row.HeightRequest = 0;
+            row.Margin = Thickness.Zero;
             row.IsVisible = false;
         }
     }

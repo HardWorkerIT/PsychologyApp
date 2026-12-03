@@ -45,7 +45,11 @@
 
         <CollectionView.GroupHeaderTemplate>
             <DataTemplate x:DataType="vm:ArticleSectionItem">
-                <Label Text="{Binding Title}" IsVisible="{Binding HasTitle}" Style="{StaticResource SectionTitleStyle}" Margin="4,12,4,0" />
+                <Label Text="{Binding Title}"
+                       IsVisible="{Binding HasTitle}"
+                       HeightRequest="{Binding GroupHeaderHeightRequest}"
+                       Margin="{Binding GroupHeaderMargin}"
+                       Style="{StaticResource SectionTitleStyle}" />
             </DataTemplate>
         </CollectionView.GroupHeaderTemplate>
 

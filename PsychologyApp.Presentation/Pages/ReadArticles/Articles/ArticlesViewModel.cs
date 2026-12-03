@@ -23,6 +23,8 @@ public sealed class ArticleSectionItem : List<LibraryCardItem>
 
     public string Title { get; }
     public bool HasTitle => Title.Length > 0;
+    public double GroupHeaderHeightRequest => HasTitle ? -1 : 0;
+    public Thickness GroupHeaderMargin => HasTitle ? new Thickness(4, 12, 4, 0) : Thickness.Zero;
     public bool HasAdPlacement { get; }
     public bool HasBannerPlacement { get; }
 }
