@@ -242,24 +242,9 @@ public sealed class QuotService(
     public async Task MarkAsFavouriteAsync(long quotId, bool isFavourite, CancellationToken cancellationToken = default)
     {
         using MutationLease mutation = await EnterMutationAsync(cancellationToken).ConfigureAwait(false);
-        global::PsychologyApp.Domain.Entities.Quot quot = await quotRepository.GetByIdAsync(quotId, cancellationToken).ConfigureAwait(false)
-            ?? throw new QuotNotFoundException($"Цитата с идентификатором {quotId} не найдена");
-
-        quot.SetFavourite(isFavourite);
-        await quotRepository.EditAsync(quot, cancellationToken).ConfigureAwait(false);
-
-        if (string.IsNullOrWhiteSpace(quot.Text))
+        if (!await quotRepository.SetFavouriteAsync(quotId, isFavourite, cancellationToken).ConfigureAwait(false))
         {
-            return;
-        }
-
-        if (isFavourite)
-        {
-            await favoriteTextStore.AddTextAsync(quot.Text, cancellationToken).ConfigureAwait(false);
-        }
-        else
-        {
-            await favoriteTextStore.RemoveTextAsync(quot.Text, cancellationToken).ConfigureAwait(false);
+            throw new QuotNotFoundException($"Цитата с идентификатором {quotId} не найдена");
         }
     }
 
@@ -476,6 +461,15 @@ public sealed class QuotService(
             if (!string.IsNullOrWhiteSpace(text))
             {
                 texts.Add(text);
+            }
+        }
+
+        foreach (int index in await favoriteTextStore.GetLegacyIndicesAsync(cancellationToken).ConfigureAwait(false))
+        {
+            QuotSeed? seed = await catalogLookup.GetSeedAtAsync(index, cancellationToken).ConfigureAwait(false);
+            if (seed is not null && !string.IsNullOrWhiteSpace(seed.Text))
+            {
+                texts.Add(seed.Text);
             }
         }
 

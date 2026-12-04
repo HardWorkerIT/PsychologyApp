@@ -244,14 +244,6 @@ namespace PsychologyApp.Presentation.Shared.Navigation
     internal static class Anchor;
 }
 
-namespace PsychologyApp.Presentation.Shared.Common.Infrastructure
-{
-    public static class DebugFileLoggerProvider
-    {
-        public static string ErrorLogPath { get; set; } = Path.Combine(Path.GetTempPath(), "app-errors-test.log");
-    }
-}
-
 namespace PsychologyApp.Presentation.Shared.Common
 {
     /// <summary>The real one hops to the MAUI main thread; in tests everything already runs inline.</summary>
@@ -355,6 +347,7 @@ namespace Microsoft.Maui.Storage
     public static class FileSystem
     {
         public static string CacheDirectory { get; set; } = Path.GetTempPath();
+        public static string AppDataDirectory { get; set; } = Path.GetTempPath();
     }
 
     public sealed class FileResult(string fullPath)

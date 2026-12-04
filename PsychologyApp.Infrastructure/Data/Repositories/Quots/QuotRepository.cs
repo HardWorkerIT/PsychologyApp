@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Configuration;
+using PsychologyApp.Application.Exceptions;
 using PsychologyApp.Domain.Entities;
 using PsychologyApp.Infrastructure.Data;
 using PsychologyApp.Infrastructure.Data.Repositories.Base;
@@ -104,6 +105,86 @@ public sealed class QuotRepository : BaseRepository<Quot>, IQuotRepository
             new { text },
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);
+    }
+
+    public async Task<bool> SetFavouriteAsync(long quotId, bool isFavourite, CancellationToken cancellationToken = default)
+    {
+        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
+        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            string? text = await connection.QuerySingleOrDefaultAsync<string?>(DapperCommandFactory.Create(
+                "SELECT Text FROM Quots WHERE QuotId = @quotId;",
+                new { quotId },
+                transaction,
+                CommandTimeoutSeconds,
+                cancellationToken)).ConfigureAwait(false);
+            if (text is null)
+            {
+                await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                return false;
+            }
+
+            int affected = await connection.ExecuteAsync(DapperCommandFactory.Create(
+                "UPDATE Quots SET IsFavourite = @isFavourite WHERE QuotId = @quotId;",
+                new { quotId, isFavourite },
+                transaction,
+                CommandTimeoutSeconds,
+                cancellationToken)).ConfigureAwait(false);
+            if (affected != 1)
+            {
+                throw new PersistenceException("The quote favorite state could not be updated.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                string? existing = await connection.ExecuteScalarAsync<string?>(DapperCommandFactory.Create(
+                    "SELECT Value FROM AppMetadata WHERE Key = @key;",
+                    new { key = FavoriteQuoteTextsCodec.MetadataKey },
+                    transaction,
+                    CommandTimeoutSeconds,
+                    cancellationToken)).ConfigureAwait(false);
+                HashSet<string> texts = FavoriteQuoteTextsCodec.Decode(existing);
+
+                bool changed;
+                if (isFavourite)
+                {
+                    changed = texts.Add(text);
+                }
+                else
+                {
+                    int anotherFavourite = await connection.ExecuteScalarAsync<int>(DapperCommandFactory.Create(
+                        "SELECT EXISTS(SELECT 1 FROM Quots WHERE QuotId <> @quotId AND Text = @text AND IsFavourite = 1);",
+                        new { quotId, text },
+                        transaction,
+                        CommandTimeoutSeconds,
+                        cancellationToken)).ConfigureAwait(false);
+                    changed = anotherFavourite == 0 && texts.Remove(text);
+                }
+
+                if (changed)
+                {
+                    await connection.ExecuteAsync(DapperCommandFactory.Create(
+                        """
+                        INSERT INTO AppMetadata (Key, Value) VALUES (@key, @value)
+                        ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value;
+                        """,
+                        new { key = FavoriteQuoteTextsCodec.MetadataKey, value = FavoriteQuoteTextsCodec.Encode(texts) },
+                        transaction,
+                        CommandTimeoutSeconds,
+                        cancellationToken)).ConfigureAwait(false);
+                }
+            }
+
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+            throw;
+        }
     }
 
     public async Task<int> CountAllAsync(CancellationToken cancellationToken = default)

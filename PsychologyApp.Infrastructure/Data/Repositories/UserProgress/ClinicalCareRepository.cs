@@ -49,7 +49,8 @@ public sealed class ClinicalCareRepository : SqliteRepositoryBase, IClinicalCare
 
         try
         {
-            return JsonSerializer.Deserialize(json, ClinicalCareJsonContext.Default.SafetyPlanDTO);
+            SafetyPlanDTO? plan = JsonSerializer.Deserialize(json, ClinicalCareJsonContext.Default.SafetyPlanDTO);
+            return plan is null ? null : NormalizeSafetyPlan(plan);
         }
         catch (JsonException)
         {
@@ -57,10 +58,69 @@ public sealed class ClinicalCareRepository : SqliteRepositoryBase, IClinicalCare
         }
     }
 
+    internal static SafetyPlanDTO NormalizeSafetyPlan(SafetyPlanDTO plan) => new()
+    {
+        WarningSigns = (plan.WarningSigns ?? []).OfType<string>().ToArray(),
+        CopingStrategies = (plan.CopingStrategies ?? []).OfType<string>().ToArray(),
+        Reasons = (plan.Reasons ?? []).OfType<string>().ToArray(),
+        Contacts = (plan.Contacts ?? [])
+            .OfType<SafetyPlanContactDTO>()
+            .Select(contact => new SafetyPlanContactDTO
+            {
+                Name = contact.Name ?? string.Empty,
+                Phone = contact.Phone ?? string.Empty
+            })
+            .ToArray(),
+        UpdatedAt = plan.UpdatedAt
+    };
+
     public async Task SaveSafetyPlanAsync(SafetyPlanDTO plan, CancellationToken cancellationToken = default)
     {
-        string json = JsonSerializer.Serialize(plan, ClinicalCareJsonContext.Default.SafetyPlanDTO);
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
+        await using SqliteTransaction transaction =
+            (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        string? previousJson = await connection.ExecuteScalarAsync<string?>(DapperCommandFactory.Create(
+            "SELECT Value FROM AppMetadata WHERE Key = @key;",
+            new { key = SafetyPlanMetadataKey },
+            transaction: transaction,
+            commandTimeout: CommandTimeoutSeconds,
+            cancellationToken: cancellationToken)).ConfigureAwait(false);
+        SafetyPlanDTO? previous = null;
+        if (!string.IsNullOrWhiteSpace(previousJson))
+        {
+            try
+            {
+                previous = JsonSerializer.Deserialize(previousJson, ClinicalCareJsonContext.Default.SafetyPlanDTO);
+            }
+            catch (JsonException)
+            {
+                await connection.ExecuteAsync(DapperCommandFactory.Create(
+                    """
+                    INSERT INTO AppMetadata (Key, Value)
+                    VALUES (@key, @value)
+                    ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value;
+                    """,
+                    new { key = SafetyPlanMetadataKey + ".unreadable", value = previousJson },
+                    transaction: transaction,
+                    commandTimeout: CommandTimeoutSeconds,
+                    cancellationToken: cancellationToken)).ConfigureAwait(false);
+            }
+        }
+
+        // The timestamp also orders backups. A clock correction must never make this edit older than its predecessor.
+        if (previous?.UpdatedAt is { } last && plan.UpdatedAt is { } now && now <= last)
+        {
+            plan = new SafetyPlanDTO
+            {
+                WarningSigns = plan.WarningSigns,
+                CopingStrategies = plan.CopingStrategies,
+                Contacts = plan.Contacts,
+                Reasons = plan.Reasons,
+                UpdatedAt = last == DateTime.MaxValue ? last : last.AddTicks(1)
+            };
+        }
+
+        string json = JsonSerializer.Serialize(plan, ClinicalCareJsonContext.Default.SafetyPlanDTO);
         await connection.ExecuteAsync(DapperCommandFactory.Create(
             """
             INSERT INTO AppMetadata (Key, Value)
@@ -68,8 +128,10 @@ public sealed class ClinicalCareRepository : SqliteRepositoryBase, IClinicalCare
             ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value;
             """,
             new { key = SafetyPlanMetadataKey, value = json },
+            transaction: transaction,
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task SaveRiskAssessmentAsync(RiskAssessmentDTO assessment, CancellationToken cancellationToken = default)

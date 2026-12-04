@@ -11,4 +11,7 @@ public interface IPracticeReminderScheduler
     void Cancel();
 
     void Schedule(DateTime fireLocal, TechniqueId techniqueId, string title, string body);
+
+    /// <summary>Schedules a silent retry of reminder synchronization.</summary>
+    void ScheduleRetry(DateTime fireAtLocal);
 }

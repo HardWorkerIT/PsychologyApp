@@ -5,7 +5,6 @@ using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Domain.Notifications;
 using PsychologyApp.Domain.Practice;
 using PsychologyApp.Presentation.Shared.Common;
-using PsychologyApp.Presentation.Shared.Lib.Recommendations;
 using PsychologyApp.Presentation.Shared.Services.Preferences;
 
 namespace PsychologyApp.Presentation.Shared.Services.Notifications;
@@ -15,14 +14,36 @@ public sealed class PracticeReminderCoordinator(
     IUserPreferencesStore preferencesStore,
     ITechniqueRecommendationService recommendationService,
     ITechniqueCatalogService techniqueCatalog,
-    ITodayRecommendationReasonFormatter reasonFormatter,
     IPracticeReminderScheduler scheduler) : IPracticeReminderCoordinator
 {
+    private const int ReadFailureRetryHours = 6;
+    private readonly SemaphoreSlim _syncGate = new(1, 1);
+
     public Task SyncAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: true, cancellationToken);
 
     public Task RescheduleAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: false, cancellationToken);
 
     private async Task SyncAsync(bool askPermission, CancellationToken cancellationToken)
+    {
+        bool permissionGranted = true;
+        UserPreferencesState initialState = preferencesStore.Load();
+        if (askPermission && PracticeReminderPolicy.ShouldSchedule(initialState.PracticeRemindersEnabled, initialState.HasCompletedOnboarding))
+        {
+            permissionGranted = await scheduler.RequestPermissionIfNeededAsync(cancellationToken);
+        }
+
+        await _syncGate.WaitAsync(cancellationToken);
+        try
+        {
+            await SyncCoreAsync(permissionGranted, cancellationToken);
+        }
+        finally
+        {
+            _syncGate.Release();
+        }
+    }
+
+    private async Task SyncCoreAsync(bool permissionGranted, CancellationToken cancellationToken)
     {
         UserPreferencesState state = preferencesStore.Load();
 
@@ -32,14 +53,27 @@ public sealed class PracticeReminderCoordinator(
             return;
         }
 
-        if (askPermission && !await scheduler.RequestPermissionIfNeededAsync(cancellationToken))
+        if (!permissionGranted)
         {
             scheduler.Cancel();
             return;
         }
 
-        DateTime? lastPracticeUtc = await TryGetLastPracticeUtcAsync(cancellationToken);
-        _ = reasonFormatter;
+        (bool historyRead, DateTime? lastPracticeUtc) = await TryGetLastPracticeUtcAsync(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        state = preferencesStore.Load();
+        if (!PracticeReminderPolicy.ShouldSchedule(state.PracticeRemindersEnabled, state.HasCompletedOnboarding))
+        {
+            scheduler.Cancel();
+            return;
+        }
+
+        if (!historyRead)
+        {
+            scheduler.ScheduleRetry(DateTimeOffset.UtcNow.AddHours(ReadFailureRetryHours).LocalDateTime);
+            return;
+        }
+
         (TechniqueId techniqueId, string title, string body) = await ResolveReminderContentAsync(
             state.OnboardingConcern, cancellationToken);
 
@@ -56,17 +90,17 @@ public sealed class PracticeReminderCoordinator(
         scheduler.Schedule(nextFireLocal.Value, techniqueId, title, body);
     }
 
-    // Reschedule can run from a background receiver before the app window opens; a database failure falls back to a generic reminder.
-    private async Task<DateTime?> TryGetLastPracticeUtcAsync(CancellationToken cancellationToken)
+    private async Task<(bool Succeeded, DateTime? LastPracticeUtc)> TryGetLastPracticeUtcAsync(CancellationToken cancellationToken)
     {
         try
         {
-            return await progress.GetLastTechniqueCompletionDateAsync(cancellationToken);
+            DateTime? lastPracticeUtc = await progress.GetLastTechniqueCompletionDateAsync(cancellationToken);
+            return (true, lastPracticeUtc);
         }
         catch (Exception readError) when (readError is not OperationCanceledException)
         {
             BestEffort.Report(readError);
-            return null;
+            return (false, null);
         }
     }
 

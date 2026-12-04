@@ -55,7 +55,7 @@ public sealed class MoodReminderCoordinatorTests
     }
 
     [Fact]
-    public async Task ChatReminder_RescheduleAsync_SchedulesFallbackWhenRepositoryFails()
+    public async Task ChatReminder_RescheduleAsync_RequestsSilentRetryWhenRepositoryFails()
     {
         var store = new InMemoryUserPreferencesStore();
         store.Save(new UserPreferencesState
@@ -69,11 +69,13 @@ public sealed class MoodReminderCoordinatorTests
 
         await new ChatReminderCoordinator(repository.Object, store, scheduler.Object).RescheduleAsync();
 
-        scheduler.Verify(s => s.Schedule(It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+        scheduler.Verify(s => s.Schedule(It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        scheduler.Verify(s => s.Cancel(), Times.Never);
+        scheduler.Verify(s => s.ScheduleRetry(It.IsAny<DateTime>()), Times.Once);
     }
 
     [Fact]
-    public async Task PracticeReminder_RescheduleAsync_SchedulesFallbackWhenDatabaseFails()
+    public async Task PracticeReminder_RescheduleAsync_RequestsSilentRetryWhenDatabaseFails()
     {
         var store = new InMemoryUserPreferencesStore();
         store.Save(new UserPreferencesState
@@ -85,17 +87,16 @@ public sealed class MoodReminderCoordinatorTests
             .ThrowsAsync(new InvalidOperationException("simulated db error"));
         var recommendations = new Mock<PsychologyApp.Application.Recommendations.ITechniqueRecommendationService>();
         var catalog = new Mock<PsychologyApp.Application.Practice.ITechniqueCatalogService>();
-        var formatter = new Mock<PsychologyApp.Presentation.Shared.Lib.Recommendations.ITodayRecommendationReasonFormatter>();
         var scheduler = new Mock<IPracticeReminderScheduler>();
 
         var coordinator = new PracticeReminderCoordinator(
-            progress.Object, store, recommendations.Object, catalog.Object, formatter.Object, scheduler.Object);
+            progress.Object, store, recommendations.Object, catalog.Object, scheduler.Object);
 
         await coordinator.RescheduleAsync();
 
-        scheduler.Verify(s => s.Schedule(
-            It.IsAny<DateTime>(), TechniqueId.Grounding, AppStrings.PracticeReminderTitle, AppStrings.PracticeReminderBody),
-            Times.Once);
+        scheduler.Verify(s => s.Schedule(It.IsAny<DateTime>(), It.IsAny<TechniqueId>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        scheduler.Verify(s => s.Cancel(), Times.Never);
+        scheduler.Verify(s => s.ScheduleRetry(It.IsAny<DateTime>()), Times.Once);
     }
 
     [Fact]

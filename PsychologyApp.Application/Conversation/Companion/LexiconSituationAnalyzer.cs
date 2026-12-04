@@ -19,6 +19,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
     // normalization drops sentence punctuation, so an unbounded look-back would misread "Не знаю. Тревожусь" as negated.
     private static readonly HashSet<string> NegationModifiers = ["сильно", "очень", "так", "особо", "слишком", "совсем", "прямо", "чувствую", "ощущаю", "себя", "really", "very", "so", "too", "that", "feel", "feeling"];
     private const int MaxNegationModifiers = 3;
+    private static readonly char[] SentenceTerminators = ['.', '!', '?', '…', '。', '！', '？', ';', '；', '\r', '\n', '—', '–'];
 
     private sealed record Entry(int Weight, string[] Terms);
 
@@ -194,6 +195,8 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         string emotionText = outsideQuotes == text ? normalized : UtteranceText.Normalize(outsideQuotes);
         string[] emotionTokens = emotionText == normalized ? tokens : emotionText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         int[] emotionOffsets = ReferenceEquals(emotionTokens, tokens) ? offsets : TokenOffsets(emotionTokens);
+        bool[] sentenceStarts = SentenceStarts(text, tokens);
+        bool[] emotionSentenceStarts = ReferenceEquals(emotionTokens, tokens) ? sentenceStarts : SentenceStarts(outsideQuotes, emotionTokens);
         bool emotionAttributedToOther = HasExplicitOtherEmotion(emotionText)
             || (outsideQuotes != text && ReportsOtherSpeech().IsMatch(emotionText));
 
@@ -213,13 +216,13 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         {
             if (!SharedMatchTerms.Value.Contains(term))
             {
-                return IndexOf(term, normalized, tokens, offsets, respectNegation);
+                return IndexOf(term, normalized, tokens, offsets, respectNegation, sentenceStarts);
             }
 
             var key = (term, respectNegation);
             if (!matchCache.TryGetValue(key, out int index))
             {
-                index = IndexOf(term, normalized, tokens, offsets, respectNegation);
+                index = IndexOf(term, normalized, tokens, offsets, respectNegation, sentenceStarts);
                 matchCache.Add(key, index);
             }
 
@@ -230,7 +233,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
             ? CachedEmotionEntries.Value
                 .Where(pair => pair.Value.SelectMany(entry => entry.Terms)
                     .Where(term => !LexiconWords(term).Any(Negations.Contains))
-                    .Any(term => HasNegatedMatch(term, emotionTokens)))
+                    .Any(term => HasNegatedMatch(term, emotionTokens, emotionSentenceStarts)))
                 .Select(pair => pair.Key)
                 .ToArray()
             : [];
@@ -238,7 +241,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
             ? Events
                 .Where(pair => pair.Value
                     .Where(term => !LexiconWords(term).Any(Negations.Contains))
-                    .Any(term => HasNegatedMatch(term, tokens)))
+                    .Any(term => HasNegatedMatch(term, tokens, sentenceStarts)))
                 .Select(pair => pair.Key)
                 .ToArray()
             : [];
@@ -259,7 +262,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 {
                     int at = ReferenceEquals(emotionTokens, tokens)
                         ? MatchIndex(term, respectNegation: true)
-                        : IndexOf(term, emotionText, emotionTokens, emotionOffsets, respectNegation: true);
+                        : IndexOf(term, emotionText, emotionTokens, emotionOffsets, respectNegation: true, sentenceStarts: emotionSentenceStarts);
                     if (at >= 0 && countedOffsets.Add(at))
                     {
                         score += entry.Weight;
@@ -361,7 +364,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 {
                     Themes = themes,
                     Persons = persons,
-                    Event = DetectEvent(normalized, tokens, offsets, hasLoss),
+                    Event = DetectEvent(normalized, tokens, offsets, hasLoss, sentenceStarts),
                     NegatedEvents = negatedEvents,
                     AvoidsBodyFocus = avoidsBodyFocus,
                     AllowsBodyFocus = allowsBodyFocus,
@@ -372,13 +375,13 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
 
         if (ranked.Count == 0 || ranked[0].Value < MinScore || emotionAttributedToOther)
         {
-            return new SituationAnalysis(CompanionEmotion.Unknown, 0, hasBody, intense, themes, CompanionEmotion.Unknown, persons, hasLoss, DetectEvent(normalized, tokens, offsets, hasLoss)) { MentionsTrauma = mentionsTrauma, NegatedEmotions = negatedEmotions, NegatedEvents = negatedEvents, EmotionAttributedToOther = emotionAttributedToOther, HasDelayableActionUrge = hasDelayableActionUrge, AvoidsBodyFocus = avoidsBodyFocus, AllowsBodyFocus = allowsBodyFocus };
+            return new SituationAnalysis(CompanionEmotion.Unknown, 0, hasBody, intense, themes, CompanionEmotion.Unknown, persons, hasLoss, DetectEvent(normalized, tokens, offsets, hasLoss, sentenceStarts)) { MentionsTrauma = mentionsTrauma, NegatedEmotions = negatedEmotions, NegatedEvents = negatedEvents, EmotionAttributedToOther = emotionAttributedToOther, HasDelayableActionUrge = hasDelayableActionUrge, AvoidsBodyFocus = avoidsBodyFocus, AllowsBodyFocus = allowsBodyFocus };
         }
 
         double top = ranked[0].Value;
         double second = ranked.Count > 1 ? ranked[1].Value : 0;
         CompanionEmotion secondary = ranked.Count > 1 && ranked[1].Value >= 2 && ranked[1].Value >= top * 0.6 ? ranked[1].Key : CompanionEmotion.Unknown;
-        return new SituationAnalysis(ranked[0].Key, top / (top + second + 1), hasBody, intense, themes, secondary, persons, hasLoss, DetectEvent(normalized, tokens, offsets, hasLoss)) { IsFlashback = isFlashback, MentionsTrauma = mentionsTrauma, NegatedEmotions = negatedEmotions, NegatedEvents = negatedEvents, EmotionAttributedToOther = emotionAttributedToOther, HasDelayableActionUrge = hasDelayableActionUrge, AvoidsBodyFocus = avoidsBodyFocus, AllowsBodyFocus = allowsBodyFocus };
+        return new SituationAnalysis(ranked[0].Key, top / (top + second + 1), hasBody, intense, themes, secondary, persons, hasLoss, DetectEvent(normalized, tokens, offsets, hasLoss, sentenceStarts)) { IsFlashback = isFlashback, MentionsTrauma = mentionsTrauma, NegatedEmotions = negatedEmotions, NegatedEvents = negatedEvents, EmotionAttributedToOther = emotionAttributedToOther, HasDelayableActionUrge = hasDelayableActionUrge, AvoidsBodyFocus = avoidsBodyFocus, AllowsBodyFocus = allowsBodyFocus };
     }
 
     [GeneratedRegex("«[^»]*(?:»|$)|“[^”]*(?:”|$)|‘[^’]*(?:’|$)|\"[^\"]*(?:\"|$)", RegexOptions.CultureInvariant)]
@@ -433,7 +436,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         static value => value.Replace('-', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     /// <returns>Character position of the earliest match in the normalised text, or -1.</returns>
-    private static int IndexOf(string term, string normalized, string[] tokens, int[] offsets, bool respectNegation)
+    private static int IndexOf(string term, string normalized, string[] tokens, int[] offsets, bool respectNegation, bool[] sentenceStarts)
     {
         string t = term.Replace('ё', 'е');
 
@@ -441,7 +444,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         {
             // Normalization turns a hyphen into a token boundary just like a space, so a term written with one
             // ("вдруг что-то случится") must be split the same way, or its hyphenated word can never match.
-            return IndexOfPhrase(LexiconWords(t), tokens, offsets, respectNegation);
+            return IndexOfPhrase(LexiconWords(t), tokens, offsets, respectNegation, sentenceStarts);
         }
 
         bool exact = t.StartsWith('=');
@@ -456,7 +459,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 continue;
             }
 
-            if (respectNegation && (IsNegated(tokens, i) || IsNegatedAfter(tokens, i)))
+            if (respectNegation && (IsNegated(tokens, i, sentenceStarts) || IsNegatedAfter(tokens, i, sentenceStarts)))
             {
                 continue;
             }
@@ -546,11 +549,21 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
     /// <summary>A negation word right before the match, or one <see cref="NegationModifiers"/> word away from it
     /// ("не сильно тревожусь"). Not checked after the match: normalization drops sentence punctuation, so "тревожусь.
     /// Не могу спать" and "тревожусь не могу спать" become indistinguishable and a look-ahead would misfire on the first.</summary>
-    private static bool IsNegated(string[] tokens, int index)
+    private static bool IsNegated(string[] tokens, int index, bool[] sentenceStarts)
     {
+        if (sentenceStarts[index])
+        {
+            return false;
+        }
+
         int modifiers = 0;
         for (int position = index - 1; position >= 0 && modifiers <= MaxNegationModifiers; position--)
         {
+            if (sentenceStarts[position + 1])
+            {
+                break;
+            }
+
             if (Negations.Contains(tokens[position]))
             {
                 return true;
@@ -567,10 +580,15 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         return false;
     }
 
-    private static bool IsNegatedAfter(string[] tokens, int index)
+    private static bool IsNegatedAfter(string[] tokens, int index, bool[] sentenceStarts)
     {
         for (int position = index + 1; position < tokens.Length && position <= index + 2; position++)
         {
+            if (sentenceStarts[position])
+            {
+                break;
+            }
+
             if (PostfixNegations.Contains(tokens[position]))
             {
                 return true;
@@ -585,7 +603,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         return false;
     }
 
-    private static bool HasNegatedMatch(string term, string[] tokens)
+    private static bool HasNegatedMatch(string term, string[] tokens, bool[] sentenceStarts)
     {
         string[] words = LexiconWords(term);
         string firstWord = words[0];
@@ -605,7 +623,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 continue;
             }
 
-            bool negatedBefore = IsNegated(tokens, start);
+            bool negatedBefore = IsNegated(tokens, start, sentenceStarts);
 
             int cursor = start;
             bool matched = true;
@@ -615,6 +633,11 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 int limit = Math.Min(tokens.Length - 1, cursor + PhraseWordGap + 1);
                 for (int candidate = cursor + 1; candidate <= limit; candidate++)
                 {
+                    if (sentenceStarts[candidate])
+                    {
+                        break;
+                    }
+
                     if (tokens[candidate].StartsWith(words[word], StringComparison.Ordinal))
                     {
                         next = candidate;
@@ -631,7 +654,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 cursor = next;
             }
 
-            if (matched && (negatedBefore || IsNegatedAfter(tokens, cursor)))
+            if (matched && (negatedBefore || IsNegatedAfter(tokens, cursor, sentenceStarts)))
             {
                 return true;
             }
@@ -643,7 +666,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
     /// <summary>Matches a multi-word term even when up to <see cref="PhraseWordGap"/> extra words are inserted between
     /// its words ("не могу нормально дышать" still matches "не могу дышать"), and skips it when immediately negated.</summary>
     /// <returns>Character position of the phrase's first word, or -1.</returns>
-    private static int IndexOfPhrase(string[] words, string[] tokens, int[] offsets, bool respectNegation)
+    private static int IndexOfPhrase(string[] words, string[] tokens, int[] offsets, bool respectNegation, bool[] sentenceStarts)
     {
         for (int start = 0; start < tokens.Length; start++)
         {
@@ -652,7 +675,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 continue;
             }
 
-            if (respectNegation && IsNegated(tokens, start))
+            if (respectNegation && IsNegated(tokens, start, sentenceStarts))
             {
                 continue;
             }
@@ -665,6 +688,11 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 int limit = Math.Min(tokens.Length - 1, cursor + PhraseWordGap + 1);
                 for (int k = cursor + 1; k <= limit; k++)
                 {
+                    if (sentenceStarts[k])
+                    {
+                        break;
+                    }
+
                     if (tokens[k].StartsWith(words[w], StringComparison.Ordinal))
                     {
                         next = k;
@@ -686,12 +714,37 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
                 cursor = next;
             }
 
-            if (matched && (!respectNegation || !IsNegatedAfter(tokens, cursor)))
+            if (matched && (!respectNegation || !IsNegatedAfter(tokens, cursor, sentenceStarts)))
             {
                 return offsets[start];
             }
         }
 
         return -1;
+    }
+
+    private static bool[] SentenceStarts(string text, string[] tokens)
+    {
+        bool[] starts = new bool[tokens.Length];
+        int tokenIndex = 0;
+        foreach (string sentence in text.Split(SentenceTerminators, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string normalized = UtteranceText.Normalize(sentence);
+            if (normalized.Length == 0)
+            {
+                continue;
+            }
+
+            string[] sentenceTokens = normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (tokenIndex + sentenceTokens.Length > tokens.Length)
+            {
+                return new bool[tokens.Length];
+            }
+
+            starts[tokenIndex] = true;
+            tokenIndex += sentenceTokens.Length;
+        }
+
+        return tokenIndex == tokens.Length ? starts : new bool[tokens.Length];
     }
 }

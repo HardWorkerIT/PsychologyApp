@@ -223,7 +223,14 @@ public static class UtteranceClassifier
 
     private static readonly string[] DirectAdviceOverrides =
     [
-        "посоветуй", "посоветуйте", "подскажи", "подскажите", "скажи что мне делать", "скажи что делать", "дай совет", "дайте совет", "мне нужен совет", "нужен совет", "что посоветуешь", "что посоветуете", "помоги", "помогите", .. SupportOtherRequestTerms, "give me advice", "can you give me advice", "can you give me some advice", "could you give me advice", "could you give me some advice", "can you advise me", "could you advise me", "can i get advice", "can i get some advice", "could i get advice", "could i get some advice", "i need advice", "i need some advice", "any advice", "what do you suggest", "what would you recommend", "help me", "need help"
+        "посоветуй", "посоветуйте", "подскажи", "подскажите", "скажи что мне делать", "скажи что делать", "дай совет", "дайте совет",
+        "мне нужен совет", "нужен совет", "что посоветуешь", "что посоветуете", "помоги", "помогите", "мне нужна помощь", "мне нужна твоя помощь",
+        "пожалуйста помоги", "пожалуйста помогите", "пожалуйста помоги мне", "пожалуйста помогите мне", "помоги мне пожалуйста", "помогите мне пожалуйста",
+        "прошу помочь", "прошу тебя помочь", .. SupportOtherRequestTerms,
+        "give me advice", "can you give me advice", "can you give me some advice", "could you give me advice", "could you give me some advice",
+        "can you advise me", "could you advise me", "can i get advice", "can i get some advice", "could i get advice", "could i get some advice",
+        "i need advice", "i need some advice", "any advice", "what do you suggest", "what would you recommend", "help me", "need help",
+        "please help", "please help me", "please give me advice", "please tell me what to do", "i need help", "i need your help"
     ];
 
     private static readonly string[] EntertainTerms = ["расскажи анекдот", "знаешь анекдот", "анекдот", "пошути", "умеешь шутить", "расскажи шутку", "мне скучно", "скучно", "нечем заняться", "tell me a joke", "know any jokes", "i am bored", "im bored", "tell a joke"];
@@ -415,12 +422,14 @@ public static class UtteranceClassifier
         }
 
         bool asksAdviceDirectly = ContainsAny(padded, DirectAdviceOverrides);
+        bool asksAdviceDirectlyAtEnd = StartsWithAny(Normalize(LastWordingSentence(text)), DirectAdviceOverrides);
         bool asksAdviceInQuestion = HasAdviceQuestionAtEnd(text);
         bool expressesUncertaintyAboutWhatToDo = !hasFeeling && ContainsAny(padded, AdviceTerms);
         bool asksHowToSupportSomeone = IsExplicitSupportOtherRequest(text);
         if (!IsNegatedAdviceRequest(normalized)
             && (asksAdviceInQuestion
                 || asksHowToSupportSomeone
+                || asksAdviceDirectlyAtEnd
                 || (words <= 16 && (asksAdviceDirectly || expressesUncertaintyAboutWhatToDo))))
         {
             return Utterance.AsksForAdvice;

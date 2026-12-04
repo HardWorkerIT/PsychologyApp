@@ -8,5 +8,8 @@ public interface IChatReminderScheduler
 
     void Schedule(DateTime fireAtLocal, string title, string body);
 
+    /// <summary>Schedules a silent retry of reminder synchronization.</summary>
+    void ScheduleRetry(DateTime fireAtLocal);
+
     void Cancel();
 }

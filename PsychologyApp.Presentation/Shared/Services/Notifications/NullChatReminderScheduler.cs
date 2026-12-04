@@ -14,4 +14,8 @@ public sealed class NullChatReminderScheduler : IChatReminderScheduler
     public void Schedule(DateTime fireAtLocal, string title, string body)
     {
     }
+
+    public void ScheduleRetry(DateTime fireAtLocal)
+    {
+    }
 }

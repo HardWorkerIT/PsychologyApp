@@ -128,7 +128,7 @@ public sealed class ExposureViewModel : BaseViewModel
             {
                 Mode = ExposureMode.Screening;
             }
-            else if (_plan.Steps.Count == 0)
+            else if (_plan.Steps.Count == 0 && !HasPending)
             {
                 OpenFormulation();
             }
@@ -142,7 +142,8 @@ public sealed class ExposureViewModel : BaseViewModel
     /// <summary>Inside a stage "back" returns to the ladder; from the ladder or the first screens it leaves.</summary>
     private Task LeaveStageAsync()
     {
-        bool hasLadder = _plan is { Steps.Count: > 0 } && ExposureScreening.IsCurrent(_plan, Now);
+        bool hasLadder = _plan is { } plan && (plan.Steps.Count > 0 || HasPending)
+            && ExposureScreening.IsCurrent(plan, Now);
         if (hasLadder && Mode is ExposureMode.Formulation or ExposureMode.Ladder or ExposureMode.Before or ExposureMode.After or ExposureMode.Feedback)
         {
             ShowHome();
@@ -212,7 +213,7 @@ public sealed class ExposureViewModel : BaseViewModel
                 break;
             default:
                 _plan = await _service.GetPlanAsync();
-                if (_plan is { Steps.Count: > 0 })
+                if (_plan is { Steps.Count: > 0 } || HasPending)
                 {
                     ShowHome();
                 }
@@ -534,8 +535,9 @@ public sealed class ExposureViewModel : BaseViewModel
     }
 
     public bool HasCurrentStep => CurrentStepText.Length > 0 && !HasPending;
-    public bool HasPending => PendingText.Length > 0;
-    public bool IsLadderDone => _plan is { Steps.Count: > 0 } plan && ExposureLadder.CurrentStep(plan) is null;
+    public bool HasPending => _plan?.Sessions.Any(session => !session.IsReported) == true;
+    public bool HasPendingText => PendingText.Length > 0;
+    public bool IsLadderDone => !HasPending && _plan is { Steps.Count: > 0 } plan && ExposureLadder.CurrentStep(plan) is null;
     public bool NeedsEasierStep => _plan is { } plan && ExposureLadder.CurrentStep(plan) is { } step && ExposureLadder.NeedsEasierStep(plan, step);
     public bool HasTestedPredictions => _plan is { } plan && ExposureLadder.Progress(plan).PredictionsTested > 0;
     public string DeleteText => _deleteArmed ? AppStrings.ExposureDeleteConfirm : AppStrings.ExposureDelete;
@@ -588,7 +590,7 @@ public sealed class ExposureViewModel : BaseViewModel
             ? plan.Steps.FirstOrDefault(step => step.Id == pending.StepId)?.Text ?? string.Empty
             : string.Empty;
 
-        Notify(nameof(HasCurrentStep), nameof(HasPending), nameof(IsLadderDone), nameof(NeedsEasierStep), nameof(HasTestedPredictions),
+        Notify(nameof(HasCurrentStep), nameof(HasPending), nameof(HasPendingText), nameof(IsLadderDone), nameof(NeedsEasierStep), nameof(HasTestedPredictions),
             nameof(DeleteText), nameof(HasFearSummary));
         Mode = ExposureMode.Home;
     }
@@ -669,7 +671,7 @@ public sealed class ExposureViewModel : BaseViewModel
 
     private void OpenBefore()
     {
-        if (_plan is not { } plan || ExposureLadder.CurrentStep(plan) is not { } step)
+        if (_plan is not { } plan || HasPending || ExposureLadder.CurrentStep(plan) is not { } step)
         {
             return;
         }
@@ -689,7 +691,7 @@ public sealed class ExposureViewModel : BaseViewModel
 
     private async Task StartTaskAsync()
     {
-        if (_plan is not { } plan || ExposureLadder.CurrentStep(plan) is not { } step)
+        if (_plan is not { } plan || HasPending || ExposureLadder.CurrentStep(plan) is not { } step)
         {
             return;
         }
@@ -701,6 +703,13 @@ public sealed class ExposureViewModel : BaseViewModel
         catch (ExposureScreeningRequiredException)
         {
             RestartScreening();
+            return;
+        }
+        catch (ExposureTaskPendingException)
+        {
+            // A restore or another screen may have created a pending task after this page loaded.
+            _plan = await _service.GetPlanAsync();
+            ShowHome();
             return;
         }
         _plan = await _service.GetPlanAsync();

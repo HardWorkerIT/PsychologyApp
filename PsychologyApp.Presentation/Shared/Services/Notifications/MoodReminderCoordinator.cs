@@ -12,34 +12,47 @@ public sealed class MoodReminderCoordinator(
     IUserPreferencesStore preferencesStore,
     IMoodReminderScheduler scheduler) : IMoodReminderCoordinator
 {
+    private readonly SemaphoreSlim _syncGate = new(1, 1);
+
     public Task SyncAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: true, cancellationToken);
 
     public Task RescheduleAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: false, cancellationToken);
 
-    private Task SyncAsync(bool askPermission, CancellationToken cancellationToken)
+    private async Task SyncAsync(bool askPermission, CancellationToken cancellationToken)
     {
-        UserPreferencesState state = preferencesStore.Load();
-
-        if (!QuoteReminderPolicy.ShouldSchedule(state.MoodRemindersEnabled, state.HasCompletedOnboarding))
+        bool permissionGranted = true;
+        UserPreferencesState initialState = preferencesStore.Load();
+        if (askPermission && QuoteReminderPolicy.ShouldSchedule(initialState.MoodRemindersEnabled, initialState.HasCompletedOnboarding))
         {
-            scheduler.Cancel();
-            return Task.CompletedTask;
+            permissionGranted = await scheduler.RequestPermissionIfNeededAsync(cancellationToken);
         }
 
-        return SyncScheduledAsync(askPermission, cancellationToken);
-    }
-
-    private async Task SyncScheduledAsync(bool askPermission, CancellationToken cancellationToken)
-    {
-        if (askPermission)
+        await _syncGate.WaitAsync(cancellationToken);
+        try
         {
-            if (!await scheduler.RequestPermissionIfNeededAsync(cancellationToken))
+            UserPreferencesState state = preferencesStore.Load();
+            if (!QuoteReminderPolicy.ShouldSchedule(state.MoodRemindersEnabled, state.HasCompletedOnboarding))
             {
                 scheduler.Cancel();
                 return;
             }
-        }
 
+            if (!permissionGranted)
+            {
+                scheduler.Cancel();
+                return;
+            }
+
+            await SyncScheduledAsync(cancellationToken);
+        }
+        finally
+        {
+            _syncGate.Release();
+        }
+    }
+
+    private async Task SyncScheduledAsync(CancellationToken cancellationToken)
+    {
         List<DateTime> checkInsLocal = await LoadCheckInsLocalAsync(cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();

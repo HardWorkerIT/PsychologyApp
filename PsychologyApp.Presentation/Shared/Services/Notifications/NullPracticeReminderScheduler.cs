@@ -16,4 +16,8 @@ public sealed class NullPracticeReminderScheduler : IPracticeReminderScheduler
     public void Schedule(DateTime fireLocal, TechniqueId techniqueId, string title, string body)
     {
     }
+
+    public void ScheduleRetry(DateTime fireAtLocal)
+    {
+    }
 }

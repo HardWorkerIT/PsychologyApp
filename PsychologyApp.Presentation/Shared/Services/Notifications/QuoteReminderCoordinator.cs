@@ -11,40 +11,47 @@ public sealed class QuoteReminderCoordinator(
     IQuoteReminderScheduler scheduler,
     IQuotService quotService) : IQuoteReminderCoordinator
 {
-    public Task SyncAsync(CancellationToken cancellationToken = default)
-    {
-        UserPreferencesState state = preferencesStore.Load();
+    private readonly SemaphoreSlim _syncGate = new(1, 1);
 
-        if (!QuoteReminderPolicy.ShouldSchedule(state.QuoteRemindersEnabled, state.HasCompletedOnboarding))
+    public Task SyncAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: true, cancellationToken);
+
+    public Task RescheduleAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: false, cancellationToken);
+
+    private async Task SyncAsync(bool askPermission, CancellationToken cancellationToken)
+    {
+        bool permissionGranted = true;
+        UserPreferencesState initialState = preferencesStore.Load();
+        if (askPermission && QuoteReminderPolicy.ShouldSchedule(initialState.QuoteRemindersEnabled, initialState.HasCompletedOnboarding))
         {
-            scheduler.Cancel();
-            return Task.CompletedTask;
+            permissionGranted = await scheduler.RequestPermissionIfNeededAsync(cancellationToken);
         }
 
-        return SyncScheduledAsync(askPermission: true, cancellationToken);
+        await _syncGate.WaitAsync(cancellationToken);
+        try
+        {
+            UserPreferencesState state = preferencesStore.Load();
+            if (!QuoteReminderPolicy.ShouldSchedule(state.QuoteRemindersEnabled, state.HasCompletedOnboarding))
+            {
+                scheduler.Cancel();
+                return;
+            }
+
+            if (!permissionGranted)
+            {
+                scheduler.Cancel();
+                return;
+            }
+
+            await SyncScheduledAsync(cancellationToken);
+        }
+        finally
+        {
+            _syncGate.Release();
+        }
     }
 
-    public Task RescheduleAsync(CancellationToken cancellationToken = default)
+    private async Task SyncScheduledAsync(CancellationToken cancellationToken)
     {
-        UserPreferencesState state = preferencesStore.Load();
-
-        if (!QuoteReminderPolicy.ShouldSchedule(state.QuoteRemindersEnabled, state.HasCompletedOnboarding))
-        {
-            scheduler.Cancel();
-            return Task.CompletedTask;
-        }
-
-        return SyncScheduledAsync(askPermission: false, cancellationToken);
-    }
-
-    private async Task SyncScheduledAsync(bool askPermission, CancellationToken cancellationToken)
-    {
-        if (askPermission && !await scheduler.RequestPermissionIfNeededAsync(cancellationToken))
-        {
-            scheduler.Cancel();
-            return;
-        }
-
         string body = AppStrings.QuoteReminderBody;
         try
         {

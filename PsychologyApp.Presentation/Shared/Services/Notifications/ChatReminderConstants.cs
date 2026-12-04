@@ -10,4 +10,5 @@ public static class ChatReminderConstants
     public const string ActionBoot = "com.subconscious.psychologyapp.CHAT_REMINDER_BOOT";
     public const string ExtraTitle = "title";
     public const string ExtraBody = "body";
+    public const string ExtraRescheduleOnly = "chat_reminder_reschedule_only";
 }

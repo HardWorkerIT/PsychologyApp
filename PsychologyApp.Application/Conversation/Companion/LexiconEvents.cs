@@ -68,7 +68,7 @@ public sealed partial class LexiconSituationAnalyzer
         return parts;
     }
 
-    private CompanionEvent DetectEvent(string normalized, string[] tokens, int[] offsets, bool hasLoss)
+    private CompanionEvent DetectEvent(string normalized, string[] tokens, int[] offsets, bool hasLoss, bool[] sentenceStarts)
     {
         if (hasLoss)
         {
@@ -83,7 +83,7 @@ public sealed partial class LexiconSituationAnalyzer
             int first = int.MaxValue;
             foreach (string term in terms)
             {
-                int at = IndexOf(term, normalized, tokens, offsets, respectNegation: true);
+                int at = IndexOf(term, normalized, tokens, offsets, respectNegation: true, sentenceStarts: sentenceStarts);
                 if (at >= 0)
                 {
                     hits++;

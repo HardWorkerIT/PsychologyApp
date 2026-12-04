@@ -23,7 +23,8 @@ public sealed class ChatReminderAlarmReceiver : BroadcastReceiver
             return;
         }
 
-        if (!AndroidNotificationPermission.CanPost(context))
+        if (intent.GetBooleanExtra(ChatReminderConstants.ExtraRescheduleOnly, false)
+            || !AndroidNotificationPermission.CanPost(context))
         {
             ReminderSyncWork.Run<IChatReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
             return;

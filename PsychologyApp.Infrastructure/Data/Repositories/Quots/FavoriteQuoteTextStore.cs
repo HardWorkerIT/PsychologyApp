@@ -14,7 +14,6 @@ public sealed class FavoriteQuoteTextStore(
     IDbConnectionFactory connectionFactory,
     IOptions<AppSettings> settings) : IFavoriteQuoteTextStore
 {
-    private const string TextsKey = "FavoriteQuoteTexts";
     private const string LegacyIndicesKey = "FavoriteQuoteIndices";
     private int CommandTimeoutSeconds => settings.Value.DbCommandTimeoutSeconds > 0
         ? settings.Value.DbCommandTimeoutSeconds
@@ -25,31 +24,11 @@ public sealed class FavoriteQuoteTextStore(
         await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
         string? value = await connection.ExecuteScalarAsync<string?>(DapperCommandFactory.Create(
             "SELECT Value FROM AppMetadata WHERE Key = @key;",
-            new { key = TextsKey },
+            new { key = FavoriteQuoteTextsCodec.MetadataKey },
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);
 
         return ParseTexts(value);
-    }
-
-    public async Task AddTextAsync(string text, CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return;
-        }
-
-        await MutateTextAsync(text, add: true, cancellationToken).ConfigureAwait(false);
-    }
-
-    public async Task RemoveTextAsync(string text, CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return;
-        }
-
-        await MutateTextAsync(text, add: false, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task SaveTextsAsync(IReadOnlySet<string> texts, CancellationToken cancellationToken = default)
@@ -99,20 +78,6 @@ public sealed class FavoriteQuoteTextStore(
             cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
-    private async Task MutateTextAsync(string text, bool add, CancellationToken cancellationToken)
-    {
-        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
-        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        HashSet<string> texts = await ReadTextsAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
-        bool changed = add ? texts.Add(text) : texts.Remove(text);
-        if (changed)
-        {
-            await SaveTextsInternalAsync(connection, transaction, texts, cancellationToken).ConfigureAwait(false);
-        }
-
-        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-    }
-
     private async Task<HashSet<string>> ReadTextsAsync(
         SqliteConnection connection,
         SqliteTransaction? transaction,
@@ -120,7 +85,7 @@ public sealed class FavoriteQuoteTextStore(
     {
         string? value = await connection.ExecuteScalarAsync<string?>(DapperCommandFactory.Create(
             "SELECT Value FROM AppMetadata WHERE Key = @key;",
-            new { key = TextsKey },
+            new { key = FavoriteQuoteTextsCodec.MetadataKey },
             transaction,
             CommandTimeoutSeconds,
             cancellationToken)).ConfigureAwait(false);
@@ -140,7 +105,7 @@ public sealed class FavoriteQuoteTextStore(
             VALUES (@key, @value)
             ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value;
             """,
-            new { key = TextsKey, value = serialized },
+            new { key = FavoriteQuoteTextsCodec.MetadataKey, value = serialized },
             transaction,
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);

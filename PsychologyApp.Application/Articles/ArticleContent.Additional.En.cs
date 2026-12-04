@@ -326,16 +326,16 @@ public static partial class ArticleContent
             ]),
         new(
             ArticleIds.NegativityFilter,
-            "Notice more than what went wrong",
-            "Add one more fact to the picture",
+            "See the whole situation",
+            "Add a missing fact without dismissing the hard part",
             "TipsAndUpdates",
             2,
             [
-                P("After a difficult event, attention can stick to mistakes and miss neutral or helpful moments. This does not mean you should make the situation sound better than it was. The task is simply to check whether one part has become the whole story."),
-                H("Restore some context"),
-                P("Name what went wrong, then add one other relevant fact: what you did, what remained ordinary, who helped, or what you learned. A neutral detail counts. You do not need to search for praise if that feels out of place right now."),
-                H("Use the fuller picture for your next step"),
-                P("Ask whether the added fact changes what you need to do. If so, choose an action. If not, you can acknowledge the difficulty without turning it into a verdict about yourself. One good moment does not cancel a hard one; it can make your view more accurate.")
+                P("After a mistake, attention can shrink the whole day to one moment. You do not have to find a “positive” or tell yourself everything is fine. Separate what you observed from what you conclude about yourself: “I was late to a meeting” is a fact; “I always let everyone down” is a generalisation."),
+                H("Check what else you know"),
+                P("Write down what happened, what you are concluding, and what fact could check that conclusion. For example: “I was late to a meeting and told them I was delayed. The other person still had to wait; I can acknowledge the inconvenience and leave more time next time.” Include only what actually happened; a neutral detail is enough."),
+                H("Respond to the situation"),
+                P("Choose what is needed: repair the impact, ask for support, learn for next time, or let the episode end. Extra context does not remove responsibility or excuse harm. If the issue is real danger or repeated mistreatment, do not look for a balancing detail; focus on safety and support. The goal is not to force yourself to feel better, but to make a more accurate decision about what to do next.")
             ]),
         new(
             ArticleIds.ConversationReplay,
@@ -346,9 +346,9 @@ public static partial class ArticleContent
             [
                 P("After a conversation, it is easy to revisit every phrase and guess what the other person thought. A brief review can help if it leads to clarity or repair. Repeating it without new information often only drains you."),
                 H("Separate a conclusion from a next step"),
-                P("Write down a specific fact, commitment, or question that truly needs an answer. If you want to clarify or repair something, choose a short message and an appropriate time. You do not need to send several messages to reach absolute certainty."),
+                P("Try a brief three-line note: what you could actually see or hear; what you are inferring and still do not know; and whether a specific question, commitment, or action needs attention. “They replied with one sentence” is observable; “they are angry with me” is an inference. If a step is needed, choose one: clarify in a short message, follow through on a commitment, or apologize for a specific action. Avoid sending several messages in a row just to feel certain."),
                 H("If nothing is new, pause"),
-                P("Name what is happening: “I am replaying this, but I have no new information.” Shift to an activity that brings your attention to the present. If the issue still matters, set a time to decide calmly whether a conversation is needed. You do not have to decide right now.")
+                P("Then ask yourself: is there new information or a concrete next step? If not, notice that and return to what you were doing; you do not have to force the thought away. If you are waiting for a reply, note when you will check back instead of checking repeatedly. If replaying the conversation takes up a lot of time or disrupts sleep or daily life, consider discussing it with a mental health professional.")
             ]),
         new(
             ArticleIds.DecisionFatigue,
@@ -687,11 +687,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("When anger rises, attention can narrow and words or actions may escalate the conversation. If it is safe, stop messaging or suggest a brief pause: “I want to talk about this, but I need time to cool down. I’ll come back to it later.” Name a realistic time to return if you are willing."),
-                H("Use the pause to lower intensity"),
-                P("Move to a calmer place, drink some water, or shift to a neutral activity. Do not send messages to punish or frighten the other person, and do not drive if you feel too activated. When you are calmer, separate what happened from blame and decide what request or boundary you want to express."),
-                H("Safety matters more than the conversation"),
-                P("If there is a risk of violence, threats, or being followed, do not try to resolve the conflict alone. Go somewhere safer, contact someone you trust, or reach emergency services. A pause does not obligate you to resume the conversation; you may end it if continuing would be unsafe.")
+                P("Notice early signs such as feeling hot, a clenched jaw, tense shoulders, or an urge to send a message immediately. These are cues to slow down, not a diagnosis. If it is safe, pause the conversation and name a time: “I want to discuss this, but I may respond harshly right now. I need 20 minutes. I’ll come back at 7:30 p.m.; if I can’t, I’ll message you.” Choose a time you can realistically keep."),
+                H("Make the pause a pause, not a punishment"),
+                P("Move to a calmer place and choose one simple, neutral action: drink water, walk somewhere safe, or name a few things around you. You do not have to force the anger away; the aim is to regain some choice over what you say and do. Do not follow up with threats or cutting messages, use alcohol to calm down, or drive if you feel too activated."),
+                H("Return to one issue at a time"),
+                P("When the intensity has eased, describe one specific event without labels: “When… happened, I felt… What matters to me is… Could we…?” Make one request and try to hear the other person’s response. If the conversation heats up again, agree on a next step or take another pause. Resume only if it is safe."),
+                H("Put safety before making up"),
+                P("If there are threats, violence, stalking, or you fear you may harm yourself or someone else, stop trying to resolve the argument. If you can do so safely, move somewhere other people are nearby and contact someone you trust. If danger is immediate, contact local emergency services. Do not stay alone together if that is unsafe. If anger repeatedly leads to insults, threats, or destructive behavior, consider discussing it with a professional; noticing situations and early signs beforehand can give you concrete examples to bring.")
             ]),
         new(
             ArticleIds.ShameKindness,
@@ -758,6 +760,8 @@ public static partial class ArticleContent
                 P("Numbness or a sense of emptiness can feel unsettling. The feeling alone cannot tell you what caused it. You do not have to make yourself cry, revisit memories, or explain everything immediately. Start with a neutral point of reference and what could help you through the next few minutes."),
                 H("Check simple needs"),
                 P("Notice where you are, what time it is, and what your body may need: water, food, warmth, rest, or a quieter place. Choose only what is available. You might message someone close: “I cannot find the words right now; could you stay in touch for a bit?”"),
+                H("Choose a neutral point of reference"),
+                P("If it helps, name a few ordinary details around you: the color of an object, a familiar sound, or the next thing you can see from where you are. You can keep your eyes open and skip any detail that feels uncomfortable. There is no need to make the numbness disappear; the aim is simply to make the next few minutes more manageable."),
                 H("Seek support if it persists"),
                 P("If the numbness frightens you, lasts, or makes self-care and daily tasks difficult, discuss it with a professional. Do not automatically attribute new, severe, or painful symptoms to an emotional state; seek medical assessment when appropriate.")
             ]),
@@ -771,6 +775,8 @@ public static partial class ArticleContent
                 P("A strong feeling can seem permanent, especially while you are in the middle of it. It may change gradually, in waves, or not yet change at all. You do not have to wait for it to disappear before caring for yourself or choosing a safe next step."),
                 H("Notice without demanding a lower number"),
                 P("If it helps, name the feeling and rate its intensity from zero to ten. The rating is not a test: you do not have to make the number smaller. You can also notice where you are, what happened beforehand, and what offers a little support now."),
+                H("If the feeling grows stronger"),
+                P("First check whether you are in immediate danger or need urgent medical help; if so, focus on reaching help. Otherwise, ask what would help you through the next few minutes and choose one small action or one person to contact. Skip the number rating if it adds pressure. If a decision can safely wait, you may return to it when you have more room to think."),
                 H("Choose an action for the next few minutes"),
                 P("Try one simple support: sit down, drink water, move away from noise, or contact someone you trust. Later, you can check in again and compare only with your own earlier experience. If it has not changed, that is not failure; choose another kind of support or seek help if coping feels difficult.")
             ]),
@@ -785,7 +791,7 @@ public static partial class ArticleContent
                 H("Try a brief check-in"),
                 P("If it feels comfortable, notice one neutral detail: your feet on the floor, your back against a support, or the temperature of the air. You do not need to change your breathing or make yourself relax. Stay with the observation only as long as it feels okay."),
                 H("Shift focus if discomfort grows"),
-                P("If focusing on your body increases anxiety, open your eyes and name a few things around you, such as their colour or shape. You do not have to return to body sensations. Do not automatically attribute new, severe, or painful symptoms to anxiety; discuss them with a clinician.")
+                P("If focusing on your body increases anxiety, open your eyes and name a few things around you, such as their colour or shape. You do not have to return to body sensations. Do not automatically attribute new, severe, or painful symptoms to anxiety; discuss them with a clinician. An outside anchor does not have to be visual: you might name a familiar sound, read the time on your phone, or notice an object within reach. Choose only what is accessible and comfortable; if none of these options helps, you can stop without replacing the exercise.")
             ]),
         new(
             ArticleIds.PauseBeforeReact,
@@ -798,7 +804,8 @@ public static partial class ArticleContent
                 H("Save a draft"),
                 P("Decide what you want to do: share a fact, ask a question, set a boundary, or agree on a time. If waiting is safe, draft your message and leave it for a few minutes. Then remove blame or phrases that do not serve your goal. A slow breath may help you pause, but it does not have to change how you feel."),
                 H("Choose a response for the situation"),
-                P("Reread the message and check whether your request or information is clear. You can reply briefly, ask for time, or return to the conversation later. If safety, a deadline, or urgent help is involved, do not use a pause to avoid it; communicate what is needed or seek support.")
+                P("Reread the message and check whether your request or information is clear. You can reply briefly, ask for time, or return to the conversation later. If safety, a deadline, or urgent help is involved, do not use a pause to avoid it; communicate what is needed or seek support."),
+                P("For example: “I have read this. I need some time to think and will reply by tomorrow afternoon.” Or: “I cannot agree to that, but I can discuss another option.” Give a time only if you can reasonably keep it; a brief, honest reply is enough.")
             ]),
         new(
             ArticleIds.EmotionalBoundary,
@@ -890,7 +897,7 @@ public static partial class ArticleContent
                 H("Choose words that fit"),
                 P("You might say, “Thanks for asking, but I can’t this time,” “I don’t have capacity for this right now,” or “That time does not work for me.” You may offer another option if you want to, but an alternative is not required. You also do not have to share every personal reason. Being kind does not mean being vague."),
                 H("Handle follow-up pressure"),
-                P("If the person keeps asking, repeat your answer briefly instead of supplying a new reason each time. You can end the conversation or reply later. If a direct refusal could bring threats, control, or harm, put safety first: involve someone you trust, choose a safer way to communicate, or leave if you can.")
+                P("You do not need to invent a new explanation each time the person asks again. You can calmly repeat: “I understand you hoped for a different answer, but my answer is still no.” If needed, end the conversation or reply later. If refusing could bring threats, control, or harm, do not try to hold the boundary alone: choose a safer way to communicate, involve someone you trust, and leave if you can. If danger is immediate, contact local emergency services.")
             ]),
         new(
             ArticleIds.DifficultTalkOpening,
@@ -1139,7 +1146,7 @@ public static partial class ArticleContent
                 H("Ask for help before you are depleted"),
                 P("If daily tasks remain difficult for a while, you do not have to wait until you can manage everything alone. Tell someone close what has become hard, or discuss how you are feeling with a professional. Asking for help is a practical step, like resting; you do not first have to prove you tried everything."),
             ]),
-        MiniArticle(ArticleIds.SafetyFirst, "Safety matters more than an exercise", "Self-help does not require staying in danger", "If there is a threat nearby, first try to get somewhere safer and contact someone who can help. Breathing and grounding do not replace protection, medical care, or emergency services. If you cannot leave on your own, ask a specific nearby person to call for help."),
+        MiniArticle(ArticleIds.SafetyFirst, "Safety matters more than an exercise", "Self-help does not require staying in danger", "First ask whether there is an immediate threat and what would make you safer right now. If you can do so safely, move toward a staffed public place, a trusted neighbor, or another place with people, then contact someone who can help. If leaving could increase the danger, do not force yourself to go; seek help by phone or ask someone nearby to contact emergency services. Say plainly what is happening, where you are, and what you need. Breathing and grounding do not replace protection, medical care, or emergency services. You can stop any exercise that distracts you from danger or makes it harder to act. Your belongings and completing a practice can wait."),
         new(
             ArticleIds.ChooseTrustedPerson,
             "Choose someone you can ask for support",
@@ -1166,7 +1173,7 @@ public static partial class ArticleContent
                 H("Consider whether more support would help"),
                 P("If the effects continue to disrupt sleep, work, study, or daily life, talk with a professional or clinician. Do not automatically attribute new or severe physical symptoms to stress. You can ask for help before things become unbearable.")
             ]),
-        MiniArticle(ArticleIds.FlashbackGrounding, "When the past feels close again", "Orient to the present and keep your choices", "Look around and name where you are and today's date if helpful. Choose a visible object or contact someone nearby. Do not force yourself to close your eyes, breathe deeply, or tell details; seek real help if you are in danger. You can stop orienting if it intensifies the experience. Move toward a safe person or place; seek urgent help if there is immediate danger."),
+        MiniArticle(ArticleIds.FlashbackGrounding, "When the past feels close again", "Orient to the present and keep your choices", "First check whether something is unsafe around you now. If there is a current threat, focus on reaching safety and getting help rather than doing an exercise. If you are physically safe and it feels helpful, gently name your location and today's date, or look for one familiar object and describe its color or shape. You could also ask a trusted person to remind you where you are and stay nearby. You do not need to close your eyes, change your breathing, touch anything, or explain what happened. Stop if orienting makes things more intense; choose a different, neutral point of attention or contact someone you trust. If these experiences recur or disrupt daily life, consider discussing them with a qualified professional at your pace."),
         new(
             ArticleIds.RecoveryNotLinear,
             "Recovery is not a straight line",
@@ -1245,9 +1252,9 @@ public static partial class ArticleContent
                 H("Check whether it suits you now"),
                 P("Stay with the chosen cue for a few seconds, then ask whether things feel more comfortable, unchanged, or harder. You do not need to reach a particular state. If discomfort increases, switch or stop. Choosing a different cue is not a mistake; it is a way to respect your limits."),
             ]),
-        MiniArticle(ArticleIds.EarlyStressSigns, "Notice early signs of overload", "Noticing early gives you more options", "Choose one early sign you notice more than once, such as tension or shorter attention. Briefly note when it tends to happen, then choose one response: pause, clarify the task, or ask for help. This can guide planning; it is not a diagnosis."),
-        MiniArticle(ArticleIds.RelaxWithoutForce, "Relax without effort", "You do not have to become completely calm", "Choose an action that takes little concentration: lower your shoulders, get more comfortable, or loosen your hands. Let your breath be natural. A little comfort is enough; do not force your body to relax fully. If focusing on your body increases discomfort, shift your attention to something around you."),
-        MiniArticle(ArticleIds.BasicCareWithoutRules, "Basic care without strict rules", "Choose what you need right now", "Choose one thing you need in the next hour and make it small: a glass of water, a snack, a warm layer, or a message to someone. If it is not available, name the obstacle and ask for specific help. Not being able to manage everything alone is not a personal failure."),
+        MiniArticle(ArticleIds.EarlyStressSigns, "Notice early signs of overload", "Noticing early gives you more options", "Choose one sign you have noticed more than once, such as tension, irritability, or difficulty concentrating. For a few days, briefly note what was happening beforehand, what the sign felt like, and what helped even a little. Look for patterns without assuming there is one cause; sleep, health, workload, and events around you can all matter. Then choose a response that is actually available: take a pause, clarify what is expected, reduce or postpone one task, or ask someone for specific help. You do not need to track everything or keep notes if that becomes another burden. These observations can help you plan a conversation or adjustment; they are not a diagnosis or a measure of how well you are coping."),
+        MiniArticle(ArticleIds.RelaxWithoutForce, "Relax without effort", "You do not have to become completely calm", "Choose one small adjustment that feels available: support your back, loosen your grip, lower the volume, or move to a more comfortable position. Keep your breathing as it is; there is no need to take deep breaths or make yourself calm. Pause for a few moments and notice whether anything feels slightly easier, unchanged, or worse. Any of those answers is useful information, not a score. If attention to your body increases discomfort, stop and look toward a neutral object or choose a practical action instead. Relaxation is optional, and it may not be what you need right now. If tension is persistent or comes with concerning physical symptoms, consider discussing it with a healthcare professional."),
+        MiniArticle(ArticleIds.BasicCareWithoutRules, "Basic care without strict rules", "Choose what you need right now", "Pause and ask what would help most in the next hour: food, water, warmth, rest, medication as prescribed, practical help, or company. Choose only what fits your situation; these are options, not a checklist. Make the step small and specific, such as getting a drink within reach or sending one message: “Could you bring me something to eat?” If the step is not possible, identify the barrier without blaming yourself and consider another route or asking someone to help. Notice afterward whether anything changed, even slightly. You do not have to feel better for the step to count. Basic care cannot solve every problem or replace medical care, but a manageable action may make the next moment easier."),
         new(
             ArticleIds.NewSymptomsCare,
             "New or unusual symptoms",
@@ -1336,9 +1343,9 @@ public static partial class ArticleContent
                 H("Do not change care based on one score"),
                 P("Do not start, stop, or change treatment based only on an in-app score. Discuss questions with a qualified professional who can consider the answers in context. If your condition has suddenly worsened or you are in immediate danger, do not wait to retake a questionnaire; seek urgent help."),
             ]),
-        MiniArticle(ArticleIds.SupportPlan, "Make a short support plan", "Write down signs, steps, and contacts", "Note how you recognize things getting harder, what tends to help, and whom you can tell. Add professional contacts and local emergency services. A plan does not replace help; it points to whom to contact when thinking is hard. Keep the plan somewhere easy to find and check the contacts in advance. Tell someone close which step you may need if things worsen."),
-        MiniArticle(ArticleIds.CrisisSteps, "If you are not safe right now", "Connect with real-time help", "Move somewhere safer if possible and contact local emergency services or someone you trust. Say briefly what is happening and where you are. Do not stay alone if there is immediate danger. If calling is difficult, ask someone nearby to call or go with you. Share your location and say directly that help is needed now."),
-        MiniArticle(ArticleIds.MedicationWithClinician, "Medication questions belong with a professional", "Do not change a prescription on your own", "If you have concerns about medication, write down its name, your question, and any unwanted effect, then discuss it with the prescriber or a pharmacist. Do not start, stop, or change a dose based on an article or app. Do not double a missed dose unless a clinician or the medication instructions say to. Contact a medical service for a severe reaction or sudden worsening."),
+        MiniArticle(ArticleIds.SupportPlan, "Make a short support plan", "Write down signs, steps, and contacts", "Write the plan when you have some space to think. Note a few early signs that things are getting harder, what has helped before, and one small step you could take in the next hour. Add a trusted person and a specific way to reach them, plus relevant professional contacts and local emergency services. Check that the details are current and keep the plan somewhere easy to find. If you choose, share it with someone you trust and agree on what kind of help would be useful. A plan is a reminder for difficult moments, not a test you have to follow perfectly, and it can change as your needs change."),
+        MiniArticle(ArticleIds.CrisisSteps, "If you are not safe right now", "Connect with real-time help", "If you are in immediate danger, pause here and try to reach a safer place. Contact local emergency services or ask a specific person to call for you. You can say: “I am not safe alone. I am at … Please call emergency services and stay with me.” If speaking is difficult, show this message to someone nearby or ask them to speak for you. Share your location if possible and avoid moving closer to the source of danger. If there is no immediate threat but you fear things may worsen, contact someone you trust or a medical professional today. You do not have to handle this alone."),
+        MiniArticle(ArticleIds.MedicationWithClinician, "Medication questions belong with a professional", "Do not change a prescription on your own", "Before contacting the prescriber or a pharmacist, note the medicine name, strength, how you take it, when the concern began, and what you noticed. Include other medicines or supplements if relevant, and write down the question you most need answered. Ask what to do next, what effects to watch for, and when to seek urgent care. Do not start, stop, change a dose, or double a missed dose based on an article or app; instructions depend on the specific medicine and your health. For a severe or rapidly worsening reaction, contact a medical service; if life may be at risk, call local emergency services. Bring your medicine list or packaging to the conversation."),
         new(
             ArticleIds.DeadlineConversation,
             "If you may miss a deadline, say so early",
@@ -1346,11 +1353,11 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("When a deadline is at risk, worry can make you stay silent or promise more than you can deliver. A brief update is more useful while people still have choices. Before you contact them, check what is complete, what remains, and what depends on you versus outside factors. You do not need to hide the delay or defend yourself with a long story."),
+                P("When a deadline is at risk, worry can make you stay silent or promise more than you can deliver. Share the risk as soon as you can see it, even if you cannot yet name a firm new date; an early update gives people time to adjust the plan. Before you contact them, check what is complete, what remains, which people or materials the work depends on, and how the delay affects others. Separate known facts from guesses. If the deadline has already passed, say so plainly and own your part without putting yourself down or writing a long defense."),
                 H("Offer workable options"),
-                P("State the facts and your best estimate: “The draft is ready; review will take two more days.” Then offer options: move the deadline, reduce the scope, send a finished part now, or agree on a check-in. If your estimate is uncertain, say so and give a time when you can update it."),
+                P("Briefly state what is done, what remains, your realistic estimate, and possible options. For example: “Sections 1 and 2 are ready; section 3 still needs review. I expect to need two more working days. I can send the finished part today or the complete version on Thursday. Which would work better?” Offer only options you can actually deliver and agree on with the people involved. If you cannot estimate reliably yet, say so and name the soonest time you can provide a clearer update."),
                 H("Confirm the agreement"),
-                P("Check which option was chosen, who needs to know, and when you will share progress. Do not promise a date that depends on giving up sleep or other essential needs. If delays keep happening, separately review the cause—task size, resources, or unclear priorities. That helps improve planning without turning it into self-blame.")
+                P("Confirm the chosen option, what the deliverable includes, who needs to know, and when you will check in again. If the date depends on another person’s response or a delivery, agree on an interim update instead of treating that dependency as certain. If a new risk appears, share it promptly with a revised plan rather than waiting until the second date is missed. Do not make up the time by giving up sleep or other essential needs. If this keeps happening, review task size, available resources, and priorities separately; that helps improve the process without turning it into self-blame.")
             ]),
         new(
             ArticleIds.DifficultMessageReply,
@@ -1372,11 +1379,11 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Plans sometimes need to change because of health, circumstances, or limited energy. Let the other person know as soon as you can, especially if they are already counting on the meeting. A clear sentence is enough: “I need to cancel today.” You can keep the reason private; a short message is not rude just because it lacks a long explanation."),
+                P("Plans sometimes need to change because of health, circumstances, or limited energy. Let the other person know as soon as you can, especially if they are already counting on the meeting. Say clearly which plan you are cancelling and when; a vague “I might not make it” leaves them uncertain. For example: “I’m sorry for the late notice, but I can’t make it tonight.” You can keep the reason private; a clear, brief message does not need a long explanation."),
                 H("Suggest another plan if you mean it"),
-                P("If you genuinely want to meet later, suggest a specific day or ask what works for them. Do not promise a new date from guilt if you are unsure you can make it. Acknowledge a practical inconvenience if there is one: “I know you set aside your evening.” The other person may feel disappointed or decline to reschedule."),
+                P("Suggest a new date if you genuinely want to meet and can plan for it. If you are not sure yet, say so plainly: “I’d like to see you, but I can’t promise a day right now. I’ll check my schedule and message you tomorrow.” Acknowledge a specific inconvenience, such as the other person setting aside the evening or buying tickets. If you share costs or a booking, discuss a practical way to handle it. Do not promise a new date or compensation just from guilt; the other person is allowed to feel disappointed or decline to reschedule."),
                 H("Put safety and wellbeing first"),
-                P("If you are cancelling because a situation feels unsafe, you do not have to keep the plan for someone else’s convenience. Choose a way to communicate that does not increase risk; sometimes a brief message or help from someone you trust is safer. If cancellations are frequent and concern you, consider what is getting in the way without blaming yourself.")
+                P("If you are cancelling because a situation feels unsafe, you do not have to go for someone else’s convenience or explain your decision in detail. Choose a way to communicate that does not increase risk; you can ask someone you trust to pass the message on. If you fear pressure or threats, do not meet alone and seek support. If cancellations keep happening and concern you, consider what gets in the way without blaming yourself: shorter plans, an easier location, or agreeing in advance that rescheduling is possible may help.")
             ]),
     ];
 }

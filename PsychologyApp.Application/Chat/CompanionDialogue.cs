@@ -324,7 +324,16 @@ public sealed partial class CompanionDialogue(
         [CompanionDialogueContent.FollowUpAfterPractice(english)],
         RatingReplies(),
         null,
-        state with { LastPractice = state.PendingPractice, PendingPractice = null, PendingPracticeStartedUtc = null, PendingPracticeLaunchId = null, AwaitingPostPracticeRating = true, ScaleAsked = true },
+        state with
+        {
+            LastPractice = state.PendingPractice,
+            LastLaunchedPractice = state.PendingPractice,
+            PendingPractice = null,
+            PendingPracticeStartedUtc = null,
+            PendingPracticeLaunchId = null,
+            AwaitingPostPracticeRating = true,
+            ScaleAsked = true
+        },
         ParseEmotion(state.Emotion),
         null));
 
@@ -654,6 +663,7 @@ public sealed partial class CompanionDialogue(
         QuestionPending = false,
         AwaitingPostPracticeRating = false,
         LastPractice = null,
+        LastLaunchedPractice = null,
         PracticeBaseline = null,
         LastIntensityAtUtc = null,
         HasSwitchedTopic = true,
@@ -946,8 +956,9 @@ public sealed partial class CompanionDialogue(
             messages.Add(CompanionDialogueContent.QuoteLine(quote, english, _random));
         }
 
+        bool hasCurrentSituationContext = HasCurrentSituationContext(analysis);
         SituationAnalysis reflectionAnalysis = analysis;
-        if (!HasSpecificSituationContext(reflectionAnalysis) && ParseTheme(state.Theme) is { } rememberedTheme)
+        if (!hasCurrentSituationContext && ParseTheme(state.Theme) is { } rememberedTheme)
         {
             reflectionAnalysis = reflectionAnalysis with { Themes = [rememberedTheme] };
         }
@@ -964,7 +975,7 @@ public sealed partial class CompanionDialogue(
 
         CompanionEvent eventToClarify = analysis.Event != CompanionEvent.None
             ? analysis.Event
-            : !HasSpecificSituationContext(analysis)
+            : !hasCurrentSituationContext
                 ? CompanionCaseContent.ParseEvent(state.Event)
                 : CompanionEvent.None;
         string? eventQuestionId = explicitRequest
@@ -1081,9 +1092,7 @@ public sealed partial class CompanionDialogue(
 
     private static bool HasUserContext(SituationAnalysis analysis) =>
         analysis.Emotion != CompanionEmotion.Unknown
-        || analysis.Themes.Count > 0
-        || analysis.Event != CompanionEvent.None
-        || analysis.Persons is { Count: > 0 };
+        || HasCurrentSituationContext(analysis);
 
     private static bool HasRememberedSituation(CompanionState state) =>
         state.Theme is not null
@@ -1094,6 +1103,15 @@ public sealed partial class CompanionDialogue(
         analysis.Themes.Count > 0
         || analysis.Event != CompanionEvent.None
         || analysis.Persons is { Count: > 0 };
+
+    private static bool HasCurrentSituationContext(SituationAnalysis analysis) =>
+        HasSpecificSituationContext(analysis)
+        || analysis.HasBodySymptoms
+        || analysis.HasLoss
+        || analysis.MentionsTrauma
+        || analysis.IsFlashback
+        || analysis.EmotionAttributedToOther
+        || analysis.HasDelayableActionUrge;
 
     private static CompanionState UpdateCurrentContext(CompanionState state, SituationAnalysis analysis)
     {
@@ -1158,27 +1176,35 @@ public sealed partial class CompanionDialogue(
     [System.Text.RegularExpressions.GeneratedRegex(@"^(?:(?:нет )?не (?<rejected>\p{L}+) а (?<replacement>\p{L}+)|(?:no )?not (?:my )?(?<rejected>\p{L}+) but (?:my )?(?<replacement>\p{L}+))$")]
     private static partial System.Text.RegularExpressions.Regex PersonCorrectionPattern();
 
+    private static readonly string[] ReturningReferenceMarkers =
+    [
+        "опять", "снова", "как раньше", "как тогда", "то же самое", "все так же", "ничего не изменилось", "до сих пор", "все еще", "так же",
+        "again", "still", "same thing", "same as before", "as before", "nothing changed", "it happened again", "it's happening again", "it's back again"
+    ];
+
     private static bool IsReturningReference(string text)
     {
-        if (WordCount(text) > 8)
+        string normalized = new(text.Trim().ToLowerInvariant().Replace('ё', 'е')
+            .Replace('’', (char)39)
+            .Select(character => char.IsLetterOrDigit(character) || char.IsWhiteSpace(character) || character == (char)39 ? character : ' ')
+            .ToArray());
+        string[] words = normalized.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length > 8)
         {
             return false;
         }
 
-        string normalized = text.Trim().ToLowerInvariant().Replace('ё', 'е');
-        string[] markers = ["опять", "снова", "как раньше", "как тогда", "то же самое", "все так же", "ничего не изменилось", "до сих пор", "все еще", "так же",
-            "again", "still", "same thing", "same as before", "as before", "nothing changed", "it happened again", "it's happening again", "it's back again"];
-        return markers.Any(marker => normalized == marker
-            || normalized.StartsWith($"{marker} ", StringComparison.Ordinal)
-            || normalized.StartsWith($"{marker},", StringComparison.Ordinal));
+        string bounded = $" {string.Join(' ', words)} ";
+        return ReturningReferenceMarkers.Any(marker => bounded.Contains($" {marker} ", StringComparison.Ordinal));
     }
 
     private static CompanionContextNote? FindEarlierContextNote(CompanionState state) => state.ContextNotes
         .Select(note => (Note: note, Score: ContextMatchScore(note, state)))
-        .Where(match => match.Note.Turn <= state.Turns - 2
+        .Where(match => match.Note.LastActiveTurn <= state.Turns - 2
             && match.Note.Turn != state.LastRecalledContextTurn
             && match.Score > 0)
         .OrderByDescending(match => match.Score)
+        .ThenByDescending(match => match.Note.LastActiveTurn)
         .ThenByDescending(match => match.Note.Turn)
         .Select(match => match.Note)
         .FirstOrDefault();
@@ -1416,7 +1442,10 @@ public sealed partial class CompanionDialogue(
             return Reply(messages, [], state.WithAsked("other_feeling") with { LastQuestionId = "other_feeling" }, emotion, theme);
         }
 
-        if (!namesSpecificSituation && IsReturningReference(text) && FindEarlierContextNote(state) is { } contextRecallNote)
+        // A return cue may name the same situation; reuse only an anchor whose tags match and do not conflict.
+        if (IsReturningReference(text)
+            && !HasUserContext(analysis)
+            && FindEarlierContextNote(state) is { } contextRecallNote)
         {
             return Reply(
                 [CompanionActContent.ContextRecall(contextRecallNote.Text, english)],
@@ -1970,7 +1999,11 @@ public sealed partial class CompanionDialogue(
 
         analysis = analysis with { AvoidsBodyFocus = analysis.AvoidsBodyFocus || state.AvoidsBodyFocus };
 
-        IReadOnlyList<TechniqueId> suggestions = calming && (!analysis.HasBodySymptoms || asked) && !analysis.AvoidsBodyFocus && emotion is not (CompanionEmotion.Panic or CompanionEmotion.Anxiety)
+        bool equivalentCalmingOptions = calming
+            && (!analysis.HasBodySymptoms || asked)
+            && !analysis.AvoidsBodyFocus
+            && emotion is not (CompanionEmotion.Panic or CompanionEmotion.Anxiety);
+        IReadOnlyList<TechniqueId> suggestions = equivalentCalmingOptions
             ? [TechniqueId.Breathing, TechniqueId.Grounding]
             : [.. TechniqueSuggester.Recommend(analysis with { Emotion = emotion }).Select(item => item.Technique)];
 
@@ -1983,7 +2016,7 @@ public sealed partial class CompanionDialogue(
             }
         }
 
-        suggestions = BalancePracticeSuggestions(suggestions);
+        suggestions = BalancePracticeSuggestions(suggestions, equivalentCalmingOptions);
 
         TechniqueId? preferredPractice = null;
         if (!state.PreferredMentioned && emotion != CompanionEmotion.Panic
@@ -1994,7 +2027,7 @@ public sealed partial class CompanionDialogue(
             preferredPractice = preferred;
         }
 
-        suggestions = AvoidRepeatingPrimary(suggestions, state);
+        suggestions = AvoidRepeatingPrimary(suggestions, state, equivalentCalmingOptions && preferredPractice is null);
         if (preferredPractice is { } previouslyHelpful && suggestions[0] == previouslyHelpful)
         {
             messages.Add($"{CompanionSmallTalk.PreferredNote(previouslyHelpful, english)} {CompanionContent.OfferLine(previouslyHelpful, english)}");
@@ -2068,14 +2101,14 @@ public sealed partial class CompanionDialogue(
             theme);
     }
 
-    private IReadOnlyList<TechniqueId> BalancePracticeSuggestions(IReadOnlyList<TechniqueId> suggestions)
+    private IReadOnlyList<TechniqueId> BalancePracticeSuggestions(IReadOnlyList<TechniqueId> suggestions, bool equivalentOptions)
     {
-        if (suggestions.Count < 2)
+        if (!equivalentOptions || suggestions.Count < 2)
         {
             return suggestions;
         }
 
-        // Keep the reviewed relevance order on ties; a less-used equivalent only moves forward after the person has tried the first.
+        // Only the broad calming pair has no case-specific clinical ranking; usage counts rotate that pair.
         return suggestions
             .Select((technique, index) => (Technique: technique, Index: index))
             .OrderBy(item => PracticeTryCount(item.Technique))
@@ -2084,18 +2117,40 @@ public sealed partial class CompanionDialogue(
             .ToArray();
     }
 
-    private static IReadOnlyList<TechniqueId> AvoidRepeatingPrimary(IReadOnlyList<TechniqueId> suggestions, CompanionState state)
+    private static IReadOnlyList<TechniqueId> AvoidRepeatingPrimary(
+        IReadOnlyList<TechniqueId> suggestions,
+        CompanionState state,
+        bool equivalentOptions)
     {
-        if (suggestions.Count < 2
-            || !Enum.TryParse(state.OfferedPrimary, out TechniqueId previousPrimary)
-            || !Enum.TryParse(state.OfferedAlternative, out TechniqueId previousAlternative)
-            || suggestions[0] != previousPrimary
-            || !suggestions.Contains(previousAlternative))
+        // Rotation is only safe where the options are interchangeable; keep case-specific ranking and an explicitly helpful choice intact.
+        if (!equivalentOptions || suggestions.Count < 2)
         {
             return suggestions;
         }
 
-        return [previousAlternative, .. suggestions.Where(technique => technique != previousAlternative)];
+        TechniqueId? lastLaunchedPractice =
+            Enum.TryParse(state.LastLaunchedPractice, out TechniqueId launched) && Enum.IsDefined(launched)
+                ? launched
+                : null;
+        if (lastLaunchedPractice == suggestions[0])
+        {
+            TechniqueId[] reordered = [.. suggestions];
+            (reordered[0], reordered[1]) = (reordered[1], reordered[0]);
+            return reordered;
+        }
+
+        if (Enum.TryParse(state.OfferedPrimary, out TechniqueId previousPrimary)
+            && Enum.IsDefined(previousPrimary)
+            && Enum.TryParse(state.OfferedAlternative, out TechniqueId previousAlternative)
+            && Enum.IsDefined(previousAlternative)
+            && suggestions[0] == previousPrimary
+            && suggestions.Contains(previousAlternative)
+            && previousAlternative != lastLaunchedPractice)
+        {
+            return [previousAlternative, .. suggestions.Where(technique => technique != previousAlternative)];
+        }
+
+        return suggestions;
     }
 
     private int PracticeTryCount(TechniqueId technique) =>

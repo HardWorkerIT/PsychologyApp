@@ -24,6 +24,12 @@ public sealed class PracticeReminderAlarmReceiver : BroadcastReceiver
             return;
         }
 
+        if (intent.GetBooleanExtra(PracticeReminderConstants.ExtraRescheduleOnly, false))
+        {
+            ReminderSyncWork.Run<IPracticeReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
+            return;
+        }
+
         string? techniqueValue = intent.GetStringExtra(PracticeReminderConstants.ExtraTechniqueId);
         if (!Enum.TryParse(techniqueValue, out TechniqueId techniqueId))
         {

@@ -1,4 +1,5 @@
 using PsychologyApp.Application.Abstractions.Persistence;
+using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Domain.ClinicalCare;
@@ -9,7 +10,8 @@ namespace PsychologyApp.Application.ClinicalCare;
 public sealed class ClinicalCareService(
     IClinicalCareRepository repository,
     IUserProgressService userProgressService,
-    TimeProvider? timeProvider = null) : IClinicalCareService
+    TimeProvider? timeProvider = null,
+    BackupMutationGate? mutationGate = null) : IClinicalCareService
 {
     public static readonly TimeSpan DefaultRiskCheckInterval = TimeSpan.FromDays(30);
 
@@ -22,6 +24,8 @@ public sealed class ClinicalCareService(
     private const string ScorecardTriggerSource = "weekly_scorecard";
 
     private readonly TimeProvider time = timeProvider ?? TimeProvider.System;
+    private readonly SemaphoreSlim safetyPlanWriteGate = mutationGate?.SafetyPlan ?? new(1, 1);
+    private readonly SemaphoreSlim therapyProgramWriteGate = mutationGate?.TherapyProgram ?? new(1, 1);
 
     private DateTime UtcNow => time.GetUtcNow().UtcDateTime;
 
@@ -118,21 +122,29 @@ public sealed class ClinicalCareService(
         string onboardingConcern,
         CancellationToken cancellationToken = default)
     {
-        TherapyProgramStateDTO? existing = await repository.GetActiveProgramAsync(cancellationToken).ConfigureAwait(false);
-        if (existing is not null)
+        await therapyProgramWriteGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            return await AdvanceProgramWeekIfDueAsync(cancellationToken).ConfigureAwait(false) ?? existing;
-        }
+            TherapyProgramStateDTO? existing = await repository.GetActiveProgramAsync(cancellationToken).ConfigureAwait(false);
+            if (existing is not null)
+            {
+                return await AdvanceProgramWeekIfDueCoreAsync(existing, cancellationToken).ConfigureAwait(false) ?? existing;
+            }
 
-        TherapyProgramStateDTO program = new()
+            TherapyProgramStateDTO program = new()
+            {
+                ProgramType = ResolveProgram(onboardingConcern),
+                StartedAt = UtcNow,
+                CurrentWeek = 1,
+                IsActive = true
+            };
+            await repository.UpsertActiveProgramAsync(program, cancellationToken).ConfigureAwait(false);
+            return program;
+        }
+        finally
         {
-            ProgramType = ResolveProgram(onboardingConcern),
-            StartedAt = UtcNow,
-            CurrentWeek = 1,
-            IsActive = true
-        };
-        await repository.UpsertActiveProgramAsync(program, cancellationToken).ConfigureAwait(false);
-        return program;
+            therapyProgramWriteGate.Release();
+        }
     }
 
     public Task<TherapyProgramStateDTO?> GetActiveProgramAsync(CancellationToken cancellationToken = default) =>
@@ -140,7 +152,22 @@ public sealed class ClinicalCareService(
 
     public async Task<TherapyProgramStateDTO?> AdvanceProgramWeekIfDueAsync(CancellationToken cancellationToken = default)
     {
-        TherapyProgramStateDTO? existing = await repository.GetActiveProgramAsync(cancellationToken).ConfigureAwait(false);
+        await therapyProgramWriteGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            TherapyProgramStateDTO? existing = await repository.GetActiveProgramAsync(cancellationToken).ConfigureAwait(false);
+            return await AdvanceProgramWeekIfDueCoreAsync(existing, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            therapyProgramWriteGate.Release();
+        }
+    }
+
+    private async Task<TherapyProgramStateDTO?> AdvanceProgramWeekIfDueCoreAsync(
+        TherapyProgramStateDTO? existing,
+        CancellationToken cancellationToken)
+    {
         if (existing is null)
         {
             return null;
@@ -320,17 +347,27 @@ public sealed class ClinicalCareService(
     public async Task<SafetyPlanDTO> GetSafetyPlanAsync(CancellationToken cancellationToken = default) =>
         await repository.GetSafetyPlanAsync(cancellationToken).ConfigureAwait(false) ?? new SafetyPlanDTO();
 
-    public Task SaveSafetyPlanAsync(SafetyPlanDTO plan, CancellationToken cancellationToken = default) =>
-        repository.SaveSafetyPlanAsync(
-            new SafetyPlanDTO
-            {
-                WarningSigns = plan.WarningSigns,
-                CopingStrategies = plan.CopingStrategies,
-                Contacts = plan.Contacts,
-                Reasons = plan.Reasons,
-                UpdatedAt = UtcNow
-            },
-            cancellationToken);
+    public async Task SaveSafetyPlanAsync(SafetyPlanDTO plan, CancellationToken cancellationToken = default)
+    {
+        await safetyPlanWriteGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await repository.SaveSafetyPlanAsync(
+                new SafetyPlanDTO
+                {
+                    WarningSigns = plan.WarningSigns,
+                    CopingStrategies = plan.CopingStrategies,
+                    Contacts = plan.Contacts,
+                    Reasons = plan.Reasons,
+                    UpdatedAt = UtcNow
+                },
+                cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            safetyPlanWriteGate.Release();
+        }
+    }
 
     private static TherapyProgramType ResolveProgram(string concern) =>
         concern switch

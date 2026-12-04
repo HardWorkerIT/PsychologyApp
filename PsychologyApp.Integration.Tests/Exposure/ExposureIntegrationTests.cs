@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Application.Exposure;
 using PsychologyApp.Domain.Exposure;
@@ -66,6 +67,34 @@ public sealed class ExposureIntegrationTests : IAsyncLifetime
         Assert.Equal(Assert.Single(completed.Sessions).Id, Assert.Single(restored.Sessions).Id);
         Assert.Equal(1, ExposureLadder.Progress(restored).Reported);
         Assert.Null(ExposureLadder.Pending(restored));
+    }
+
+    [Fact]
+    public async Task A_future_dated_report_and_pending_task_on_removed_step_survive_restore()
+    {
+        ExposurePlan completed = await WalkOneTaskAsync(_source.GetRequiredService<IExposureService>());
+        ExposureSession report = Assert.Single(completed.Sessions);
+        DateTime future = DateTime.UtcNow.AddDays(1);
+        await _source.GetRequiredService<IExposureRepository>().SaveAsync(completed with
+        {
+            Steps = [],
+            Sessions =
+            [
+                report with { CreatedAt = future, ReportedAt = future },
+                new ExposureSession { Id = "pending", StepId = report.StepId, CreatedAt = report.CreatedAt }
+            ]
+        });
+        string copy = await _source.GetRequiredService<IBackupService>().ExportAsync();
+
+        await _target.GetRequiredService<IBackupService>().ImportAsync(copy);
+
+        ExposurePlan restored = Assert.IsType<ExposurePlan>(await _target.GetRequiredService<IExposureService>().GetPlanAsync());
+        ExposureSession saved = Assert.Single(restored.Sessions, session => session.Id == report.Id);
+        Assert.Equal(report.Outcome, saved.Outcome);
+        Assert.Equal(report.WhatHappened, saved.WhatHappened);
+        Assert.True(saved.CreatedAt <= DateTime.UtcNow);
+        Assert.True(saved.ReportedAt >= saved.CreatedAt);
+        Assert.Equal("pending", ExposureLadder.Pending(restored)?.Id);
     }
 
     [Fact]

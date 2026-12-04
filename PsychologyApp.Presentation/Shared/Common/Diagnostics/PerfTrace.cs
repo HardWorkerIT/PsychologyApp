@@ -10,6 +10,7 @@ namespace PsychologyApp.Presentation.Shared.Common.Diagnostics;
 public static class PerfTrace
 {
     private const int StallThresholdMs = 150;
+    private static readonly TimeSpan DispatcherReplyTimeout = TimeSpan.FromSeconds(5);
     private static readonly string?[] RecentMarks = new string?[8];
     private static int _markIndex;
     private static int _started;
@@ -45,19 +46,36 @@ public static class PerfTrace
 
         Thread watchdog = new(() =>
         {
-            while (true)
+            try
             {
-                long sent = Stopwatch.GetTimestamp();
-                using ManualResetEventSlim replied = new();
-                dispatcher.Dispatch(replied.Set);
-                replied.Wait();
-                double ms = Stopwatch.GetElapsedTime(sent).TotalMilliseconds;
-                if (ms >= StallThresholdMs)
+                while (true)
                 {
-                    Write($"UI thread stalled {ms:0} ms; recent: {string.Join(" | ", SnapshotMarks())}");
-                }
+                    long sent = Stopwatch.GetTimestamp();
+                    TaskCompletionSource<bool> replied = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                    if (!dispatcher.Dispatch(() => replied.TrySetResult(true)))
+                    {
+                        Write("UI dispatcher is unavailable; stall watchdog stopped");
+                        return;
+                    }
 
-                Thread.Sleep(100);
+                    if (!replied.Task.Wait(DispatcherReplyTimeout))
+                    {
+                        Write("UI dispatcher did not respond; stall watchdog stopped");
+                        return;
+                    }
+
+                    double ms = Stopwatch.GetElapsedTime(sent).TotalMilliseconds;
+                    if (ms >= StallThresholdMs)
+                    {
+                        Write($"UI thread stalled {ms:0} ms; recent: {string.Join(" | ", SnapshotMarks())}");
+                    }
+
+                    Thread.Sleep(100);
+                }
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _started, 0);
             }
         })
         {

@@ -8,6 +8,7 @@ internal sealed partial class FavoriteQuoteTextsJsonContext : JsonSerializerCont
 
 internal static class FavoriteQuoteTextsCodec
 {
+    internal const string MetadataKey = "FavoriteQuoteTexts";
     private const string SerializedTextsPrefix = "json:v1:";
 
     public static HashSet<string> Decode(string? value)

@@ -141,6 +141,22 @@ public sealed class ExposureServiceTests
     }
 
     [Fact]
+    public async Task An_interrupt_arriving_after_a_saved_report_preserves_the_outcome()
+    {
+        ExposureStep step = await LadderWithOneStepAsync();
+        ExposureSession task = await _service.StartTaskAsync(step.Id, "Prediction", 80, []);
+        await _service.ReportTaskAsync(task.Id, new ExposureReport(
+            "The call went well", PredictionOutcome.NotHappened, 20, 50, false, "I can call again"));
+
+        ExposurePlan plan = await _service.InterruptTaskAsync(task.Id, 95);
+
+        ExposureSession saved = Assert.Single(plan.Sessions);
+        Assert.Equal(PredictionOutcome.NotHappened, saved.Outcome);
+        Assert.False(saved.Interrupted);
+        Assert.Equal(50, saved.PeakDistress);
+    }
+
+    [Fact]
     public async Task A_task_cannot_start_when_screening_expires_after_the_ladder_was_opened()
     {
         ExposureStep step = await LadderWithOneStepAsync();

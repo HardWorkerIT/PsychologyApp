@@ -1,11 +1,15 @@
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Conversation;
+using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Domain.Exposure;
 
 namespace PsychologyApp.Application.Exposure;
 
 public sealed class ExposureScreeningRequiredException()
     : InvalidOperationException("The exposure plan requires a current screening.");
+
+public sealed class ExposureTaskPendingException()
+    : InvalidOperationException("An exposure task is already awaiting a report.");
 
 /// <param name="WhatHappened">What actually happened, in the person's words.</param>
 /// <param name="BeliefAfter">How sure the person is now of the same prediction, 0..100%.</param>
@@ -60,15 +64,19 @@ public interface IExposureService
     Task DeletePlanAsync(CancellationToken cancellationToken = default);
 }
 
-public sealed class ExposureService(IExposureRepository repository, ICrisisDetector crisisDetector, TimeProvider? timeProvider = null) : IExposureService
+public sealed class ExposureService(
+    IExposureRepository repository,
+    ICrisisDetector crisisDetector,
+    TimeProvider? timeProvider = null,
+    BackupMutationGate? mutationGate = null) : IExposureService
 {
     public const int MaxStepText = 200;
     public const int MaxFreeText = 600;
 
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
-    // The plan is one document: two quick taps must not each read the old version and overwrite the other's change.
-    private readonly SemaphoreSlim _writeGate = new(1, 1);
+    // The plan is one document: mutations and backup restores share a lock across the full read-modify-write.
+    private readonly SemaphoreSlim _writeGate = mutationGate?.ExposurePlan ?? new(1, 1);
 
     public Task<ExposurePlan?> GetPlanAsync(CancellationToken cancellationToken = default) => repository.GetAsync(cancellationToken);
 
@@ -135,6 +143,11 @@ public sealed class ExposureService(IExposureRepository repository, ICrisisDetec
                 throw new ExposureScreeningRequiredException();
             }
 
+            if (ExposureLadder.Pending(plan) is not null)
+            {
+                throw new ExposureTaskPendingException();
+            }
+
             if (plan.Steps.All(step => step.Id != stepId))
             {
                 throw new InvalidOperationException($"The ladder has no step '{stepId}'.");
@@ -197,12 +210,16 @@ public sealed class ExposureService(IExposureRepository repository, ICrisisDetec
     private Task<ExposurePlan> ReplaceSessionAsync(string sessionId, Func<ExposureSession, ExposureSession> change, CancellationToken cancellationToken) =>
         UpdateAsync(plan =>
         {
-            if (plan.Sessions.All(session => session.Id != sessionId))
+            ExposureSession? target = plan.Sessions.FirstOrDefault(session => session.Id == sessionId);
+            if (target is null)
             {
                 throw new InvalidOperationException($"The ladder has no task '{sessionId}'.");
             }
 
-            return plan with { Sessions = plan.Sessions.Select(session => session.Id == sessionId ? change(session) : session).ToList() };
+            return target.IsReported ? plan : plan with
+            {
+                Sessions = plan.Sessions.Select(session => session.Id == sessionId ? change(session) : session).ToList()
+            };
         }, cancellationToken);
 
     private async Task<ExposurePlan> UpdateAsync(Func<ExposurePlan, ExposurePlan> change, CancellationToken cancellationToken)
@@ -212,7 +229,10 @@ public sealed class ExposureService(IExposureRepository repository, ICrisisDetec
         {
             ExposurePlan current = await repository.GetAsync(cancellationToken).ConfigureAwait(false) ?? new ExposurePlan { CreatedAt = Now };
             ExposurePlan changed = change(current);
-            await repository.SaveAsync(changed, cancellationToken).ConfigureAwait(false);
+            if (!ReferenceEquals(current, changed))
+            {
+                await repository.SaveAsync(changed, cancellationToken).ConfigureAwait(false);
+            }
             return changed;
         }
         finally

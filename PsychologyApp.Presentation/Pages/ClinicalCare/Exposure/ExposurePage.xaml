@@ -214,7 +214,7 @@
                 <Border Style="{StaticResource BrandCardStyle}" Margin="0" IsVisible="{Binding HasPending}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{x:Static common:AppStrings.ExposurePendingTitle}" Style="{StaticResource CaptionStyle}" FontFamily="{StaticResource SemiBoldFontFamily}" />
-                        <Label Text="{Binding PendingText}" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="{Binding PendingText}" IsVisible="{Binding HasPendingText}" Style="{StaticResource SectionTitleStyle}" />
                         <ui:ButtonView BodyText="{x:Static common:AppStrings.ExposureReportAction}" TapCommand="{Binding ReportCommand}" />
                     </VerticalStackLayout>
                 </Border>

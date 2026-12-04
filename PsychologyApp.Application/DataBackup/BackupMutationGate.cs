@@ -6,10 +6,13 @@ public sealed class BackupMutationGate : IDisposable
     internal SemaphoreSlim Chat { get; } = new(1, 1);
     internal SemaphoreSlim BodyLog { get; } = new(1, 1);
     internal SemaphoreSlim Reading { get; } = new(1, 1);
+    internal SemaphoreSlim ExposurePlan { get; } = new(1, 1);
+    internal SemaphoreSlim SafetyPlan { get; } = new(1, 1);
+    internal SemaphoreSlim TherapyProgram { get; } = new(1, 1);
 
     internal async Task<T> RunRestoreAsync<T>(Func<Task<T>> restore, CancellationToken cancellationToken)
     {
-        SemaphoreSlim[] locks = [Chat, BodyLog, Reading];
+        SemaphoreSlim[] locks = [Chat, BodyLog, Reading, ExposurePlan, SafetyPlan, TherapyProgram];
         int acquired = 0;
         try
         {
@@ -34,5 +37,8 @@ public sealed class BackupMutationGate : IDisposable
         Chat.Dispose();
         BodyLog.Dispose();
         Reading.Dispose();
+        ExposurePlan.Dispose();
+        SafetyPlan.Dispose();
+        TherapyProgram.Dispose();
     }
 }

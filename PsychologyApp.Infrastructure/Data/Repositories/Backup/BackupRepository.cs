@@ -25,7 +25,6 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
 {
     private const int ImportCommandBatchSize = 100;
     private const int ChatMessageCountBatchSize = 50;
-    private const string FavouriteTextsKey = "FavoriteQuoteTexts";
 
     public async Task<AppBackupDTO> ReadExportSnapshotAsync(
         int rowLimit, int escalationLimit, long payloadLimit, CancellationToken cancellationToken = default)
@@ -52,7 +51,15 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
 
         DateTime exportedAt = DateTime.UtcNow;
         int limit = rowLimit + 1;
-        var favourites = FavoriteQuoteTextsCodec.Decode(await ReadMetadataAsync(FavouriteTextsKey).ConfigureAwait(false));
+        var favourites = FavoriteQuoteTextsCodec.Decode(await ReadMetadataAsync(FavoriteQuoteTextsCodec.MetadataKey).ConfigureAwait(false));
+        foreach (string text in await connection.QueryAsync<string>(Command("SELECT DISTINCT Text FROM Quots WHERE IsFavourite = 1;"))
+                     .ConfigureAwait(false))
+        {
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                favourites.Add(text);
+            }
+        }
         if (favourites.Count > rowLimit)
         {
             throw new BackupFormatException("The saved data is too large to export and restore on this device.");
@@ -580,6 +587,11 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         if (backup.SafetyPlan is { } plan && (!plan.IsEmpty || plan.UpdatedAt is not null))
         {
             var local = await ReadDocument("SafetyPlan", BackupJsonContext.Default.SafetyPlanDTO);
+            if (local is not null)
+            {
+                local = ClinicalCareRepository.NormalizeSafetyPlan(local);
+            }
+
             bool localIsNewer = local is not null && (!local.IsEmpty || local.UpdatedAt is not null)
                 && (plan.UpdatedAt is null || (local.UpdatedAt is { } localAt && localAt >= plan.UpdatedAt));
             if (!localIsNewer)
@@ -649,7 +661,7 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
 
         string? existing = await connection.ExecuteScalarAsync<string?>(DapperCommandFactory.Create(
             "SELECT Value FROM AppMetadata WHERE Key = @key;",
-            new { key = FavouriteTextsKey },
+            new { key = FavoriteQuoteTextsCodec.MetadataKey },
             transaction,
             CommandTimeoutSeconds,
             cancellationToken)).ConfigureAwait(false);
@@ -675,7 +687,7 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             INSERT INTO AppMetadata (Key, Value) VALUES (@key, @value)
             ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value;
             """,
-            new { key = FavouriteTextsKey, value = FavoriteQuoteTextsCodec.Encode(texts) },
+            new { key = FavoriteQuoteTextsCodec.MetadataKey, value = FavoriteQuoteTextsCodec.Encode(texts) },
             transaction,
             CommandTimeoutSeconds,
             cancellationToken)).ConfigureAwait(false);

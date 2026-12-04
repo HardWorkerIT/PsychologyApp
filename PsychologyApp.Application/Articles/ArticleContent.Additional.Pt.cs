@@ -326,16 +326,16 @@ public static partial class ArticleContent
             ]),
         new(
             ArticleIds.NegativityFilter,
-            "Perceba mais do que o que deu errado",
-            "Acrescente mais um fato ao quadro",
+            "Veja a situação por inteiro",
+            "Acrescente um fato que falta sem minimizar o que foi difícil",
             "TipsAndUpdates",
             2,
             [
-                P("Depois de uma situação difícil, a atenção pode ficar presa aos erros e deixar de notar momentos neutros ou úteis. Isso não significa que você precise apresentar tudo de forma positiva. A ideia é apenas conferir se uma parte da história virou a história inteira."),
-                H("Recupere um pouco do contexto"),
-                P("Nomeie o que deu errado e acrescente outro fato relevante: o que você fez, o que transcorreu normalmente, quem ajudou ou o que aprendeu. Um detalhe neutro também conta. Você não precisa procurar elogios se isso não fizer sentido agora."),
-                H("Use o quadro completo para decidir o próximo passo"),
-                P("Pergunte se o fato acrescentado muda o que você precisa fazer. Se sim, escolha uma ação. Se não, reconheça a dificuldade sem transformar o episódio em um julgamento geral sobre si. Um momento bom não apaga o difícil, mas pode tornar a avaliação mais precisa.")
+                P("Depois de um erro, a atenção pode reduzir o dia inteiro a um único momento. Você não precisa encontrar algo “positivo” nem dizer a si que está tudo bem. Separe o que observou da conclusão sobre si: “cheguei atrasado a uma reunião” é um fato; “sempre decepciono todo mundo” é uma generalização."),
+                H("Confira o que mais você sabe"),
+                P("Anote o que aconteceu, o que está concluindo e que fato poderia verificar essa conclusão. Por exemplo: “Cheguei atrasado a uma reunião e avisei que me atrasaria. Mesmo assim, a outra pessoa precisou esperar; posso pedir desculpas e me planejar para sair com mais tempo da próxima vez.” Inclua apenas o que realmente aconteceu; um detalhe neutro basta."),
+                H("Responda à situação"),
+                P("Escolha o que é necessário: reparar o impacto, pedir apoio, aprender para a próxima vez ou deixar o episódio terminar. O contexto adicional não apaga a responsabilidade nem justifica um dano causado. Se houver perigo real ou maus-tratos repetidos, não procure um fato para compensar: priorize a segurança e o apoio. A meta não é se obrigar a sentir-se melhor, e sim decidir o próximo passo com mais precisão.")
             ]),
         new(
             ArticleIds.ConversationReplay,
@@ -346,9 +346,9 @@ public static partial class ArticleContent
             [
                 P("Depois de uma conversa, é fácil repetir cada frase e imaginar o que a outra pessoa pensou. Uma revisão breve pode ajudar se levar a clareza ou a uma reparação. Repetir sem novos fatos costuma apenas cansar."),
                 H("Separe uma conclusão do próximo passo"),
-                P("Anote um fato concreto, um compromisso ou uma pergunta que realmente precise de resposta. Se quiser esclarecer ou corrigir algo, escolha uma mensagem curta e um momento adequado. Você não precisa enviar várias mensagens para alcançar certeza absoluta."),
+                P("Faça uma anotação breve em três pontos: o que você realmente viu ou ouviu; o que está supondo e ainda não sabe; e se há uma pergunta, compromisso ou ação concreta que exige um passo. “A pessoa respondeu com uma frase” é observável; “ela está com raiva de mim” é uma suposição. Se precisar agir, escolha um passo: perguntar algo por uma mensagem curta, cumprir o que prometeu ou se desculpar por uma atitude específica. Evite enviar várias mensagens seguidas só para se sentir seguro."),
                 H("Se nada mudou, faça uma pausa"),
-                P("Nomeie o que está acontecendo: «Estou repassando a conversa, mas não tenho informação nova». Passe a uma atividade que traga sua atenção ao presente. Se o assunto continuar importante, marque um momento para decidir com calma se precisa conversar. Não é necessário decidir agora.")
+                P("Depois, pergunte a si mesmo: surgiu alguma informação nova ou um próximo passo concreto? Se não, perceba isso e volte ao que estava fazendo; você não precisa forçar o pensamento a desaparecer. Se estiver esperando uma resposta, anote quando vai verificar novamente em vez de conferir o tempo todo. Se repassar a conversa ocupa muito tempo ou atrapalha o sono e as atividades diárias, considere conversar com um profissional de saúde mental.")
             ]),
         new(
             ArticleIds.DecisionFatigue,
@@ -687,11 +687,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Quando a raiva aumenta, a atenção pode se estreitar e palavras ou ações podem intensificar a conversa. Se for seguro, pare de escrever ou proponha uma pausa breve: “Quero conversar sobre isso, mas preciso me acalmar. Volto ao assunto mais tarde”. Se estiver disposto, indique um horário realista para retomar."),
-                H("Use a pausa para diminuir a tensão"),
-                P("Vá para um lugar mais calmo, beba água ou faça por um tempo uma atividade neutra. Não envie mensagens para punir ou assustar a outra pessoa e não dirija se estiver muito agitado. Quando estiver mais calmo, separe os fatos das acusações e decida qual pedido ou limite deseja expressar."),
-                H("A segurança é mais importante que a conversa"),
-                P("Se houver risco de violência, ameaças ou perseguição, não tente resolver o conflito sozinho. Vá para um lugar seguro e procure alguém de confiança ou os serviços de emergência. Fazer uma pausa não obriga você a retomar a conversa; pode encerrá-la se continuar não for seguro.")
+                P("Perceba os primeiros sinais, como calor, mandíbula contraída, ombros tensos ou vontade de enviar uma mensagem imediatamente. Eles são um aviso para desacelerar, não um diagnóstico. Se for seguro, interrompa a conversa e combine um horário: “Quero conversar sobre isso, mas agora posso responder de forma ríspida. Preciso de 20 minutos. Volto às 19h30; se não conseguir, aviso por mensagem”. Escolha um prazo que realmente consiga cumprir."),
+                H("Faça uma pausa, não um castigo"),
+                P("Vá para um lugar mais tranquilo e escolha uma ação simples e neutra: beba água, caminhe em um local seguro ou nomeie algumas coisas ao seu redor. Você não precisa se obrigar a deixar de sentir raiva; a ideia é recuperar alguma liberdade para escolher o que dizer e fazer. Não envie ameaças ou mensagens agressivas depois, não use álcool para se acalmar e não dirija se estiver muito agitado."),
+                H("Retome um assunto de cada vez"),
+                P("Quando a tensão diminuir, descreva um episódio específico sem rotular ninguém: “Quando … aconteceu, eu me senti … Para mim é importante … Podemos …?”. Faça um pedido e tente ouvir a resposta da outra pessoa. Se a conversa voltar a esquentar, combinem o próximo passo ou façam outra pausa. Só retomem se for seguro."),
+                H("A segurança vem antes da reconciliação"),
+                P("Se houver ameaças, violência, perseguição ou medo de machucar a si mesmo ou outra pessoa, pare de tentar resolver a discussão. Se puder fazer isso sem se colocar em risco, vá para um local com outras pessoas por perto e procure alguém de confiança. Se houver perigo imediato, acione os serviços de emergência da sua região. Não fiquem a sós se isso não for seguro. Se episódios de raiva levam repetidamente a insultos, ameaças ou atitudes destrutivas, conversar com um profissional pode ajudar; observar as situações e os primeiros sinais permite levar exemplos concretos.")
             ]),
         new(
             ArticleIds.ShameKindness,
@@ -758,6 +760,8 @@ public static partial class ArticleContent
                 P("O entorpecimento ou a sensação de vazio podem causar estranhamento. Sozinhos, não explicam a causa. Você não precisa se obrigar a chorar, revisitar lembranças ou explicar tudo imediatamente. Comece por uma referência neutra e pelo que pode ajudar nos próximos minutos."),
                 H("Confira necessidades simples"),
                 P("Perceba onde está, que horas são e do que seu corpo pode precisar: água, comida, calor, descanso ou um lugar mais tranquilo. Escolha apenas o que estiver disponível. Você pode escrever a alguém próximo: «Não consigo encontrar as palavras agora; pode ficar em contato comigo um pouco?»."),
+                H("Escolha uma referência neutra"),
+                P("Se ajudar, nomeie alguns detalhes comuns ao seu redor: a cor de um objeto, um som familiar ou o que consegue ver do lugar onde está. Você pode manter os olhos abertos e deixar de lado qualquer detalhe que cause desconforto. Não precisa fazer o entorpecimento desaparecer; a ideia é apenas tornar os próximos minutos um pouco mais manejáveis."),
                 H("Busque apoio se isso persistir"),
                 P("Se o entorpecimento assusta, continua ou dificulta o autocuidado e as tarefas diárias, converse com um profissional. Não atribua automaticamente sintomas novos, intensos ou dolorosos ao estado emocional; procure avaliação médica quando necessário.")
             ]),
@@ -771,6 +775,8 @@ public static partial class ArticleContent
                 P("Um sentimento intenso pode parecer permanente, sobretudo enquanto você está no meio dele. Ele pode mudar aos poucos, em ondas ou ainda não mudar. Você não precisa esperar que desapareça para cuidar de si ou escolher o próximo passo seguro."),
                 H("Perceba sem exigir uma nota menor"),
                 P("Se ajudar, dê um nome ao sentimento e avalie a intensidade de zero a dez. Isso não é uma prova; a nota não precisa cair. Você também pode notar onde está, o que aconteceu antes e o que oferece algum apoio agora."),
+                H("Se o sentimento ficar mais intenso"),
+                P("Primeiro, verifique se há perigo imediato ou necessidade de atendimento médico urgente; se houver, concentre-se em conseguir ajuda. Caso contrário, pergunte-se o que poderia ajudar nos próximos minutos e escolha uma pequena ação ou alguém para contactar. Ignore a nota se ela aumentar a pressão. Se uma decisão puder esperar com segurança, você pode retomá-la quando tiver mais espaço para pensar."),
                 H("Escolha algo para os próximos minutos"),
                 P("Experimente um apoio simples: sentar, beber água, afastar-se do barulho ou falar com alguém de confiança. Mais tarde, você pode conferir de novo e comparar apenas com a própria experiência anterior. Se não mudou, isso não é fracasso; tente outro apoio ou procure ajuda se estiver difícil lidar.")
             ]),
@@ -785,7 +791,7 @@ public static partial class ArticleContent
                 H("Faça uma checagem breve"),
                 P("Se for confortável, perceba um detalhe neutro: os pés no chão, as costas apoiadas ou a temperatura do ar. Não é preciso mudar a respiração nem tentar relaxar. Fique com a observação apenas enquanto ela for adequada."),
                 H("Mude o foco se o desconforto aumentar"),
-                P("Se focar no corpo aumentar a ansiedade, abra os olhos e nomeie alguns objetos, suas cores ou formas. Você não precisa voltar às sensações corporais. Não atribua automaticamente sintomas novos, intensos ou dolorosos à ansiedade; converse com um profissional de saúde.")
+                P("Se focar no corpo aumentar a ansiedade, abra os olhos e nomeie alguns objetos, suas cores ou formas. Você não precisa voltar às sensações corporais. Não atribua automaticamente sintomas novos, intensos ou dolorosos à ansiedade; converse com um profissional de saúde. Um apoio externo não precisa ser visual: você pode nomear um som familiar, ver as horas no telemóvel ou notar um objeto ao alcance. Escolha apenas o que for acessível e confortável; se nenhuma opção ajudar, pode parar sem substituir o exercício.")
             ]),
         new(
             ArticleIds.PauseBeforeReact,
@@ -798,7 +804,8 @@ public static partial class ArticleContent
                 H("Salve um rascunho"),
                 P("Defina o que deseja fazer: comunicar um fato, perguntar, estabelecer um limite ou combinar um horário. Se for seguro esperar, escreva um rascunho e deixe-o por alguns minutos. Depois retire acusações e frases que não ajudam no objetivo. Soltar o ar devagar pode criar uma pausa, mas não precisa mudar o sentimento."),
                 H("Escolha uma resposta adequada ao contexto"),
-                P("Releia a mensagem e confira se o pedido ou a informação está claro. Você pode responder brevemente, pedir tempo ou retomar a conversa depois. Se houver uma questão de segurança, prazo ou ajuda urgente, não use a pausa para evitar o assunto: comunique o necessário ou procure apoio.")
+                P("Releia a mensagem e confira se o pedido ou a informação está claro. Você pode responder brevemente, pedir tempo ou retomar a conversa depois. Se houver uma questão de segurança, prazo ou ajuda urgente, não use a pausa para evitar o assunto: comunique o necessário ou procure apoio."),
+                P("Por exemplo: «Li a sua mensagem. Preciso de algum tempo para pensar e respondo até amanhã à tarde». Ou: «Não posso concordar com isso, mas posso conversar sobre outra opção». Só indique um prazo se acreditar que conseguirá cumpri-lo; uma resposta breve e honesta basta.")
             ]),
         new(
             ArticleIds.EmotionalBoundary,
@@ -890,7 +897,7 @@ public static partial class ArticleContent
                 H("Escolha palavras que combinem com você"),
                 P("Você pode dizer: “Obrigado por pensar em mim, mas desta vez não posso”, “Agora não tenho disponibilidade para isso” ou “Esse horário não funciona para mim”. Se quiser, ofereça outra opção, mas isso não é obrigatório. Também não precisa contar todos os motivos pessoais. Ser gentil não exige ser vago."),
                 H("Lide com a insistência"),
-                P("Se a pessoa continuar perguntando, repita a resposta de forma breve em vez de inventar um novo motivo a cada vez. Você pode encerrar a conversa ou responder mais tarde. Se uma recusa direta puder levar a ameaças, controle ou dano, priorize sua segurança: envolva alguém de confiança, escolha uma forma mais segura de comunicar ou afaste-se, se puder.")
+                P("Você não precisa inventar uma nova justificativa a cada insistência. Pode repetir com calma: “Entendo que você esperava outra resposta, mas a minha continua sendo não”. Se precisar, encerre a conversa ou responda mais tarde. Se a recusa puder levar a ameaças, controle ou dano, não tente manter esse limite sozinho: escolha uma forma mais segura de se comunicar, envolva alguém de confiança e afaste-se, se puder. Se houver perigo imediato, acione os serviços de emergência da sua região.")
             ]),
         new(
             ArticleIds.DifficultTalkOpening,
@@ -1139,7 +1146,7 @@ public static partial class ArticleContent
                 H("Peça apoio antes de se esgotar"),
                 P("Se as tarefas do dia a dia continuarem difíceis por um tempo, não espere conseguir lidar com tudo sozinho. Conte a alguém próximo o que ficou complicado ou converse com um profissional sobre como você está. Pedir ajuda é um passo prático, como descansar; você não precisa provar que tentou tudo antes."),
             ]),
-        MiniArticle(ArticleIds.SafetyFirst, "Segurança importa mais que o exercício", "A autoajuda não exige que você fique em perigo", "Se houver uma ameaça por perto, tente primeiro ir a um local mais seguro e falar com alguém que possa ajudar. Respiração e aterramento não substituem proteção, atendimento médico ou serviços de emergência. Se não conseguir sair por conta própria, peça a alguém próximo que chame ajuda."),
+        MiniArticle(ArticleIds.SafetyFirst, "Segurança importa mais que o exercício", "A autoajuda não exige que você fique em perigo", "Primeiro, pergunte-se se existe perigo imediato e o que poderia torná-lo mais seguro agora. Se puder fazê-lo sem aumentar o risco, vá para um local público com funcionários, para a casa de um vizinho de confiança ou para outro lugar onde haja pessoas; depois contacte alguém que possa ajudar. Se sair puder aumentar o perigo, não se force a fazê-lo: peça ajuda por telefone ou peça a alguém próximo que contacte a emergência. Diga claramente o que está acontecendo, onde está e de que precisa. Respiração e aterramento não substituem proteção, atendimento médico ou serviços de emergência. Pare qualquer exercício que o distraia do perigo ou dificulte agir. Os seus pertences e terminar uma prática podem esperar."),
         new(
             ArticleIds.ChooseTrustedPerson,
             "Escolha alguém para pedir apoio",
@@ -1166,7 +1173,7 @@ public static partial class ArticleContent
                 H("Veja se precisa de apoio adicional"),
                 P("Se os efeitos continuarem atrapalhando o sono, o trabalho, os estudos ou o dia a dia, converse com um profissional de saúde. Não atribua automaticamente sintomas físicos novos ou intensos ao estresse. Você pode pedir ajuda antes de chegar ao limite.")
             ]),
-        MiniArticle(ArticleIds.FlashbackGrounding, "Quando o passado parece estar perto de novo", "Oriente-se no presente e mantenha suas escolhas", "Olhe ao redor e nomeie onde está e a data, se ajudar. Escolha um objeto visível ou fale com alguém próximo. Não se force a fechar os olhos, respirar fundo ou contar detalhes; se houver perigo, procure ajuda real. Você pode parar o exercício e procurar uma pessoa segura."),
+        MiniArticle(ArticleIds.FlashbackGrounding, "Quando o passado parece estar perto de novo", "Oriente-se no presente e mantenha suas escolhas", "Primeiro, verifique se existe algum perigo à sua volta agora. Se houver uma ameaça atual, concentre-se em chegar a um local seguro e pedir ajuda, não em fazer um exercício. Se estiver fisicamente em segurança e isso lhe parecer útil, diga onde está e a data de hoje, ou escolha um objeto conhecido e descreva a cor ou a forma. Também pode pedir a alguém de confiança que o lembre calmamente de onde está e fique por perto. Não precisa fechar os olhos, mudar a respiração, tocar em nada ou explicar o que aconteceu. Pare se a orientação intensificar a experiência; escolha outra referência neutra ou contacte alguém de confiança. Se estas experiências se repetirem ou afetarem o quotidiano, pode conversar sobre elas ao seu ritmo com um profissional qualificado."),
         new(
             ArticleIds.RecoveryNotLinear,
             "A recuperação não é uma linha reta",
@@ -1245,9 +1252,9 @@ public static partial class ArticleContent
                 H("Confira se serve agora"),
                 P("Fique alguns segundos com o sinal escolhido e pergunte se está mais confortável, igual ou mais difícil. Não é preciso alcançar um estado específico. Se o desconforto aumentar, troque ou pare. Escolher outro sinal não é um erro; é respeitar seus limites."),
             ]),
-        MiniArticle(ArticleIds.EarlyStressSigns, "Perceba sinais iniciais de sobrecarga", "Notá-los cedo abre mais opções", "Escolha um sinal inicial que você percebeu mais de uma vez, como tensão ou dificuldade de atenção. Anote brevemente em que situação ele aparece e escolha uma resposta: pausar, esclarecer a tarefa ou pedir ajuda. Isso pode orientar seu planejamento, mas não é um diagnóstico."),
-        MiniArticle(ArticleIds.RelaxWithoutForce, "Relaxe sem esforço", "Você não precisa ficar totalmente calmo", "Escolha uma ação que exija pouca concentração: baixar os ombros, ficar mais confortável ou soltar as mãos. Deixe a respiração natural. Um pouco de conforto já basta; não force o corpo a relaxar por completo. Se prestar atenção ao corpo aumentar o desconforto, volte a atenção para algo ao redor."),
-        MiniArticle(ArticleIds.BasicCareWithoutRules, "Cuidados básicos sem regras rígidas", "Escolha o que você precisa agora", "Escolha uma necessidade para a próxima hora e transforme-a em um gesto pequeno: um copo de água, um lanche, uma roupa quente ou uma mensagem. Se não estiver ao seu alcance, nomeie o obstáculo e peça ajuda concreta. Não conseguir resolver tudo sozinho não é fracasso pessoal."),
+        MiniArticle(ArticleIds.EarlyStressSigns, "Perceba sinais iniciais de sobrecarga", "Notá-los cedo abre mais opções", "Escolha um sinal que você já percebeu mais de uma vez, como tensão, irritabilidade ou dificuldade de concentração. Durante alguns dias, anote brevemente o que acontecia antes, como o sinal se manifestou e o que ajudou, mesmo que um pouco. Procure padrões sem presumir uma causa única: sono, saúde, tarefas e acontecimentos externos podem influenciar ao mesmo tempo. Depois, escolha uma resposta que esteja realmente ao seu alcance: fazer uma pausa, esclarecer o que é esperado, adiar ou reduzir uma tarefa, ou pedir ajuda específica. Você não precisa registrar tudo; se as anotações virarem mais uma obrigação, pare. Essas observações podem ajudar a planejar uma conversa ou ajuste, mas não são diagnóstico nem medida de quanto você está conseguindo lidar com a situação."),
+        MiniArticle(ArticleIds.RelaxWithoutForce, "Relaxe sem esforço", "Você não precisa ficar totalmente calmo", "Escolha um pequeno ajuste que pareça possível: apoiar as costas, soltar as mãos, diminuir o volume ou encontrar uma posição mais confortável. Deixe a respiração como está; não precisa respirar fundo nem se obrigar a ficar calmo. Faça uma pausa e observe se algo parece um pouco mais fácil, igual ou pior. Qualquer resposta traz informação útil, não é uma nota. Se prestar atenção ao corpo aumentar o desconforto, pare e olhe para um objeto neutro ou escolha uma ação prática. Relaxar é opcional e talvez não seja o que você precisa agora. Se a tensão persistir ou vier acompanhada de sintomas físicos preocupantes, converse com um profissional de saúde."),
+        MiniArticle(ArticleIds.BasicCareWithoutRules, "Cuidados básicos sem regras rígidas", "Escolha o que você precisa agora", "Pare um instante e pergunte-se o que poderia ajudar mais na próxima hora: comer, beber água, aquecer-se, descansar, tomar a medicação conforme prescrita, receber ajuda prática ou ter companhia. Escolha apenas o que combina com a sua situação; são opções, não uma lista obrigatória. Torne a etapa pequena e específica, como deixar uma bebida ao alcance ou enviar uma mensagem: «Você poderia trazer algo para eu comer?». Se não for possível, identifique o obstáculo sem se culpar e pense em outro caminho ou em pedir ajuda. Depois, observe se algo mudou, mesmo um pouco. Você não precisa sentir-se melhor para que a etapa conte. O autocuidado não resolve tudo nem substitui atendimento médico, mas uma ação possível pode tornar o momento seguinte mais fácil."),
         new(
             ArticleIds.NewSymptomsCare,
             "Sintomas novos ou incomuns",
@@ -1336,9 +1343,9 @@ public static partial class ArticleContent
                 H("Não mude o cuidado com base em uma pontuação"),
                 P("Não comece, interrompa ou altere um tratamento somente por causa de uma pontuação no aplicativo. Converse com um profissional qualificado, que pode considerar as respostas no contexto. Se seu estado piorar de repente ou houver perigo imediato, não espere para refazer o questionário: procure ajuda urgente."),
             ]),
-        MiniArticle(ArticleIds.SupportPlan, "Monte um plano breve de apoio", "Anote sinais, passos e contatos", "Escreva como percebe que as coisas pioram, o que costuma ajudar e a quem pode avisar. Acrescente contatos profissionais e serviços locais de emergência. O plano não substitui ajuda; indica quem procurar quando pensar fica difícil. Confira antes se os contatos estão disponíveis na sua região."),
-        MiniArticle(ArticleIds.CrisisSteps, "Se você não está seguro agora", "Conecte-se a ajuda em tempo real", "Vá para um lugar mais seguro se puder e contate o serviço local de emergência ou alguém de confiança. Diga brevemente o que está acontecendo e onde está. Não fique sozinho se houver perigo imediato. Se ligar for difícil, peça que alguém acompanhe a chamada."),
-        MiniArticle(ArticleIds.MedicationWithClinician, "Converse com um profissional sobre medicamentos", "Não altere uma receita por conta própria", "Se tiver dúvidas, anote o nome do medicamento, sua pergunta e qualquer efeito indesejado e fale com quem prescreveu ou com um farmacêutico. Não comece, interrompa nem mude a dose com base em um artigo ou aplicativo. Consulte a bula ou um farmacêutico; as orientações variam."),
+        MiniArticle(ArticleIds.SupportPlan, "Monte um plano breve de apoio", "Anote sinais, passos e contatos", "Escreva o plano quando tiver algum espaço para pensar. Anote alguns sinais iniciais de que as coisas estão ficando difíceis, o que já ajudou antes e um pequeno passo para a próxima hora. Inclua uma pessoa de confiança e uma forma concreta de contactá-la, além de profissionais relevantes e serviços locais de emergência. Confirme se os contactos estão atualizados e guarde o plano num lugar fácil de encontrar. Se quiser, partilhe-o com alguém de confiança e combinem que tipo de apoio seria útil. O plano é uma referência para momentos difíceis, não uma prova que precise seguir perfeitamente, e pode mudar conforme as suas necessidades."),
+        MiniArticle(ArticleIds.CrisisSteps, "Se você não está seguro agora", "Conecte-se a ajuda em tempo real", "Se estiver em perigo imediato, pare de ler e tente chegar a um local mais seguro. Contacte o serviço de emergência local ou peça a uma pessoa específica que ligue por si. Pode dizer: «Não é seguro eu ficar sozinho. Estou em … Ligue para a emergência e fique comigo». Se for difícil falar, mostre esta mensagem a alguém por perto ou peça que fale por si. Informe a sua localização, se puder, e afaste-se da origem do perigo. Se não houver perigo imediato, mas recear que a situação piore, contacte hoje alguém de confiança ou um profissional de saúde."),
+        MiniArticle(ArticleIds.MedicationWithClinician, "Converse com um profissional sobre medicamentos", "Não altere uma receita por conta própria", "Antes de contactar quem prescreveu ou um farmacêutico, anote o nome e a dosagem do medicamento, como o toma, quando a preocupação começou e o que observou. Inclua outros medicamentos ou suplementos, se for relevante, e escreva a pergunta mais importante. Pergunte o que fazer a seguir, que efeitos deve observar e quando procurar atendimento urgente. Não comece, interrompa, altere a dose nem tome o dobro de uma dose esquecida com base num artigo ou aplicativo; as orientações dependem do medicamento e da sua saúde. Se houver uma reação grave ou que piore rapidamente, contacte um serviço de saúde; se houver risco de vida, ligue para a emergência local. Leve a lista ou as embalagens à consulta."),
         new(
             ArticleIds.DeadlineConversation,
             "Se o prazo estiver ameaçado, avise cedo",
@@ -1346,11 +1353,11 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Quando um prazo corre risco, a preocupação pode levar você a ficar em silêncio ou prometer mais do que consegue entregar. Um aviso curto ajuda mais enquanto ainda há escolhas. Antes de falar, confira o que está pronto, o que falta e o que depende de você ou de fatores externos. Não precisa esconder o atraso nem se justificar com uma longa história."),
+                P("Quando um prazo corre risco, a preocupação pode levar você a ficar em silêncio ou prometer mais do que consegue entregar. Avise assim que perceber o risco, mesmo que ainda não possa indicar uma nova data certa; um aviso antecipado dá tempo para ajustar o plano. Antes de falar, confira o que está pronto, o que falta, de quais pessoas ou materiais o trabalho depende e como o atraso afeta os outros. Separe fatos conhecidos de suposições. Se o prazo já passou, diga isso claramente e reconheça sua parte sem se diminuir nem escrever uma longa defesa."),
                 H("Ofereça opções viáveis"),
-                P("Diga os fatos e sua melhor estimativa: “O rascunho está pronto; a revisão levará mais dois dias.” Sugira alternativas: mudar o prazo, reduzir o escopo, enviar agora uma parte concluída ou combinar uma revisão intermediária. Se ainda não souber estimar, diga isso e informe quando poderá atualizar."),
+                P("Diga brevemente o que está pronto, o que falta, sua estimativa realista e as opções possíveis. Por exemplo: “As partes 1 e 2 estão prontas; ainda preciso revisar a 3. Acredito que precisarei de mais dois dias úteis. Posso enviar hoje a parte concluída ou tudo na quinta-feira. Qual opção funciona melhor?”. Ofereça apenas opções que realmente possa cumprir e combinar com as pessoas envolvidas. Se ainda não conseguir estimar com segurança, diga isso e informe quando poderá dar uma previsão mais clara."),
                 H("Confirme o combinado"),
-                P("Confira qual opção foi escolhida, quem precisa saber e quando você dará notícias do andamento. Não prometa uma data que dependa de abrir mão do sono ou de outras necessidades importantes. Se os atrasos se repetirem, analise a causa separadamente: tamanho da tarefa, recursos ou prioridades pouco claras. Isso ajuda a planejar melhor sem transformar o problema em culpa pessoal.")
+                P("Confirme qual opção foi escolhida, o que exatamente será entregue, quem precisa saber e quando você dará a próxima atualização. Se a data depender de uma resposta ou entrega, combine um aviso intermediário em vez de tratar essa dependência como certa. Se surgir um novo risco, avise cedo e proponha um plano atualizado, sem esperar perder também a segunda data. Não recupere o atraso abrindo mão do sono ou de outras necessidades básicas. Se isso acontecer com frequência, avalie separadamente o volume da tarefa, os recursos disponíveis e as prioridades. Assim você melhora o processo sem transformar a situação em culpa pessoal.")
             ]),
         new(
             ArticleIds.DifficultMessageReply,
@@ -1372,11 +1379,11 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Às vezes é preciso mudar os planos por saúde, circunstâncias ou falta de energia. Avise a outra pessoa assim que puder, especialmente se ela já estiver contando com o encontro. Uma frase clara basta: “Preciso cancelar hoje.” Você pode guardar o motivo para si; uma mensagem curta não é grosseira por não trazer uma longa explicação."),
+                P("Às vezes é preciso mudar os planos por saúde, circunstâncias ou falta de energia. Avise a outra pessoa assim que puder, especialmente se ela já estiver contando com o encontro. Diga claramente qual plano está cancelando e quando; um “talvez eu não consiga ir” deixa a outra pessoa sem saber o que esperar. Por exemplo: “Desculpe avisar tão tarde, mas não vou conseguir ir hoje”. Você pode guardar o motivo para si; uma mensagem clara e curta não precisa de uma longa explicação."),
                 H("Sugira outra data se realmente quiser"),
-                P("Se quiser mesmo se encontrar depois, proponha um dia específico ou pergunte o que funciona para a outra pessoa. Não prometa uma nova data por culpa se não souber se poderá cumprir. Reconheça um impacto prático, se houver: “Sei que você reservou a noite.” A outra pessoa pode ficar decepcionada ou não querer remarcar."),
+                P("Sugira uma nova data se realmente quiser se encontrar e puder se planejar. Se ainda não tiver certeza, diga isso com clareza: “Quero ver você, mas ainda não posso prometer um dia. Vou conferir minha agenda e escrevo amanhã”. Reconheça um transtorno concreto, como a outra pessoa ter reservado a noite ou comprado ingressos. Se houver despesas ou uma reserva compartilhada, conversem com calma sobre uma solução prática. Não prometa uma nova data nem uma compensação só por culpa; a outra pessoa pode ficar decepcionada ou não querer remarcar."),
                 H("Priorize segurança e bem-estar"),
-                P("Se você está cancelando porque a situação não parece segura, não precisa manter o plano para facilitar a vida de outra pessoa. Escolha uma forma de avisar que não aumente o risco; uma mensagem curta ou a ajuda de alguém de confiança pode ser mais segura. Se os cancelamentos forem frequentes e isso preocupar você, pense no que está dificultando sem se culpar.")
+                P("Se está cancelando porque a situação não parece segura, você não precisa comparecer para facilitar a vida de outra pessoa nem explicar sua decisão em detalhes. Escolha uma forma de avisar que não aumente o risco; alguém de confiança pode transmitir a mensagem. Se teme pressão ou ameaças, não se encontre a sós e procure apoio. Se os cancelamentos forem frequentes e isso preocupar você, pense no que está dificultando sem se culpar: encontros mais curtos, um local mais conveniente ou combinar com antecedência que é possível remarcar podem ajudar.")
             ]),
     ];
 }

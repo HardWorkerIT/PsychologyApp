@@ -28,8 +28,21 @@ public sealed class AndroidChatReminderScheduler : IChatReminderScheduler
 
     public void Schedule(DateTime fireLocal, string title, string body)
     {
+        ScheduleCore(fireLocal, title, body, rescheduleOnly: false);
+    }
+
+    public void ScheduleRetry(DateTime fireAtLocal)
+    {
+        ScheduleCore(fireAtLocal, string.Empty, string.Empty, rescheduleOnly: true);
+    }
+
+    private static void ScheduleCore(DateTime fireLocal, string title, string body, bool rescheduleOnly)
+    {
         Context context = Platform.AppContext;
-        EnsureNotificationChannel(context);
+        if (!rescheduleOnly)
+        {
+            EnsureNotificationChannel(context);
+        }
 
         AlarmManager? alarmManager = context.GetSystemService(Context.AlarmService) as AlarmManager;
         if (alarmManager is null)
@@ -37,7 +50,7 @@ public sealed class AndroidChatReminderScheduler : IChatReminderScheduler
             return;
         }
 
-        PendingIntent pendingIntent = CreateAlarmPendingIntent(context, title, body);
+        PendingIntent pendingIntent = CreateAlarmPendingIntent(context, title, body, rescheduleOnly);
         long triggerAtMillis = new DateTimeOffset(DateTime.SpecifyKind(fireLocal, DateTimeKind.Local)).ToUnixTimeMilliseconds();
 
         AndroidAlarms.SetReminderAndDispose(alarmManager, triggerAtMillis, pendingIntent);
@@ -58,12 +71,13 @@ public sealed class AndroidChatReminderScheduler : IChatReminderScheduler
         notificationManager?.CreateNotificationChannel(channel);
     }
 
-    internal static PendingIntent CreateAlarmPendingIntent(Context context, string title, string body)
+    internal static PendingIntent CreateAlarmPendingIntent(Context context, string title, string body, bool rescheduleOnly = false)
     {
         Intent intent = new(context, typeof(ChatReminderAlarmReceiver));
         intent.SetAction(ChatReminderConstants.ActionReminder);
         intent.PutExtra(ChatReminderConstants.ExtraTitle, title);
         intent.PutExtra(ChatReminderConstants.ExtraBody, body);
+        intent.PutExtra(ChatReminderConstants.ExtraRescheduleOnly, rescheduleOnly);
 
         return PendingIntent.GetBroadcast(
             context,

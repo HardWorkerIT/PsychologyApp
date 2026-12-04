@@ -64,20 +64,6 @@ public sealed class DebugFileLoggerProvider : ILoggerProvider
     {
         try
         {
-            string? directory = Path.GetDirectoryName(_filePath);
-            if (!string.IsNullOrWhiteSpace(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            lock (SyncWriteLock)
-            {
-                if (File.Exists(_filePath) && new FileInfo(_filePath).Length > MaxFileBytes)
-                {
-                    File.Delete(_filePath);
-                }
-            }
-
             ChannelReader<string> reader = _lines.Reader;
             while (await reader.WaitToReadAsync().ConfigureAwait(false))
             {

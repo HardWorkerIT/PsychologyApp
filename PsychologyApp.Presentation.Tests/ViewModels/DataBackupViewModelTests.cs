@@ -234,12 +234,14 @@ public sealed class DataBackupViewModelTests : IDisposable
     [Fact]
     public async Task ErrorLogAttachmentRemainsReadableAfterOpeningTheMailClient()
     {
-        string original = DebugFileLoggerProvider.ErrorLogPath;
-        DebugFileLoggerProvider.ErrorLogPath = Path.Combine(_folder, "sample.log");
+        string original = FileSystem.AppDataDirectory;
+        FileSystem.AppDataDirectory = _folder;
         Email.Composed.Clear();
         try
         {
-            await File.WriteAllTextAsync(DebugFileLoggerProvider.ErrorLogPath, "Test diagnostics");
+            string path = DebugFileLoggerProvider.ErrorLogPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, "Test diagnostics");
             await VmTestHelpers.RunAsync(Create().ShareErrorLogCommand);
 
             EmailMessage message = Assert.Single(Email.Composed);
@@ -248,7 +250,7 @@ public sealed class DataBackupViewModelTests : IDisposable
         }
         finally
         {
-            DebugFileLoggerProvider.ErrorLogPath = original;
+            FileSystem.AppDataDirectory = original;
             Email.Composed.Clear();
         }
     }

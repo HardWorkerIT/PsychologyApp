@@ -388,64 +388,126 @@ public static class CompanionCaseContent
         string t = text.ToLowerInvariant();
         return PlanPhrases.Any(t.Contains);
     }
-    /// <summary>Reads only clear, leading answers to the saved-plan follow-up; detailed replies stay in the conversation flow.</summary>
+    private static readonly string[] PartialPlanOutcomePhrases =
+    [
+        "частично", "не до конца", "не полностью", "не все", "почти все", "большую часть",
+        "partly", "partially", "not all", "not all of it", "not everything", "only partly", "only partially",
+        "almost all", "almost everything", "nearly all", "nearly everything", "most of it"
+    ];
+
+    /// <summary>Reads clear outcomes from the final clause of a concise saved-plan answer; ambiguous replies remain unresolved.</summary>
     internal static string? ReadPlanOutcome(string text)
     {
-        string normalized = text.ToLowerInvariant()
+        string normalized = text.ToLowerInvariant().Replace('ё', 'е')
             .Replace("’", string.Empty, StringComparison.Ordinal)
             .Replace("'", string.Empty, StringComparison.Ordinal);
         normalized = string.Concat(normalized.Select(character =>
             char.IsLetterOrDigit(character) || char.IsWhiteSpace(character) ? character : ' '));
         normalized = string.Join(' ', normalized.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
-        string bounded = $" {normalized} ";
-        if (bounded.Contains(" еще не ", StringComparison.Ordinal)
-            || bounded.Contains(" ещё не ", StringComparison.Ordinal)
-            || bounded.Contains(" havent ", StringComparison.Ordinal) && bounded.Contains(" yet ", StringComparison.Ordinal)
-            || bounded.Contains(" have not ", StringComparison.Ordinal) && bounded.Contains(" yet ", StringComparison.Ordinal))
-        {
-            return "pending";
-        }
-
-        if (PlanReplyStartsWith(normalized, "частично", "не до конца", "partly", "partially", "not all the way"))
-        {
-            return "partly";
-        }
-
-        if (PlanReplyStartsWith(
-            normalized,
-            "не получилось", "не вышло", "не удалось", "не смог", "не смогла", "не смогли",
-            "не сделал", "не сделала", "не сделали", "не поговорил", "не поговорила",
-            "не позвонил", "не позвонила", "не написал", "не написала", "нет", "no",
-            "i couldnt", "i could not", "i didnt", "i did not", "it didnt work out",
-            "it did not work out", "wasnt able", "was not able"))
-        {
-            return "no";
-        }
-
         if (normalized is "да" or "yes")
         {
             return "done";
         }
 
-        if (normalized.StartsWith("да ", StringComparison.Ordinal))
+        string outcome = normalized;
+        if (outcome.StartsWith("да ", StringComparison.Ordinal))
         {
-            normalized = normalized["да ".Length..];
+            outcome = outcome["да ".Length..];
         }
-        else if (normalized.StartsWith("yes ", StringComparison.Ordinal))
+        else if (outcome.StartsWith("yes ", StringComparison.Ordinal))
         {
-            normalized = normalized["yes ".Length..];
+            outcome = outcome["yes ".Length..];
+        }
+
+        if (outcome.StartsWith("но ", StringComparison.Ordinal))
+        {
+            outcome = outcome["но ".Length..];
+        }
+        else if (outcome.StartsWith("but ", StringComparison.Ordinal))
+        {
+            outcome = outcome["but ".Length..];
+        }
+
+        int russianContrast = outcome.LastIndexOf(" но ", StringComparison.Ordinal);
+        int englishContrast = outcome.LastIndexOf(" but ", StringComparison.Ordinal);
+        if (russianContrast >= 0 || englishContrast >= 0)
+        {
+            outcome = russianContrast > englishContrast
+                ? outcome[(russianContrast + " но ".Length)..]
+                : outcome[(englishContrast + " but ".Length)..];
+        }
+
+        if (outcome.StartsWith("я ", StringComparison.Ordinal))
+        {
+            outcome = outcome["я ".Length..];
+        }
+        else if (outcome.StartsWith("мы ", StringComparison.Ordinal))
+        {
+            outcome = outcome["мы ".Length..];
+        }
+        else if (outcome.StartsWith("i ", StringComparison.Ordinal))
+        {
+            outcome = outcome["i ".Length..];
+        }
+        else if (outcome.StartsWith("we ", StringComparison.Ordinal))
+        {
+            outcome = outcome["we ".Length..];
+        }
+
+        string bounded = $" {outcome} ";
+        if (IsPlanOutcomePending(bounded))
+        {
+            return "pending";
+        }
+
+        if (PartialPlanOutcomePhrases.Any(partial => bounded.Contains($" {partial} ", StringComparison.Ordinal)))
+        {
+            return "partly";
+        }
+        if (PlanReplyStartsWith(
+            outcome,
+            "не получилось", "не вышло", "не удалось", "не смог", "не смогла", "не смогли",
+            "не сделал", "не сделала", "не сделали", "не поговорил", "не поговорила",
+            "не позвонил", "не позвонила", "не написал", "не написала", "не стал", "не стала", "не стали", "нет", "no",
+            "couldnt", "could not", "didnt", "did not", "wasnt able", "was not able",
+            "it didnt work out", "it did not work out"))
+        {
+            return "no";
+        }
+
+        if (outcome == "did")
+        {
+            return "done";
         }
 
         return PlanReplyStartsWith(
-            normalized,
+            outcome,
             "получилось", "удалось", "сделал", "сделала", "смог", "смогла", "смогли",
             "поговорил", "поговорила", "позвонил", "позвонила", "написал", "написала",
-            "i did it", "i managed", "i talked", "i called", "i wrote", "i sent", "i was able",
-            "got it done", "it worked out")
+            "did it", "did call", "did talk", "did write", "did send", "managed", "talked", "called",
+            "wrote", "sent", "was able", "got it done", "it worked out")
             ? "done"
             : null;
     }
+
+    private static bool IsPlanOutcomePending(string bounded) =>
+        bounded.Contains(" еще не ", StringComparison.Ordinal)
+        || bounded.Contains(" ещё не ", StringComparison.Ordinal)
+        || bounded.Contains(" пока не ", StringComparison.Ordinal)
+        || bounded.Contains(" not yet ", StringComparison.Ordinal)
+        || bounded.Contains(" havent ", StringComparison.Ordinal) && bounded.Contains(" yet ", StringComparison.Ordinal)
+        || bounded.Contains(" have not ", StringComparison.Ordinal) && bounded.Contains(" yet ", StringComparison.Ordinal)
+        || bounded.Contains(" не ", StringComparison.Ordinal)
+            && (bounded.Contains(" еще ", StringComparison.Ordinal)
+                || bounded.Contains(" ещё ", StringComparison.Ordinal)
+                || bounded.Contains(" пока ", StringComparison.Ordinal))
+        || bounded.Contains(" yet ", StringComparison.Ordinal)
+            && (bounded.Contains(" didnt ", StringComparison.Ordinal)
+                || bounded.Contains(" did not ", StringComparison.Ordinal)
+                || bounded.Contains(" couldnt ", StringComparison.Ordinal)
+                || bounded.Contains(" could not ", StringComparison.Ordinal));
+
 
     private static bool PlanReplyStartsWith(string text, params string[] phrases) =>
         phrases.Any(phrase =>

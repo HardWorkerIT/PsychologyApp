@@ -109,6 +109,9 @@ public sealed record CompanionState
     /// <summary>The practice whose result the companion asked about last; if the tension dropped, it becomes a helped practice.</summary>
     public string? LastPractice { get; init; }
 
+    /// <summary>The last practice launched from this chat, retained after feedback to avoid immediately promoting it again.</summary>
+    public string? LastLaunchedPractice { get; init; }
+
     /// <summary>Practices in this chat after which the tension dropped.</summary>
     public IReadOnlyList<string> HelpedPractices { get; init; } = [];
 
@@ -252,21 +255,33 @@ public sealed record CompanionState
         }
 
         List<CompanionContextNote> notes = ContextNotes.OrderBy(note => note.Turn).ToList();
-        if (notes.Any(note => string.Equals(note.Text, excerpt, StringComparison.OrdinalIgnoreCase)
-            && SameContext(note, theme, person, contextEvent)))
-        {
-            return this;
-        }
-
+        string storedExcerpt = excerpt[..Math.Min(excerpt.Length, 110)];
         List<int> matchingIndexes = notes
             .Select((note, index) => (note, index))
             .Where(item => SameContext(item.note, theme, person, contextEvent))
             .Select(item => item.index)
             .ToList();
+        int duplicateIndex = notes.FindLastIndex(note =>
+            string.Equals(note.Text, storedExcerpt, StringComparison.OrdinalIgnoreCase)
+            && SameContext(note, theme, person, contextEvent));
 
-        if (matchingIndexes.Count > 0 && Turns - notes[matchingIndexes[^1]].Turn < ContextNoteRefreshTurns)
+        if (matchingIndexes.Count > 0)
         {
-            return this;
+            int lastActiveTurn = matchingIndexes.Max(index => notes[index].LastActiveTurn);
+            if (Turns - lastActiveTurn < ContextNoteRefreshTurns)
+            {
+                return this;
+            }
+
+            foreach (int index in matchingIndexes)
+            {
+                notes[index] = notes[index] with { LastActiveTurn = Turns };
+            }
+
+            if (duplicateIndex >= 0)
+            {
+                return this with { ContextNotes = KeepContextNotes(notes) };
+            }
         }
 
         if (matchingIndexes.Count >= MaxNotesPerContext)
@@ -274,7 +289,7 @@ public sealed record CompanionState
             notes.RemoveAt(matchingIndexes[^1]);
         }
 
-        CompanionContextNote note = new(Turns, excerpt[..Math.Min(excerpt.Length, 110)], theme, person, contextEvent);
+        CompanionContextNote note = new(Turns, storedExcerpt, theme, person, contextEvent, Turns);
         notes.Add(note);
         return this with { ContextNotes = KeepContextNotes(notes) };
     }
@@ -296,7 +311,7 @@ public sealed record CompanionState
                 Anchor: anchor,
                 LastTurn: notes
                     .Where(candidate => SameContext(candidate, anchor.Theme, anchor.Person, anchor.Event))
-                    .Max(candidate => candidate.Turn)))
+                    .Max(candidate => candidate.LastActiveTurn)))
             .OrderBy(item => item.LastTurn)
             .ThenBy(item => item.Anchor.Turn)
             .TakeLast(MaxContextNotes)
@@ -384,6 +399,7 @@ public sealed record CompanionState
             WriteOptional(w, "lastQuestion", LastQuestion);
             WriteArray(w, "recentReplies", RecentReplies);
             WriteOptional(w, "lastPractice", LastPractice);
+            WriteOptional(w, "lastLaunchedPractice", LastLaunchedPractice);
             WriteArray(w, "helped", HelpedPractices);
             WriteOptional(w, "preferred", PreferredPractice);
             w.WriteBoolean("preferredMentioned", PreferredMentioned);
@@ -460,7 +476,7 @@ public sealed record CompanionState
                 RecentTexts = Array(r, "recent"),
                 PreviousCrisisFragment = Str(r, "previousCrisisFragment"),
                 PreviousCrisisFragmentAtUtc = ReadUtc(r, "previousCrisisFragmentAt"),
-                ContextNotes = ReadContextNotes(r),
+                ContextNotes = ReadContextNotes(r, Int(r, "turns") ?? 0),
                 LastRecalledContextTurn = Int(r, "lastContextRecall") ?? 0,
                 PendingPractice = EnumName<TechniqueId>(r, "pending"),
                 PendingPracticeLaunchId = Guid.TryParse(Str(r, "pendingPracticeLaunch"), out Guid launch) ? launch : null,
@@ -483,6 +499,7 @@ public sealed record CompanionState
                 LastQuestion = Str(r, "lastQuestion"),
                 RecentReplies = Array(r, "recentReplies"),
                 LastPractice = EnumName<TechniqueId>(r, "lastPractice"),
+                LastLaunchedPractice = EnumName<TechniqueId>(r, "lastLaunchedPractice"),
                 HelpedPractices = Array(r, "helped")
                     .Select(name => Enum.TryParse(name, out TechniqueId id) && Enum.IsDefined(id) ? id.ToString() : null)
                     .OfType<string>()
@@ -564,6 +581,7 @@ public sealed record CompanionState
         {
             w.WriteStartObject();
             w.WriteNumber("turn", note.Turn);
+            w.WriteNumber("activeTurn", note.LastActiveTurn);
             w.WriteString("text", note.Text);
             WriteOptional(w, "theme", note.Theme);
             WriteOptional(w, "person", note.Person);
@@ -574,7 +592,7 @@ public sealed record CompanionState
         w.WriteEndArray();
     }
 
-    private static CompanionContextNote[] ReadContextNotes(JsonElement e)
+    private static CompanionContextNote[] ReadContextNotes(JsonElement e, int stateTurn)
     {
         if (!e.TryGetProperty("contextNotes", out JsonElement notes) || notes.ValueKind != JsonValueKind.Array)
         {
@@ -584,11 +602,13 @@ public sealed record CompanionState
         List<CompanionContextNote> result = [];
         foreach (JsonElement item in notes.EnumerateArray().TakeLast(MaxContextNotes))
         {
-            if (item.ValueKind != JsonValueKind.Object || Int(item, "turn") is not { } turn || turn <= 0)
+            if (item.ValueKind != JsonValueKind.Object || Int(item, "turn") is not { } turn || turn <= 0 || turn > stateTurn)
             {
                 continue;
             }
 
+            int lastActiveTurn = Int(item, "activeTurn") is { } activeTurn
+                && activeTurn >= turn && activeTurn <= stateTurn ? activeTurn : turn;
             string? storedText = Str(item, "text");
             if (string.IsNullOrWhiteSpace(storedText))
             {
@@ -603,7 +623,8 @@ public sealed record CompanionState
                     excerpt[..Math.Min(excerpt.Length, 110)],
                     EnumName<CompanionTheme>(item, "theme"),
                     EnumName<CompanionPerson>(item, "person"),
-                    EnumName<CompanionEvent>(item, "event")));
+                    EnumName<CompanionEvent>(item, "event"),
+                    lastActiveTurn));
             }
         }
 
@@ -646,4 +667,4 @@ public sealed record CompanionState
             : [];
 }
 
-internal sealed record CompanionContextNote(int Turn, string Text, string? Theme, string? Person, string? Event);
+internal sealed record CompanionContextNote(int Turn, string Text, string? Theme, string? Person, string? Event, int LastActiveTurn);

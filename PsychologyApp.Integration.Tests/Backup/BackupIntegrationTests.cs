@@ -185,8 +185,10 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         Assert.Equal("a private note", Assert.Single(await _target.GetRequiredService<IUserProgressService>().GetMoodsAsync()).Note);
     }
 
-    [Fact]
-    public async Task Import_ClearedSafetyPlanSurvivesOlderBackupsAndTravelsToAnotherDevice()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Import_ClearedSafetyPlanSurvivesOlderBackupsAndTravelsToAnotherDevice(bool clockMovedBack)
     {
         IClinicalCareRepository source = _source.GetRequiredService<IClinicalCareRepository>();
         IClinicalCareRepository target = _target.GetRequiredService<IClinicalCareRepository>();
@@ -201,7 +203,7 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         await importer.ImportAsync(old);
         Assert.Single((await target.GetSafetyPlanAsync())!.Contacts);
 
-        await source.SaveSafetyPlanAsync(new SafetyPlanDTO { UpdatedAt = LongAgo.AddDays(1) });
+        await source.SaveSafetyPlanAsync(new SafetyPlanDTO { UpdatedAt = LongAgo.AddDays(clockMovedBack ? -1 : 1) });
         string cleared = await exporter.ExportAsync();
         await _source.GetRequiredService<IBackupService>().ImportAsync(old);
         Assert.True((await source.GetSafetyPlanAsync())!.IsEmpty);
@@ -210,7 +212,7 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
 
         SafetyPlanDTO restored = Assert.IsType<SafetyPlanDTO>(await target.GetSafetyPlanAsync());
         Assert.True(restored.IsEmpty);
-        Assert.Equal(LongAgo.AddDays(1), restored.UpdatedAt);
+        Assert.True(restored.UpdatedAt > LongAgo);
     }
 
     [Fact]

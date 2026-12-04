@@ -108,36 +108,26 @@ public class QuotServiceTests
     }
 
     [Fact]
-    public async Task MarkAsFavouriteAsync_UpdatesQuotAndStoresQuoteText()
+    public async Task MarkAsFavouriteAsync_DelegatesAtomicFavoriteUpdate()
     {
-        var quot = DomainQuot.Create("Author", "Text", "Theme", false, false);
         var repository = new Mock<IQuotRepository>();
-        repository.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(quot);
-        repository.Setup(r => r.EditAsync(quot, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var favoriteStore = new Mock<IFavoriteQuoteTextStore>();
-        favoriteStore.Setup(s => s.GetTextsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new HashSet<string>(StringComparer.Ordinal));
-
-        var service = QuotServiceTestFactory.Create(repository, favoriteTextStore: favoriteStore);
+        repository.Setup(r => r.SetFavouriteAsync(1, true, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var service = QuotServiceTestFactory.Create(repository);
 
         await service.MarkAsFavouriteAsync(1, true);
 
-        repository.Verify(r => r.EditAsync(It.Is<DomainQuot>(q => q.IsFavourite), It.IsAny<CancellationToken>()), Times.Once);
-        favoriteStore.Verify(s => s.AddTextAsync("Text", It.IsAny<CancellationToken>()), Times.Once);
+        repository.Verify(r => r.SetFavouriteAsync(1, true, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public async Task MarkAsFavouriteAsync_WhenEditFails_ThrowsNotFound()
+    public async Task MarkAsFavouriteAsync_WhenQuoteIsMissing_ThrowsNotFound()
     {
-        var quot = DomainQuot.Create("Author", "Text", "Theme", false, false);
         var repository = new Mock<IQuotRepository>();
-        repository.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(quot);
-        repository.Setup(r => r.EditAsync(quot, It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new PsychologyApp.Application.Exceptions.PersistenceException("not updated"));
+        repository.Setup(r => r.SetFavouriteAsync(1, true, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
         var service = QuotServiceTestFactory.Create(repository);
 
-        await Assert.ThrowsAsync<PsychologyApp.Application.Exceptions.PersistenceException>(
+        await Assert.ThrowsAsync<PsychologyApp.Application.Exceptions.QuotNotFoundException>(
             () => service.MarkAsFavouriteAsync(1, true));
     }
 
@@ -212,6 +202,8 @@ public class QuotServiceTests
         var favoriteStore = new Mock<IFavoriteQuoteTextStore>();
         favoriteStore.Setup(s => s.GetTextsAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HashSet<string>(StringComparer.Ordinal) { "Quote A" });
+        favoriteStore.Setup(s => s.GetLegacyIndicesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HashSet<int>());
         favoriteStore.Setup(s => s.SaveTextsAsync(It.IsAny<IReadOnlySet<string>>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 

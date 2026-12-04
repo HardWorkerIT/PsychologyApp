@@ -626,13 +626,12 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
             .GroupBy(step => step.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToList();
-        HashSet<string> stepIds = steps.Select(step => step.Id).ToHashSet(StringComparer.Ordinal);
-
         List<ExposureSession> sessions = (plan.Sessions ?? [])
             .OfType<ExposureSession>()
             .Select(session =>
             {
                 DateTime createdAt = session.CreatedAt == default ? default : NormalizeUtc(session.CreatedAt);
+                createdAt = createdAt > nowUtc ? nowUtc : createdAt;
                 DateTime? reportedAt = session.ReportedAt is { } reported && reported != default
                     ? NormalizeUtc(reported)
                     : null;
@@ -645,7 +644,9 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
                     Prediction = CleanText(session.Prediction, ExposureService.MaxFreeText),
                     BeliefBefore = Math.Clamp(session.BeliefBefore, 0, 100),
                     DroppedSafetyBehaviours = CleanList(session.DroppedSafetyBehaviours),
-                    ReportedAt = reportedAt is { } valueAt && valueAt >= createdAt && valueAt <= nowUtc ? valueAt : null,
+                    ReportedAt = reportedAt is { } valueAt
+                        ? valueAt > nowUtc ? nowUtc : valueAt < createdAt ? createdAt : valueAt
+                        : null,
                     WhatHappened = CleanText(session.WhatHappened, ExposureService.MaxFreeText),
                     Outcome = outcome,
                     BeliefAfter = session.BeliefAfter is { } belief ? Math.Clamp(belief, 0, 100) : null,
@@ -658,9 +659,7 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
                 && session.Id.Length <= 128
                 && session.StepId.Length > 0
                 && session.StepId.Length <= 128
-                && (session.IsReported || stepIds.Contains(session.StepId))
-                && session.CreatedAt != default
-                && session.CreatedAt <= nowUtc)
+                && session.CreatedAt != default)
             .GroupBy(session => session.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToList();

@@ -72,6 +72,29 @@ public sealed class ExposureViewModelTests
         Assert.False(viewModel.IsHome);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PendingTaskCanBeReportedAfterRemovingItsStep(bool hasOtherStep)
+    {
+        var service = new Mock<IExposureService>();
+        DateTime now = DateTime.UtcNow;
+        service.Setup(s => s.GetPlanAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new ExposurePlan
+        {
+            Screening = ExposureScreeningResult.Allowed,
+            ScreenedAt = now,
+            Steps = hasOtherStep ? [new ExposureStep("other", "Another step", 30)] : [],
+            Sessions = [new ExposureSession { Id = "session", StepId = "removed", CreatedAt = now }]
+        });
+        ExposureViewModel viewModel = new(_navigation.Object, service.Object);
+        await VmTestHelpers.WaitUntilAsync(() => viewModel.IsHome);
+
+        Assert.True(viewModel.HasPending);
+        Assert.False(viewModel.HasCurrentStep);
+        viewModel.ReportCommand.Execute(null);
+        Assert.True(viewModel.IsAfter);
+    }
+
     [Fact]
     public async Task ACrisisReportStillOpensHelpWhenItsWriteFails()
     {

@@ -11,4 +11,5 @@ public static class PracticeReminderConstants
     public const string ExtraTechniqueId = "technique_id";
     public const string ExtraTitle = "title";
     public const string ExtraBody = "body";
+    public const string ExtraRescheduleOnly = "practice_reminder_reschedule_only";
 }

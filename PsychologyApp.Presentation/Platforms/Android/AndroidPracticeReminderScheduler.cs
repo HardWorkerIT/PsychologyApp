@@ -29,8 +29,21 @@ public sealed class AndroidPracticeReminderScheduler : IPracticeReminderSchedule
 
     public void Schedule(DateTime fireLocal, TechniqueId techniqueId, string title, string body)
     {
+        ScheduleCore(fireLocal, techniqueId, title, body, rescheduleOnly: false);
+    }
+
+    public void ScheduleRetry(DateTime fireAtLocal)
+    {
+        ScheduleCore(fireAtLocal, TechniqueId.Grounding, string.Empty, string.Empty, rescheduleOnly: true);
+    }
+
+    private static void ScheduleCore(DateTime fireLocal, TechniqueId techniqueId, string title, string body, bool rescheduleOnly)
+    {
         Context context = Platform.AppContext;
-        EnsureNotificationChannel(context);
+        if (!rescheduleOnly)
+        {
+            EnsureNotificationChannel(context);
+        }
 
         AlarmManager? alarmManager = context.GetSystemService(Context.AlarmService) as AlarmManager;
         if (alarmManager is null)
@@ -38,7 +51,7 @@ public sealed class AndroidPracticeReminderScheduler : IPracticeReminderSchedule
             return;
         }
 
-        PendingIntent pendingIntent = CreateAlarmPendingIntent(context, techniqueId, title, body);
+        PendingIntent pendingIntent = CreateAlarmPendingIntent(context, techniqueId, title, body, rescheduleOnly);
         long triggerAtMillis = new DateTimeOffset(DateTime.SpecifyKind(fireLocal, DateTimeKind.Local)).ToUnixTimeMilliseconds();
 
         AndroidAlarms.SetReminderAndDispose(alarmManager, triggerAtMillis, pendingIntent);
@@ -59,13 +72,15 @@ public sealed class AndroidPracticeReminderScheduler : IPracticeReminderSchedule
         notificationManager?.CreateNotificationChannel(channel);
     }
 
-    internal static PendingIntent CreateAlarmPendingIntent(Context context, TechniqueId techniqueId, string title, string body)
+    internal static PendingIntent CreateAlarmPendingIntent(
+        Context context, TechniqueId techniqueId, string title, string body, bool rescheduleOnly = false)
     {
         Intent intent = new(context, typeof(PracticeReminderAlarmReceiver));
         intent.SetAction(PracticeReminderConstants.ActionReminder);
         intent.PutExtra(PracticeReminderConstants.ExtraTechniqueId, techniqueId.ToString());
         intent.PutExtra(PracticeReminderConstants.ExtraTitle, title);
         intent.PutExtra(PracticeReminderConstants.ExtraBody, body);
+        intent.PutExtra(PracticeReminderConstants.ExtraRescheduleOnly, rescheduleOnly);
 
         return PendingIntent.GetBroadcast(
             context,
