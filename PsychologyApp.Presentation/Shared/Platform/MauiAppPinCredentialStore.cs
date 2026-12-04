@@ -210,9 +210,22 @@ public sealed class MauiAppPinCredentialStore : IAppPinCredentialStore
 
     private static TimeSpan GetRetryAfter()
     {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         long until = Preferences.Default.Get(LockoutUntilKey, 0L);
-        long remaining = until - DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        return remaining > 0 ? TimeSpan.FromSeconds(remaining) : TimeSpan.Zero;
+        long remaining = until - now;
+        if (remaining <= 0)
+        {
+            return TimeSpan.Zero;
+        }
+
+        // A backward clock jump must not extend a temporary lockout beyond the maximum cooldown.
+        if (remaining > MaximumLockoutSeconds)
+        {
+            remaining = MaximumLockoutSeconds;
+            Preferences.Default.Set(LockoutUntilKey, now + remaining);
+        }
+
+        return TimeSpan.FromSeconds(remaining);
     }
 
     private static TimeSpan RegisterFailure()

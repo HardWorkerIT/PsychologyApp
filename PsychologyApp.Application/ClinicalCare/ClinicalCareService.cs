@@ -218,8 +218,8 @@ public sealed class ClinicalCareService(
             cancellationToken).ConfigureAwait(false);
         IReadOnlyList<MoodEntryDTO> weekMoods = moods
             .Where(entry => entry.RecordedAt <= nowUtc
-                && DateOnly.FromDateTime(entry.RecordedAt.ToLocalTime()) >= weekStart
-                && DateOnly.FromDateTime(entry.RecordedAt.ToLocalTime()) <= today)
+                && LocalDay(entry.RecordedAt) >= weekStart
+                && LocalDay(entry.RecordedAt) <= today)
             .ToList();
         double avgMood = weekMoods.Count == 0 ? 0 : weekMoods.Average(entry => entry.MoodLevel);
 
@@ -243,6 +243,14 @@ public sealed class ClinicalCareService(
             RiskLevel = riskLevel,
             Summary = BuildSummary(practiceCount, weekMoods.Count, avgMood, riskLevel)
         };
+
+        DateOnly LocalDay(DateTime recordedAt)
+        {
+            DateTime utc = recordedAt.Kind == DateTimeKind.Local
+                ? recordedAt.ToUniversalTime()
+                : DateTime.SpecifyKind(recordedAt, DateTimeKind.Utc);
+            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, time.LocalTimeZone));
+        }
     }
 
     /// <summary>

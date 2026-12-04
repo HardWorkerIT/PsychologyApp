@@ -38,14 +38,10 @@ public sealed class PracticeReminderCoordinator(
             return;
         }
 
-        DateTime? lastPracticeUtc = await progress.GetLastTechniqueCompletionDateAsync(cancellationToken);
+        DateTime? lastPracticeUtc = await TryGetLastPracticeUtcAsync(cancellationToken);
         _ = reasonFormatter;
-        TodayRecommendationContext context =
-            await TodayRecommendationContextBuilder.BuildAsync(progress, state.OnboardingConcern, cancellationToken);
-        TodayRecommendationDecision decision = recommendationService.ResolveTodayTechnique(context);
-        TechniqueId techniqueId = decision.TechniqueId;
-        BuiltInTechniqueDefinition definition = await techniqueCatalog.GetAsync(techniqueId, cancellationToken);
-
+        (TechniqueId techniqueId, string title, string body) = await ResolveReminderContentAsync(
+            state.OnboardingConcern, cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
         state = preferencesStore.Load();
@@ -57,10 +53,43 @@ public sealed class PracticeReminderCoordinator(
             scheduler.Cancel();
             return;
         }
-        scheduler.Schedule(
-            nextFireLocal.Value,
-            techniqueId,
-            AppStrings.PracticeReminderTitleNamed(definition.ListTitle),
-            AppStrings.PracticeReminderBodyNamed(definition.ListTitle, string.Empty));
+        scheduler.Schedule(nextFireLocal.Value, techniqueId, title, body);
+    }
+
+    // Reschedule can run from a background receiver before the app window opens; a database failure falls back to a generic reminder.
+    private async Task<DateTime?> TryGetLastPracticeUtcAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await progress.GetLastTechniqueCompletionDateAsync(cancellationToken);
+        }
+        catch (Exception readError) when (readError is not OperationCanceledException)
+        {
+            BestEffort.Report(readError);
+            return null;
+        }
+    }
+
+    private async Task<(TechniqueId TechniqueId, string Title, string Body)> ResolveReminderContentAsync(
+        string onboardingConcern,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            TodayRecommendationContext context =
+                await TodayRecommendationContextBuilder.BuildAsync(progress, onboardingConcern, cancellationToken);
+            TodayRecommendationDecision decision = recommendationService.ResolveTodayTechnique(context);
+            TechniqueId techniqueId = decision.TechniqueId;
+            BuiltInTechniqueDefinition definition = await techniqueCatalog.GetAsync(techniqueId, cancellationToken);
+            return (
+                techniqueId,
+                AppStrings.PracticeReminderTitleNamed(definition.ListTitle),
+                AppStrings.PracticeReminderBodyNamed(definition.ListTitle, string.Empty));
+        }
+        catch (Exception readError) when (readError is not OperationCanceledException)
+        {
+            BestEffort.Report(readError);
+            return (TechniqueId.Grounding, AppStrings.PracticeReminderTitle, AppStrings.PracticeReminderBody);
+        }
     }
 }

@@ -96,6 +96,10 @@ public sealed class VkBannerHandler : ViewHandler<VkBannerView, VkBannerHost>
         VirtualView.SetAdLoaded(false);
         platformView.Stop();
         platformView.SetCallbacks(null, null);
+        _loaded?.Dispose();
+        _loaded = null;
+        _failed?.Dispose();
+        _failed = null;
         base.DisconnectHandler(platformView);
     }
 

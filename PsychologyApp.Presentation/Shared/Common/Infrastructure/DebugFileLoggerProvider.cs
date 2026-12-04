@@ -90,7 +90,14 @@ public sealed class DebugFileLoggerProvider : ILoggerProvider
                     }
                 }
 
-                AppendBatch(batch);
+                try
+                {
+                    AppendBatch(batch);
+                }
+                catch
+                {
+                    // Keep the background writer alive if a single batch hits transient I/O errors.
+                }
             }
         }
         catch
@@ -118,6 +125,12 @@ public sealed class DebugFileLoggerProvider : ILoggerProvider
         string content = string.Join(Environment.NewLine, bounded.Skip(first)) + Environment.NewLine;
         lock (SyncWriteLock)
         {
+            string? directory = Path.GetDirectoryName(_filePath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
             long existingBytes = File.Exists(_filePath) ? new FileInfo(_filePath).Length : 0;
             if (existingBytes + Encoding.UTF8.GetByteCount(content) > MaxFileBytes)
             {

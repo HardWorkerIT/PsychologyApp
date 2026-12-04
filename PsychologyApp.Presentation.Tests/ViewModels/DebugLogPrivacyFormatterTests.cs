@@ -27,4 +27,5 @@ public sealed class DebugLogPrivacyFormatterTests
         Assert.Contains(nameof(InvalidOperationException), line, StringComparison.Ordinal);
         Assert.DoesNotContain(privateText, line, StringComparison.Ordinal);
     }
+
 }

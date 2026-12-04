@@ -55,6 +55,50 @@ public sealed class MoodReminderCoordinatorTests
     }
 
     [Fact]
+    public async Task ChatReminder_RescheduleAsync_SchedulesFallbackWhenRepositoryFails()
+    {
+        var store = new InMemoryUserPreferencesStore();
+        store.Save(new UserPreferencesState
+        {
+            HasCompletedOnboarding = true, Language = "ru", ChatRemindersEnabled = true, ChatReminderHour = 20
+        });
+        var repository = new Mock<IChatRepository>();
+        repository.Setup(repo => repo.GetSessionsAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("simulated db error"));
+        var scheduler = new Mock<IChatReminderScheduler>();
+
+        await new ChatReminderCoordinator(repository.Object, store, scheduler.Object).RescheduleAsync();
+
+        scheduler.Verify(s => s.Schedule(It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task PracticeReminder_RescheduleAsync_SchedulesFallbackWhenDatabaseFails()
+    {
+        var store = new InMemoryUserPreferencesStore();
+        store.Save(new UserPreferencesState
+        {
+            HasCompletedOnboarding = true, Language = "ru", PracticeRemindersEnabled = true, PracticeReminderHour = 20
+        });
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(p => p.GetLastTechniqueCompletionDateAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("simulated db error"));
+        var recommendations = new Mock<PsychologyApp.Application.Recommendations.ITechniqueRecommendationService>();
+        var catalog = new Mock<PsychologyApp.Application.Practice.ITechniqueCatalogService>();
+        var formatter = new Mock<PsychologyApp.Presentation.Shared.Lib.Recommendations.ITodayRecommendationReasonFormatter>();
+        var scheduler = new Mock<IPracticeReminderScheduler>();
+
+        var coordinator = new PracticeReminderCoordinator(
+            progress.Object, store, recommendations.Object, catalog.Object, formatter.Object, scheduler.Object);
+
+        await coordinator.RescheduleAsync();
+
+        scheduler.Verify(s => s.Schedule(
+            It.IsAny<DateTime>(), TechniqueId.Grounding, AppStrings.PracticeReminderTitle, AppStrings.PracticeReminderBody),
+            Times.Once);
+    }
+
+    [Fact]
     public async Task SyncAsync_SchedulesWhenEnabledAndOnboarded()
     {
         var store = new InMemoryUserPreferencesStore();

@@ -72,7 +72,7 @@ public partial class BaseViewModel
 
     private void UpdateSlowLoading()
     {
-        int token = ++_slowLoadingToken;
+        int token = Interlocked.Increment(ref _slowLoadingToken);
         if (!IsLoadingOverlayVisible)
         {
             IsSlowLoadingVisible = false;

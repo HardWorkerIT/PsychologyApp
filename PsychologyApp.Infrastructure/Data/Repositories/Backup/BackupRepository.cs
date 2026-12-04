@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
@@ -19,7 +20,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace PsychologyApp.Infrastructure.Data.Repositories.Backup;
 
-public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOptions<AppSettings> settings)
+public sealed partial class BackupRepository(IDbConnectionFactory connectionFactory, IOptions<AppSettings> settings)
     : SqliteRepositoryBase(connectionFactory, settings), IBackupRepository
 {
     private const int ImportCommandBatchSize = 100;
@@ -160,7 +161,7 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
 
         // Any failure leaves the transaction uncommitted, so disposing it rolls everything back: no half-restored database.
-        Dictionary<Type, PropertyInfo[]> parameterProperties = new();
+        Dictionary<Type, Dictionary<string, PropertyInfo>> parameterProperties = new();
 
         async Task<int> RunBatchAsync(string sql, IReadOnlyList<object> batch)
         {
@@ -170,20 +171,24 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
             {
                 object row = batch[rowIndex];
                 Type rowType = row.GetType();
-                if (!parameterProperties.TryGetValue(rowType, out PropertyInfo[]? properties) || properties is null)
+                if (!parameterProperties.TryGetValue(rowType, out Dictionary<string, PropertyInfo>? properties))
                 {
-                    properties = rowType.GetProperties(BindingFlags.Instance | BindingFlags.Public);
+                    properties = rowType.GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                        .ToDictionary(property => property.Name, StringComparer.Ordinal);
                     parameterProperties.Add(rowType, properties);
                 }
 
-                string rowSql = sql;
-                foreach (PropertyInfo property in properties)
+                foreach ((string name, PropertyInfo property) in properties)
                 {
-                    string parameterName = property.Name + "_" + rowIndex;
-                    rowSql = rowSql.Replace("@" + property.Name, "@" + parameterName, StringComparison.Ordinal);
-                    batchParameters.Add(parameterName, property.GetValue(row));
+                    batchParameters.Add(name + "_" + rowIndex, property.GetValue(row));
                 }
 
+                // Single-pass token replacement prevents prefix collisions (e.g. @Note vs @Notes).
+                string rowSql = ParameterPattern().Replace(sql, match =>
+                {
+                    string name = match.Groups[1].Value;
+                    return properties.ContainsKey(name) ? "@" + name + "_" + rowIndex : match.Value;
+                });
                 batchSql.AppendLine(rowSql);
             }
 
@@ -675,6 +680,9 @@ public sealed class BackupRepository(IDbConnectionFactory connectionFactory, IOp
             CommandTimeoutSeconds,
             cancellationToken)).ConfigureAwait(false);
     }
+
+    [GeneratedRegex("@([A-Za-z_][A-Za-z0-9_]*)")]
+    private static partial Regex ParameterPattern();
 
     private sealed class ChatSessionKeyRow
     {

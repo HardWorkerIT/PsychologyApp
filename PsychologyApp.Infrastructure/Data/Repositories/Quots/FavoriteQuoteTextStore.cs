@@ -16,7 +16,9 @@ public sealed class FavoriteQuoteTextStore(
 {
     private const string TextsKey = "FavoriteQuoteTexts";
     private const string LegacyIndicesKey = "FavoriteQuoteIndices";
-    private int CommandTimeoutSeconds => settings.Value.DbCommandTimeoutSeconds;
+    private int CommandTimeoutSeconds => settings.Value.DbCommandTimeoutSeconds > 0
+        ? settings.Value.DbCommandTimeoutSeconds
+        : 30;
 
     public async Task<IReadOnlySet<string>> GetTextsAsync(CancellationToken cancellationToken = default)
     {

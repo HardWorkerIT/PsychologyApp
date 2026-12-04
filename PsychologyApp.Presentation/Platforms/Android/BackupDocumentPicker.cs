@@ -45,7 +45,20 @@ internal static class BackupDocumentPicker
         }
 
         using CancellationTokenRegistration registration = cancellationToken.Register(() => result.TrySetCanceled(cancellationToken));
-        using AndroidUri? document = await result.Task;
+        AndroidUri? picked;
+        try
+        {
+            picked = await result.Task;
+        }
+        finally
+        {
+            if (_pending is { } pending && ReferenceEquals(pending.Completion, result))
+            {
+                _pending = null;
+            }
+        }
+
+        using AndroidUri? document = picked;
         if (document is null)
         {
             return null;

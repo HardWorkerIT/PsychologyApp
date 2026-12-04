@@ -59,11 +59,19 @@ public sealed class ChatReminderCoordinator(
 
     private async Task<DateTime?> GetLastChatActivityUtcAsync(CancellationToken cancellationToken)
     {
-        IReadOnlyList<ChatSessionDTO> sessions = await chatRepository.GetSessionsAsync(cancellationToken);
-        DateTime nowUtc = DateTime.UtcNow;
-        return sessions
-            .Select(session => session.LastMessageAt)
-            .Where(activity => activity <= nowUtc)
-            .Max();
+        try
+        {
+            IReadOnlyList<ChatSessionDTO> sessions = await chatRepository.GetSessionsAsync(cancellationToken);
+            DateTime nowUtc = DateTime.UtcNow;
+            return sessions
+                .Select(session => session.LastMessageAt)
+                .Where(activity => activity <= nowUtc)
+                .Max();
+        }
+        catch (Exception readError) when (readError is not OperationCanceledException)
+        {
+            BestEffort.Report(readError);
+            return null;
+        }
     }
 }

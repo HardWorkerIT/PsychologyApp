@@ -251,10 +251,26 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
             throw new BackupFormatException("The backup contains invalid journal entry keys.");
         }
         RequireItems(backup.TestResults);
+        if (backup.TestResults.Any(result => result.Summary is null))
+        {
+            throw new BackupFormatException("The backup contains missing required data.");
+        }
         RequireItems(backup.Completions);
+        if (backup.Completions.Any(completion => completion.CompletionKind is null || completion.ModuleName is null || completion.PageName is null))
+        {
+            throw new BackupFormatException("The backup contains missing required data.");
+        }
         RequireItems(backup.SessionResults);
         RequireItems(backup.ChatSessions);
         RequireItems(backup.Techniques);
+        if (backup.Techniques.Any(technique => technique.Number is null
+                || technique.Date is null
+                || technique.Description is null
+                || technique.Subject is null
+                || technique.Author is null))
+        {
+            throw new BackupFormatException("The backup contains missing required data.");
+        }
         RequireItems(backup.Escalations);
         RequireItems(backup.FavoriteQuoteTexts);
         if (backup.ChatMemory is null)
@@ -263,7 +279,7 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
         }
         foreach (BackupChatSessionDTO chat in backup.ChatSessions)
         {
-            if (chat.Session is null)
+            if (chat.Session is null || chat.Session.Title is null)
             {
                 throw new BackupFormatException("The backup contains a missing chat session.");
             }
@@ -274,6 +290,10 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
             }
 
             RequireItems(chat.Messages);
+            if (chat.Messages.Any(message => message.Text is null))
+            {
+                throw new BackupFormatException("The backup contains missing required data.");
+            }
         }
         if (backup.ChatSessions.Where(chat => !string.IsNullOrWhiteSpace(chat.Session.BackupKey))
             .GroupBy(chat => chat.Session.BackupKey!, StringComparer.Ordinal)

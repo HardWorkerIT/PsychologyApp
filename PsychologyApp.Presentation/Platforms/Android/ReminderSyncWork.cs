@@ -1,6 +1,7 @@
 #if ANDROID
 using Android.Content;
 using Microsoft.Extensions.DependencyInjection;
+using PsychologyApp.Presentation.Shared.Common;
 
 namespace PsychologyApp.Presentation.Platforms.Android;
 
@@ -17,6 +18,11 @@ internal static class ReminderSyncWork
     internal static void Run<TCoordinator>(BroadcastReceiver receiver, Func<TCoordinator, Task> sync)
         where TCoordinator : class
     {
+        if (AppStrings.LanguageProvider is null)
+        {
+            AppStrings.LanguageProvider = UserPreferences.GetPersistedLanguage;
+        }
+
         BroadcastReceiver.PendingResult? pending = receiver.GoAsync();
         _ = Task.Run(async () =>
         {

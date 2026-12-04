@@ -686,6 +686,11 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
     [InlineData("\"MoodEntries\": null")]
     [InlineData("\"ChatSessions\": [null]")]
     [InlineData("\"ChatSessions\": [{\"Session\":null}]")]
+    [InlineData("\"ChatSessions\": [{\"Session\":{\"Title\":null,\"CreatedAt\":\"2020-01-02T03:04:05Z\"}}]")]
+    [InlineData("\"ChatSessions\": [{\"Session\":{\"Title\":\"chat\",\"CreatedAt\":\"2020-01-02T03:04:05Z\"},\"Messages\":[{\"Role\":0,\"Text\":null,\"CreatedAt\":\"2020-01-02T03:04:05Z\"}]}]")]
+    [InlineData("\"TestResults\": [{\"TestId\":\"phq9\",\"Summary\":null,\"CompletedAt\":\"2020-01-02T03:04:05Z\"}]")]
+    [InlineData("\"Completions\": [{\"CompletionKind\":\"technique\",\"ItemKey\":\"Breathing\",\"ModuleName\":null,\"PageName\":\"p\",\"CompletedAt\":\"2020-01-02T03:04:05Z\"}]")]
+    [InlineData("\"Techniques\": [{\"Number\":\"1\",\"Date\":\"d\",\"Header\":\"h\",\"Description\":null,\"Subject\":\"s\",\"Author\":\"a\",\"Algorithm\":\"algo\"}]")]
     [InlineData("\"SafetyPlan\": {\"WarningSigns\":[\"warning\"],\"Contacts\":[null]}")]
     [InlineData("\"SafetyPlan\": {\"Contacts\":[{\"Name\":null,\"Phone\":null}]}")]
     public async Task Import_NullRequiredData_IsRejectedBeforeAnyWrites(string property)

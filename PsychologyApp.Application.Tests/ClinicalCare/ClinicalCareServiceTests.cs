@@ -223,9 +223,31 @@ public sealed class ClinicalCareServiceTests
         Assert.Equal(2, repo.Escalations.Count(e => e.TriggerSource == "weekly_scorecard"));
     }
 
-    private sealed class FixedTime(DateTime utcNow) : TimeProvider
+    [Fact]
+    public async Task BuildWeeklyScorecardAsync_UsesTimeProviderLocalTimeZoneForMoodFilter()
+    {
+        TimeZoneInfo farEast = TimeZoneInfo.CreateCustomTimeZone("TestPlus14", TimeSpan.FromHours(14), "Test+14", "Test+14");
+        // 2026-10-10 15:00Z -> local date in UTC+14 is 2026-10-11 (today), while in UTC and negative offsets it is 2026-10-10.
+        DateTime nowUtc = new(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc);
+        var time = new FixedTime(nowUtc, farEast);
+        var progress = new FakeUserProgressService
+        {
+            Moods = [new MoodEntryDTO { MoodLevel = 4, RecordedAt = nowUtc }]
+        };
+        var service = new ClinicalCareService(new FakeClinicalCareRepository(), progress, time);
+
+        ClinicalScorecardDTO scorecard = await service.BuildWeeklyScorecardAsync();
+
+        Assert.Equal(new DateOnly(2026, 10, 11), scorecard.WeekEnd);
+        Assert.Equal(1, scorecard.MoodEntriesCount);
+        Assert.Equal(4.0, scorecard.AverageMoodLevel);
+    }
+
+    private sealed class FixedTime(DateTime utcNow, TimeZoneInfo? localZone = null) : TimeProvider
     {
         public DateTime Now { get; set; } = utcNow;
+
+        public override TimeZoneInfo LocalTimeZone => localZone ?? base.LocalTimeZone;
 
         public override DateTimeOffset GetUtcNow() => new(Now, TimeSpan.Zero);
     }
