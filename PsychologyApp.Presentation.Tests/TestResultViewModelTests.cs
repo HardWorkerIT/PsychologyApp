@@ -63,7 +63,7 @@ public sealed class TestResultViewModelTests
                 TestId = "beck"
             });
 
-        await Task.Delay(100);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.HasTrendBadge);
 
         Assert.True(viewModel.HasTrendBadge);
         Assert.Equal(TestTrendKind.Improved, viewModel.TrendKind);
@@ -115,7 +115,7 @@ public sealed class TestResultViewModelTests
                 TestId = "who5"
             });
 
-        await Task.Delay(100);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.HasTrendBadge);
 
         Assert.True(viewModel.HasTrendBadge);
         Assert.Equal(TestTrendKind.Improved, viewModel.TrendKind);
@@ -145,7 +145,7 @@ public sealed class TestResultViewModelTests
             });
 
         viewModel.TryTechniqueCommand.Execute(null);
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => tracking.LastTechniqueId is not null);
 
         Assert.Equal(TechniqueId.Polarity, tracking.LastTechniqueId);
     }

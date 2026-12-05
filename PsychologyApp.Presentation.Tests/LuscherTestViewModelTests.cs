@@ -164,7 +164,7 @@ public sealed class LuscherTestViewModelTests
 
         Assert.True(viewModel.IsFinish);
         Assert.Equal(2, viewModel.ResultItems.Count);
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => progress.Invocations.Count > 0);
 
         progress.Verify(
             p => p.SaveTestResultAsync(
@@ -212,7 +212,7 @@ public sealed class LuscherTestViewModelTests
         InvokeColorHandler(viewModel, ColourValue.Blue);
 
         Assert.True(viewModel.IsFinish);
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => progress.Invocations.Count > 0);
 
         progress.Verify(
             p => p.SaveTestResultAsync(

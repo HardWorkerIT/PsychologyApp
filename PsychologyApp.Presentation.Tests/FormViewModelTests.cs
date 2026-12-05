@@ -18,7 +18,7 @@ public sealed class FormViewModelTests
         var viewModel = CreateViewModel(dialog.Object, email: "a@b.com");
 
         viewModel.Send.Execute(null);
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => dialog.Invocations.Count > 0);
 
         dialog.Verify(
             d => d.ShowAsync(It.IsAny<string>(), AppStrings.ReviewMessageRequired),
@@ -33,7 +33,7 @@ public sealed class FormViewModelTests
         viewModel.MessageText = "   ";
 
         viewModel.Send.Execute(null);
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => dialog.Invocations.Count > 0);
 
         dialog.Verify(
             d => d.ShowAsync(It.IsAny<string>(), AppStrings.ReviewMessageRequired),

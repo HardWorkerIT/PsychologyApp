@@ -102,7 +102,7 @@ public sealed class QuoteViewModelTests
 
         Assert.NotEmpty(viewModel.DisplayItems);
         viewModel.DisplayItems[0].LikeCommand?.Execute(null);
-        await Task.Delay(100);
+        await WaitUntilAsync(() => notifications >= 1);
 
         Assert.Equal(1, notifications);
         quotService.Verify(

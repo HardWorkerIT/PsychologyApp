@@ -42,7 +42,7 @@ public sealed class DesignerViewModelTests
         viewModel.Actions = "Step 1";
 
         viewModel.ExecuteTechnique.Execute(null);
-        await Task.Delay(200);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => navigation.Invocations.Count > 0);
 
         techniqueService.Verify(
             t => t.AddNewTechniqueAsync(
@@ -94,7 +94,7 @@ public sealed class DesignerViewModelTests
         viewModel.Actions = "Step 1";
 
         viewModel.ExecuteTechnique.Execute(null);
-        await Task.Delay(200);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => navigation.Invocations.Count > 0);
 
         techniqueService.Verify(
             t => t.UpdateTechniqueAsync(

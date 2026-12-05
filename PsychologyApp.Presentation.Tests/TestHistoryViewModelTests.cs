@@ -43,7 +43,7 @@ public sealed class TestHistoryViewModelTests
             "GAD-7");
 
         viewModel.RetakeCommand.Execute(null);
-        await Task.Delay(200);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => navigationService.StartedLuscherStandard);
 
         Assert.True(navigationService.WentToRoot);
         Assert.True(navigationService.StartedLuscherStandard);
@@ -84,7 +84,7 @@ public sealed class TestHistoryViewModelTests
             "beck",
             "Beck");
 
-        await Task.Delay(200);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.HasChart);
 
         Assert.True(viewModel.HasChart);
         Assert.Equal(2, viewModel.ChartPoints.Count);
@@ -126,7 +126,7 @@ public sealed class TestHistoryViewModelTests
             "beck",
             "Beck");
 
-        await Task.Delay(200);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.HasChart);
 
         Assert.True(viewModel.HasChart);
         Assert.Single(viewModel.ChartPoints);

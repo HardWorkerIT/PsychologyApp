@@ -12,13 +12,15 @@ public static class PerfTrace
     private const int StallThresholdMs = 150;
     private static readonly TimeSpan DispatcherReplyTimeout = TimeSpan.FromSeconds(5);
     private static readonly string?[] RecentMarks = new string?[8];
+    // A dedicated lock object: locking on the array itself is an anti-pattern.
+    private static readonly Lock MarksLock = new();
     private static int _markIndex;
     private static int _started;
 
     [Conditional("DEBUG"), Conditional("PERFTRACE")]
     public static void Mark(string what)
     {
-        lock (RecentMarks)
+        lock (MarksLock)
         {
             RecentMarks[_markIndex++ % RecentMarks.Length] = $"{DateTime.Now:HH:mm:ss.fff} {what}";
         }
@@ -87,7 +89,7 @@ public static class PerfTrace
 
     private static IEnumerable<string> SnapshotMarks()
     {
-        lock (RecentMarks)
+        lock (MarksLock)
         {
             List<string> marks = [];
             for (int i = 0; i < RecentMarks.Length; i++)

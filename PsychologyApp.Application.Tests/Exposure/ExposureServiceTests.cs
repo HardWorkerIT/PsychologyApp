@@ -176,13 +176,30 @@ public sealed class ExposureServiceTests
     }
 
     [Fact]
-    public async Task Concurrent_changes_are_not_lost()
+    public async Task Concurrent_starts_save_only_one_pending_task()
     {
         ExposureStep step = await LadderWithOneStepAsync();
 
-        await Task.WhenAll(Enumerable.Range(0, 10).Select(i => _service.StartTaskAsync(step.Id, $"p{i}", 50, [])));
+        TaskCompletionSource start = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<bool>[] attempts = Enumerable.Range(0, 10).Select(async i =>
+        {
+            await start.Task;
+            try
+            {
+                await _service.StartTaskAsync(step.Id, $"p{i}", 50, []);
+                return true;
+            }
+            catch (ExposureTaskPendingException)
+            {
+                return false;
+            }
+        }).ToArray();
+        start.SetResult();
 
-        Assert.Equal(10, _repository.Plan!.Sessions.Count);
+        Assert.Single(await Task.WhenAll(attempts), succeeded => succeeded);
+        ExposurePlan plan = Assert.IsType<ExposurePlan>(_repository.Plan);
+        ExposureSession saved = Assert.Single(plan.Sessions);
+        Assert.Equal(saved.Id, ExposureLadder.Pending(plan)?.Id);
     }
 
     [Fact]

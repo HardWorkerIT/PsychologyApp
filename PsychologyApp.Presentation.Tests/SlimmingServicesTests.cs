@@ -78,7 +78,7 @@ public sealed class ProfileQuotesLoaderTests
             Mock.Of<System.Windows.Input.ICommand>());
 
         result.Items[0].LikeCommand?.Execute(null);
-        await Task.Delay(100);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => notifications >= 1);
 
         Assert.Equal(1, notifications);
     }

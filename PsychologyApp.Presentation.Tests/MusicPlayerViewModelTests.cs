@@ -89,7 +89,7 @@ public sealed class MusicPlayerViewModelTests
         Audio track = viewModel.AllItems[0];
 
         track.ClickCommand?.Execute(null);
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => track.IsActive);
 
         Assert.True(track.IsActive);
         playback.Verify(p => p.PlayAsync(track.URL!, It.IsAny<CancellationToken>()), Times.Once);

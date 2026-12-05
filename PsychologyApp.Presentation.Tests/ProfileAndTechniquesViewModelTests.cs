@@ -124,7 +124,7 @@ public sealed class UserViewModelTests
             preferences.Object);
 
         await viewModel.InitAsync();
-        await Task.Delay(100);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => quotesLoader.LoadedOnce);
 
         quotService.Verify(q => q.GetFavouritesAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.True(quotesLoader.LoadedOnce);

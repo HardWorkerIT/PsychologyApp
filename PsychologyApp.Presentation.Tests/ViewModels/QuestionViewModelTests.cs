@@ -92,13 +92,13 @@ public sealed class QuestionViewModelTests
 
         Assert.False(viewModel.NextCommand.CanExecute(null));
         viewModel.NextCommand.Execute(null);
-        await Task.Delay(100);
+        await VmTestHelpers.WaitUntilAsync(() => hinted);
 
         Assert.Equal(0, viewModel.CurrentIndex);
         Assert.True(hinted);
 
         Pick(viewModel, 0);
-        await Task.Delay(50);
+        await VmTestHelpers.WaitUntilAsync(() => viewModel.CanAdvance);
         Assert.True(viewModel.CanAdvance);
     }
 
@@ -135,7 +135,7 @@ public sealed class QuestionViewModelTests
         QuestionViewModel viewModel = Create(1);
 
         Pick(viewModel, 0);
-        await Task.Delay(500);
+        await VmTestHelpers.WaitUntilAsync(() => viewModel.IsLastStep);
         Assert.True(viewModel.IsLastStep);
         _progress.Verify(p => p.SaveTestResultAsync(It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
 

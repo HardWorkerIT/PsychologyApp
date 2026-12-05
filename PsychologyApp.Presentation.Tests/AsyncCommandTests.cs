@@ -16,7 +16,7 @@ public sealed class AsyncCommandTests
         });
 
         command.Execute(null);
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => executions == 1);
 
         Assert.Equal(1, executions);
     }
@@ -46,7 +46,7 @@ public sealed class AsyncCommandTests
         command.Execute(null);
         command.Execute(null);
         gate.SetResult();
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => executions == 1);
 
         Assert.Equal(1, executions);
     }

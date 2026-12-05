@@ -85,7 +85,7 @@ public sealed class TapGuardTests
         Assert.False(save.CanExecute(3));
 
         release.SetResult();
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => save.CanExecute(3));
 
         Assert.True(save.CanExecute(3));
         save.Execute(4);
@@ -126,9 +126,9 @@ public sealed class TapGuardTests
             });
 
             command.Execute(null);
-            await Task.Delay(50);
+            await ViewModels.VmTestHelpers.WaitUntilAsync(() => command.CanExecute(null));
             command.Execute(null);
-            await Task.Delay(50);
+            await ViewModels.VmTestHelpers.WaitUntilAsync(() => calls == 2);
 
             Assert.Equal(2, calls);
             Assert.Single(errors);

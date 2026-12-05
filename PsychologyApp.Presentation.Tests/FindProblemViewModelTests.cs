@@ -30,7 +30,7 @@ public sealed class FindProblemViewModelTests
             });
 
         viewModel.Continue.Execute(null);
-        await Task.Delay(50);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => invoked);
 
         Assert.True(invoked);
     }
@@ -84,7 +84,7 @@ public sealed class FindProblemViewModelTests
                 "RefreshLocalizedProperties",
                 BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(viewModel, null);
-        await Task.Delay(100);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => catalog.GetByIdCallCount >= 1);
 
         Assert.Equal(0, catalog.GetCatalogCallCount);
         Assert.True(catalog.GetByIdCallCount >= 1);
@@ -133,7 +133,7 @@ public sealed class FindProblemViewModelTests
             "beck");
 
         viewModel.Continue.Execute(null);
-        await Task.Delay(100);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => navigationService.QuestionPageRequested);
 
         Assert.True(navigationService.QuestionPageRequested);
         Assert.Equal("beck", navigationService.LastSession?.TestId);

@@ -27,9 +27,9 @@ public sealed class MoodReminderCoordinatorTests
 
         Task reschedule = coordinator.RescheduleAsync();
         store.Save(enabled with { MoodRemindersEnabled = false });
-        await coordinator.RescheduleAsync();
+        Task disable = coordinator.RescheduleAsync();
         history.SetResult([]);
-        await reschedule;
+        await Task.WhenAll(reschedule, disable).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.True(scheduler.WasCancelled);
         Assert.False(scheduler.WasScheduled);

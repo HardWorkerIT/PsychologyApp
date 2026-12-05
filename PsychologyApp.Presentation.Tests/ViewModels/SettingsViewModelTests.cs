@@ -228,7 +228,7 @@ public sealed class SettingsViewModelTests
         viewModel.Theme = "dark";
 
         await VmTestHelpers.RunAsync(viewModel.Finish);
-        await Task.Delay(1000);
+        await VmTestHelpers.WaitUntilAsync(() => _saved.Count >= 1, 3000);
 
         Assert.Equal("dark", Assert.Single(_saved).Theme);
         _navigation.Verify(n => n.GoBackAsync(), Times.Once);

@@ -78,7 +78,7 @@ public sealed class QuestionViewModelReloadTests
             BindingFlags.Instance | BindingFlags.NonPublic);
         refresh!.Invoke(viewModel, null);
 
-        await Task.Delay(100);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.Questions[0].Context == "English question");
 
         Assert.Equal("English question", viewModel.Questions[0].Context);
         Assert.True(viewModel.Questions[0].Answers[0].Selected);
