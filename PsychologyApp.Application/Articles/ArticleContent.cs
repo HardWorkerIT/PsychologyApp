@@ -45,10 +45,14 @@ public static partial class ArticleContent
         internal static readonly IReadOnlyList<Article> Chinese = [.. ArticlesZh, .. AdditionalArticlesZh];
     }
 
+    // Source-generated so the pattern is compiled at build time and is trim/AOT friendly.
+    [GeneratedRegex("""[^.!?。！？…]+[.!?。！？…]+[”’»"')\]]*|[^.!?。！？…]+$""")]
+    private static partial Regex SentenceRegex();
+
     private static Article MiniArticle(string id, string title, string summary, string text)
     {
         // Keep mini articles to two readable paragraphs, including scripts that do not use spaces between sentences.
-        string[] sentences = Regex.Matches(text.Trim(), @"[^.!?。！？…]+[.!?。！？…]+[”’»""')\]]*|[^.!?。！？…]+$")
+        string[] sentences = SentenceRegex().Matches(text.Trim())
             .Cast<Match>()
             .Select(match => match.Value.Trim())
             .Where(part => !string.IsNullOrWhiteSpace(part))
