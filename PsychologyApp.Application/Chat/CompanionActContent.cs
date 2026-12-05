@@ -125,6 +125,10 @@ public static class CompanionActContent
             : $"Если подытожить: главное сейчас — {subject}.{tension}{supportGoal}{context} Верно ли это?";
     }
 
+    internal static string ClarifyRecalledSituation(bool english) => english
+        ? "Which situation do you mean?"
+        : "О какой ситуации вы говорите?";
+
     public static string ContextRecall(string quote, bool english) => english
         ? $"Earlier you said: “{quote}”. Is this the same situation coming back?"
         : $"Раньше вы говорили: «{quote}». Это снова та же ситуация?";

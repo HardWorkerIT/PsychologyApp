@@ -24,6 +24,24 @@ public class CompanionDialogueTests
         d.Respond(state, new CompanionInput.QuickReply(new ChatQuickReply(kind, label, payload)));
 
     [Fact]
+    public void Does_not_repeat_the_only_eligible_practice_after_the_user_says_it_did_not_help()
+    {
+        CompanionDialogue chat = Create();
+        CompanionState state = chat.FollowUpAfterPractice(new CompanionState
+        {
+            Emotion = "Panic",
+            AvoidsBodyFocus = true,
+            PendingPractice = "ExternalOrientation"
+        }).State;
+        CompanionReply feedback = Say(chat, state, "Не помогло.");
+
+        CompanionReply next = Tap(chat, feedback.State, ChatQuickReplyKinds.Act, "Практика", "practice");
+
+        Assert.Null(next.State.OfferedPrimary);
+        Assert.DoesNotContain(next.QuickReplies, item => item.Kind == ChatQuickReplyKinds.Practice);
+    }
+
+    [Fact]
     public void Does_not_reflect_another_persons_emotion_as_the_users()
     {
         CompanionReply reply = Say(Create(), new CompanionState(), "Мама тревожится из-за переезда");
@@ -653,6 +671,48 @@ public class CompanionDialogueTests
     }
 
     [Theory]
+    [InlineData(true, "I'm angry again.", "Was this the first time, or does it keep happening?", "sets these quarrels off")]
+    [InlineData(false, "Я снова злюсь.", "Это случилось впервые или такое повторяется?", "Что обычно запускает такие ссоры?")]
+    public void A_short_reply_that_names_a_feeling_is_not_just_an_answer_about_recurrence(
+        bool english, string text, string question, string unrelatedFollowUp)
+    {
+        CompanionDialogue dialogue = Create(english);
+        CompanionState before = new()
+        {
+            Event = "Conflict",
+            QuestionPending = true,
+            LastQuestionId = "e:Conflict",
+            LastQuestion = question
+        };
+
+        CompanionReply reply = Say(dialogue, before, text);
+
+        Assert.Equal("Anger", reply.State.Emotion);
+        Assert.DoesNotContain(reply.Messages, message => message.Contains(unrelatedFollowUp, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(true, "It happened again. Please help me.", "With anger")]
+    [InlineData(false, "Это случилось снова. Пожалуйста, помоги.", "При злости")]
+    public void A_direct_request_for_advice_takes_priority_over_a_recurrence_answer(
+        bool english, string text, string advice)
+    {
+        CompanionDialogue dialogue = Create(english);
+        CompanionState before = new()
+        {
+            Emotion = "Anger",
+            Event = "Conflict",
+            QuestionPending = true,
+            LastQuestionId = "e:Conflict",
+            AskedQuestions = ["e:Conflict"]
+        };
+
+        CompanionReply reply = Say(dialogue, before, text);
+
+        Assert.Contains(reply.Messages, message => message.StartsWith(advice, StringComparison.Ordinal));
+    }
+
+    [Theory]
     [InlineData(true, "I lost my job again.", "Was this the first time, or does it keep happening?", "sets these quarrels off")]
     [InlineData(false, "Меня снова уволили.", "Это случилось впервые или такое повторяется?", "Что обычно запускает такие ссоры?")]
     public void A_short_reply_about_a_new_event_does_not_answer_the_previous_conflict_question(
@@ -671,6 +731,37 @@ public class CompanionDialogueTests
 
         Assert.Equal("JobLoss", reply.State.Event);
         Assert.DoesNotContain(reply.Messages, message => message.Contains(unrelatedFollowUp, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_short_event_correction_removes_the_denied_episode_from_saved_recall()
+    {
+        CompanionDialogue dialogue = Create();
+        const string deniedExcerpt = "Тот разговор закончился увольнением.";
+        const string unrelatedExcerpt = "На прошлой работе мы часто спорили.";
+        CompanionState before = CompanionState.Deserialize("""
+            {
+                "turns": 6,
+                "theme": "Work",
+                "event": "JobLoss",
+                "firstQuote": "Тот разговор закончился увольнением.",
+                "contextNotes": [
+                    { "turn": 1, "theme": "Work", "event": "Conflict", "text": "На прошлой работе мы часто спорили." },
+                    { "turn": 2, "theme": "Work", "event": "JobLoss", "text": "Тот разговор закончился увольнением." }
+                ]
+            }
+            """);
+
+        CompanionReply reply = Say(dialogue, before, "Не уволили.");
+
+        Assert.Null(reply.State.Event);
+        Assert.DoesNotContain(reply.Messages, message => message.Contains(deniedExcerpt, StringComparison.Ordinal));
+        string saved = reply.State.Serialize();
+        using System.Text.Json.JsonDocument json = System.Text.Json.JsonDocument.Parse(saved);
+        Assert.DoesNotContain(json.RootElement.GetProperty("contextNotes").EnumerateArray(),
+            note => note.GetProperty("text").GetString() == deniedExcerpt);
+        Assert.Contains(json.RootElement.GetProperty("contextNotes").EnumerateArray(),
+            note => note.GetProperty("text").GetString() == unrelatedExcerpt);
     }
 
     [Fact]

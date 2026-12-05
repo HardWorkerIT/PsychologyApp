@@ -58,7 +58,7 @@ public sealed partial class CompanionDialogue(
 
     internal static CompanionState CloseStalePlanQuestion(CompanionState state)
     {
-        CompanionState cleared = state with { OpenPlan = null, OpenPlanAt = null };
+        CompanionState cleared = state with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null };
         return state.LastQuestionId == PlanQuestionId
             ? cleared with { LastQuestionId = null, LastQuestion = null, QuestionPending = false }
             : cleared;
@@ -143,7 +143,7 @@ public sealed partial class CompanionDialogue(
                 [CompanionProtocolContent.PlanQuestion(plan, english)],
                 CompanionProtocolContent.PlanChips(english),
                 null,
-                state with { LastQuestionId = PlanQuestionId },
+                state with { LastQuestionId = PlanQuestionId, PlanEpisodeTurn = state.ActiveEpisodeTurn },
                 CompanionEmotion.Unknown,
                 null));
         }
@@ -204,12 +204,25 @@ public sealed partial class CompanionDialogue(
         string? fragment = input is CompanionInput.FreeText { Value: { Length: > 0 and <= 512 } } message
             ? message.Value.Trim()
             : null;
+        CompanionState updated = (reply.State with { LastQuestionId = lastQuestionId })
+            .SaveEpisodeProgress(!ReferenceEquals(reply.State.RecentTexts, state.RecentTexts));
+        if (updated is { ActiveEpisodeTurn: { } episode, NewPlan: { } plan } && plan != state.NewPlan)
+        {
+            updated = updated with
+            {
+                OpenPlan = plan,
+                OpenPlanAt = now.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+                PlanEpisodeTurn = episode,
+                PlanResolved = false
+            };
+        }
+
         return reply with
         {
-            State = reply.State with
+            State = updated with
             {
                 RecentReplies = Remember(state.RecentReplies, reply.Messages),
-                LastQuestionId = lastQuestionId,
+                PendingEpisodeTurns = lastQuestionId is EpisodeQuestionId or EpisodeDetailsQuestionId ? updated.PendingEpisodeTurns : [],
                 PreviousCrisisFragment = fragment,
                 PreviousCrisisFragmentAtUtc = fragment is null ? null : now
             }
@@ -397,7 +410,8 @@ public sealed partial class CompanionDialogue(
             }
 
             if (UtteranceClassifier.IsUnderstandingCorrection(text)
-                || UtteranceClassifier.ReadWordingRequest(text) is not null)
+                || UtteranceClassifier.ReadWordingRequest(text) is not null
+                || CompanionDecisionContent.ReadChoice(text) is not null)
             {
                 return RespondToTextCore(EndProtocol(previous), text, namePending: false);
             }
@@ -470,12 +484,16 @@ public sealed partial class CompanionDialogue(
                 AwaitingPostPracticeRating = false,
                 PracticeBaseline = null,
                 LastPractice = null,
-                LastQuestionId = null
+                LastQuestionId = null,
+                LastUnhelpfulPractice = UpdatedPracticeFeedback(previous, feedback)
             }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
         }
 
-        if (previous is { OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
-            && CompanionCaseContent.ReadPlanOutcome(text) is { } planOutcome)
+        bool answeringPlanQuestion = previous is { QuestionPending: true, LastQuestionId: PlanQuestionId };
+        bool explicitCompletion = previous.OpenPlan is { } openPlan && IsExplicitPlanCompletion(text, openPlan);
+        if (previous.OpenPlan is not null
+            && (previous.PlanEpisodeTurn is null || previous.PlanEpisodeTurn == previous.ActiveEpisodeTurn)
+            && (explicitCompletion ? "done" : answeringPlanQuestion ? CompanionCaseContent.ReadPlanOutcome(text) : null) is { } planOutcome)
         {
             if (planOutcome == "pending")
             {
@@ -485,13 +503,20 @@ public sealed partial class CompanionDialogue(
                     ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
             }
 
-            CompanionState answeredPlan = previous with { OpenPlan = null, PlanResolved = true };
-            if (WordCount(text) <= 3 && single.Emotion == CompanionEmotion.Unknown && !HasSpecificSituationContext(single))
+            CompanionState answeredPlan = previous with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null, PlanResolved = true };
+            if (explicitCompletion || (WordCount(text) <= 3 && single.Emotion == CompanionEmotion.Unknown && !HasSpecificSituationContext(single)))
             {
-                return AnswerPlan(answeredPlan, planOutcome, ParseEmotion(answeredPlan.Emotion), ParseTheme(answeredPlan.Theme));
+                return AnswerPlan(answeredPlan with { Turns = previous.Turns + 1 }, planOutcome,
+                    ParseEmotion(answeredPlan.Emotion), ParseTheme(answeredPlan.Theme));
             }
 
             return RespondToStatement(answeredPlan, text, single);
+        }
+
+        DateOnly today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+        if (RespondToEpisodeReference(previous, text, single, today) is { } episodeReply)
+        {
+            return episodeReply;
         }
 
         if (TryCorrectPerson(previous, text, out CompanionState corrected))
@@ -505,6 +530,26 @@ public sealed partial class CompanionDialogue(
         {
             previous = corrected;
             single = single with { Persons = analyzer.Analyze(text[(sentenceEnd + 1)..]).Persons };
+        }
+
+        if (previous.Person is { } activePerson
+            && single.Persons is [var namedPerson] && namedPerson.ToString() != activePerson
+            && !single.EmotionAttributedToOther
+            && (single.Emotion != CompanionEmotion.Unknown || single.Event != CompanionEvent.None))
+        {
+            previous = StartNewTopic(previous);
+        }
+
+        previous = BindDatedEpisode(previous, text, single, today);
+
+        if (UtteranceClassifier.ExplicitlyDeclinesPractices(text))
+        {
+            previous = previous with { PracticesDeclined = true };
+        }
+
+        if (RespondToDecisionOrContextualWhy(previous, text, single) is { } decisionReply)
+        {
+            return decisionReply;
         }
 
         if (!single.HasLoss && !single.MentionsTrauma && !single.IsFlashback && !single.HasBodySymptoms
@@ -527,6 +572,11 @@ public sealed partial class CompanionDialogue(
             return Reply([CompanionActContent.SuggestedWording(wordingRequest, english)], [], updated, emotion, ParseTheme(updated.Theme));
         }
 
+        Utterance act = UtteranceClassifier.Classify(text, single.Emotion != CompanionEmotion.Unknown);
+        if (act == Utterance.DeclinesPractice && UtteranceClassifier.IsExplicitAdviceRequest(text))
+        {
+            act = Utterance.AsksForAdvice;
+        }
         // A support preference can be part of a story: retain both instead of discarding the disclosure.
         if (CompanionCaseContent.ParseGoal(text, asked: previous.LastQuestionId == CompanionCaseContent.GoalQuestionId) is { } typedGoal
             && (WordCount(text) <= 12 || typedGoal == CompanionCaseContent.GoalVent)
@@ -538,12 +588,27 @@ public sealed partial class CompanionDialogue(
                 return RespondToStatement(withGoal, text, single);
             }
 
-            return RespondToGoal(UpdateCurrentContext(previous, single) with { Turns = previous.Turns + 1 }, typedGoal);
+            if (typedGoal == CompanionCaseContent.GoalUnderstand
+                && act == Utterance.AsksForAdvice && UtteranceClassifier.IsExplicitAdviceRequest(text))
+            {
+                previous = previous with { Goal = typedGoal, GoalAsked = true };
+            }
+            else
+            {
+                return RespondToGoal(UpdateCurrentContext(previous, single) with { Turns = previous.Turns + 1 }, typedGoal);
+            }
         }
 
+        bool deniesCurrentEvent = DeniesCurrentEvent(previous, single);
+
         // After one unreadable message, the original question can still receive a specific answer.
-        // A word like "again" can also describe a new event.
+        // Timing cues like "again" must not override a new disclosure or a direct request.
         if ((previous.QuestionPending || previous.UnclearStreak == 1)
+            && act is Utterance.Statement or Utterance.Yes or Utterance.No or Utterance.Acknowledge
+            && single.Emotion == CompanionEmotion.Unknown
+            && single.NegatedEmotions.Count == 0
+            && !single.HasBodySymptoms
+            && !deniesCurrentEvent
             && (single.Event == CompanionEvent.None || single.Event == CompanionCaseContent.ParseEvent(previous.Event))
             && WordCount(text) <= 8 && CompanionCaseContent.ReadChoice(previous.LastQuestionId, text) is { } choice
             && CompanionCaseContent.FollowUp(previous.LastQuestionId, choice, english, force: true) is { } followUp)
@@ -552,7 +617,6 @@ public sealed partial class CompanionDialogue(
             return Reply([followUp], [], ClearAnsweredContextRecall(answered, previous.LastQuestionId), ParseEmotion(answered.Emotion), ParseTheme(answered.Theme));
         }
 
-        Utterance act = UtteranceClassifier.Classify(text, single.Emotion != CompanionEmotion.Unknown);
         if (previous.LastQuestionId == "recap" && IsTypedRecapCorrection(text))
         {
             act = Utterance.No;
@@ -607,7 +671,9 @@ public sealed partial class CompanionDialogue(
         }
 
         bool deniesCurrentEmotion = single.NegatedEmotions.Contains(ParseEmotion(previous.Emotion));
-        if (act == Utterance.Statement && !previous.QuestionPending && IsUnclearShort(text, single) && !deniesCurrentEmotion)
+        if (act == Utterance.Statement && !previous.QuestionPending && IsUnclearShort(text, single)
+            && !(previous.ContextNotes.Count > 0 && IsReturningReference(text))
+            && !deniesCurrentEmotion && !deniesCurrentEvent)
         {
             return RespondToUnclear(previous);
         }
@@ -656,6 +722,9 @@ public sealed partial class CompanionDialogue(
         Person = null,
         Event = null,
         RecentTexts = [],
+        ActiveEpisodeTurn = null,
+        Decision = null,
+        PendingEpisodeTurns = [],
         FirstQuote = null,
         AskedQuestions = [],
         LastQuestion = null,
@@ -664,6 +733,7 @@ public sealed partial class CompanionDialogue(
         AwaitingPostPracticeRating = false,
         LastPractice = null,
         LastLaunchedPractice = null,
+        LastUnhelpfulPractice = null,
         PracticeBaseline = null,
         LastIntensityAtUtc = null,
         HasSwitchedTopic = true,
@@ -698,10 +768,22 @@ public sealed partial class CompanionDialogue(
     private static int? ReadPracticeFeedback(string text) => UtteranceText.Normalize(text) switch
     {
         "легче" or "стало легче" or "мне легче" or "лучше" or "немного легче" or "better" or "a bit better" or "easier" => 1,
-        "так же" or "все так же" or "без изменений" or "никаких изменений" or "same" or "the same" or "about the same" or "no change" => 0,
+        "так же" or "все так же" or "без изменений" or "никаких изменений" or "не помогло" or "практика не помогла"
+            or "same" or "the same" or "about the same" or "no change" or "didnt help" or "it didnt help" or "it did not help" => 0,
         "тяжелее" or "стало тяжелее" or "хуже" or "стало хуже" or "мне хуже" or "worse" or "harder" or "a bit worse" => -1,
         _ => null
     };
+
+    private static string? UpdatedPracticeFeedback(CompanionState state, int change)
+    {
+        string? practice = state.LastPractice ?? state.LastLaunchedPractice;
+        if (practice is null)
+        {
+            return state.LastUnhelpfulPractice;
+        }
+
+        return change <= 0 ? practice : state.LastUnhelpfulPractice == practice ? null : state.LastUnhelpfulPractice;
+    }
 
     private static bool IsTypedRecapCorrection(string text)
     {
@@ -885,7 +967,7 @@ public sealed partial class CompanionDialogue(
                 emotion,
                 theme),
             Utterance.AsksForAdvice => HasUserContext(single)
-                ? RespondToStatement(previous, text, single)
+                ? ClarifyAdviceWithoutKnownFeeling(state, previous, text, single, emotion, theme)
                 : HasRememberedSituation(previous)
                     ? Reply(
                         [CompanionCaseContent.AdviceDecisionQuestion(english)],
@@ -989,8 +1071,44 @@ public sealed partial class CompanionDialogue(
 
         return Reply(
             messages,
-            [CompanionKnowledge.PracticeChip(english), CompanionActContent.Understand(english)],
+            state.PracticesDeclined ? [CompanionActContent.Understand(english)]
+                : [CompanionKnowledge.PracticeChip(english), CompanionActContent.Understand(english)],
             state,
+            emotion,
+            theme);
+    }
+
+    private CompanionReply ClarifyAdviceWithoutKnownFeeling(
+        CompanionState state,
+        CompanionState previous,
+        string text,
+        SituationAnalysis analysis,
+        CompanionEmotion emotion,
+        CompanionTheme? theme)
+    {
+        // Keep grief and trauma on the existing supportive route; a decision prompt can feel too instrumental there.
+        if (analysis.HasLoss || state.GriefShared || analysis.MentionsTrauma || analysis.IsFlashback)
+        {
+            return RespondToStatement(previous, text, analysis);
+        }
+
+        state = RememberMeaningfulContext(state, previous, text, analysis, emotion);
+        if (state.Goal == CompanionCaseContent.GoalVent && UtteranceClassifier.IsExplicitAdviceRequest(text))
+        {
+            state = state with { Goal = CompanionCaseContent.GoalUnderstand, GoalAsked = true };
+        }
+
+        string? eventQuestionId = CompanionCaseContent.EventQuestionIdIfNew(analysis.Event, state.AskedQuestions);
+        if (eventQuestionId is not null && CompanionCaseContent.EventQuestion(eventQuestionId, english) is { } eventQuestion)
+        {
+            state = state.WithAsked(eventQuestionId) with { LastQuestionId = eventQuestionId };
+            return Reply([eventQuestion], [], state, emotion, theme);
+        }
+
+        return Reply(
+            [CompanionCaseContent.CurrentAdviceDecisionQuestion(english)],
+            [],
+            state with { LastQuestionId = null },
             emotion,
             theme);
     }
@@ -1113,23 +1231,44 @@ public sealed partial class CompanionDialogue(
         || analysis.EmotionAttributedToOther
         || analysis.HasDelayableActionUrge;
 
+    private static bool DeniesCurrentEvent(CompanionState state, SituationAnalysis analysis)
+    {
+        CompanionEvent current = CompanionCaseContent.ParseEvent(state.Event);
+        return current != CompanionEvent.None && analysis.Event != current && analysis.NegatedEvents.Contains(current);
+    }
+
     private static CompanionState UpdateCurrentContext(CompanionState state, SituationAnalysis analysis)
     {
         CompanionEmotion previousEmotion = ParseEmotion(state.Emotion);
-        CompanionEvent previousEvent = CompanionCaseContent.ParseEvent(state.Event);
         bool emotionWasCleared = (state.EmotionExplicitlyCleared && previousEmotion == CompanionEmotion.Unknown)
             || analysis.NegatedEmotions.Contains(previousEmotion)
             || analysis.EmotionAttributedToOther;
-        bool eventWasNegated = analysis.NegatedEvents.Contains(previousEvent) && analysis.Event != previousEvent;
         CompanionEmotion emotion = analysis.Emotion != CompanionEmotion.Unknown
             ? analysis.Emotion
             : emotionWasCleared ? CompanionEmotion.Unknown : previousEmotion;
 
-        return state with
+        CompanionState updated = state with
         {
             Emotion = emotion.ToString(),
-            EmotionExplicitlyCleared = emotion == CompanionEmotion.Unknown && emotionWasCleared,
-            Event = eventWasNegated ? null : state.Event
+            EmotionExplicitlyCleared = emotion == CompanionEmotion.Unknown && emotionWasCleared
+        };
+
+        if (!DeniesCurrentEvent(state, analysis))
+        {
+            return updated;
+        }
+
+        // A note for the corrected event could otherwise still match by person or theme alone.
+        return updated with
+        {
+            Event = null,
+            ActiveEpisodeTurn = null,
+            FirstQuote = null,
+            ContextNotes = state.ContextNotes
+                .Where(note => state.ActiveEpisodeTurn is { } episode
+                    ? note.EpisodeTurn != episode
+                    : note.EpisodeTurn is not null || note.Event != state.Event || ContextMatchScore(note, state) < 0)
+                .ToArray()
         };
     }
 
@@ -1167,8 +1306,12 @@ public sealed partial class CompanionDialogue(
             OfferedPrimary = null,
             OfferedAlternative = null,
             AwaitingPostPracticeRating = false,
-            ContextNotes = state.ContextNotes.Where(note => note.Person != state.Person
-                || note.Theme != state.Theme || note.Event != state.Event).ToArray()
+            ContextNotes = state.ActiveEpisode is { } active
+                ? state.ContextNotes.Select(note => note == active
+                    ? note with { Person = replacement.ToString(), Text = text[..Math.Min(text.Length, 110)] }
+                    : note).ToArray()
+                : state.ContextNotes.Where(note => note.EpisodeTurn is not null || note.Person != state.Person
+                    || note.Theme != state.Theme || note.Event != state.Event).ToArray()
         };
         return true;
     }
@@ -1198,26 +1341,52 @@ public sealed partial class CompanionDialogue(
         return ReturningReferenceMarkers.Any(marker => bounded.Contains($" {marker} ", StringComparison.Ordinal));
     }
 
-    private static CompanionContextNote? FindEarlierContextNote(CompanionState state) => state.ContextNotes
-        .Select(note => (Note: note, Score: ContextMatchScore(note, state)))
-        .Where(match => match.Note.LastActiveTurn <= state.Turns - 2
-            && match.Note.Turn != state.LastRecalledContextTurn
-            && match.Score > 0)
-        .OrderByDescending(match => match.Score)
-        .ThenByDescending(match => match.Note.LastActiveTurn)
-        .ThenByDescending(match => match.Note.Turn)
-        .Select(match => match.Note)
-        .FirstOrDefault();
+    private static CompanionContextNote? FindEarlierContextNote(CompanionState state, out int[] competing)
+    {
+        bool hasSituation = HasRememberedSituation(state);
+        var matches = state.ContextNotes
+            .Where(note => note.Turn != state.LastRecalledContextTurn
+                && (note.LastActiveTurn <= state.Turns - 2 || note.EpisodeTurn is not null))
+            .Select(note => (Note: note, Score: ContextMatchScore(note, state)))
+            .Where(match => hasSituation ? match.Score > 0 : match.Note is { Theme: not null } or { Person: not null } or { Event: not null })
+            .OrderByDescending(match => match.Score)
+            .ThenByDescending(match => match.Note.LastActiveTurn)
+            .ThenByDescending(match => match.Note.Turn)
+            .ToArray();
 
-    private static CompanionContextNote? FindContextNoteForRecap(CompanionState state) => state.ContextNotes
-        .Select(note => (Note: note, Score: ContextMatchScore(note, state)))
-        .Where(match => match.Note.Turn < state.Turns
-            && match.Note.Turn != state.LastRecalledContextTurn
-            && match.Score > 0)
-        .OrderByDescending(match => match.Score)
-        .ThenBy(match => match.Note.Turn)
-        .Select(match => match.Note)
-        .FirstOrDefault();
+        competing = HasCompetingContexts(matches)
+            ? matches.TakeWhile(match => match.Score == matches[0].Score).Select(match => match.Note.Turn).ToArray()
+            : [];
+        if (hasSituation)
+        {
+            CompanionContextNote? candidate = matches.FirstOrDefault().Note;
+            return competing.Length == 0 && candidate?.LastActiveTurn <= state.Turns - 2 ? candidate : null;
+        }
+
+        return matches.Length == 0
+            ? state.ContextNotes.LastOrDefault(note => note is { Theme: null, Person: null, Event: null }
+                && note.LastActiveTurn <= state.Turns - 2 && note.Turn != state.LastRecalledContextTurn)
+            : null;
+    }
+
+    private static CompanionContextNote? FindContextNoteForRecap(CompanionState state)
+    {
+        var matches = state.ContextNotes
+            .Select(note => (Note: note, Score: ContextMatchScore(note, state)))
+            .Where(match => match.Note.Turn < state.Turns
+                && match.Note.Turn != state.LastRecalledContextTurn
+                && (state.ActiveEpisodeTurn is null || match.Note.EpisodeTurn == state.ActiveEpisodeTurn)
+                && match.Score > 0)
+            .OrderByDescending(match => match.Score)
+            .ThenBy(match => match.Note.Turn)
+            .ToArray();
+        return HasCompetingContexts(matches) ? null : matches.FirstOrDefault().Note;
+    }
+
+    private static bool HasCompetingContexts((CompanionContextNote Note, int Score)[] ranked) =>
+        ranked.Length > 1 && ranked.TakeWhile(match => match.Score == ranked[0].Score)
+            .Select(match => (match.Note.EpisodeTurn, match.Note.Theme, match.Note.Person, match.Note.Event))
+            .Distinct().Skip(1).Any();
 
     private static int ContextMatchScore(CompanionContextNote note, CompanionState state)
     {
@@ -1443,16 +1612,24 @@ public sealed partial class CompanionDialogue(
         }
 
         // A return cue may name the same situation; reuse only an anchor whose tags match and do not conflict.
-        if (IsReturningReference(text)
-            && !HasUserContext(analysis)
-            && FindEarlierContextNote(state) is { } contextRecallNote)
+        if (!HasUserContext(analysis) && IsReturningReference(text))
         {
-            return Reply(
-                [CompanionActContent.ContextRecall(contextRecallNote.Text, english)],
-                [],
-                state with { LastRecalledContextTurn = contextRecallNote.Turn, LastQuestionId = "context_recall" },
-                emotion,
-                theme);
+            CompanionContextNote? contextRecallNote = FindEarlierContextNote(state, out int[] competing);
+            if (contextRecallNote is not null)
+            {
+                return Reply(
+                    [CompanionActContent.ContextRecall(contextRecallNote.Text, english)],
+                    [],
+                    state with { LastRecalledContextTurn = contextRecallNote.Turn, LastQuestionId = "context_recall" },
+                    emotion,
+                    theme);
+            }
+
+            if (competing.Length > 0)
+            {
+                return Reply([CompanionActContent.ClarifyRecalledSituation(english)], [],
+                    state with { LastQuestionId = EpisodeQuestionId, PendingEpisodeTurns = competing }, emotion, theme);
+            }
         }
 
         // A proposal needs only enough words for the guesser to judge; the open choice waits for a real story or a second unclear message.
@@ -1666,7 +1843,9 @@ public sealed partial class CompanionDialogue(
                 return RespondToGoal(state, CompanionCaseContent.GoalUnderstand);
 
             case "practice":
-                return Offer(state, [], new SituationAnalysis(emotion, 1, false, false, []), emotion, theme, calming: false, asked: true);
+                return Offer(state, [], new SituationAnalysis(emotion, 1, false, false,
+                    theme is { } currentTheme ? [currentTheme] : [],
+                    Event: CompanionCaseContent.ParseEvent(state.Event)), emotion, theme, calming: false, asked: true);
 
             case { } topic when topic.StartsWith("topic:", StringComparison.Ordinal):
                 return CompanionKnowledge.ExplainById(topic["topic:".Length..], english) is { } explanation
@@ -1692,6 +1871,7 @@ public sealed partial class CompanionDialogue(
                     : StartProtocol(state, protocol["protocol:".Length..], emotion, theme);
 
             case { } plan when state is { OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
+                && (state.PlanEpisodeTurn is null || state.PlanEpisodeTurn == state.ActiveEpisodeTurn)
                 && plan.StartsWith("plan:", StringComparison.Ordinal):
                 return AnswerPlan(state, plan["plan:".Length..], emotion, theme);
 
@@ -1777,6 +1957,7 @@ public sealed partial class CompanionDialogue(
                     state with { LastQuestionId = PracticeFeedbackQuestionId }, emotion, theme);
             }
 
+            state = state with { LastUnhelpfulPractice = UpdatedPracticeFeedback(previous, reference - rating) };
             if (rating < reference)
             {
                 List<string> good = [CompanionDialogueContent.PostPracticeBetter(reference, rating, english)];
@@ -1927,10 +2108,10 @@ public sealed partial class CompanionDialogue(
     {
         if (Enum.TryParse(state.OfferedAlternative, out TechniqueId alternative) && Enum.IsDefined(alternative))
         {
-            if (state.AvoidsBodyFocus && IsBodyFocusedPractice(alternative))
+            if (state.OfferedAlternative == state.LastUnhelpfulPractice
+                || (state.AvoidsBodyFocus && IsBodyFocusedPractice(alternative)))
             {
-                return Offer(state with { OfferedAlternative = null }, [],
-                    new SituationAnalysis(emotion, 1, false, false, []), emotion, theme, calming: false, asked: true);
+                return RespondToActChip(state with { OfferedAlternative = null }, "practice", emotion, theme);
             }
 
             List<ChatQuickReply> chips =
@@ -2017,14 +2198,25 @@ public sealed partial class CompanionDialogue(
         }
 
         suggestions = BalancePracticeSuggestions(suggestions, equivalentCalmingOptions);
+        if (state.LastUnhelpfulPractice is { } unhelpful)
+        {
+            suggestions = [.. suggestions.Where(suggestion => suggestion.ToString() != unhelpful)];
+        }
 
         TechniqueId? preferredPractice = null;
         if (!state.PreferredMentioned && emotion != CompanionEmotion.Panic
             && Enum.TryParse(state.PreferredPractice, out TechniqueId preferred) && Enum.IsDefined(preferred)
+            && state.PreferredPractice != state.LastUnhelpfulPractice
             && (!(analysis.HasBodySymptoms || analysis.AvoidsBodyFocus) || !IsBodyFocusedPractice(preferred)))
         {
             suggestions = [preferred, .. suggestions.Where(s => s != preferred).Take(1)];
             preferredPractice = preferred;
+        }
+
+        if (suggestions.Count == 0)
+        {
+            messages.Add(CompanionDialogueContent.Question("more", english));
+            return Reply(messages, [], state with { OfferedPrimary = null, OfferedAlternative = null }, emotion, theme);
         }
 
         suggestions = AvoidRepeatingPrimary(suggestions, state, equivalentCalmingOptions && preferredPractice is null);
@@ -2174,6 +2366,7 @@ public sealed partial class CompanionDialogue(
         CompanionState interrupted = EndProtocol(state) with
         {
             NamePending = false,
+            Decision = null,
             PreviousCrisisFragment = null,
             PreviousCrisisFragmentAtUtc = null,
             UnclearStreak = 0,

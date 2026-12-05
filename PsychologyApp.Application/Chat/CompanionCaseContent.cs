@@ -201,7 +201,9 @@ public static class CompanionCaseContent
         ? "If this is still about the earlier situation, what decision are you weighing now?"
         : "Если вопрос всё ещё о прежней ситуации, какой выбор вы сейчас обдумываете?";
 
-
+    public static string CurrentAdviceDecisionQuestion(bool english) => english
+        ? "What decision are you weighing right now?"
+        : "Какой выбор вы сейчас обдумываете?";
 
     public static IReadOnlyList<ChatQuickReply> GoalChips(bool english) =>
     [
@@ -282,7 +284,7 @@ public static class CompanionCaseContent
         "просто послушай", "просто выслушай", "послушай меня", "выслушай меня",
         "не надо советов", "не нужно советов", "не давай советов", "не хочу советов",
         "советы не нужны", "советы мне не нужны", "мне не нужны советы",
-        "без советов", "не предлагай решений", "не предлагай практику", "не говори мне что делать", "не говорите мне что делать",
+        "без советов", "не предлагай решений", "не говори мне что делать", "не говорите мне что делать",
         "just listen", "listen to me", "hear me out", "no advice", "dont give advice",
         "dont give me advice", "dont tell me what to do", "do not tell me what to do", "no solutions", "just be here",
         "i dont want advice", "i do not want advice"
@@ -591,7 +593,7 @@ public static class CompanionCaseContent
     // ----- the person's own words -----
 
     private static readonly System.Text.RegularExpressions.Regex SaidPattern = new(
-        @"(?:сказал[аи]?|назвал[аи]?|обозвал[аи]?|крикнул[аи]?|написал[аи]?|заявил[аи]?|said|called me|told me|texted)\s+(?:что\s+|мне\s+|меня\s+|that\s+)*([^,.!?;]{3,40})",
+        @"(?:сказал[аи]?|назвал[аи]?|обозвал[аи]?|крикнул[аи]?|написал[аи]?|заявил[аи]?|said|called me|told me|texted),?\s+(?:что\s+|мне\s+|меня\s+|that\s+)*([^,.!?;]{3,40})",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>What someone said to the person ("she called me ungrateful"), to give it back in the person's own words; null if no such phrase.</summary>

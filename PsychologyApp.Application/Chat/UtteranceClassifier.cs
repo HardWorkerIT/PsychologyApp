@@ -1,3 +1,5 @@
+using PsychologyApp.Application.Conversation;
+
 namespace PsychologyApp.Application.Chat;
 
 /// <summary>What the person is doing with their message, as opposed to what they feel. Not every message describes a feeling.</summary>
@@ -99,8 +101,18 @@ public static class UtteranceClassifier
     private static readonly string[] DeclinePracticeTerms =
     [
         "не хочу практик", "не хочу делать практик", "не хочу никакие практик", "не хочу упражнени", "не хочу делать упражнени", "не хочу делать никакие", "не надо практик", "не нужны практик", "без практик", "без упражнени", "не буду делать практик", "не буду делать упражнени", "не хочу ничего делать такого",
-        "no practices", "do not want any practice", "do not want practices", "do not want to do any practice", "do not want exercises", "dont want any practice", "dont want to do any practice", "dont want exercises", "no exercises", "dont want to do exercises"
+        "no practices", "do not want any practice", "do not want practices", "do not want to do any practice", "do not want exercises", "dont want any practice", "dont want to do any practice", "dont want exercises", "no exercises", "dont want to do exercises",
+        "упражнений не хочу", "практик не хочу", "не предлагай практику", "without exercises", "without practices"
     ];
+
+    internal static bool ExplicitlyDeclinesPractices(string text) =>
+        (text.Contains("практик", StringComparison.OrdinalIgnoreCase) || text.Contains("упражн", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("practic", StringComparison.OrdinalIgnoreCase) || text.Contains("exercis", StringComparison.OrdinalIgnoreCase))
+        && UtteranceText.WithoutQuotedSpeech(text).Split(['.', '!', '?', ';', ',', '…', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(Normalize)
+            .Select(clause => clause.StartsWith("я ", StringComparison.Ordinal) || clause.StartsWith("i ", StringComparison.Ordinal)
+                ? clause[2..] : clause)
+            .Any(clause => DeclinePracticeTerms.Any(term => clause.StartsWith(term, StringComparison.Ordinal)));
 
     private static readonly string[] PostponeTerms = ["потом", "позже", "не сейчас", "в другой раз", "попозже", "later", "not now", "maybe later", "another time"];
 

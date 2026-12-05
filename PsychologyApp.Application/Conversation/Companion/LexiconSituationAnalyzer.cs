@@ -135,7 +135,8 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
 
     private static readonly string[] BodyFocusAvoidanceTerms =
     [
-        "не хочу дыхательн", "не хочу делать дыхательн", "не предлагай дыхательн", "не предлагай дыхание", "не надо дыхательн", "без дыхательн", "не хочу следить за дыханием",
+        "не хочу дыхательн", "не хочу делать дыхательн", "не хочу упражнений с дыханием", "без упражнений с дыханием",
+        "не предлагай дыхательн", "не предлагай дыхание", "не надо дыхательн", "без дыхательн", "не хочу следить за дыханием",
         "не хочу фокусироваться на дыхании", "не хочу концентрироваться на дыхании", "не хочу сосредотачиваться на дыхании",
         "не хочу фокусироваться на теле", "не хочу концентрироваться на теле", "не хочу сосредотачиваться на теле",
         "мне хуже от дыхания", "дыхание делает хуже", "мне не подходят дыхательные упражнения", "не люблю дыхательные упражнения",
@@ -191,7 +192,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         string normalized = UtteranceText.Normalize(text);
         string[] tokens = normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         int[] offsets = TokenOffsets(tokens);
-        string outsideQuotes = QuotedSpeech().Replace(text, ". ");
+        string outsideQuotes = UtteranceText.WithoutQuotedSpeech(text);
         string emotionText = outsideQuotes == text ? normalized : UtteranceText.Normalize(outsideQuotes);
         string[] emotionTokens = emotionText == normalized ? tokens : emotionText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         int[] emotionOffsets = ReferenceEquals(emotionTokens, tokens) ? offsets : TokenOffsets(emotionTokens);
@@ -383,9 +384,6 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         CompanionEmotion secondary = ranked.Count > 1 && ranked[1].Value >= 2 && ranked[1].Value >= top * 0.6 ? ranked[1].Key : CompanionEmotion.Unknown;
         return new SituationAnalysis(ranked[0].Key, top / (top + second + 1), hasBody, intense, themes, secondary, persons, hasLoss, DetectEvent(normalized, tokens, offsets, hasLoss, sentenceStarts)) { IsFlashback = isFlashback, MentionsTrauma = mentionsTrauma, NegatedEmotions = negatedEmotions, NegatedEvents = negatedEvents, EmotionAttributedToOther = emotionAttributedToOther, HasDelayableActionUrge = hasDelayableActionUrge, AvoidsBodyFocus = avoidsBodyFocus, AllowsBodyFocus = allowsBodyFocus };
     }
-
-    [GeneratedRegex("«[^»]*(?:»|$)|“[^”]*(?:”|$)|‘[^’]*(?:’|$)|\"[^\"]*(?:\"|$)", RegexOptions.CultureInvariant)]
-    private static partial Regex QuotedSpeech();
 
     [GeneratedRegex(@"\b(?:он|она|они|мама|папа|друг|подруга|коллега) (?:мне )?(?:сказал\w*|написал\w*|ответил\w*)\b|\b(?:he|she|they|my (?:mother|father|friend|colleague)) (?:said|wrote|replied|told me)\b", RegexOptions.CultureInvariant)]
     private static partial Regex ReportsOtherSpeech();

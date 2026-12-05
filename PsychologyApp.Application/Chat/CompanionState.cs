@@ -63,6 +63,13 @@ public sealed record CompanionState
 
     /// <summary>Short excerpts, optionally tagged with a theme, person or event, beyond the rolling recent-text window.</summary>
     internal IReadOnlyList<CompanionContextNote> ContextNotes { get; init; } = [];
+    internal int? ActiveEpisodeTurn { get; init; }
+    internal int? PlanEpisodeTurn { get; init; }
+    internal IReadOnlyList<int> PendingEpisodeTurns { get; init; } = [];
+
+    internal CompanionContextNote? ActiveEpisode => ActiveEpisodeTurn is { } turn
+        ? ContextNotes.FirstOrDefault(note => note.EpisodeTurn == turn)
+        : null;
 
     /// <summary>Turn of the last earlier excerpt explicitly recalled to the person.</summary>
     internal int LastRecalledContextTurn { get; init; }
@@ -112,6 +119,8 @@ public sealed record CompanionState
     /// <summary>The last practice launched from this chat, retained after feedback to avoid immediately promoting it again.</summary>
     public string? LastLaunchedPractice { get; init; }
 
+    internal string? LastUnhelpfulPractice { get; init; }
+
     /// <summary>Practices in this chat after which the tension dropped.</summary>
     public IReadOnlyList<string> HelpedPractices { get; init; } = [];
 
@@ -129,6 +138,7 @@ public sealed record CompanionState
     /// implicitly by moving on — either way, it does not ask again in the same conversation.</summary>
     /// <summary>The person said they do not want practices: no automatic offers, only when they ask.</summary>
     public bool PracticesDeclined { get; init; }
+    internal CompanionDecision? Decision { get; init; }
 
     /// <summary>The person asked to avoid breathing/body-focused practices in this conversation.</summary>
     public bool AvoidsBodyFocus { get; init; }
@@ -248,6 +258,11 @@ public sealed record CompanionState
 
     internal CompanionState RememberContextNote(string? text, string? theme, string? person, string? contextEvent)
     {
+        if (ActiveEpisode is not null)
+        {
+            return this;
+        }
+
         string excerpt = text?.Trim() ?? string.Empty;
         if (excerpt.Length < 8)
         {
@@ -258,12 +273,12 @@ public sealed record CompanionState
         string storedExcerpt = excerpt[..Math.Min(excerpt.Length, 110)];
         List<int> matchingIndexes = notes
             .Select((note, index) => (note, index))
-            .Where(item => SameContext(item.note, theme, person, contextEvent))
+            .Where(item => item.note.EpisodeTurn is null && SameContext(item.note, theme, person, contextEvent))
             .Select(item => item.index)
             .ToList();
         int duplicateIndex = notes.FindLastIndex(note =>
             string.Equals(note.Text, storedExcerpt, StringComparison.OrdinalIgnoreCase)
-            && SameContext(note, theme, person, contextEvent));
+            && note.EpisodeTurn is null && SameContext(note, theme, person, contextEvent));
 
         if (matchingIndexes.Count > 0)
         {
@@ -294,12 +309,58 @@ public sealed record CompanionState
         return this with { ContextNotes = KeepContextNotes(notes) };
     }
 
+    internal CompanionState RememberDatedEpisode(string text, string? theme, string person, string contextEvent, DateOnly date)
+    {
+        int turn = Turns + 1;
+        string excerpt = text.Trim();
+        if (excerpt.Length < 8)
+        {
+            return this;
+        }
+
+        CompanionContextNote note = new(turn, excerpt[..Math.Min(excerpt.Length, 110)], theme, person, contextEvent, turn, turn, date);
+        return this with { ActiveEpisodeTurn = turn, ContextNotes = KeepContextNotes([.. ContextNotes, note]) };
+    }
+
+    internal CompanionState SaveEpisodeProgress(bool activity)
+    {
+        CompanionContextNote? active = ActiveEpisode;
+        // Event questions have a stable id and can be recreated without storing assistant text.
+        string? pendingQuestion = QuestionPending && LastQuestionId?.StartsWith("e:", StringComparison.Ordinal) == true
+            ? LastQuestionId : null;
+        if (active is null || (active.Goal == Goal && active.LastPractice == LastLaunchedPractice
+            && active.PendingQuestion == pendingQuestion && ReferenceEquals(active.AskedQuestions, AskedQuestions)
+            && (!activity || active.LastActiveTurn == Turns)))
+        {
+            return this;
+        }
+
+        return this with
+        {
+            ContextNotes = ContextNotes.Select(note => note == active
+                ? note with
+                {
+                    Goal = Goal,
+                    LastPractice = LastLaunchedPractice,
+                    AskedQuestions = AskedQuestions,
+                    PendingQuestion = pendingQuestion,
+                    LastActiveTurn = activity ? Turns : note.LastActiveTurn
+                }
+                : note).ToArray()
+        };
+    }
+
+    private static bool SameContext(CompanionContextNote left, CompanionContextNote right) =>
+        left.EpisodeTurn is not null || right.EpisodeTurn is not null
+            ? left.EpisodeTurn == right.EpisodeTurn
+            : SameContext(left, right.Theme, right.Person, right.Event);
+
     private static CompanionContextNote[] KeepContextNotes(IReadOnlyList<CompanionContextNote> notes)
     {
         List<CompanionContextNote> kept = [];
         foreach (CompanionContextNote candidate in notes.OrderBy(note => note.Turn))
         {
-            if (!kept.Any(anchor => SameContext(candidate, anchor.Theme, anchor.Person, anchor.Event)))
+            if (!kept.Any(anchor => SameContext(candidate, anchor)))
             {
                 kept.Add(candidate);
             }
@@ -310,7 +371,7 @@ public sealed record CompanionState
             .Select(anchor => (
                 Anchor: anchor,
                 LastTurn: notes
-                    .Where(candidate => SameContext(candidate, anchor.Theme, anchor.Person, anchor.Event))
+                    .Where(candidate => SameContext(candidate, anchor))
                     .Max(candidate => candidate.LastActiveTurn)))
             .OrderBy(item => item.LastTurn)
             .ThenBy(item => item.Anchor.Turn)
@@ -380,6 +441,18 @@ public sealed record CompanionState
             WriteOptional(w, "previousCrisisFragment", PreviousCrisisFragment);
             WriteOptional(w, "previousCrisisFragmentAt", PreviousCrisisFragmentAtUtc?.ToString("O"));
             WriteContextNotes(w, ContextNotes);
+            WriteOptional(w, "activeEpisode", ActiveEpisodeTurn);
+            WriteOptional(w, "planEpisode", PlanEpisodeTurn);
+            if (PendingEpisodeTurns.Count > 0)
+            {
+                w.WriteStartArray("pendingEpisodes");
+                foreach (int turn in PendingEpisodeTurns)
+                {
+                    w.WriteNumberValue(turn);
+                }
+
+                w.WriteEndArray();
+            }
             w.WriteNumber("lastContextRecall", LastRecalledContextTurn);
             WriteOptional(w, "pending", PendingPractice);
             WriteOptional(w, "pendingAt", PendingPracticeStartedUtc?.ToUniversalTime().ToString("O"));
@@ -400,6 +473,7 @@ public sealed record CompanionState
             WriteArray(w, "recentReplies", RecentReplies);
             WriteOptional(w, "lastPractice", LastPractice);
             WriteOptional(w, "lastLaunchedPractice", LastLaunchedPractice);
+            WriteOptional(w, "lastUnhelpfulPractice", LastUnhelpfulPractice);
             WriteArray(w, "helped", HelpedPractices);
             WriteOptional(w, "preferred", PreferredPractice);
             w.WriteBoolean("preferredMentioned", PreferredMentioned);
@@ -407,6 +481,13 @@ public sealed record CompanionState
             w.WriteBoolean("journalLogged", JournalLogged);
             w.WriteBoolean("grief", GriefShared);
             w.WriteBoolean("declined", PracticesDeclined);
+            if (Decision is { } decision && decision.Turn == Turns)
+            {
+                w.WriteString("decisionKind", decision.Kind.ToString());
+                w.WriteNumber("decisionTurn", decision.Turn);
+                w.WriteBoolean("decisionFirstUnavailable", decision.FirstUnavailable);
+                w.WriteBoolean("decisionSecondUnavailable", decision.SecondUnavailable);
+            }
             w.WriteBoolean("avoidBodyFocus", AvoidsBodyFocus);
             w.WriteBoolean("helpNoted", ProfessionalHelpNoted);
             WriteOptional(w, "event", Event);
@@ -477,6 +558,9 @@ public sealed record CompanionState
                 PreviousCrisisFragment = Str(r, "previousCrisisFragment"),
                 PreviousCrisisFragmentAtUtc = ReadUtc(r, "previousCrisisFragmentAt"),
                 ContextNotes = ReadContextNotes(r, Int(r, "turns") ?? 0),
+                ActiveEpisodeTurn = Int(r, "activeEpisode"),
+                PlanEpisodeTurn = Int(r, "planEpisode"),
+                PendingEpisodeTurns = ReadPendingEpisodeTurns(r),
                 LastRecalledContextTurn = Int(r, "lastContextRecall") ?? 0,
                 PendingPractice = EnumName<TechniqueId>(r, "pending"),
                 PendingPracticeLaunchId = Guid.TryParse(Str(r, "pendingPracticeLaunch"), out Guid launch) ? launch : null,
@@ -500,6 +584,7 @@ public sealed record CompanionState
                 RecentReplies = Array(r, "recentReplies"),
                 LastPractice = EnumName<TechniqueId>(r, "lastPractice"),
                 LastLaunchedPractice = EnumName<TechniqueId>(r, "lastLaunchedPractice"),
+                LastUnhelpfulPractice = EnumName<TechniqueId>(r, "lastUnhelpfulPractice"),
                 HelpedPractices = Array(r, "helped")
                     .Select(name => Enum.TryParse(name, out TechniqueId id) && Enum.IsDefined(id) ? id.ToString() : null)
                     .OfType<string>()
@@ -510,6 +595,7 @@ public sealed record CompanionState
                 JournalLogged = Bool(r, "journalLogged"),
                 GriefShared = Bool(r, "grief"),
                 PracticesDeclined = Bool(r, "declined"),
+                Decision = ReadDecision(r),
                 AvoidsBodyFocus = Bool(r, "avoidBodyFocus"),
                 ProfessionalHelpNoted = Bool(r, "helpNoted"),
                 Event = EnumName<CompanionEvent>(r, "event"),
@@ -574,6 +660,19 @@ public sealed record CompanionState
         w.WriteEndArray();
     }
 
+    private static CompanionDecision? ReadDecision(JsonElement state) =>
+        Int(state, "decisionTurn") is > 0 and { } turn && turn == Int(state, "turns")
+        && Enum.TryParse(Str(state, "decisionKind"), out CompanionDecisionKind kind) && Enum.IsDefined(kind)
+            ? new(kind, turn, Bool(state, "decisionFirstUnavailable"), Bool(state, "decisionSecondUnavailable"))
+            : null;
+
+    private static int[] ReadPendingEpisodeTurns(JsonElement state) =>
+        state.TryGetProperty("pendingEpisodes", out JsonElement pending) && pending.ValueKind == JsonValueKind.Array
+            ? pending.EnumerateArray().Take(MaxContextNotes)
+                .Where(item => item.ValueKind == JsonValueKind.Number && item.TryGetInt32(out int turn) && turn > 0)
+                .Select(item => item.GetInt32()).Distinct().ToArray()
+            : [];
+
     private static void WriteContextNotes(Utf8JsonWriter w, IReadOnlyList<CompanionContextNote> notes)
     {
         w.WriteStartArray("contextNotes");
@@ -586,6 +685,18 @@ public sealed record CompanionState
             WriteOptional(w, "theme", note.Theme);
             WriteOptional(w, "person", note.Person);
             WriteOptional(w, "event", note.Event);
+            if (note.EpisodeTurn is { } episode && note.EpisodeDate is { } date)
+            {
+                w.WriteNumber("episode", episode);
+                w.WriteString("episodeDate", date.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+                WriteOptional(w, "episodeGoal", note.Goal);
+                WriteOptional(w, "episodePractice", note.LastPractice);
+                WriteOptional(w, "episodeQuestion", note.PendingQuestion);
+                if (note.AskedQuestions is { Count: > 0 } asked)
+                {
+                    WriteArray(w, "episodeAsked", asked);
+                }
+            }
             w.WriteEndObject();
         }
 
@@ -618,13 +729,22 @@ public sealed record CompanionState
             string excerpt = storedText.Trim();
             if (excerpt.Length >= 8)
             {
+                bool dated = DateOnly.TryParseExact(Str(item, "episodeDate"), "O", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out DateOnly date)
+                    && Int(item, "episode") == turn;
                 result.Add(new CompanionContextNote(
                     turn,
                     excerpt[..Math.Min(excerpt.Length, 110)],
                     EnumName<CompanionTheme>(item, "theme"),
                     EnumName<CompanionPerson>(item, "person"),
                     EnumName<CompanionEvent>(item, "event"),
-                    lastActiveTurn));
+                    lastActiveTurn,
+                    dated ? turn : null,
+                    dated ? date : null,
+                    dated ? Str(item, "episodeGoal") : null,
+                    dated ? EnumName<TechniqueId>(item, "episodePractice") : null,
+                    dated ? Array(item, "episodeAsked").Distinct(StringComparer.Ordinal).TakeLast(MaxAsked).ToArray() : null,
+                    dated ? Str(item, "episodeQuestion") : null));
             }
         }
 
@@ -667,4 +787,7 @@ public sealed record CompanionState
             : [];
 }
 
-internal sealed record CompanionContextNote(int Turn, string Text, string? Theme, string? Person, string? Event, int LastActiveTurn);
+internal sealed record CompanionContextNote(
+    int Turn, string Text, string? Theme, string? Person, string? Event, int LastActiveTurn,
+    int? EpisodeTurn = null, DateOnly? EpisodeDate = null, string? Goal = null,
+    string? LastPractice = null, IReadOnlyList<string>? AskedQuestions = null, string? PendingQuestion = null);

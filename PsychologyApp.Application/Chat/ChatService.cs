@@ -522,7 +522,8 @@ public sealed class ChatService(
         if (reply.State.NewPlan is { } plan && plan != before.NewPlan)
         {
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.Plan, plan));
-            changes.Add(new ChatMemoryChange(ChatMemoryKeys.PlanAt, Now().ToString("O", CultureInfo.InvariantCulture)));
+            changes.Add(new ChatMemoryChange(ChatMemoryKeys.PlanAt,
+                reply.State.PlanEpisodeTurn is not null ? reply.State.OpenPlanAt : now.ToString("O", CultureInfo.InvariantCulture)));
         }
         else if (reply.State.PlanResolved && !before.PlanResolved && IsOpenedPlan(before, memory, openedUtc))
         {

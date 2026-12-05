@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace PsychologyApp.Application.Conversation;
 
 /// <summary>
@@ -5,8 +7,13 @@ namespace PsychologyApp.Application.Conversation;
 /// other non-letter a single space. The crisis check and the situation analyzer share it, so a phrase one of them
 /// matches cannot be split differently for the other.
 /// </summary>
-internal static class UtteranceText
+internal static partial class UtteranceText
 {
+    [GeneratedRegex("«[^»]*(?:»|$)|“[^”]*(?:”|$)|‘[^’]*(?:’|$)|\"[^\"]*(?:\"|$)", RegexOptions.CultureInvariant)]
+    private static partial Regex QuotedSpeech();
+
+    internal static string WithoutQuotedSpeech(string text) => QuotedSpeech().Replace(text, ". ");
+
     private static readonly string[] HarmVerbPrefixes =
     [
         "hurt", "harm", "hit", "punch", "attack", "kill", "strangl", "chok", "suffocat", "stab", "shoot", "shot", "kick", "slap", "beat", "push", "shov", "bite", "bit", "smack", "strik", "struck", "throw", "threw", "hurl", "toss", "burn", "poison", "drown", "drug", "rape", "torture", "wound", "injur", "maim", "abus", "assault",

@@ -19,6 +19,18 @@ turns are checked first and remain deterministic.
 
 ## One turn
 
+The chat can compare two supported pairs when the user explicitly names both options: replying now or tomorrow, and calling or sending a message. The next short reply can add or withdraw a deadline or an availability constraint. Saving and reopening the chat preserves that comparison for the next turn. Switching topics clears it. Quoted requests are excluded and a refusal of exercises can coexist with a request for advice.
+
+A question about feelings after a conversation gets a cautious answer about the conversation. A short “why?” can use the immediately preceding disclosure if it explicitly mentioned the conversation. The response distinguishes possible interpretations with one question and leaves causal claims open.
+
+When a message provides a recognised event, person and day, the chat can preserve a separate episode even when its tags match another episode. Relative days are resolved using the local date of the turn. The first turn identifies the episode. A correction updates the active episode only. The bounded note list keeps older state files readable and uses the existing encrypted chat storage.
+
+An ambiguous return stores the candidate note IDs with the pending question. A short answer can select one of those candidates after reopening the chat. The selected episode restores its support goal, answered question IDs, any pending event question, and the last practice launched. A newly recorded step in a dated episode retains its association with that episode. The existing saved-plan mechanism still holds one open step. Crisis routing runs before episode and plan matching.
+
+When a message identifies a different person and contains a recognised feeling or event, the companion starts a new active situation. Earlier excerpts are kept separately. A short reference to the past prompts one question when several equally plausible contexts remain. An explicit request for advice can also set the goal to understanding within the same turn.
+
+An explicit practice request uses the active theme and event. A practice reported as unhelpful stays out of the next offers in the same situation if another suitable option exists. This signal is saved with the chat and cleared when the situation changes. Requests to avoid body focus are applied before feedback and preferences can influence ranking.
+
 `ChatService.TakeTurnAsync` loads the chat, merges what is remembered between chats into the state, asks `CompanionDialogue.Respond`,
 saves the person's message and the whole reply in one transaction and updates the chat title, feeling and tension.
 
@@ -39,7 +51,7 @@ saves the person's message and the whole reply in one transaction and updates th
    again", "skip". Social phrases count only when the message carries no feeling ("thanks, but I'm still anxious" is a statement).
 4. Anything else is a statement about a situation: quote the latest sentence that carries the recognised feeling when possible; if it is long, shorten only at a
    word boundary, and omit the quote if a useful intact excerpt does not fit. Closing quotes after sentence punctuation are handled, and Chinese and other CJK sentence endings are recognised;
-   text without spaces is shortened at a Unicode character boundary. When the analysis recognises two distinct feelings, name both tentatively and ask one fitting question at a time. A brief advice request that names no new situation carries the active theme into the reflection. When an explicit advice request has a recognised event, the companion asks an unanswered event-specific question if one is available. If a brief advice request has no clear feeling but the saved context names a situation, ask what decision the person is weighing instead of inferring one.
+   text without spaces is shortened at a Unicode character boundary. When the analysis recognises two distinct feelings, name both tentatively and ask one fitting question at a time. A brief advice request that names no new situation carries the active theme into the reflection. When an explicit advice request has a recognised event, the companion asks an unanswered event-specific question if one is available. If advice is requested but no feeling is recognised, the companion clarifies the current decision rather than switching to a generic emotional reflection; grief, trauma and flashbacks keep the supportive route.
    The companion measures tension, summarises now and then, returns to earlier context and offers a practice. Replies are selected and assembled by the deterministic dialogue engine. When asked why, it gives a cautious explanation and asks one follow-up tied to a remembered situation, or asks when and around what the feeling first appeared.
 5. If a reply repeats one of the last eight companion messages, it is drawn again (up to four times). A conservative, ordered content-word overlap check also catches near-verbatim variants while keeping negation and distinguishing questions from statements; this is a lexical heuristic, not general semantic understanding.
 

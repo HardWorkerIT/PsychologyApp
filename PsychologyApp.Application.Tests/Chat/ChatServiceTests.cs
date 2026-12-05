@@ -730,6 +730,22 @@ public class ChatServiceTests
     }
 
     [Fact]
+    public async Task Reopening_a_dated_episode_preserves_its_new_plan_until_completion()
+    {
+        ChatService service = CreateService();
+        long id = (await service.StartNewChatAsync()).Session.Id;
+        await service.SendTextAsync(id, "Вчера я поссорился с начальником.");
+        await service.SendTextAsync(id, "Я поговорю с ним завтра.");
+
+        ChatSessionDTO reopened = (await service.GetChatAsync(id))!;
+        Assert.NotNull(CompanionState.Deserialize(reopened.StateJson).OpenPlan);
+
+        ChatTurnResult done = await service.SendTextAsync(id, "Я всё-таки с ним поговорил.");
+        Assert.True(CompanionState.Deserialize(done.Session.StateJson).PlanResolved);
+        Assert.DoesNotContain(ChatMemoryKeys.Plan, (await _repository.GetMemoryAsync()).Keys);
+    }
+
+    [Fact]
     public async Task Answering_an_older_plan_does_not_remove_a_newer_plan_with_the_same_words()
     {
         ChatService service = CreateService();
