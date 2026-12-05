@@ -16,8 +16,12 @@ public interface ITechniqueRecommendationService
 
 }
 
-public sealed class TechniqueRecommendationService : ITechniqueRecommendationService
+public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = null) : ITechniqueRecommendationService
 {
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
+
+    private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+
     // A newcomer gets the first entry that was never tried, so the list opens with the gentlest practices.
     private static readonly TechniqueId[] ExploreRotation =
     [
@@ -104,7 +108,7 @@ public sealed class TechniqueRecommendationService : ITechniqueRecommendationSer
             return new TodayRecommendationDecision(draftId, TodayRecommendationSource.SessionDraft);
         }
 
-        DateTime nowUtc = DateTime.UtcNow;
+        DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
         if (context.RecentTestResult is { Score: not null } test
             && test.CompletedAt >= nowUtc.AddDays(-7)
             && test.CompletedAt <= nowUtc
@@ -113,13 +117,13 @@ public sealed class TechniqueRecommendationService : ITechniqueRecommendationSer
             TechniqueId fromTest = TestScoreRecommendation.RecommendTechnique(test.TestId, test.Score.Value)
                 ?? TechniqueId.Grounding;
 
-            TechniqueId picked = PickFromPool([fromTest], context.LastPracticeDatesUtc, context.TechniqueEffectiveness);
+            TechniqueId picked = PickFromPool([fromTest], context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
             return new TodayRecommendationDecision(picked, TodayRecommendationSource.RecentTest, test.TestId);
         }
 
         if (context.TodayMoodLevel is int mood && mood <= 2)
         {
-            TechniqueId picked = PickFromPool(LowMoodPool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness);
+            TechniqueId picked = PickFromPool(LowMoodPool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
             return new TodayRecommendationDecision(picked, TodayRecommendationSource.LowMood);
         }
 
@@ -127,12 +131,12 @@ public sealed class TechniqueRecommendationService : ITechniqueRecommendationSer
         {
             IReadOnlyList<TechniqueId> programPool =
                 TherapyProgramCatalog.ResolvePool(programType, context.ActiveProgramWeek);
-            TechniqueId fromProgram = PickFromPool(programPool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness);
+            TechniqueId fromProgram = PickFromPool(programPool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
             return new TodayRecommendationDecision(fromProgram, TodayRecommendationSource.OnboardingConcern);
         }
 
         TechniqueId[] pool = ResolveConcernPool(context.Concern);
-        TechniqueId fromPool = PickFromPool(pool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness);
+        TechniqueId fromPool = PickFromPool(pool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
         TodayRecommendationSource source = context.Concern == OnboardingConcernKeys.Explore
             ? TodayRecommendationSource.Explore
             : TodayRecommendationSource.OnboardingConcern;
@@ -168,7 +172,7 @@ public sealed class TechniqueRecommendationService : ITechniqueRecommendationSer
                 .ToArray();
         }
 
-        return PickFromPool(filtered, context.LastPracticeDatesUtc, context.TechniqueEffectiveness);
+        return PickFromPool(filtered, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
     }
 
 
@@ -188,7 +192,8 @@ public sealed class TechniqueRecommendationService : ITechniqueRecommendationSer
     public static TechniqueId PickFromPool(
         IReadOnlyList<TechniqueId> pool,
         IReadOnlyDictionary<string, DateTime>? lastPracticeDatesUtc,
-        IReadOnlyDictionary<string, double>? effectiveness = null)
+        IReadOnlyDictionary<string, double>? effectiveness = null,
+        DateOnly? todayOverride = null)
     {
         if (pool.Count == 0)
         {
@@ -200,7 +205,7 @@ public sealed class TechniqueRecommendationService : ITechniqueRecommendationSer
             return pool[0];
         }
 
-        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+        DateOnly today = todayOverride ?? DateOnly.FromDateTime(DateTime.Today);
         DateOnly yesterday = today.AddDays(-1);
 
         RankedPractice best = ReadRank(pool[0]);

@@ -4,8 +4,10 @@ using PsychologyApp.Domain.UserProgress;
 
 namespace PsychologyApp.Application.UserProgress;
 
-public sealed class UserProgressService(IUserProgressRepository repository) : IUserProgressService
+public sealed class UserProgressService(IUserProgressRepository repository, TimeProvider? timeProvider = null) : IUserProgressService
 {
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
+
     public Task SaveTestResultAsync(string testId, int? score, string summary, string? detailJson = null, CancellationToken cancellationToken = default) =>
         repository.SaveTestResultAsync(new TestResultDTO
         {
@@ -13,7 +15,7 @@ public sealed class UserProgressService(IUserProgressRepository repository) : IU
             Score = score,
             Summary = summary,
             DetailJson = detailJson,
-            CompletedAt = DateTime.UtcNow
+            CompletedAt = _time.GetUtcNow().UtcDateTime
         }, cancellationToken);
 
     public Task<TestResultDTO?> GetLatestTestResultAsync(string testId, CancellationToken cancellationToken = default) =>
@@ -92,7 +94,7 @@ public sealed class UserProgressService(IUserProgressRepository repository) : IU
             ItemKey = itemKey,
             ModuleName = moduleName,
             PageName = pageName,
-            CompletedAt = DateTime.UtcNow,
+            CompletedAt = _time.GetUtcNow().UtcDateTime,
             DurationSeconds = durationSeconds
         }, cancellationToken);
 
@@ -114,7 +116,7 @@ public sealed class UserProgressService(IUserProgressRepository repository) : IU
     public async Task<int> GetStreakDaysAsync(CancellationToken cancellationToken = default)
     {
         IReadOnlyList<DateOnly> dates = await repository.GetCompletionDatesAsync(cancellationToken).ConfigureAwait(false);
-        return StreakCalculator.CalculateFromCompletionDates(dates, DateOnly.FromDateTime(DateTime.Today));
+        return StreakCalculator.CalculateFromCompletionDates(dates, DateOnly.FromDateTime(_time.GetLocalNow().DateTime));
     }
 
     public async Task<DateOnly?> GetLastActiveDayAsync(CancellationToken cancellationToken = default)
@@ -127,7 +129,7 @@ public sealed class UserProgressService(IUserProgressRepository repository) : IU
     {
         // Completions hold both practices and mood check-ins, which is what an active day means here.
         IReadOnlyList<DateOnly> dates = await repository.GetCompletionDatesAsync(cancellationToken).ConfigureAwait(false);
-        return ActiveDaysCalculator.CountInLastWeek(dates, DateOnly.FromDateTime(DateTime.Today));
+        return ActiveDaysCalculator.CountInLastWeek(dates, DateOnly.FromDateTime(_time.GetLocalNow().DateTime));
     }
 
     public Task<DateTime?> GetLastPracticeDateAsync(string itemKey, CancellationToken cancellationToken = default) =>
@@ -170,7 +172,7 @@ public sealed class UserProgressService(IUserProgressRepository repository) : IU
         {
             MoodLevel = moodLevel,
             Note = note,
-            RecordedAt = recordedAtUtc ?? DateTime.UtcNow
+            RecordedAt = recordedAtUtc ?? _time.GetUtcNow().UtcDateTime
         }, cancellationToken);
 
     public Task UpdateMoodEntryAsync(

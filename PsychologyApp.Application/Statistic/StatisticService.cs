@@ -3,8 +3,10 @@ using PsychologyApp.Application.Models;
 
 namespace PsychologyApp.Application.Statistic;
 
-public sealed class StatisticService(IStatisticRepository statisticRepository) : IStatisticService
+public sealed class StatisticService(IStatisticRepository statisticRepository, TimeProvider? timeProvider = null) : IStatisticService
 {
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
+
     public async Task AddSingleAsync(StatisticDTO statisticDTO, CancellationToken cancellationToken = default)
     {
         global::PsychologyApp.Domain.Entities.Statistic statistic = StatisticMapper.GetStatistic(statisticDTO);
@@ -15,5 +17,5 @@ public sealed class StatisticService(IStatisticRepository statisticRepository) :
         await statisticRepository.CountDistinctPagesAsync(cancellationToken).ConfigureAwait(false);
 
     public Task<int> PruneAsync(TimeSpan retention, CancellationToken cancellationToken = default) =>
-        statisticRepository.PruneAsync(DateTime.UtcNow - retention, cancellationToken);
+        statisticRepository.PruneAsync(_time.GetUtcNow().UtcDateTime - retention, cancellationToken);
 }

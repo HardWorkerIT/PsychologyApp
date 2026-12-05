@@ -13,9 +13,10 @@ using System.Text.Json;
 
 namespace PsychologyApp.Application.DataBackup;
 
-public sealed class BackupService(IBackupRepository backupRepository, BackupMutationGate mutationGate) : IBackupService
+public sealed class BackupService(IBackupRepository backupRepository, BackupMutationGate mutationGate, TimeProvider? timeProvider = null) : IBackupService
 {
     private const int ExportLimit = 100_000;
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
     /// <summary>A real backup is a few MB; this only stops a wrong file (a video, a database) from being read into memory.</summary>
     internal const int MaxImportCharacters = 64 * 1024 * 1024;
@@ -329,9 +330,9 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
     }
 
     /// <summary>Drops rows a hand-edited or damaged file could not have come from the app with (no key, no date, impossible role).</summary>
-    private static AppBackupDTO Sanitize(AppBackupDTO backup)
+    private AppBackupDTO Sanitize(AppBackupDTO backup)
     {
-        DateTime nowUtc = DateTime.UtcNow;
+        DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
         return new AppBackupDTO
         {
             FormatVersion = backup.FormatVersion,
@@ -480,14 +481,14 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
         };
     }
 
-    private static ReadingState? SanitizeReading(ReadingState? reading)
+    private ReadingState? SanitizeReading(ReadingState? reading)
     {
         if (reading is null)
         {
             return null;
         }
 
-        DateTime nowUtc = DateTime.UtcNow;
+        DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
 
         HashSet<string> articleIds = ArticleContent.All("en")
             .Select(article => article.Id)
@@ -590,14 +591,14 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
         };
     }
 
-    private static ExposurePlan? SanitizeExposurePlan(ExposurePlan? plan)
+    private ExposurePlan? SanitizeExposurePlan(ExposurePlan? plan)
     {
         if (plan is null)
         {
             return null;
         }
 
-        DateTime nowUtc = DateTime.UtcNow;
+        DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
         static DateTime NormalizeUtc(DateTime value) => value.Kind == DateTimeKind.Unspecified
             ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
             : value.ToUniversalTime();

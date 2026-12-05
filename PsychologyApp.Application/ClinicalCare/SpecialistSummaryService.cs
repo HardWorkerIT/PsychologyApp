@@ -10,13 +10,15 @@ namespace PsychologyApp.Application.ClinicalCare;
 public sealed class SpecialistSummaryService(
     IUserProgressService userProgressService,
     IClinicalCareService clinicalCareService,
-    IChatRepository chatRepository) : ISpecialistSummaryService
+    IChatRepository chatRepository,
+    TimeProvider? timeProvider = null) : ISpecialistSummaryService
 {
     private const int PeriodDays = 30;
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
     public async Task<string> BuildSummaryAsync(string? language, CancellationToken cancellationToken = default)
     {
-        DateTime nowUtc = DateTime.UtcNow;
+        DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
         DateTime sinceUtc = nowUtc.AddDays(-PeriodDays);
 
         IReadOnlyList<MoodEntryDTO> moods = await userProgressService.GetMoodsAsync(sinceUtc, nowUtc.AddTicks(1), 1000, cancellationToken).ConfigureAwait(false);
