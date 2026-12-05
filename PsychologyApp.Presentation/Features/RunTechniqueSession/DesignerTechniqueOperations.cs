@@ -77,5 +77,6 @@ public sealed class DesignerTechniqueOperations
     }
 
     private static string GetTechniqueDate() =>
-        DateTime.Now.ToString().Split(' ').First();
+        // The short date, not the general format split on a space: some cultures use a non-breaking space or omit the time.
+        DateTime.Now.ToShortDateString();
 }

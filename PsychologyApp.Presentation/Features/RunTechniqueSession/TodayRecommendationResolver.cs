@@ -59,7 +59,14 @@ public sealed class TodayRecommendationResolver(
     {
         IReadOnlyList<TechniqueListEntry> entries =
             await techniqueCatalog.GetBuiltInListEntriesAsync(cancellationToken);
-        TechniqueListEntry entry = entries.First(e => e.TechniqueId == techniqueId);
+        // A draft of a practice that was later archived keeps its id but is no longer offered in the list,
+        // so there is no list entry to copy a date from.
+        TechniqueListEntry? entry = entries.FirstOrDefault(e => e.TechniqueId == techniqueId);
+        if (entry is null)
+        {
+            return;
+        }
+
         TechniqueItem? match = staticItems.FirstOrDefault(item => item.Number == entry.Number);
         if (match is not null)
         {

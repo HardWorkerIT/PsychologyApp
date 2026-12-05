@@ -30,6 +30,18 @@ public sealed class TodayRecommendationResolverTests
         Assert.False(string.IsNullOrWhiteSpace(result.ReasonText));
         Assert.NotNull(result.Item.TapCommand);
     }
+
+    [Fact]
+    public async Task ApplyCatalogDate_KeepsTheDateForAnArchivedTechniqueThatIsNotInTheList()
+    {
+        TodayRecommendationResolver resolver = TechniqueCatalogTestHelper.CreateTodayRecommendationResolver();
+        TechniqueItem item = new() { Date = "unchanged" };
+
+        // Spin is archived from discovery: a draft of it is still a valid recommendation id, but the list has no entry for it.
+        await resolver.ApplyCatalogDateAsync(item, TechniqueId.Spin, []);
+
+        Assert.Equal("unchanged", item.Date);
+    }
 }
 
 public sealed class TechniqueListBuilderTests
