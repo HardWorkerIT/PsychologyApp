@@ -24,9 +24,6 @@ internal static class QuotServiceTestFactory
                 .Setup(store => store.GetTextsAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new HashSet<string>(StringComparer.Ordinal));
             favoriteTextStore
-                .Setup(store => store.GetLegacyIndicesAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new HashSet<int>());
-            favoriteTextStore
                 .Setup(store => store.SaveTextsAsync(It.IsAny<IReadOnlySet<string>>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
         }

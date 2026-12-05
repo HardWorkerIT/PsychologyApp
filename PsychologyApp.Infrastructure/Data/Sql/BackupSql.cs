@@ -246,6 +246,12 @@ internal static class BackupSql
         ON CONFLICT(MemoryKey) DO NOTHING;
         """;
 
+    internal const string RestoreFavoriteQuote = """
+        INSERT INTO Quots (Title, Text, Theme, IsReaded, IsFavourite)
+        VALUES ('', @Text, '', 1, 1)
+        ON CONFLICT(Text) DO UPDATE SET IsFavourite = 1 WHERE Quots.IsFavourite = 0;
+        """;
+
     internal const string InsertTechnique = """
         INSERT INTO Techniques (Number, Date, Header, Description, Subject, Author, Algorithm, Image, IsCompleted)
         SELECT @Number, @Date, @Header, @Description, @Subject, @Author, @Algorithm, @Image, @IsCompleted

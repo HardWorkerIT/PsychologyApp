@@ -2740,6 +2740,12 @@
   <data name="PracticeMoodDelta.1" xml:space="preserve">
     <value>Was {0} {1}/5 → now {2} {3}/5</value>
   </data>
+  <data name="DataBackupKeptLocalExposure" xml:space="preserve">
+    <value>The fear ladder on this device was kept. The ladder from the backup was skipped.</value>
+  </data>
+  <data name="DataBackupKeptLocalReading" xml:space="preserve">
+    <value>The reading and course progress on this device was kept. The corresponding section of the backup was skipped.</value>
+  </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>Added: mood {0}, tests {1}, practices {2}, chats {3}. Already present: {4}</value>
   </data>

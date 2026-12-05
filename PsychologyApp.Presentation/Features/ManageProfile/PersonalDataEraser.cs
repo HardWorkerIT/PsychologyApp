@@ -32,7 +32,7 @@ public sealed class PersonalDataEraser(
                 await chatEraseLifecycle.PrepareForEraseAsync();
             }
 
-            await database.RecreateDatabaseAsync(async () =>
+            await database.RecreateDatabaseAsync(async schemaReady =>
             {
                 try
                 {
@@ -43,10 +43,13 @@ public sealed class PersonalDataEraser(
                     DeleteFilesAndSettings();
                 }
 
-                logger.LogInformation("All personal data was deleted");
+                if (schemaReady)
+                {
+                    logger.LogInformation("All personal data was deleted");
 #if ANDROID
-                Restart();
+                    Restart();
 #endif
+                }
             }, cancellationToken);
         }
         finally

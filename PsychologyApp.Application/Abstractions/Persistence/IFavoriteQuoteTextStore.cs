@@ -6,8 +6,4 @@ public interface IFavoriteQuoteTextStore
 
     /// <summary>Merges the supplied favorite texts into storage without removing favorites written concurrently elsewhere.</summary>
     Task SaveTextsAsync(IReadOnlySet<string> texts, CancellationToken cancellationToken = default);
-
-    Task<IReadOnlySet<int>> GetLegacyIndicesAsync(CancellationToken cancellationToken = default);
-
-    Task ClearLegacyIndicesAsync(CancellationToken cancellationToken = default);
 }

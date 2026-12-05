@@ -80,8 +80,9 @@ public sealed class SqliteDatabaseInitializerTests : IDisposable
         }));
         bool cleanupCompleted = false;
 
-        await initializer.RecreateDatabaseAsync(() =>
+        await initializer.RecreateDatabaseAsync(schemaReady =>
         {
+            Assert.True(schemaReady);
             cleanupCompleted = true;
             return Task.CompletedTask;
         }, cancellation.Token);
@@ -110,6 +111,30 @@ public sealed class SqliteDatabaseInitializerTests : IDisposable
         public Task<string?> GetKeyAsync(CancellationToken cancellationToken = default) => Task.FromResult<string?>(new string('a', 64));
 
         public Task<string?> CreateKeyAsync(CancellationToken cancellationToken = default) => GetKeyAsync(cancellationToken);
+    }
+
+    [Fact]
+    public async Task SchemaFailureAfterDeletionStillRunsCleanup()
+    {
+        SqliteConnectionFactory factory = new(new FixedKeyProvider(), _path);
+        await new SqliteDatabaseInitializer(factory).InitializeAsync();
+        SqliteDatabaseInitializer initializer = new(new ResetConnectionFactory(factory, beforeOpen: () =>
+        {
+            if (!File.Exists(_path))
+            {
+                throw new IOException("Schema could not be opened.");
+            }
+        }));
+        bool cleanupCompleted = false;
+
+        await Assert.ThrowsAsync<IOException>(() => initializer.RecreateDatabaseAsync(schemaReady =>
+        {
+            Assert.False(schemaReady);
+            cleanupCompleted = true;
+            return Task.CompletedTask;
+        }));
+
+        Assert.True(cleanupCompleted);
     }
 
     private sealed class ResetConnectionFactory(SqliteConnectionFactory factory, Action<SqliteConnection>? afterOpen = null, Action? beforeOpen = null)

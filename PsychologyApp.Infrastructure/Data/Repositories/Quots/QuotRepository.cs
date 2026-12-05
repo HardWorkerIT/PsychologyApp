@@ -214,13 +214,31 @@ public sealed class QuotRepository : BaseRepository<Quot>, IQuotRepository
             cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
-    public async Task DeleteAllAsync(CancellationToken cancellationToken = default)
+    public async Task ReplaceFeedAsync(
+        IReadOnlyList<Quot> quotes,
+        IReadOnlySet<string> favoriteTexts,
+        CancellationToken cancellationToken = default)
     {
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
-        await connection.ExecuteAsync(DapperCommandFactory.Create(
-            "DELETE FROM Quots;",
-            commandTimeout: CommandTimeoutSeconds,
-            cancellationToken: cancellationToken)).ConfigureAwait(false);
+        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        Task<int> ExecuteAsync(string sql, object? parameters = null) =>
+            connection.ExecuteAsync(DapperCommandFactory.Create(sql, parameters, transaction, CommandTimeoutSeconds, cancellationToken));
+
+        if (favoriteTexts.Count > 0)
+        {
+            await ExecuteAsync("UPDATE Quots SET IsFavourite = 1 WHERE Text = @Text AND IsFavourite = 0;",
+                favoriteTexts.Select(text => new { Text = text })).ConfigureAwait(false);
+        }
+
+        await ExecuteAsync("DELETE FROM Quots WHERE IsFavourite = 0;").ConfigureAwait(false);
+        await ExecuteAsync("""
+            INSERT INTO Quots (Title, Text, Theme, IsReaded, IsFavourite)
+            VALUES (@Title, @Text, @Theme, @IsReaded, @IsFavourite)
+            ON CONFLICT(Text) DO NOTHING;
+            """, quotes).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<string>> GetExistingTextsAsync(CancellationToken cancellationToken = default)

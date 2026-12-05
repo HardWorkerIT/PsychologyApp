@@ -28,7 +28,10 @@ public interface IQuotRepository : IReadRepository<global::PsychologyApp.Domain.
     Task<int> CountAllAsync(CancellationToken cancellationToken = default);
     Task<int> CountUnreadAsync(CancellationToken cancellationToken = default);
     Task ResetReadStateAsync(CancellationToken cancellationToken = default);
-    Task DeleteAllAsync(CancellationToken cancellationToken = default);
+    Task ReplaceFeedAsync(
+        IReadOnlyList<global::PsychologyApp.Domain.Entities.Quot> quotes,
+        IReadOnlySet<string> favoriteTexts,
+        CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<string>> GetExistingTextsAsync(CancellationToken cancellationToken = default);
 

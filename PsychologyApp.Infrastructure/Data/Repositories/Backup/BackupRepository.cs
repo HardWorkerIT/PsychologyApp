@@ -512,7 +512,11 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         await run(BackupSql.InsertChatMemoryIfMissing, backup.ChatMemory.Select(pair => new { Key = pair.Key, Value = pair.Value }))
             .ConfigureAwait(false);
 
-        await MergeFavouriteTextsAsync(connection, transaction, backup.FavoriteQuoteTexts, cancellationToken).ConfigureAwait(false);
+        string[] favoriteTexts = backup.FavoriteQuoteTexts.Where(text => !string.IsNullOrWhiteSpace(text))
+            .Distinct(StringComparer.Ordinal).ToArray();
+        // The backup only stores the text, so keep the author and theme already on this device.
+        await run(BackupSql.RestoreFavoriteQuote, favoriteTexts.Select(text => new { Text = text })).ConfigureAwait(false);
+        await MergeFavouriteTextsAsync(connection, transaction, favoriteTexts, cancellationToken).ConfigureAwait(false);
 
         int techniques = await run(BackupSql.InsertTechnique, backup.Techniques.Select(technique => new
         {
@@ -600,12 +604,25 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                 safetyPlanImported = true;
             }
         }
-        if (backup.ExposurePlan is { } exposure
-            && await ReadDocument(ExposureRepository.MetadataKey, ExposureJsonContext.Default.ExposurePlan) is null)
-            await WriteDocument(ExposureRepository.MetadataKey, exposure, ExposureJsonContext.Default.ExposurePlan);
-        if (backup.Reading is { IsEmpty: false } reading
-            && await ReadDocument(ReadingRepository.MetadataKey, ReadingJsonContext.Default.ReadingState) is not { IsEmpty: false })
-            await WriteDocument(ReadingRepository.MetadataKey, reading, ReadingJsonContext.Default.ReadingState);
+        bool exposurePlanKeptLocal = false;
+        if (backup.ExposurePlan is { } exposure)
+        {
+            exposurePlanKeptLocal = await ReadDocument(ExposureRepository.MetadataKey, ExposureJsonContext.Default.ExposurePlan) is not null;
+            if (!exposurePlanKeptLocal)
+            {
+                await WriteDocument(ExposureRepository.MetadataKey, exposure, ExposureJsonContext.Default.ExposurePlan);
+            }
+        }
+
+        bool readingKeptLocal = false;
+        if (backup.Reading is { IsEmpty: false } reading)
+        {
+            readingKeptLocal = await ReadDocument(ReadingRepository.MetadataKey, ReadingJsonContext.Default.ReadingState) is { IsEmpty: false };
+            if (!readingKeptLocal)
+            {
+                await WriteDocument(ReadingRepository.MetadataKey, reading, ReadingJsonContext.Default.ReadingState);
+            }
+        }
         if (backup.Body is { Entries.Count: > 0 } body)
         {
             var local = await ReadDocument(BodyRepository.MetadataKey, BodyJsonContext.Default.BodyLog);
@@ -633,7 +650,11 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             chats,
             safetyPlanImported,
             techniques,
-            ChatMessages: chatMessages);
+            ChatMessages: chatMessages)
+        {
+            ExposurePlanKeptLocal = exposurePlanKeptLocal,
+            ReadingKeptLocal = readingKeptLocal
+        };
     }
 
     private static string GetBackupKey(BackupChatSessionInfoDTO session)
@@ -669,13 +690,7 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         HashSet<string> texts = FavoriteQuoteTextsCodec.Decode(existing);
 
         int before = texts.Count;
-        foreach (string text in imported)
-        {
-            if (!string.IsNullOrWhiteSpace(text))
-            {
-                texts.Add(text.Trim());
-            }
-        }
+        texts.UnionWith(imported);
 
         if (texts.Count == before)
         {

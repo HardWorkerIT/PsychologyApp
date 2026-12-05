@@ -2740,6 +2740,12 @@
   <data name="PracticeMoodDelta.1" xml:space="preserve">
     <value>之前 {0} {1}/5 → 现在 {2} {3}/5</value>
   </data>
+  <data name="DataBackupKeptLocalExposure" xml:space="preserve">
+    <value>已保留此设备上的恐惧阶梯，跳过了备份中的恐惧阶梯。</value>
+  </data>
+  <data name="DataBackupKeptLocalReading" xml:space="preserve">
+    <value>已保留此设备上的阅读记录和课程进度，跳过了备份中的对应部分。</value>
+  </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>已添加：心情 {0}，测试 {1}，练习 {2}，对话 {3}。已存在：{4}</value>
   </data>

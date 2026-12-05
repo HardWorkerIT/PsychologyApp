@@ -14,7 +14,6 @@ public sealed class FavoriteQuoteTextStore(
     IDbConnectionFactory connectionFactory,
     IOptions<AppSettings> settings) : IFavoriteQuoteTextStore
 {
-    private const string LegacyIndicesKey = "FavoriteQuoteIndices";
     private int CommandTimeoutSeconds => settings.Value.DbCommandTimeoutSeconds > 0
         ? settings.Value.DbCommandTimeoutSeconds
         : 30;
@@ -47,35 +46,8 @@ public sealed class FavoriteQuoteTextStore(
         HashSet<string> merged = await ReadTextsAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
         merged.UnionWith(normalized);
         await SaveTextsInternalAsync(connection, transaction, merged, cancellationToken).ConfigureAwait(false);
-        await connection.ExecuteAsync(DapperCommandFactory.Create(
-            "DELETE FROM AppMetadata WHERE Key = @key;",
-            new { key = LegacyIndicesKey },
-            transaction,
-            CommandTimeoutSeconds,
-            cancellationToken)).ConfigureAwait(false);
+        // Historical quote indices have neither a catalog version nor a language. Keep them intact.
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    public async Task<IReadOnlySet<int>> GetLegacyIndicesAsync(CancellationToken cancellationToken = default)
-    {
-        await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
-        string? value = await connection.ExecuteScalarAsync<string?>(DapperCommandFactory.Create(
-            "SELECT Value FROM AppMetadata WHERE Key = @key;",
-            new { key = LegacyIndicesKey },
-            commandTimeout: CommandTimeoutSeconds,
-            cancellationToken: cancellationToken)).ConfigureAwait(false);
-
-        return ParseIndices(value);
-    }
-
-    public async Task ClearLegacyIndicesAsync(CancellationToken cancellationToken = default)
-    {
-        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
-        await connection.ExecuteAsync(DapperCommandFactory.Create(
-            "DELETE FROM AppMetadata WHERE Key = @key;",
-            new { key = LegacyIndicesKey },
-            commandTimeout: CommandTimeoutSeconds,
-            cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
     private async Task<HashSet<string>> ReadTextsAsync(
@@ -112,25 +84,6 @@ public sealed class FavoriteQuoteTextStore(
     }
 
     private static HashSet<string> ParseTexts(string? value) => FavoriteQuoteTextsCodec.Decode(value);
-
-    private static HashSet<int> ParseIndices(string? value)
-    {
-        HashSet<int> indices = [];
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return indices;
-        }
-
-        foreach (string part in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            if (int.TryParse(part, out int index))
-            {
-                indices.Add(index);
-            }
-        }
-
-        return indices;
-    }
 
     private ConfiguredTaskAwaitable<SqliteConnection> OpenConnectionAsync(CancellationToken cancellationToken) =>
         SqliteOperationLane.OpenAsync(connectionFactory, cancellationToken);

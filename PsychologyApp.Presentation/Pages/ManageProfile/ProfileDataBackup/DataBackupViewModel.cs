@@ -362,6 +362,7 @@ public sealed class DataBackupViewModel : BaseViewModel
 
     private async Task ImportBackupAsync(CancellationToken cancellationToken)
     {
+        BackupImportResult? result;
         try
         {
             string? json;
@@ -395,36 +396,52 @@ public sealed class DataBackupViewModel : BaseViewModel
             }
 
             bool isEncrypted = await Task.Run(() => _backupService.IsEncrypted(json), cancellationToken);
-            BackupImportResult? imported = isEncrypted
+            result = isEncrypted
                 ? await ImportProtectedAsync(json, cancellationToken)
                 : await _backupService.ImportAsync(json, cancellationToken);
-            // A returned result means the import committed. A later cancellation cannot undo it.
-            if (imported is not BackupImportResult result)
-            {
-                return;
-            }
-
-            _toastService.LongToast(
-                AppStrings.DataBackupImportedToast(
-                    result.MoodEntries,
-                    result.TestResults,
-                    result.Completions + result.SessionResults,
-                    result.ChatSessions,
-                    result.SkippedDuplicates));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            return;
         }
         catch (BackupFormatException)
         {
             // Nothing was written: the import is a single transaction and the file was rejected before it.
             _toastService.LongToast(AppStrings.DataBackupImportFailedToast, AppToastKind.Error);
+            return;
         }
         catch (Exception)
         {
             // The transaction rolled back, so the database is exactly as it was before the attempt.
             _toastService.LongToast(AppStrings.DataBackupImportRolledBackToast, AppToastKind.Error);
+            return;
         }
+
+        if (result is null)
+        {
+            return;
+        }
+
+        string summary = AppStrings.DataBackupImportedToast(
+            result.MoodEntries, result.TestResults, result.Completions + result.SessionResults,
+            result.ChatSessions, result.SkippedDuplicates);
+        if (!result.ExposurePlanKeptLocal && !result.ReadingKeptLocal)
+        {
+            _toastService.LongToast(summary);
+            return;
+        }
+
+        List<string> messages = [summary];
+        if (result.ExposurePlanKeptLocal)
+        {
+            messages.Add(AppStrings.DataBackupKeptLocalExposure);
+        }
+        if (result.ReadingKeptLocal)
+        {
+            messages.Add(AppStrings.DataBackupKeptLocalReading);
+        }
+
+        await _dialogService.ShowAsync(AppStrings.DataBackupImportTitle, string.Join("\n\n", messages));
     }
 
     /// <summary>Asks for a new passphrase twice; null when cancelled or when it is too short or the two differ (a toast says which).</summary>

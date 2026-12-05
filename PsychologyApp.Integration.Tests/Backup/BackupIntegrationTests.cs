@@ -1,10 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.Abstractions.Persistence;
+using PsychologyApp.Application.Articles;
 using PsychologyApp.Application.Chat;
 using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Quot;
 using PsychologyApp.Application.UserProgress;
+using PsychologyApp.Domain.Exposure;
 using PsychologyApp.Testing.Data;
 using System.Text.Json;
 using System.Data.Common;
@@ -732,6 +735,66 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
 
         RiskAssessmentDTO? latest = await clinical.GetLatestRiskAssessmentAsync();
         Assert.Equal(PsychologyApp.Domain.ClinicalCare.RiskLevel.Green, latest?.RiskLevel);
+    }
+
+    [Fact]
+    public async Task Import_FavoriteQuotesAppearImmediatelyAndKeepLocalQuoteDetails()
+    {
+        const string localText = "  Local quote\nwith a second line  ";
+        const string archivedText = "Quote from a previous catalogue";
+        IQuotService quotes = _target.GetRequiredService<IQuotService>();
+        await quotes.AddSingleAsync(new QuotDTO
+        {
+            Text = localText,
+            Title = "Local author",
+            Theme = "wisdom",
+            IsReaded = true
+        });
+        QuotDTO local = Assert.Single(await quotes.GetAllAsync(10));
+        const string backup = """
+            {"FormatVersion":2,"FavoriteQuoteTexts":["  Local quote\nwith a second line  ","Quote from a previous catalogue"]}
+            """;
+
+        IBackupService service = _target.GetRequiredService<IBackupService>();
+        await service.ImportAsync(backup);
+        await service.ImportAsync(backup);
+
+        QuotDTO[] favorites = (await quotes.GetFavouritesAsync(10)).ToArray();
+        Assert.Equal(2, favorites.Length);
+        QuotDTO restoredLocal = Assert.Single(favorites, quote => quote.Text == localText);
+        Assert.Equal(local.QuotId, restoredLocal.QuotId);
+        Assert.Equal("Local author", restoredLocal.Title);
+        Assert.Equal("wisdom", restoredLocal.Theme);
+        Assert.True(restoredLocal.IsReaded);
+        Assert.True(Assert.Single(favorites, quote => quote.Text == archivedText).IsReaded);
+        Assert.Empty(await quotes.GetUnreadAsync(10));
+
+        AppBackupDTO? exported = JsonSerializer.Deserialize(await service.ExportAsync(), BackupJsonContext.Default.AppBackupDTO);
+        Assert.NotNull(exported);
+        Assert.Equal(new[] { localText, archivedText }, exported.FavoriteQuoteTexts);
+    }
+
+    [Fact]
+    public async Task Import_ReportsWhichSectionsWereSkippedAndPreservesLocalProgress()
+    {
+        string[] articles = ArticleContent.All("en").Select(article => article.Id).Take(2).ToArray();
+        IReadingRepository reading = _target.GetRequiredService<IReadingRepository>();
+        IExposureRepository exposure = _target.GetRequiredService<IExposureRepository>();
+        await reading.SaveAsync(new ReadingState { Read = [articles[0]] });
+        await exposure.SaveAsync(new ExposurePlan { Steps = [new ExposureStep("local", "Local step", 30)] });
+
+        AppBackupDTO copy = new()
+        {
+            Reading = new ReadingState { Read = [articles[1]] },
+            ExposurePlan = new ExposurePlan { Steps = [new ExposureStep("imported", "Imported step", 40)] }
+        };
+        string json = JsonSerializer.Serialize(copy, BackupJsonContext.Default.AppBackupDTO);
+        BackupImportResult result = await _target.GetRequiredService<IBackupService>().ImportAsync(json);
+
+        Assert.True(result.ExposurePlanKeptLocal);
+        Assert.True(result.ReadingKeptLocal);
+        Assert.Equal("local", Assert.Single(Assert.IsType<ExposurePlan>(await exposure.GetAsync()).Steps).Id);
+        Assert.Equal(articles[0], Assert.Single(Assert.IsType<ReadingState>(await reading.GetAsync()).Read));
     }
 
     public async Task DisposeAsync()

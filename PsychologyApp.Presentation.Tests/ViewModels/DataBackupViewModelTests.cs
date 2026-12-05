@@ -270,6 +270,21 @@ public sealed class DataBackupViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task ImportNamesBothSectionsWhenLocalCopiesWereKept()
+    {
+        WriteFile("{}");
+        _backup.Setup(b => b.ImportAsync("{}", It.IsAny<CancellationToken>())).ReturnsAsync(
+            new BackupImportResult(0, 0, 0, 0, 0, false) { ExposurePlanKeptLocal = true, ReadingKeptLocal = true });
+
+        await VmTestHelpers.RunAsync(Create().ImportBackupCommand);
+
+        _dialogs.Verify(dialogs => dialogs.ShowAsync(
+            AppStrings.DataBackupImportTitle,
+            It.Is<string>(message => message.Contains(AppStrings.DataBackupKeptLocalExposure, StringComparison.Ordinal)
+                && message.Contains(AppStrings.DataBackupKeptLocalReading, StringComparison.Ordinal))), Times.Once);
+    }
+
+    [Fact]
     public async Task CancellationAfterImportCommitsStillReportsWhatWasRestored()
     {
         WriteFile("{}");

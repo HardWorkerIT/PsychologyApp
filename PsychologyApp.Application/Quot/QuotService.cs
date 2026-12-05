@@ -66,7 +66,7 @@ public sealed class QuotService(
 
         using MutationLease mutation = await EnterMutationAsync(cancellationToken).ConfigureAwait(false);
         int unreadCount = await quotRepository.CountUnreadAsync(cancellationToken).ConfigureAwait(false);
-        await AddRandomQuotesAsync(count - unreadCount, cancellationToken, recycleExhaustedCatalog: false)
+        await AddRandomQuotesAsync(count - unreadCount, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -217,26 +217,20 @@ public sealed class QuotService(
             return;
         }
 
-        IReadOnlySet<string> favoriteTexts = await CollectFavoriteTextsForReseedAsync(cancellationToken).ConfigureAwait(false);
-
-        // A favourite the catalogue no longer has (a curated-out quote) keeps its own row: the person chose it, and reseeding the
-        // feed must not take it away.
-        Dictionary<string, global::PsychologyApp.Domain.Entities.Quot> favoriteRows = new(StringComparer.Ordinal);
-        foreach (string text in favoriteTexts)
+        QuoteSeedContext context = await CreateSeedContextAsync(cancellationToken, loadExistingFromDatabase: false)
+            .ConfigureAwait(false);
+        IReadOnlySet<string> favoriteTexts = await CollectFavoriteTextsForReseedAsync(cancellationToken)
+            .ConfigureAwait(false);
+        List<global::PsychologyApp.Domain.Entities.Quot> feed = DrawQuotes(context, count, favoriteTexts);
+        foreach (QuotSeed seed in context.Seeds)
         {
-            if (await quotRepository.GetByTextAsync(text, cancellationToken).ConfigureAwait(false) is { } row)
+            if (favoriteTexts.Contains(seed.Text) && context.KnownTexts.Add(seed.Text))
             {
-                favoriteRows[text] = row;
+                feed.Add(CreateQuotFromSeed(seed, isFavourite: true));
             }
         }
 
-        await quotRepository.DeleteAllAsync(cancellationToken).ConfigureAwait(false);
-        await AddRandomQuotesAsync(count, cancellationToken, loadExistingFromDatabase: false).ConfigureAwait(false);
-
-        foreach (string text in favoriteTexts)
-        {
-            await EnsureFavoriteByTextAsync(text, cancellationToken, favoriteRows.GetValueOrDefault(text)).ConfigureAwait(false);
-        }
+        await quotRepository.ReplaceFeedAsync(feed, favoriteTexts, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task MarkAsFavouriteAsync(long quotId, bool isFavourite, CancellationToken cancellationToken = default)
@@ -364,18 +358,24 @@ public sealed class QuotService(
         return new QuoteSeedContext(seeds, knownTexts);
     }
 
-    private async Task AddRandomQuotesAsync(
-        int count,
-        CancellationToken cancellationToken,
-        bool loadExistingFromDatabase = true,
-        bool recycleExhaustedCatalog = true)
+    private async Task AddRandomQuotesAsync(int count, CancellationToken cancellationToken)
     {
         if (count <= 0)
         {
             return;
         }
 
-        QuoteSeedContext context = await CreateSeedContextAsync(cancellationToken, loadExistingFromDatabase).ConfigureAwait(false);
+        QuoteSeedContext context = await CreateSeedContextAsync(cancellationToken).ConfigureAwait(false);
+        List<global::PsychologyApp.Domain.Entities.Quot> quots = DrawQuotes(context, count);
+        if (quots.Count > 0)
+        {
+            await quotRepository.AddManyAsync(quots, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static List<global::PsychologyApp.Domain.Entities.Quot> DrawQuotes(
+        QuoteSeedContext context, int count, IReadOnlySet<string>? favoriteTexts = null)
+    {
         List<global::PsychologyApp.Domain.Entities.Quot> quots = [];
         List<QuotSeed> available = context.Seeds
             .Where(seed => !context.KnownTexts.Contains(seed.Text))
@@ -383,40 +383,18 @@ public sealed class QuotService(
 
         for (int i = 0; i < count; i++)
         {
-            QuotSeed? seed = recycleExhaustedCatalog
-                ? await PickRandomSeedAsync(context, available, cancellationToken).ConfigureAwait(false)
-                : TakeUnknown(context, available);
-            if (seed is null)
+            if (TakeUnknown(context, available) is not { } seed)
             {
                 break;
             }
 
-            quots.Add(CreateQuotFromSeed(seed));
+            quots.Add(CreateQuotFromSeed(seed, isFavourite: favoriteTexts?.Contains(seed.Text) == true));
         }
 
-        if (quots.Count > 0)
-        {
-            await quotRepository.AddManyAsync(quots, cancellationToken).ConfigureAwait(false);
-        }
+        return quots;
     }
 
     // Draws from the shared pool by swap-remove, so a page of N quotes no longer re-filters the whole catalog N times.
-    private async Task<QuotSeed?> PickRandomSeedAsync(
-        QuoteSeedContext context,
-        List<QuotSeed> available,
-        CancellationToken cancellationToken)
-    {
-        if (TakeUnknown(context, available) is { } seed)
-        {
-            return seed;
-        }
-
-        await quotRepository.DeleteAllAsync(cancellationToken).ConfigureAwait(false);
-        context.KnownTexts.Clear();
-        available.AddRange(context.Seeds);
-        return TakeUnknown(context, available);
-    }
-
     private static QuotSeed? TakeUnknown(QuoteSeedContext context, List<QuotSeed> available)
     {
         while (available.Count > 0)
@@ -464,64 +442,8 @@ public sealed class QuotService(
             }
         }
 
-        foreach (int index in await favoriteTextStore.GetLegacyIndicesAsync(cancellationToken).ConfigureAwait(false))
-        {
-            QuotSeed? seed = await catalogLookup.GetSeedAtAsync(index, cancellationToken).ConfigureAwait(false);
-            if (seed is not null && !string.IsNullOrWhiteSpace(seed.Text))
-            {
-                texts.Add(seed.Text);
-            }
-        }
-
         await favoriteTextStore.SaveTextsAsync(texts, cancellationToken).ConfigureAwait(false);
         return texts;
-    }
-
-    private async Task EnsureFavoriteByTextAsync(
-        string text,
-        CancellationToken cancellationToken,
-        global::PsychologyApp.Domain.Entities.Quot? previousRow = null)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return;
-        }
-
-        global::PsychologyApp.Domain.Entities.Quot? existing =
-            await quotRepository.GetByTextAsync(text, cancellationToken).ConfigureAwait(false);
-        if (existing is null)
-        {
-            int? catalogIndex = await catalogLookup.TryGetIndexByTextAsync(text, cancellationToken).ConfigureAwait(false);
-            if (catalogIndex is null)
-            {
-                if (previousRow is not null)
-                {
-                    await quotRepository.AddAsync(
-                        global::PsychologyApp.Domain.Entities.Quot.Create(previousRow.Title, previousRow.Text, previousRow.Theme, previousRow.IsReaded, isFavourite: true),
-                        cancellationToken).ConfigureAwait(false);
-                }
-
-                return;
-            }
-
-            QuotSeed? seed = await catalogLookup.GetSeedAtAsync(catalogIndex.Value, cancellationToken).ConfigureAwait(false);
-            if (seed is null)
-            {
-                return;
-            }
-
-            global::PsychologyApp.Domain.Entities.Quot quot = CreateQuotFromSeed(seed, isFavourite: true);
-            await quotRepository.AddAsync(quot, cancellationToken).ConfigureAwait(false);
-            return;
-        }
-
-        if (existing.IsFavourite)
-        {
-            return;
-        }
-
-        existing.SetFavourite(true);
-        await quotRepository.EditAsync(existing, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<int> CountUnreadByThemesAsync(

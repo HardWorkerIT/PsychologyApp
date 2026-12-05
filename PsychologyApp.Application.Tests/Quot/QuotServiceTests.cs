@@ -80,7 +80,7 @@ public class QuotServiceTests
     }
 
     [Fact]
-    public async Task LoadSingleAsync_WhenAllSeedsUsed_ClearsDatabaseAndReseeds()
+    public async Task LoadSingleAsync_WhenAllSeedsUsed_LeavesDatabaseUntouched()
     {
         IReadOnlyList<QuotSeed> seeds =
         [
@@ -97,14 +97,9 @@ public class QuotServiceTests
 
         await service.LoadSingleAsync();
 
-        repository.Verify(r => r.DeleteAllAsync(It.IsAny<CancellationToken>()), Times.Once);
-        repository.Verify(
-            r => r.AddManyAsync(
-                It.Is<IReadOnlyList<DomainQuot>>(items =>
-                    items.Count == 1 &&
-                    items[0].Text == "Only quote"),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        repository.Verify(r => r.ReplaceFeedAsync(It.IsAny<IReadOnlyList<DomainQuot>>(), It.IsAny<IReadOnlySet<string>>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+        repository.Verify(r => r.AddManyAsync(It.IsAny<IReadOnlyList<DomainQuot>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -141,35 +136,24 @@ public class QuotServiceTests
         ];
 
         var repository = new Mock<IQuotRepository>();
-        repository.Setup(r => r.GetExistingTextsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<string>());
         repository.Setup(r => r.GetFavoriteTextsAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<string>());
-        repository.Setup(r => r.GetByTextAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((DomainQuot?)null);
         var provider = new Mock<IQuotContentProvider>();
         provider.Setup(p => p.LoadAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(seeds);
-        var catalogLookup = new Mock<IQuoteCatalogLookup>();
-        catalogLookup.Setup(l => l.TryGetIndexByTextAsync("Quote B", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(1);
-        catalogLookup.Setup(l => l.GetSeedAtAsync(1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(seeds[1]);
         var favoriteStore = new Mock<IFavoriteQuoteTextStore>();
         favoriteStore.Setup(s => s.GetTextsAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HashSet<string>(StringComparer.Ordinal) { "Quote B" });
-        favoriteStore.Setup(s => s.GetLegacyIndicesAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new HashSet<int>());
         favoriteStore.Setup(s => s.SaveTextsAsync(It.IsAny<IReadOnlySet<string>>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        var service = QuotServiceTestFactory.Create(repository, provider, catalogLookup, favoriteStore);
+        var service = QuotServiceTestFactory.Create(repository, provider, favoriteTextStore: favoriteStore);
 
         await service.ReseedFeedAsync(1);
 
-        repository.Verify(r => r.DeleteAllAsync(It.IsAny<CancellationToken>()), Times.Once);
         repository.Verify(
-            r => r.AddAsync(
-                It.Is<DomainQuot>(q => q.Text == "Quote B" && q.IsFavourite),
+            r => r.ReplaceFeedAsync(
+                It.Is<IReadOnlyList<DomainQuot>>(items => items.Any(q => q.Text == "Quote B" && q.IsFavourite)),
+                It.IsAny<IReadOnlySet<string>>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -202,8 +186,6 @@ public class QuotServiceTests
         var favoriteStore = new Mock<IFavoriteQuoteTextStore>();
         favoriteStore.Setup(s => s.GetTextsAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HashSet<string>(StringComparer.Ordinal) { "Quote A" });
-        favoriteStore.Setup(s => s.GetLegacyIndicesAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new HashSet<int>());
         favoriteStore.Setup(s => s.SaveTextsAsync(It.IsAny<IReadOnlySet<string>>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
@@ -212,15 +194,12 @@ public class QuotServiceTests
         await service.ReseedFeedAsync(1);
 
         repository.Verify(
-            r => r.AddAsync(
-                It.Is<DomainQuot>(q => q.Text == "Quote A" && q.IsFavourite),
+            r => r.ReplaceFeedAsync(
+                It.Is<IReadOnlyList<DomainQuot>>(items =>
+                    items.Where(q => q.IsFavourite).Select(q => q.Text).SequenceEqual(new[] { "Quote A" })),
+                It.IsAny<IReadOnlySet<string>>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
-        repository.Verify(
-            r => r.AddAsync(
-                It.Is<DomainQuot>(q => q.Text == "Quote B" && q.IsFavourite),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
     }
 
     [Fact]

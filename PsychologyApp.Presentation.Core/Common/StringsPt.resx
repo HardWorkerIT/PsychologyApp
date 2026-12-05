@@ -2740,6 +2740,12 @@
   <data name="PracticeMoodDelta.1" xml:space="preserve">
     <value>Antes {0} {1}/5 → agora {2} {3}/5</value>
   </data>
+  <data name="DataBackupKeptLocalExposure" xml:space="preserve">
+    <value>A hierarquia de medos deste dispositivo foi mantida. A hierarquia da cópia de segurança não foi importada.</value>
+  </data>
+  <data name="DataBackupKeptLocalReading" xml:space="preserve">
+    <value>O progresso de leitura e dos cursos deste dispositivo foi mantido. A seção correspondente da cópia de segurança não foi importada.</value>
+  </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>Adicionado: humor {0}, testes {1}, práticas {2}, conversas {3}. Já existentes: {4}</value>
   </data>

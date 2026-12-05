@@ -95,4 +95,8 @@ public sealed record BackupImportResult(
     bool SafetyPlanImported,
     int Techniques = 0,
     int SkippedDuplicates = 0,
-    int ChatMessages = 0);
+    int ChatMessages = 0)
+{
+    public bool ExposurePlanKeptLocal { get; init; }
+    public bool ReadingKeptLocal { get; init; }
+}

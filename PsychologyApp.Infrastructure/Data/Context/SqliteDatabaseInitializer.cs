@@ -11,7 +11,7 @@ public sealed class SqliteDatabaseInitializer(IDbConnectionFactory connectionFac
         SqliteOperationLane.RunAsync(connectionFactory, () => EnsureSchemaAsync(cancellationToken), cancellationToken);
 
     // One lane slot for the whole sequence: no other operation may run against the database while its files are deleted.
-    public Task RecreateDatabaseAsync(Func<Task>? whileExclusive = null, CancellationToken cancellationToken = default) =>
+    public Task RecreateDatabaseAsync(Func<bool, Task>? afterDeletion = null, CancellationToken cancellationToken = default) =>
         SqliteOperationLane.RunAsync(connectionFactory, async () =>
         {
             string path;
@@ -42,12 +42,19 @@ public sealed class SqliteDatabaseInitializer(IDbConnectionFactory connectionFac
             cancellationToken.ThrowIfCancellationRequested();
             SqliteSchema.DeleteDatabaseFiles(path);
 
-            // Finish the reset once the original database has been removed, even if the caller cancels.
-            await EnsureSchemaAsync(CancellationToken.None).ConfigureAwait(false);
-
-            if (whileExclusive is not null)
+            bool schemaReady = false;
+            try
             {
-                await whileExclusive().ConfigureAwait(false);
+                // Finish the reset once the original database has been removed, even if the caller cancels.
+                await EnsureSchemaAsync(CancellationToken.None).ConfigureAwait(false);
+                schemaReady = true;
+            }
+            finally
+            {
+                if (afterDeletion is not null)
+                {
+                    await afterDeletion(schemaReady).ConfigureAwait(false);
+                }
             }
         }, cancellationToken);
 
