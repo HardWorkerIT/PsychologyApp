@@ -25,6 +25,7 @@ public interface IQuotRepository : IReadRepository<global::PsychologyApp.Domain.
         CancellationToken cancellationToken = default);
     /// <summary>Updates the quote and its backup-preserved favorite text in one transaction.</summary>
     Task<bool> SetFavouriteAsync(long quotId, bool isFavourite, CancellationToken cancellationToken = default);
+    Task<bool> SetReadAsync(long quotId, bool isRead, CancellationToken cancellationToken = default);
     Task<int> CountAllAsync(CancellationToken cancellationToken = default);
     Task<int> CountUnreadAsync(CancellationToken cancellationToken = default);
     Task ResetReadStateAsync(CancellationToken cancellationToken = default);

@@ -7,7 +7,8 @@ namespace PsychologyApp.Presentation.Common;
 /// An <see cref="Action"/> event that does not keep its subscribers alive. UserPreferences.Changed is static, and
 /// view models, technique pages and every quote card subscribed to it without ever unsubscribing, so each one stayed
 /// in memory for the life of the process. Static handlers and compiler-generated closures (which nothing else would
-/// keep alive) are still held strongly.
+/// keep alive) are still held strongly, so a subscriber must pass an instance method rather than a lambda that
+/// captures its owner: such a closure is compiler-generated and would keep the captured object alive.
 /// </summary>
 public sealed class WeakActionEvent
 {

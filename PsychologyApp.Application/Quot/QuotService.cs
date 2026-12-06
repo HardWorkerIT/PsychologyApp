@@ -161,9 +161,7 @@ public sealed class QuotService(
             return false;
         }
 
-        candidate.MarkAsUnread();
-        await quotRepository.EditAsync(candidate, cancellationToken).ConfigureAwait(false);
-        return true;
+        return await quotRepository.SetReadAsync(candidate.QuotId, false, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<IEnumerable<QuotDTO>> GetByThemeAsync(
@@ -245,11 +243,10 @@ public sealed class QuotService(
     public async Task MarkAsReadedAsync(long quotId, CancellationToken cancellationToken = default)
     {
         using MutationLease mutation = await EnterMutationAsync(cancellationToken).ConfigureAwait(false);
-        global::PsychologyApp.Domain.Entities.Quot quot = await quotRepository.GetByIdAsync(quotId, cancellationToken).ConfigureAwait(false)
-            ?? throw new QuotNotFoundException($"Цитата с идентификатором {quotId} не найдена");
-
-        quot.MarkAsReaded();
-        await quotRepository.EditAsync(quot, cancellationToken).ConfigureAwait(false);
+        if (!await quotRepository.SetReadAsync(quotId, true, cancellationToken).ConfigureAwait(false))
+        {
+            throw new QuotNotFoundException($"Цитата с идентификатором {quotId} не найдена");
+        }
     }
 
     public async Task<IEnumerable<QuotDTO>> GetFavouritesAsync(int count, CancellationToken cancellationToken = default)
@@ -318,6 +315,9 @@ public sealed class QuotService(
         global::PsychologyApp.Domain.Entities.Quot? inserted =
             await quotRepository.GetByTextAsync(seed.Text, cancellationToken).ConfigureAwait(false);
 
+        return inserted is not null ? QuotMapper.GetQuotDTO(inserted) : null;
+    }
+
     public async Task<string?> GetDailyQuoteTextAsync(DateOnly date, CancellationToken cancellationToken = default) =>
         (await GetDailyQuoteSeedAsync(date, cancellationToken).ConfigureAwait(false))?.Text;
 
@@ -331,9 +331,6 @@ public sealed class QuotService(
 
         int index = QuotePersonalizationPolicy.ResolveDailyQuoteIndex(date, catalogCount);
         return await catalogLookup.GetSeedAtAsync(index, cancellationToken).ConfigureAwait(false);
-    }
-
-        return inserted is not null ? QuotMapper.GetQuotDTO(inserted) : null;
     }
 
     private sealed class QuoteSeedContext(IReadOnlyList<QuotSeed> seeds, HashSet<string> knownTexts)
@@ -487,8 +484,7 @@ public sealed class QuotService(
                 continue;
             }
 
-            quot.MarkAsUnread();
-            await quotRepository.EditAsync(quot, cancellationToken).ConfigureAwait(false);
+            await quotRepository.SetReadAsync(quot.QuotId, false, cancellationToken).ConfigureAwait(false);
         }
     }
 

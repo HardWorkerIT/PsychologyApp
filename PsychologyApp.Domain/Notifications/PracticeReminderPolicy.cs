@@ -11,14 +11,16 @@ public static class PracticeReminderPolicy
     public static bool ShouldSchedule(bool remindersEnabled, bool hasCompletedOnboarding) =>
         remindersEnabled && hasCompletedOnboarding;
 
-    public static bool PracticedToday(DateTime? lastPracticeUtc, DateTime nowLocal)
+    public static bool PracticedToday(DateTime? lastPracticeUtc, DateTime nowLocal, TimeZoneInfo? timeZone = null)
     {
         if (lastPracticeUtc is null)
         {
             return false;
         }
 
-        DateOnly last = DateOnly.FromDateTime(lastPracticeUtc.Value.ToLocalTime());
+        DateTime utc = lastPracticeUtc.Value;
+        DateOnly last = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(
+            utc.Kind == DateTimeKind.Local ? utc.ToUniversalTime() : utc, timeZone ?? TimeZoneInfo.Local));
         DateOnly today = DateOnly.FromDateTime(nowLocal);
         return last == today;
     }
@@ -28,7 +30,8 @@ public static class PracticeReminderPolicy
         bool hasCompletedOnboarding,
         DateTime? lastPracticeUtc,
         int reminderHour,
-        DateTime nowLocal)
+        DateTime nowLocal,
+        TimeZoneInfo? timeZone = null)
     {
         if (!ShouldSchedule(remindersEnabled, hasCompletedOnboarding))
         {
@@ -38,7 +41,7 @@ public static class PracticeReminderPolicy
         int hour = ClampHour(reminderHour);
         DateTime todayFire = nowLocal.Date.AddHours(hour);
 
-        if (PracticedToday(lastPracticeUtc, nowLocal))
+        if (PracticedToday(lastPracticeUtc, nowLocal, timeZone))
         {
             return todayFire.AddDays(1);
         }

@@ -4772,4 +4772,5 @@
   <data name="AdsInviteCodeText" xml:space="preserve">
     <value>Есть код приглашения? Ввести</value>
   </data>
+  <data name="PracticeCompletionMore" xml:space="preserve"><value>Дополнительно</value></data>
 </root>

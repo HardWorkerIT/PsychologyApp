@@ -154,6 +154,21 @@ public sealed class SettingsViewModelTests
     }
 
     [Fact]
+    public async Task FailedQuoteReloadDoesNotPreventDisablingRemindersOrGoingBack()
+    {
+        _state = new UserPreferencesState { QuoteRemindersEnabled = true };
+        SettingsViewModel viewModel = Create();
+        _reloader.Setup(r => r.EnsureReloadedAsync()).ThrowsAsync(new IOException("Quote feed unavailable"));
+
+        viewModel.QuoteRemindersEnabled = false;
+        await VmTestHelpers.RunAsync(viewModel.Finish);
+
+        Assert.False(_state.QuoteRemindersEnabled);
+        _quotes.Verify(c => c.SyncAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _navigation.Verify(n => n.GoBackAsync(), Times.Once);
+    }
+
+    [Fact]
     public async Task ChangingAppearanceDoesNotRequestNotificationPermission()
     {
         SettingsViewModel viewModel = Create();
@@ -173,6 +188,22 @@ public sealed class SettingsViewModelTests
         viewModel.QuoteRemindersEnabled = true;
         await VmTestHelpers.WaitUntilAsync(() => _quotes.Invocations.Count > 0, 3000);
         _quotes.Verify(c => c.SyncAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task FailedPracticeReminderDoesNotBlockOtherRemindersOrGoingBack()
+    {
+        _state = new UserPreferencesState { PracticeRemindersEnabled = false, QuoteRemindersEnabled = true };
+        SettingsViewModel viewModel = Create();
+        _practice.Setup(c => c.SyncAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new IOException("Scheduling failed"));
+
+        viewModel.PracticeRemindersEnabled = true;
+        viewModel.QuoteRemindersEnabled = false;
+        await VmTestHelpers.RunAsync(viewModel.Finish);
+
+        _practice.Verify(c => c.SyncAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _quotes.Verify(c => c.SyncAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _navigation.Verify(n => n.GoBackAsync(), Times.Once);
     }
 
     [Fact]

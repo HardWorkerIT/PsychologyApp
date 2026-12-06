@@ -20,8 +20,6 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
 {
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
-    private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
-
     // A newcomer gets the first entry that was never tried, so the list opens with the gentlest practices.
     private static readonly TechniqueId[] ExploreRotation =
     [
@@ -108,7 +106,9 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
             return new TodayRecommendationDecision(draftId, TodayRecommendationSource.SessionDraft);
         }
 
-        DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
+        DateTimeOffset now = _time.GetLocalNow();
+        DateTime nowUtc = now.UtcDateTime;
+        DateOnly today = DateOnly.FromDateTime(now.DateTime);
         if (context.RecentTestResult is { Score: not null } test
             && test.CompletedAt >= nowUtc.AddDays(-7)
             && test.CompletedAt <= nowUtc
@@ -117,13 +117,12 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
             TechniqueId fromTest = TestScoreRecommendation.RecommendTechnique(test.TestId, test.Score.Value)
                 ?? TechniqueId.Grounding;
 
-            TechniqueId picked = PickFromPool([fromTest], context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
-            return new TodayRecommendationDecision(picked, TodayRecommendationSource.RecentTest, test.TestId);
+            return new TodayRecommendationDecision(fromTest, TodayRecommendationSource.RecentTest, test.TestId);
         }
 
         if (context.TodayMoodLevel is int mood && mood <= 2)
         {
-            TechniqueId picked = PickFromPool(LowMoodPool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
+            TechniqueId picked = PickFromPool(LowMoodPool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, today, _time.LocalTimeZone);
             return new TodayRecommendationDecision(picked, TodayRecommendationSource.LowMood);
         }
 
@@ -131,12 +130,12 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
         {
             IReadOnlyList<TechniqueId> programPool =
                 TherapyProgramCatalog.ResolvePool(programType, context.ActiveProgramWeek);
-            TechniqueId fromProgram = PickFromPool(programPool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
+            TechniqueId fromProgram = PickFromPool(programPool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, today, _time.LocalTimeZone);
             return new TodayRecommendationDecision(fromProgram, TodayRecommendationSource.OnboardingConcern);
         }
 
         TechniqueId[] pool = ResolveConcernPool(context.Concern);
-        TechniqueId fromPool = PickFromPool(pool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
+        TechniqueId fromPool = PickFromPool(pool, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, today, _time.LocalTimeZone);
         TodayRecommendationSource source = context.Concern == OnboardingConcernKeys.Explore
             ? TodayRecommendationSource.Explore
             : TodayRecommendationSource.OnboardingConcern;
@@ -172,7 +171,8 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
                 .ToArray();
         }
 
-        return PickFromPool(filtered, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, Today);
+        DateOnly today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+        return PickFromPool(filtered, context.LastPracticeDatesUtc, context.TechniqueEffectiveness, today, _time.LocalTimeZone);
     }
 
 
@@ -193,7 +193,8 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
         IReadOnlyList<TechniqueId> pool,
         IReadOnlyDictionary<string, DateTime>? lastPracticeDatesUtc,
         IReadOnlyDictionary<string, double>? effectiveness = null,
-        DateOnly? todayOverride = null)
+        DateOnly? todayOverride = null,
+        TimeZoneInfo? timeZone = null)
     {
         if (pool.Count == 0)
         {
@@ -205,7 +206,8 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
             return pool[0];
         }
 
-        DateOnly today = todayOverride ?? DateOnly.FromDateTime(DateTime.Today);
+        TimeZoneInfo localZone = timeZone ?? TimeZoneInfo.Local;
+        DateOnly today = todayOverride ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, localZone));
         DateOnly yesterday = today.AddDays(-1);
 
         RankedPractice best = ReadRank(pool[0]);
@@ -241,7 +243,7 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
         {
             string key = Enum.GetName(id) ?? id.ToString();
             DateOnly lastDate = lastPracticeDatesUtc?.TryGetValue(key, out DateTime utc) == true
-                ? DateOnly.FromDateTime(utc.ToLocalTime())
+                ? TodayRecommendationContextBuilder.ToLocalDay(utc, localZone)
                 : DateOnly.MinValue;
             return new RankedPractice(id, effectiveness?.GetValueOrDefault(key) ?? 0, lastDate);
         }

@@ -24,6 +24,7 @@ public static partial class SqliteEncryption
         ValidateKey(key);
 
         await UseDirectKeyAsync(connection, cancellationToken).ConfigureAwait(false);
+        // A PRAGMA cannot take a bound parameter; ValidateKey restricts the value to exactly 64 hex digits, so this literal is safe.
         await connection.ExecuteAsync(new CommandDefinition($"PRAGMA hexkey = '{key}';", cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 

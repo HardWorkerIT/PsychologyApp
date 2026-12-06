@@ -25,7 +25,8 @@ public sealed class NextPracticeResolver(
     IUserPreferencesStore userPreferencesStore,
     ITechniqueRecommendationService techniqueRecommendationService,
     TechniqueCatalogGateway techniqueCatalog,
-    IClinicalCareService clinicalCareService)
+    IClinicalCareService clinicalCareService,
+    TimeProvider? timeProvider = null)
 {
     public async Task<NextPracticeResult?> ResolveAsync(
         TechniqueId completedTechniqueId,
@@ -36,7 +37,8 @@ public sealed class NextPracticeResolver(
             userProgressService,
             concern,
             clinicalCareService,
-            cancellationToken);
+            cancellationToken,
+            timeProvider);
 
         TechniqueId nextId = techniqueRecommendationService.ResolveNextAfterCompletion(
             context,

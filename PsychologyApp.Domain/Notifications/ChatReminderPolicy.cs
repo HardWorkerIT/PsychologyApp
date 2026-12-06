@@ -12,7 +12,8 @@ public static class ChatReminderPolicy
         bool hasCompletedOnboarding,
         DateTime? lastChatActivityUtc,
         int reminderHour,
-        DateTime nowLocal)
+        DateTime nowLocal,
+        TimeZoneInfo? timeZone = null)
     {
         if (!ShouldSchedule(remindersEnabled, hasCompletedOnboarding))
         {
@@ -20,7 +21,10 @@ public static class ChatReminderPolicy
         }
 
         int hour = QuoteReminderPolicy.ClampHour(reminderHour);
-        DateTime baselineLocal = lastChatActivityUtc?.ToLocalTime() ?? nowLocal;
+        DateTime baselineLocal = lastChatActivityUtc is { } activity
+            ? TimeZoneInfo.ConvertTimeFromUtc(activity.Kind == DateTimeKind.Local ? activity.ToUniversalTime() : activity,
+                timeZone ?? TimeZoneInfo.Local)
+            : nowLocal;
         DateTime dueFire = baselineLocal.Date.AddDays(InactivityDays).AddHours(hour);
 
         return dueFire > nowLocal ? dueFire : nowLocal.Date.AddDays(1).AddHours(hour);

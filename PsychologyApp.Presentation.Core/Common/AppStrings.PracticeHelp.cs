@@ -19,6 +19,7 @@ public static partial class AppStrings
 
     public static string RatingNotSelected => R(nameof(RatingNotSelected));
     public static string PracticeCompletionDone => R(nameof(PracticeCompletionDone));
+    public static string PracticeCompletionMore => R(nameof(PracticeCompletionMore));
     public static string PracticeIntensitySummary => R(nameof(PracticeIntensitySummary));
     public static string PracticeReflectionSaved => R(nameof(PracticeReflectionSaved));
     public static string PracticeReflectionSaveError => R(nameof(PracticeReflectionSaveError));

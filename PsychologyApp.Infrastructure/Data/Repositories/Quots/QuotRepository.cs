@@ -107,6 +107,16 @@ public sealed class QuotRepository : BaseRepository<Quot>, IQuotRepository
             cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
+    public async Task<bool> SetReadAsync(long quotId, bool isRead, CancellationToken cancellationToken = default)
+    {
+        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
+        int affected = await connection.ExecuteAsync(DapperCommandFactory.Create(
+            "UPDATE Quots SET IsReaded = @isRead WHERE QuotId = @quotId;",
+            new { isRead, quotId }, commandTimeout: CommandTimeoutSeconds, cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+        return affected > 0;
+    }
+
     public async Task<bool> SetFavouriteAsync(long quotId, bool isFavourite, CancellationToken cancellationToken = default)
     {
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
@@ -236,7 +246,11 @@ public sealed class QuotRepository : BaseRepository<Quot>, IQuotRepository
         await ExecuteAsync("""
             INSERT INTO Quots (Title, Text, Theme, IsReaded, IsFavourite)
             VALUES (@Title, @Text, @Theme, @IsReaded, @IsFavourite)
-            ON CONFLICT(Text) DO NOTHING;
+            ON CONFLICT(Text) DO UPDATE SET
+                Title = CASE WHEN Quots.Title = '' THEN excluded.Title ELSE Quots.Title END,
+                Theme = CASE WHEN Quots.Theme = '' THEN excluded.Theme ELSE Quots.Theme END
+            WHERE (Quots.Title = '' AND excluded.Title <> '')
+               OR (Quots.Theme = '' AND excluded.Theme <> '');
             """, quotes).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }

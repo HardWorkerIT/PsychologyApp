@@ -6,6 +6,18 @@ namespace PsychologyApp.Presentation.Tests;
 /// <summary>When the app lock asks for the phone's unlock: on every start, and after a real absence, not after the share sheet.</summary>
 public sealed class AppLockPolicyTests
 {
+    [Theory]
+    [InlineData(9, -10, 30)]
+    [InlineData(10, -10, 0)]
+    [InlineData(10, 20, 20)]
+    public void Pin_cooldown_uses_saved_uptime_only_for_the_same_boot(int currentBoot, long wallRemaining, long expected)
+    {
+        long remaining = AppLockPolicy.PinCooldownSeconds(wallRemaining, uptimeMs: 1_000,
+            processDeadlineMs: 0, currentBoot, storedBoot: 9, savedDeadlineMs: 31_000);
+
+        Assert.Equal(expected, remaining);
+    }
+
     [Fact]
     public void A_start_of_the_app_asks_when_the_lock_is_on() =>
         Assert.True(AppLockPolicy.NeedsUnlock(enabled: true, unlockedThisRun: false, awayFor: null));

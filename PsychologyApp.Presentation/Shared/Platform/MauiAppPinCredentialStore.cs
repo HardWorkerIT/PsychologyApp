@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Maui.Storage;
+using PsychologyApp.Presentation.Common;
 using PsychologyApp.Presentation.Shared.Services.Security;
 
 namespace PsychologyApp.Presentation.Shared.Platform;
@@ -13,6 +14,8 @@ public sealed class MauiAppPinCredentialStore : IAppPinCredentialStore
     private const string FailedAttemptsKey = "AppLockPinFailedAttempts";
     private const string LockoutLevelKey = "AppLockPinLockoutLevel";
     private const string LockoutUntilKey = "AppLockPinLockoutUntilUtc";
+    private const string LockoutUntilBootKey = "AppLockPinLockoutUntilBootMs";
+    private const string LockoutBootCountKey = "AppLockPinLockoutBootCount";
     private const int IterationCount = 210_000;
     private const int SaltLength = 16;
     private const int HashLength = 32;
@@ -21,7 +24,12 @@ public sealed class MauiAppPinCredentialStore : IAppPinCredentialStore
     private const int MaximumLockoutSeconds = 300;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private long _processDeadlineMs;
 
+    /// <summary>
+    /// True when a verifier is stored; throws when it is present but unreadable/unparsable, so callers fail closed rather than
+    /// treating corruption as "no PIN".
+    /// </summary>
     public async Task<bool> HasPinAsync()
     {
         await _gate.WaitAsync().ConfigureAwait(false);
@@ -208,27 +216,31 @@ public sealed class MauiAppPinCredentialStore : IAppPinCredentialStore
         }
     }
 
-    private static TimeSpan GetRetryAfter()
+    private TimeSpan GetRetryAfter()
     {
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        long until = Preferences.Default.Get(LockoutUntilKey, 0L);
-        long remaining = until - now;
+        long nowWall = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long nowBootMs = Environment.TickCount64;
+        int bootCount = GetBootCount();
+        long remaining = AppLockPolicy.PinCooldownSeconds(
+            Preferences.Default.Get(LockoutUntilKey, 0L) - nowWall,
+            nowBootMs, _processDeadlineMs, bootCount, Preferences.Default.Get(LockoutBootCountKey, -1),
+            Preferences.Default.Get(LockoutUntilBootKey, 0L));
         if (remaining <= 0)
         {
             return TimeSpan.Zero;
         }
 
-        // A backward clock jump must not extend a temporary lockout beyond the maximum cooldown.
+        // A backward clock jump cannot extend a temporary lockout beyond the maximum cooldown.
         if (remaining > MaximumLockoutSeconds)
         {
             remaining = MaximumLockoutSeconds;
-            Preferences.Default.Set(LockoutUntilKey, now + remaining);
+            SaveLockoutDeadline(nowWall, nowBootMs, remaining, bootCount);
         }
 
         return TimeSpan.FromSeconds(remaining);
     }
 
-    private static TimeSpan RegisterFailure()
+    private TimeSpan RegisterFailure()
     {
         int failedAttempts = Preferences.Default.Get(FailedAttemptsKey, 0) + 1;
         if (failedAttempts < AttemptsBeforeLockout)
@@ -241,14 +253,42 @@ public sealed class MauiAppPinCredentialStore : IAppPinCredentialStore
         int seconds = Math.Min(InitialLockoutSeconds * (1 << Math.Min(level - 1, 4)), MaximumLockoutSeconds);
         Preferences.Default.Set(FailedAttemptsKey, 0);
         Preferences.Default.Set(LockoutLevelKey, level);
-        Preferences.Default.Set(LockoutUntilKey, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + seconds);
+        SaveLockoutDeadline(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Environment.TickCount64, seconds, GetBootCount());
         return TimeSpan.FromSeconds(seconds);
     }
 
-    private static void ClearLockout()
+    private void SaveLockoutDeadline(long nowWall, long nowBootMs, long seconds, int bootCount)
+    {
+        _processDeadlineMs = nowBootMs + (seconds * 1000L);
+        Preferences.Default.Set(LockoutUntilKey, nowWall + seconds);
+        // Only persist a monotonic deadline when it can be tied to a known boot.
+        Preferences.Default.Remove(LockoutBootCountKey);
+        if (bootCount >= 0)
+        {
+            Preferences.Default.Set(LockoutUntilBootKey, _processDeadlineMs);
+            Preferences.Default.Set(LockoutBootCountKey, bootCount);
+        }
+    }
+
+    private static int GetBootCount()
+    {
+#if ANDROID
+        var resolver = Microsoft.Maui.ApplicationModel.Platform.AppContext.ContentResolver;
+        if (resolver is not null)
+        {
+            return global::Android.Provider.Settings.Global.GetInt(resolver, global::Android.Provider.Settings.Global.BootCount, -1);
+        }
+#endif
+        return -1;
+    }
+
+    private void ClearLockout()
     {
         Preferences.Default.Remove(FailedAttemptsKey);
         Preferences.Default.Remove(LockoutLevelKey);
         Preferences.Default.Remove(LockoutUntilKey);
+        Preferences.Default.Remove(LockoutUntilBootKey);
+        Preferences.Default.Remove(LockoutBootCountKey);
+        _processDeadlineMs = 0;
     }
 }

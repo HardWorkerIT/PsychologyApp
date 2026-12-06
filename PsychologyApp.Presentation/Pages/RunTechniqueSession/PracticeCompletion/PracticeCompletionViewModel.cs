@@ -81,6 +81,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         CrisisCommand = new AsyncCommand(() => _navigationService.GoToCrisisHubAsync());
         ToggleAnswersCommand = new Command(() => IsAnswersExpanded = !IsAnswersExpanded);
         ToggleCheckInCommand = new Command(() => IsCheckInExpanded = !IsCheckInExpanded);
+        ToggleFollowUpCommand = new Command(ToggleFollowUp);
         LoadBeforeMoodAsync().FireAndForget();
         LoadSessionOutcomeAsync(completedItemKey).FireAndForget();
         LoadLifetimeCountAsync().FireAndForget();
@@ -116,7 +117,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         ? ActiveDays.ToString(System.Globalization.CultureInfo.CurrentCulture)
         : string.Empty;
     public string ActiveDaysLabelText => AppStrings.PracticeCompletionActiveDaysLabel;
-    public bool HasActiveDays => ActiveDays > 0;
+    public bool HasActiveDays => IsLifetimeMilestone && ActiveDays > 0;
     public string FinishText => AppStrings.PracticeCompletionDone;
     public string FinishVariant => IsCrisis ? "Secondary" : "Primary";
     public string SaveReflectionText => AppStrings.JournalSaveLabel;
@@ -128,13 +129,17 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
     public bool ShowSupportPrompt
     {
         get => _showSupportPrompt;
-        private set => SetProperty(ref _showSupportPrompt, value);
+        private set
+        {
+            if (SetProperty(ref _showSupportPrompt, value))
+            {
+                OnPropertyChanged(nameof(HasFollowUp));
+            }
+        }
     }
     public string ReflectionQuestion => AppStrings.PracticeReflectionQuestion;
     public string ReflectionNotePlaceholder => AppStrings.PracticeReflectionNotePlaceholder;
     public string PostSudsLabel => AppStrings.PracticePostSudsLabel;
-    public string SudsSectionTitle => AppStrings.PracticeSudsSectionTitle;
-    public string MoodSectionTitle => AppStrings.PracticeReflectionSectionTitle;
 
     private string _postIntensityText = string.Empty;
     public string PostIntensityText
@@ -186,8 +191,21 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
     public bool HasNextPractice
     {
         get => _sessionOutcomeReviewed && !_isCrisis && _hasNextPractice;
-        private set => SetProperty(ref _hasNextPractice, value);
+        private set
+        {
+            if (SetProperty(ref _hasNextPractice, value))
+            {
+                OnPropertyChanged(nameof(HasFollowUp));
+            }
+        }
     }
+
+    public bool HasFollowUp => !IsCrisis && (HasNextPractice || ShowSupportPrompt);
+    public string FollowUpText => AppStrings.PracticeCompletionMore;
+
+    private bool _isFollowUpExpanded;
+    public bool IsFollowUpExpanded => _isFollowUpExpanded;
+    public string FollowUpGlyph => IsFollowUpExpanded ? "ExpandLess" : "ExpandMore";
 
     private bool _isAnswersExpanded;
     public bool IsAnswersExpanded
@@ -232,6 +250,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
             if (SetProperty(ref _isCrisis, value))
             {
                 OnPropertyChanged(nameof(HasNextPractice));
+                OnPropertyChanged(nameof(HasFollowUp));
                 OnPropertyChanged(nameof(FinishVariant));
                 ShowSupportPrompt = false;
             }
@@ -343,6 +362,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
     public ICommand CrisisCommand { get; }
     public ICommand ToggleAnswersCommand { get; }
     public ICommand ToggleCheckInCommand { get; }
+    public ICommand ToggleFollowUpCommand { get; }
     public ICommand SupportProjectCommand { get; }
     public ICommand DismissSupportPromptCommand { get; }
 
@@ -366,12 +386,11 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
             nameof(DonationButtonText),
             nameof(DonationNotNowText),
             nameof(ReflectionQuestion),
+            nameof(FollowUpText),
             nameof(ReflectionNotePlaceholder),
             nameof(PostSudsLabel),
             nameof(PostIntensitySaveErrorText),
             nameof(RetryPostIntensityText),
-            nameof(SudsSectionTitle),
-            nameof(MoodSectionTitle),
             nameof(HasSudsDelta),
             nameof(SudsDeltaText),
             nameof(HasMoodDelta),
@@ -548,6 +567,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
                 OnPropertyChanged(nameof(CelebrationIconName));
                 OnPropertyChanged(nameof(TitleText));
                 OnPropertyChanged(nameof(BodyText));
+                OnPropertyChanged(nameof(HasActiveDays));
                 TryShowSupportPrompt();
             });
         }
@@ -604,8 +624,21 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
             return;
         }
 
-        DonationConfiguration.MarkSupportPromptShown();
         ShowSupportPrompt = true;
+        if (IsFollowUpExpanded)
+        {
+            DonationConfiguration.MarkSupportPromptShown();
+        }
+    }
+
+    private void ToggleFollowUp()
+    {
+        SetProperty(ref _isFollowUpExpanded, !IsFollowUpExpanded, nameof(IsFollowUpExpanded));
+        OnPropertyChanged(nameof(FollowUpGlyph));
+        if (IsFollowUpExpanded && ShowSupportPrompt)
+        {
+            DonationConfiguration.MarkSupportPromptShown();
+        }
     }
 
     private async Task RecordMoodAsync(int moodLevel)

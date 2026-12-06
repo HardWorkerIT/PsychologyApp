@@ -25,6 +25,7 @@ internal static class AdvertisingConfiguration
     internal static bool CanRequestAds(UserPreferencesState preferences, string? policyUrl, int slotId) =>
         IsValidPolicyUrl(policyUrl) && slotId > 0 && !preferences.AdsDisabled && !HasActiveReward(preferences);
 
+    // An ad reward is a real-time grant tied to the wall clock, so it reads DateTime.UtcNow on purpose rather than a test clock.
     internal static bool HasActiveReward(UserPreferencesState preferences) =>
         preferences.AdsRewardUntilUtcTicks > DateTime.UtcNow.Ticks;
 

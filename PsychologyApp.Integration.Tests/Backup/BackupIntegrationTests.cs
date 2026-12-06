@@ -51,6 +51,21 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Import_RejectsMoodOutsideTheDiaryScaleWithoutChangingLocalData()
+    {
+        IBackupService backup = _target.GetRequiredService<IBackupService>();
+        var payload = new AppBackupDTO
+        {
+            MoodEntries = [new MoodEntryDTO { MoodLevel = 99, RecordedAt = LongAgo }]
+        };
+        string json = JsonSerializer.Serialize(payload, BackupJsonContext.Default.AppBackupDTO);
+
+        await Assert.ThrowsAsync<BackupFormatException>(() => backup.ImportAsync(json));
+
+        Assert.Empty(await _target.GetRequiredService<IUserProgressService>().GetRecentMoodsAsync(10));
+    }
+
+    [Fact]
     public async Task Export_DamagedSavedDocumentFailsInsteadOfReturningAPartialBackup()
     {
         await using var connection = await _sourceFactory.CreateOpenConnectionAsync();

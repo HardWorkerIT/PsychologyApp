@@ -12,6 +12,7 @@ public sealed class GlobalExceptionHandler
     private readonly ILogger<GlobalExceptionHandler> _logger;
     private readonly IDialogService _dialogService;
     private readonly IToastService _toastService;
+    private bool _attached;
 
     public GlobalExceptionHandler(
         ILogger<GlobalExceptionHandler> logger,
@@ -25,25 +26,19 @@ public sealed class GlobalExceptionHandler
 
     public void Attach(Microsoft.Maui.Controls.Application application)
     {
-        AsyncCommandExtensions.DefaultErrorHandler = ex => LogAndNotify(ex, "Background task failed", useDialog: false);
-        AsyncCommandExtensions.DefaultErrorLogger = (ex, origin) =>
-            _logger.LogWarning("Background task started in {Origin} failed ({ExceptionType})", origin, ex.GetType().Name);
-        application.HandlerChanged += OnHandlerChanged;
-        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandled;
-        TaskScheduler.UnobservedTaskException += OnUnobservedTask;
-    }
-
-    private static void OnHandlerChanged(object? sender, EventArgs e)
-    {
-        if (sender is not Microsoft.Maui.Controls.Application app || app.Handler?.MauiContext is null)
+        ArgumentNullException.ThrowIfNull(application);
+        if (_attached)
         {
+            // A second Attach would subscribe the process-wide handlers twice and route every failure through them twice.
             return;
         }
 
-        app.Dispatcher.Dispatch(() =>
-        {
-            app.HandlerChanged -= OnHandlerChanged;
-        });
+        _attached = true;
+        AsyncCommandExtensions.DefaultErrorHandler = ex => LogAndNotify(ex, "Background task failed", useDialog: false);
+        AsyncCommandExtensions.DefaultErrorLogger = (ex, origin) =>
+            _logger.LogWarning("Background task started in {Origin} failed ({ExceptionType})", origin, ex.GetType().Name);
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandled;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTask;
     }
 
     private void OnDomainUnhandled(object sender, UnhandledExceptionEventArgs e)
@@ -120,7 +115,7 @@ public sealed class GlobalExceptionHandler
 
     /// <summary>A cancelled operation is not a failure, and a dropped connection is not something the person caused or can fix by being told.</summary>
     private static bool IsExpectedNoise(Exception exception) =>
-        exception is OperationCanceledException or TaskCanceledException
+        exception is OperationCanceledException
         || exception is AggregateException aggregate && aggregate.Flatten().InnerExceptions.All(IsExpectedNoise);
 
     // Only messages written for people (localized) are shown; an exception's own text is technical, English and often about SQL or entities.

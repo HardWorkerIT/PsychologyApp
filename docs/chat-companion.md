@@ -19,6 +19,10 @@ turns are checked first and remain deterministic.
 
 ## One turn
 
+An explicit request can list two or three options in the user's own words. For example, “Compare: move the meeting or shorten the agenda.” The chat keeps their order and can attach a criterion (“Priority: finish by Friday”), facts (“Option 1: takes an hour”) and availability changes (“Option 2 is unavailable”). It compares explicit numeric durations when the user has asked to spend less time and every available option has a duration. When context is insufficient, it asks about the criterion, a missing comparison, or the option being referenced.
+
+The comparison survives reopening within the current topic. A dated episode stores one comparison with its existing context note, so the chat can restore it when the episode becomes active again. An explicit option number can be used to select it or report an outcome. A partial result leads to a question about what worked. Saved comparisons use the existing on-device chat state. Crisis routing still takes precedence.
+
 The chat can compare two supported pairs when the user explicitly names both options: replying now or tomorrow, and calling or sending a message. The next short reply can add or withdraw a deadline or an availability constraint. Saving and reopening the chat preserves that comparison for the next turn. Switching topics clears it. Quoted requests are excluded and a refusal of exercises can coexist with a request for advice.
 
 A question about feelings after a conversation gets a cautious answer about the conversation. A short “why?” can use the immediately preceding disclosure if it explicitly mentioned the conversation. The response distinguishes possible interpretations with one question and leaves causal claims open.

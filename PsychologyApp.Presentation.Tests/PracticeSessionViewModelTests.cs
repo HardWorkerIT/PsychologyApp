@@ -83,6 +83,36 @@ public sealed class PracticeSessionViewModelTests
     }
 
     [Fact]
+    public async Task ReopeningAPracticeResumesAfterAnIntentionallySkippedStep()
+    {
+        string? savedDraft = null;
+        Mock<IUserProgressService> progress = new();
+        progress.Setup(p => p.GetSessionDraftAsync(nameof(TechniqueId.ThoughtRecord), It.IsAny<CancellationToken>()))
+            .Returns(() => Task.FromResult(savedDraft));
+        progress.Setup(p => p.SaveSessionDraftAsync(nameof(TechniqueId.ThoughtRecord), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback((string _, string payload, CancellationToken _) => savedDraft = payload)
+            .Returns(Task.CompletedTask);
+        EntryDraftCoordinator originalDraft = new(NullLogger<EntryDraftCoordinator>.Instance);
+        TechniqueSessionViewModel original = await OpenAsync(originalDraft);
+
+        original.NextStepCommand.Execute(null);
+        await originalDraft.SaveAsync();
+        TechniqueSessionViewModel reopened = await OpenAsync(new EntryDraftCoordinator(NullLogger<EntryDraftCoordinator>.Instance));
+
+        Assert.Equal(1, reopened.CurrentStepIndex);
+        Assert.All(reopened.Entries, entry => Assert.True(string.IsNullOrEmpty(entry.Text)));
+
+        async Task<TechniqueSessionViewModel> OpenAsync(EntryDraftCoordinator coordinator)
+        {
+            TechniqueSessionViewModel viewModel = new(
+                TechniqueId.ThoughtRecord, CreateNavigationService(), progress.Object, CreateSessionHelper(progress.Object), coordinator, Catalog());
+            await viewModel.InitializeTechniqueAsync(TechniqueId.ThoughtRecord);
+            await viewModel.WaitForDraftLoadAsync();
+            return viewModel;
+        }
+    }
+
+    [Fact]
     public async Task TechniqueSessionViewModel_MarkSessionCompleted_StopsDraftSave()
     {
         Mock<IUserProgressService> progress = new();

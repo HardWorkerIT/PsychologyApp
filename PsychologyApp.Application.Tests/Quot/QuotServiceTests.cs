@@ -260,10 +260,10 @@ public class QuotServiceTests
         await service.EnsureThemedQuotesInFeedAsync(["calm"], 1);
 
         repository.Verify(
-            r => r.EditAsync(
-                It.Is<DomainQuot>(q => q.Text == "Calm quote" && !q.IsReaded),
-                It.IsAny<CancellationToken>()),
+            r => r.SetReadAsync(readQuote.QuotId, false, It.IsAny<CancellationToken>()),
             Times.Once);
+    }
+
     [Fact]
     public async Task ReadingDailyQuoteTextForANotificationDoesNotTouchTheFeed()
     {
@@ -276,8 +276,6 @@ public class QuotServiceTests
 
         Assert.Equal("Tomorrow's quote", await service.GetDailyQuoteTextAsync(new DateOnly(2026, 12, 7)));
         repository.VerifyNoOtherCalls();
-    }
-
     }
 
     [Fact]

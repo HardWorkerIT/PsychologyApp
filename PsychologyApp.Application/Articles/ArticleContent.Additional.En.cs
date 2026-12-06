@@ -11,11 +11,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("A call can feel stressful because so much is unknown: who will answer, what they may ask, and how they will respond. Choose one practical aim, such as making an appointment, checking a time, or passing on information. That is enough; you do not need to script every line."),
-                H("Give yourself a prompt"),
-                P("Write down the person’s name, your aim, and an opening sentence: “Hello, I’m calling to ask about…”. Keep useful dates, reference numbers, or questions nearby. Decide that you can ask someone to repeat something. For a difficult conversation, it is okay to say, “I need a moment to think,” or arrange to continue later."),
-                H("After the call"),
-                P("Note what you learned and whether a next step is needed. Do not judge yourself by how smoothly you spoke; pauses and nerves do not erase the purpose of the call. If you could not get through, choose one next route: try later, write instead, or ask for help. If calls regularly keep you from important tasks, consider discussing it with a suitable professional.")
+                P("You need to call a repair shop to find out if your item is ready. You enter the number, clear it and start wondering again what to say. Pick one result for the call. Here, you just need to find out when you can collect your item, or agree who will let you know and when."),
+                H("Keep a short note in front of you"),
+                P("Write down the order number, the question and your opening line. For example: “Hello, I’m calling about a repair. When can I collect my item?” If it is hard to take notes while listening, open a note on your phone or have paper ready. Capture what you need later: the day, time and address."),
+                H("Have a line ready for a pause"),
+                P("If the answer comes too quickly, ask for the part you missed: “Could you say your closing time again?” If they ask you to pick a time and you do not have your schedule, say, “One moment, I’ll check my calendar.” At the end, confirm the arrangement in your own words. You can still get the information while feeling nervous."),
+                H("Decide what to do after the call"),
+                P("Note the outcome in one line. If nobody answered, decide when to try again or whether you can get an answer in writing. If a call is inaccessible or too tiring, use chat, email or help from someone you trust. If anxiety regularly keeps you from dealing with important tasks, consider discussing it with a professional.")
             ]),
         new(
             ArticleIds.WaitingForReply,
@@ -283,7 +285,10 @@ public static partial class ArticleContent
                 H("Check what is known"),
                 P("Briefly write what happened and what you inferred. Ask: “What did I directly observe? What is still an interpretation?” You do not need to analyse every thought or persuade yourself of the opposite. If it concerns an important decision, look for information that could genuinely change your next step."),
                 H("Return to a chosen action"),
-                P("Choose one small action connected to your task or values: open the document, ask a question, or take a pause. The thought may remain; you do not have to eliminate it first. If this exercise increases distress, stop and choose a form of support that feels more suitable.")
+                P("Choose one small action connected to your task or values: open the document, ask a question, or take a pause. The thought may remain; you do not have to eliminate it first. If this exercise increases distress, stop and choose a form of support that feels more suitable."),
+                H("When a thought gets in the way of a conversation"),
+                P("You are about to show a colleague your draft and catch yourself thinking, “It’ll be embarrassing to show this.” Name it once: “I’m noticing the thought that I’ll be embarrassed.” Then choose an action that suits you. You could show the first paragraph and ask whether the main idea is clear. Start by deciding what you are comfortable sharing now."),
+                P("If the thought returns, there is no need to repeat the exercise every time. You can leave the thought unanswered and bring your attention back to the draft or what your colleague is saying. If you have a specific doubt to check, ask something they can answer: “What’s still unclear in this paragraph?”")
             ]),
         new(
             ArticleIds.MindReading,
@@ -318,11 +323,14 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("When an answer is missing, an anxious explanation can feel like a fact. Separating what is known from what is unknown will not remove uncertainty, but it can keep a guess from driving your decisions. Write down facts separately from open questions."),
-                H("Ask what you can actually find out"),
-                P("For each question, decide where reliable information might come from, whom you could ask, or when to revisit it. Look only for information that could change an action. Repeatedly checking the same source usually does not create new evidence."),
-                H("Leave open questions open"),
-                P("If there is no answer now, label it “unknown for now.” Choose a time to check again or set the question aside. Then return to something available to you. Uncertainty can feel uncomfortable, but it does not always need to be closed immediately.")
+                P("You sent a colleague a file for approval and there is still no reply by the evening. “They must be unhappy with my work” can feel like the obvious explanation. Waiting is uncomfortable when tomorrow’s deadline depends on that approval. Start with a short note about what you know and what you need to decide."),
+                H("Write three short lines"),
+                P("Start with a fact you can verify: “I sent the file at 3 pm yesterday. It is now 5 pm and I have no reply.” Then note your assumption: “Maybe they were unhappy with the file.” Finally, name the open question: “Have they seen it, and can they review it by noon tomorrow?” If you are going round in circles, one fact and one open question are enough. There is no need to list every possible explanation."),
+                H("Ask about what would change your decision"),
+                P("Think about what you would do differently if you had an answer. If you need to plan tomorrow’s work, send one specific message: “Can you review the file by noon? If that timing is tight, I’ll let the team know approval will take longer.” When the timing is what matters, asking about it is usually more useful than asking whether everything is all right."),
+                H("Make a plan if there is no reply"),
+                P("Decide in advance what you can do without an answer. If approval has not come by noon, you could tell the team the deadline is uncertain and work on a part that can go ahead. If timing is flexible, check your messages at your usual time. When you feel the urge to check again, recall when you will actually need new information."),
+                P("Before setting the question aside, check whether a real deadline or risk calls for earlier action. If it does, contact someone who can help resolve it through the appropriate channel.")
             ]),
         new(
             ArticleIds.NegativityFilter,
@@ -357,11 +365,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Small decisions can accumulate, especially when each one requires a fresh comparison. For recurring choices, a rule set in advance can help: a time, budget, or quality limit. This does not mean rushing important decisions. Give those a separate moment and consider them carefully."),
-                H("Keep the choice small"),
-                P("For a decision that is easy to revisit, keep two acceptable options and compare them against one criterion. For example: which will be easier to maintain this week? Limiting options helps protect attention; it is not a way to find a perfect answer."),
-                H("Revisit only when something changes"),
-                P("Write down the choice and what would make you reconsider it, such as changed circumstances or an important new fact. If nothing has changed, try following your decision. If it affects safety, health, or a major commitment, do not use a shortcut in place of a proper check.")
+                P("It is lunchtime, and you have already spent ten minutes scrolling through a menu. If this keeps happening, make part of the choice in advance. Ask yourself how easy the choice is to reverse and what would happen if it went badly. A simple rule may be enough for an ordinary lunch. A major purchase or a decision that affects someone’s safety needs its own checks."),
+                H("Decide what works for you today"),
+                P("Pick two conditions that matter today. Perhaps you have half an hour for lunch and want to stay within your usual budget. Look at two available options. If both fit, pick the one you can get sooner. If neither fits, try the café next door or make something with food you already have."),
+                H("Have a fallback"),
+                P("Make a rule you can actually follow for a recurring choice. For example: “On workdays, I choose one of two familiar lunches. If they’re both unavailable or the wait is too long, I go to the shop nearby.” Save the rule in a note if that makes it easier to remember. It can help on a busy day. When there is time, you can choose more freely."),
+                H("Review the rule after trying it a few times"),
+                P("Check whether it helps you stay within your time and budget. If the trip to the shop leaves you hungry or there is seldom something suitable there, change your fallback. If the circumstances are the same and the choice does its job, you can keep the rule for another week.")
             ]),
         new(
             ArticleIds.GoodEnough,
@@ -370,11 +380,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("When work matters, it makes sense to want to check it again. Without a stopping rule, though, edits can continue after the result is already usable. Before you start, decide what must be true and where you will stop."),
-                H("Set a finish line"),
-                P("Choose two or three observable requirements and a way to check them. For example, an email should communicate the request, include the right date, and get one check for obvious typos. Then save or send it. The criteria should fit the task; they do not need to demand perfection in every respect."),
-                H("Return only for a specific reason"),
-                P("Wanting to check again does not by itself mean there is an error. Reopen the work if you find a concrete problem, receive new information, or need a required change. This helps distinguish useful correction from polishing in search of impossible certainty.")
+                P("The email is ready, but you are rewriting the first sentence for the third time. Each version is clear and sending it still feels awkward. To know when you are done, set a few requirements you can check. For a routine meeting email, that might mean a clear request, the right date and the intended recipient."),
+                H("Separate requirements from preferences"),
+                P("Read the message from the recipient’s point of view. Can they tell what you need from them and by when? Does the date match the calendar? That review serves a purpose. If you spot a wrong date or a missing attachment, fix it and check the correction. If you only want to switch “Does that work for you?” to “Is that convenient for you?”, you can leave the wording as it is."),
+                H("Try it where the stakes are low"),
+                P("Pick a message that would be easy to clarify later, such as inviting a colleague for coffee. Write down what you expect to go wrong: “They won’t realise I’m asking them to suggest a time.” Check your requirements and send it. When the reply comes, see what happened. If there is a question, clarify that detail. If there is no reply yet, leave the outcome open."),
+                H("Decide when to reopen the work"),
+                P("Return to the task if you find an error, the circumstances change or someone asks a specific question. For work with serious consequences or safety implications, make the required checks and approvals part of the finish criteria from the start. In ordinary tasks, you can stop once the result serves its purpose, even if you still feel like improving it.")
             ]),
         new(
             ArticleIds.ControlInfluence,
@@ -419,6 +431,9 @@ public static partial class ArticleContent
                 P("When you notice anxiety, a second thought may appear: “I should not react this way.” That can add pressure. The first reaction has already happened; you do not have to criticise yourself for it. The aim is not to force calm, but to choose a manageable action while anxiety is present."),
                 H("Name both reactions"),
                 P("Try noticing: “I feel anxious, and now I am worried about feeling anxious.” You do not need to argue with it or find perfect words. Then ask whether there is a practical reason to act: prepare, ask for support, or address a specific issue."),
+                H("When you worry that people will notice"),
+                P("You are about to meet up with some people you know. First comes “I feel awkward arriving on my own,” then “What if everyone sees how nervous I am?” The first describes how you feel. The second is about what other people might notice. Notice both briefly and recall why you wanted to go. Perhaps you hoped to see someone you have not spoken to in a while."),
+                P("If the gathering suits you, choose a step you feel ready to take. You might message someone beforehand: “Are you there yet? Could we meet by the entrance?” You can say hello and then decide whether you feel comfortable staying. If you still feel anxious, you do not need to examine every pause in the conversation. Focus on the next choice: keep talking, take a break or leave."),
                 H("Measure success by the chosen step"),
                 P("Ask what you wanted to do before anxiety appeared, and choose a smaller version of that step. Afterwards, notice the action or pause, not how calm you became. If anxiety often limits daily life, consider discussing it with a mental health professional.")
             ]),
@@ -429,11 +444,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Posts usually show one moment, not someone’s ordinary worries, doubts, and routines. Comparing your everyday life with another person’s highlight can leave you feeling behind. That feeling is real, but it does not establish your worth or tell the whole story."),
-                H("Name what you are longing for"),
-                P("Close the post for a moment and ask what feels missing right now: rest, connection, money, recognition, or time for something important. You do not have to dismiss the wish. You are noticing a need, not committing to change your whole life immediately."),
-                H("Choose one small step toward your own life"),
-                P("If possible, take one practical step: message someone, plan a rest, or return to your own project. If no step is available now, simply name that. Someone else’s success does not take away your possibilities; a break from the feed may help you reconnect with your own pace.")
+                P("You scroll after work and see photographs from someone else’s trip. A minute later, you are thinking, “Everyone has a more interesting life than mine.” Pause and ask what caught you. Perhaps it has been a while since you had a break, or you miss spending time with people."),
+                H("Keep the picture separate from the conclusion about yourself"),
+                P("Describe what you can see: “People I know posted pictures from the coast.” A photograph tells you little about their ordinary days. You know your own day in full, including everything outside the frame. If the comparison brings up envy or sadness, name the feeling and ask what you would like for yourself right now."),
+                H("Check what is within reach"),
+                P("If you miss company, ask someone to take a short walk. If you want a trip and money or time is tight, recognise that limit. You can decide whether to talk about a holiday later or leave the wish for another time. You do not have to find an immediate substitute for something that is out of reach."),
+                H("Try changing one part of your feed"),
+                P("If posts from one account often set off comparison, mute its updates for a few days or stop scrolling when you first notice the comparison. See how your evening goes with that small change. Keep whatever gives you more time for the activities and contact you choose.")
             ]),
         new(
             ArticleIds.IntrusiveThoughts,
@@ -498,6 +515,9 @@ public static partial class ArticleContent
                 P("Two tasks that take the same amount of time can require very different effort. When planning, count travel, preparation, concentration, and emotional load as well as hours. A schedule with no room for transitions or pauses can be too crowded even when the calendar looks open."),
                 H("Leave some margin"),
                 P("Choose one essential task and, if there is capacity, one small one. Put a simple break or lighter activity between demanding tasks. You do not need to fill every free space. If the schedule depends on other people, keep a possible alternative or ask which tasks take priority."),
+                H("Look at what one item on the list involves"),
+                P("Suppose you have an appointment in town and chores at home. The appointment takes half an hour on the calendar, and travel, waiting and getting back take most of the morning. Think about how you are likely to feel when you return. You could make the appointment the day’s main task, leave time for lunch and decide in the evening whether you have enough energy for laundry."),
+                P("Decide ahead of time what you would cut first. If the appointment runs long, make a simple dinner with what you have and move the laundry. If someone depends on a task getting done at home, tell them and check what can move. On a day that goes well, you can add one task if you want to. The break can stay in the plan too."),
                 H("Adjust using what you learn"),
                 P("At the end of the day, notice which items took more energy than expected and whether you had enough recovery. Treat that as information for the next plan, not a reason to criticize yourself. On an unpredictable day, reduce the list to what matters most and move the rest.")
             ]),
@@ -556,11 +576,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Waiting for motivation can postpone a task, but you do not have to begin with the full workload. Choose an action that only opens the task: open the document, read the instructions, or write a heading. This is a start, not a promise to finish everything."),
-                H("Use a clear cue"),
-                P("Link the action to an ordinary event: “After breakfast, I’ll open the file and look at the first line.” Be specific about where and when, and remove one obstacle in advance. If you miss the cue, choose another moment; one missed start does not cancel the plan."),
-                H("Choose what happens after the start"),
-                P("After the small step, check your capacity and choose whether to continue briefly, pause, or stop. Starting counts; the amount completed does not define your effort. Sometimes difficulty means the task is unclear, too large, or requires support. If it often interferes with daily life, consider discussing it with a suitable professional.")
+                P("You have meant to start a class assignment for days. Your list says “do the presentation,” but there are several decisions hidden inside that line. Choose one action that will make the next step clearer. For example, open the instructions and write down one question the presentation needs to answer."),
+                H("Link the step to something that already happens"),
+                P("Pick an event you usually notice. For example: “After I put my breakfast cup away, I’ll open the instructions and read the first paragraph.” Leave the link somewhere visible the night before so you do not have to search for it. If the morning goes differently, pick another convenient moment, such as after lunch. A missed start does not create extra work to make up."),
+                H("Check where you actually got stuck"),
+                P("You might open the instructions and still be unsure what you are expected to make. Your next step could be to note the unclear requirement and ask about it. If a file or permission is missing, request it first. If you are too tired, try another time or make the step smaller."),
+                H("Choose how much to do after the first step"),
+                P("You can take another five minutes, pause or stop and leave a brief note: “Read the instructions. Next: choose an example.” This gives you a place to start when you come back. If it is regularly hard to start even familiar tasks and this disrupts daily life, consider speaking to a professional about what support would suit you.")
             ]),
         new(
             ArticleIds.GentleRoutine,
@@ -569,11 +591,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("A routine can help by reducing how many decisions you have to make each day. But a detailed schedule can become a source of guilt when something changes. Choose one repeatable anchor—for example, planning after breakfast—and let the rest of the day stay flexible."),
-                H("Make the habit resilient"),
-                P("Link an action to an event, not only a time: open the curtains after waking, or check one message after lunch. Prepare an easy version for a harder day: take one breath by the window instead of walking, or write one priority instead of a full list. The minimum should be genuinely doable."),
-                H("Return without punishment"),
-                P("If you miss the habit, resume at the next suitable opportunity; you do not need to make up for it. If it no longer helps or has become burdensome, change it or let it go. A routine should adapt to your life and needs, not become a test of discipline.")
+                P("You want to wind down after work, but your shifts end at different times. A strict timetable can fall apart on the first day. Start with one action that makes a particular transition easier. If it is hard to put work aside when you get home, take a minute to note where you will pick up tomorrow."),
+                H("Find a moment that recurs"),
+                P("Link the action to something that happens even when your hours change. “When I put my bag down, I’ll write one task for tomorrow.” Leave a notebook nearby or pin a note somewhere easy to open. If you work at home, closing your work laptop could be the cue."),
+                H("Prepare a version for a tiring day"),
+                P("On an ordinary evening, you might note the task and what you need for it. After a hard shift, one word that will remind you where to begin may be enough. If you have nothing to note or need to rest straight away, skip the step that day. Pick it up at the next opportunity without making a double list."),
+                H("Check whether it made things easier"),
+                P("After a few days, ask whether it is easier to switch out of work mode. If you keep forgetting the step, link it to a moment you notice more readily. If taking notes pulls you back into work, try another way of ending the shift, such as putting work things out of sight. Keep what helps in your day.")
             ]),
         new(
             ArticleIds.WakeAtNight,
@@ -608,11 +632,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Asking for help can feel awkward, especially if you are used to managing alone or worry about being a burden. A specific request reduces uncertainty and helps someone understand what you need. You do not have to prove that you are tired enough or have earned support."),
-                H("Narrow the request"),
-                P("Name one task, its scope, and a useful deadline: “Could you look over the first paragraph of this email today?” Say what you have already done and ask whether the timing works. Leave room for the person to decline or suggest a smaller version. If you need help thinking something through, say roughly how much time you are asking for."),
-                H("Think of another route"),
-                P("If the person cannot help, that is not necessarily a judgment of you or the relationship. Consider making the task smaller, moving the deadline, or asking someone else. If the request is about safety or an urgent need, do not stop at one refusal—seek suitable support.")
+                P("You need to finish an email, but you are unsure whether the request makes sense on a first read. “Can you help me with this email?” leaves the other person with several questions. Think about exactly where you are stuck and what would let you carry on yourself."),
+                H("Name the action, the scope and the timing"),
+                P("For example: “I’ve drafted an email. Could you read the first paragraph by five today and tell me if the request is clear? I’ll finish the rest.” If you need to talk through a decision, suggest a short call and name one question in advance. If there are private details in the draft, share only the part you can safely pass on."),
+                H("Clarify the help you actually need"),
+                P("If they offer to rewrite the whole email and you want to keep your own wording, you could say, “Thanks. For now, could you just tell me which sentence is unclear?” If they can look tomorrow, check whether that still fits your deadline. Once someone has agreed to help, let them know if the task gets resolved or the timing changes."),
+                H("Keep a fallback"),
+                P("If they decline or do not reply, shrink the task, revisit the deadline or ask someone else. For the email, you could read the paragraph aloud and see whether it tells the recipient what to do. If help is urgent or someone’s safety is at stake, use an appropriate urgent channel and keep seeking help for as long as it is needed.")
             ]),
         new(
             ArticleIds.MeaningfulActivity,
@@ -677,6 +703,9 @@ public static partial class ArticleContent
                 P("Changes, close relationships, and decisions rarely bring just one reaction. You can be excited about an opportunity and sad about what you are leaving behind; want connection and also need time alone. Mixed feelings do not prove that you are inconsistent or have made the wrong choice."),
                 H("Make room for both sides"),
                 P("Try finishing two sentences: “I feel glad because…” and “I feel sad or worried because…”. You do not have to make either side cancel the other or decide which one is the “real” feeling. If your thoughts are tangled, write them separately or talk with someone who will not rush you toward an answer."),
+                H("What you can find out while feelings are mixed"),
+                P("Imagine you have a job offer. You are keen to try something new and sad about leaving your team. Write down what is behind each feeling. The excitement may come from the chance to learn, and the sadness from leaving people you are used to seeing every day. You can keep both notes while you gather the information you need."),
+                P("Pick one question whose answer would matter. For example, ask your future manager what the first week would look like and who would help you settle in. If you have already decided, think about which connections you want to keep. You could arrange lunch with former colleagues or take time to say goodbye. Looking forward to what comes next and missing what came before can both continue after the choice."),
                 H("Decide with values and circumstances in mind"),
                 P("Feelings offer information, while decisions can also consider safety, facts, commitments, and what matters to you. Choose a next step that does not require denying either side. It may help to wait, gather information, or discuss the choice with someone you trust.")
             ]),
@@ -747,6 +776,9 @@ public static partial class ArticleContent
                 P("Loss, a breakup, disappointment, or exhaustion can come with sadness. You do not have to explain it immediately or force yourself to cheer up. You can acknowledge “this is hard right now” even if you do not yet know what to do about it."),
                 H("Choose a gentle source of support"),
                 P("Ask what is available now: some time alone, a message to someone close, food, rest, or one necessary task. You do not need to do everything at once. When asking for support, be direct: “I do not need a solution; could you stay with me?” or “Could you help with one specific task?”"),
+                H("When familiar visits come to an end"),
+                P("After a friend moves away, you notice that evenings are especially sad. You used to meet around that time. You might say to yourself, “I miss seeing them.” If you want contact, suggest a short call on a day that suits you both. If you are too tired to talk today, choose something that could support you over the next hour. You could heat up dinner or ask someone to send a voice message."),
+                P("You may still be sad afterwards. There is no deadline for feeling better. It may help to notice whether you want one conversation today or would like to arrange more regular contact."),
                 H("Care for yourself without demanding a mood change"),
                 P("Basic needs still matter when sadness does not lift after one step. If it continues to disrupt daily life or becomes heavier, consider professional support. Asking for help does not mean you have failed; it may be the next available way to be supported.")
             ]),
@@ -827,11 +859,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("People often offer advice out of care, but advice can feel like pressure during a difficult moment. Before suggesting a solution, ask whether the person wants listening, company, or practical help. This respects their choice and reduces the chance of solving the wrong problem."),
-                H("Offer a specific, limited option"),
-                P("Ask: “Would you like me to listen, stay with you, or help think through a next step?” If they choose to talk, listen without interrupting with advice or demanding details. Offer only help you can follow through on: a set amount of time, a call, or one concrete task."),
-                H("Protect your capacity and safety"),
-                P("You can care and still say “I cannot right now.” Do not promise secrecy about an immediate threat. If the person or someone nearby is in danger, involve a trusted adult, professional, or emergency service; do not become the only source of support.")
+                P("A friend writes, “Everything landed on me today.” You may want to offer a solution straight away. First show that you are available to be there with them. “That sounds like a hard day. Do you want to talk, or would it help to just stay in touch for a bit?” If they want to talk, ask what kind of support would feel right now."),
+                H("Listen and check what you heard"),
+                P("Let the person finish. You might say, “It sounds like the hardest part was facing that alone. Did I get that right?” If they correct you, take it on board. If they would rather not explain, leave that choice with them. You could sit together, go for a walk or offer to talk later."),
+                H("Offer help you can follow through on"),
+                P("For example: “I have fifteen minutes for a call now. If you like, I can bring some groceries this evening.” Wait for their answer before acting on their behalf. If you have limited energy, say when you can talk again or ask whether there is someone else they would feel comfortable reaching out to. Promise what you can actually do."),
+                H("Get help if there is immediate danger"),
+                P("If the person or someone nearby is in immediate danger, contact local emergency services straight away. You can also involve a trusted adult or someone else who can help in person, if safe. Do not promise to keep an immediate threat secret.")
             ]),
         new(
             ArticleIds.AfterCrying,
@@ -922,6 +956,9 @@ public static partial class ArticleContent
                 P("After an argument, you may want to explain everything immediately or never return to it. Before trying to clarify, ask whether the other person is willing to talk and check whether you feel ready. A modest first conversation can aim to understand one moment, not resolve the whole relationship."),
                 H("Stay with one specific event"),
                 P("Describe what happened without labels or guesses about motives. Name your part, if there is one, and ask how the other person saw it. Listening to their account does not mean you automatically agree. If your accounts differ, clarify one fact or what a phrase meant instead of arguing about everything at once."),
+                H("Start with one moment and a small agreement"),
+                P("During a walk, one of you checked work messages several times and you ended up arguing. When you feel ready to return to it, ask: “Could we spend ten minutes this evening talking about what happened on the walk?” If the other person is not ready, give them time. You can ask if they would like to suggest a time themselves."),
+                P("In the conversation, name a concrete action: “I answered several work messages while you were telling me about your day. What was that like from your side?” Hear the answer and check anything that matters to you. If it suits both of you, agree to say in advance when one of you needs to be reachable and to choose a time for a walk without work messages. If you have not reached an agreement, you can end with what you have learned about each other so far."),
                 H("End the conversation with care"),
                 P("Name what is clearer and what might come next: a small agreement, another conversation, or time to think. If tension rises, agree on a pause. If there are threats, intimidation, or fear, do not pursue reconciliation at any cost: end the conversation, move somewhere safe, and seek support.")
             ]),
@@ -932,11 +969,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("A useful apology focuses on the action and its impact, not on proving you are a good person. Be specific: “I interrupted you, so you could not finish.” Acknowledge the effect and say you are sorry without adding “but you did this too.” Your intentions can be discussed separately if the other person wants to."),
-                H("Offer a realistic repair"),
-                P("Say what you will try to do differently next time and ask whether one small repair would help now. Do not promise something you cannot deliver. The other person does not owe immediate forgiveness or reassurance; give them time and accept their response."),
-                H("Accountability does not require giving up safety"),
-                P("You can own a specific mistake while still declining insults, pressure, or accusations you believe are untrue. Do not use an apology to obtain forgiveness or restart contact. If the conversation becomes unsafe, stop and create safe distance.")
+                P("At a meeting, you interrupted a colleague and the discussion moved on. You can name what you did and what followed: “I interrupted you, and we didn’t get to hear your full proposal. I’m sorry.” If you do not know what effect it had, give the person room to tell you when they are ready."),
+                H("Repair what is still within reach"),
+                P("Offer a step you can take: “If you’d like to bring the proposal back at our next meeting, I’ll ask for time on the agenda.” If people took the interruption to mean your colleague had no objections, you can offer to clarify that with those who were there, with your colleague’s agreement. Ask which option works for them."),
+                H("Let the other person choose whether to respond"),
+                P("If they want to say how it affected them, hear them out. If they want a pause, give them one. You could say, “I understand. I’ll give you some time.” Explanations and requests for forgiveness can wait. Follow through on what you can change. At the next meeting, for example, wait for the speaker to finish."),
+                H("Respect both people’s boundaries"),
+                P("If they have asked for no contact, respect that request, including through mutual friends. You can acknowledge your mistake and end a conversation that turns threatening or insulting. Revisit the repair when it is safe and doing so respects the other person’s request for distance.")
             ]),
         new(
             ArticleIds.FeedbackAsInformation,
@@ -978,7 +1017,10 @@ public static partial class ArticleContent
                 H("Ask one neutral question"),
                 P("If the answer matters, ask: “Did I understand correctly that…?” or “Did you mean…?” Leave out accusations and avoid sending a string of messages. If the answer is not urgent, give the person time; choose when you will check again instead of refreshing the chat constantly."),
                 H("Decide whether more clarity is needed"),
-                P("If clarification would not change what you do, you can leave the question open. If it would, wait for an answer or explain what you need to know and by when. If the conversation is unsafe, choose another route or seek support. The aim is useful clarity, not absolute certainty.")
+                P("If clarification would not change what you do, you can leave the question open. If it would, wait for an answer or explain what you need to know and by when. If the conversation is unsafe, choose another route or seek support. The aim is useful clarity, not absolute certainty."),
+                H("When a plan is still uncertain"),
+                P("You suggest meeting on Saturday and get the reply “We’ll see.” If you need to plan your day, ask about the arrangement: “Are we still keeping Saturday as an option, or shall we each make our own plans for now?” That lets the person clarify the answer without having to explain their mood or why their message was short."),
+                P("If you want to discuss how the exchange came across, raise it separately when there is time to talk. You could say, “I wasn’t sure how to take the short reply. What did you mean by it?” If conversations keep circling back to the same guesses, try agreeing on how you will both confirm plans next time.")
             ]),
         new(
             ArticleIds.AskSupport,
@@ -1013,11 +1055,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Everyday conflict can come from different ideas about timing, roles, or what “finished” means, not from bad intentions. “We’ll do it later” might mean today to one person and next week to another. Clarifying early can reveal a mismatch before it turns into resentment."),
-                H("Agree on concrete details"),
-                P("Before doing something together, discuss who will do what, by when, and what counts as complete. Ask the other person to say the agreement back in their own words, or confirm it briefly in writing. This cannot guarantee agreement, but it makes expectations visible."),
-                H("Update the agreement when plans change"),
-                P("If timing or capacity changes, let the other person know early and suggest a new option. Discuss the problem and next step instead of assigning motives. If you cannot agree, decide what you can do separately and where more help is needed.")
+                P("You and someone close to you agree to tidy up before guests arrive. By evening they have cleared the table, and you were counting on an empty sink too. “Tidy up” may have meant different things to each of you. If the result matters, say what you need and when you need it."),
+                H("Name the result, the time and your own part"),
+                P("Explain why the timing matters: “Guests arrive at seven. Can you clear the dishes from the table and empty the sink by half past six? I’ll wipe the table and bring the chairs.” Ask whether they can take on both jobs. If they only have time for the table, you can share out the rest in advance or decide that some dishes can wait."),
+                H("Check what you have agreed to"),
+                P("Summarise it in your own words: “So you’ll clear the table, and I’ll do the sink and chairs. Can we both be ready by half past six?” In an everyday conversation, a quick check like that is usually enough. If more people are involved or the work spans several days, a short message with the tasks gives everyone something to refer back to."),
+                H("Update the plan when things change"),
+                P("If the other person tells you they will be late, work out what is still possible. If they keep agreeing and leaving the work to you, bring up the pattern at a calmer time: “I ended up finishing both parts again. Can we agree on a share each of us can manage?” Until you agree on a new plan, count on what you are prepared to do yourself and say in advance what you can take on.")
             ]),
         new(
             ArticleIds.DigitalBoundaries,
@@ -1026,11 +1070,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Frequent alerts break attention and can create the feeling that every message needs an immediate reply. But being constantly available is not the same as caring. You can choose a communication routine that fits your responsibilities and relationships, when it is safe and practical."),
-                H("Set expectations and notifications"),
-                P("Choose a time for ordinary messages and turn off sounds or previews for those that can wait. If useful, tell people close to you when you usually reply. Agree on a clear separate way to reach you for urgent situations so important messages are not missed."),
-                H("Leave room to adjust"),
-                P("Try the routine for a few days and check whether important messages still get through and whether it is easier to focus. If your circumstances change, update the rule. This is not a ban on contact; it is a way to respond with more attention without being available every minute.")
+                P("You sit down to dinner, the family chat lights up and a message from work appears over it. Before muting everything, consider where a request that needs a quick response might actually come from. The family chat may be able to wait, while a call from someone in your care may need to get through."),
+                H("Agree on how people can reach you"),
+                P("Set a clear expectation and start with one part of the day. For example: “I rarely check the chat after seven. If we need to sort something out tonight, call me.” For work messages, check your team’s rules and any on-call rota. If you are expected to answer in the evening, agree which requests need a response and who can cover the others. Give people a response time you can realistically keep."),
+                H("Adjust one chat and check the urgent route"),
+                P("Try muting one busy chat that can wait for a few days. Keep your chosen route open for important messages. If you use Do Not Disturb, ask someone close to make a test call at a convenient time and check that you hear it. Decide when you can catch up on messages and reply in one sitting."),
+                H("See what needs adjusting"),
+                P("If you missed an important request, work out which channel or timing needs to change. If important messages are getting through but you still open the chat during dinner, try leaving the phone face down and returning to messages afterwards. If someone threatens you or checks your phone, consider whether changing settings is safe. If you can, ask for support in person or use a device they cannot access.")
             ]),
         new(
             ArticleIds.FamilyPressure,
@@ -1039,11 +1085,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Advice may come from care, but repeated persuasion can still be tiring. You can acknowledge someone’s concern without accepting their decision for you. A short statement is often clearer than a long explanation that invites debate over every point."),
-                H("Prepare a calm response"),
-                P("For example: “I hear that you are worried. I will think about it and decide.” If the topic continues, repeat the same sentence, suggest returning to it later, or change the subject. You do not need agreement in order to state your decision."),
-                H("Consider safety first"),
-                P("A direct response does not fit every relationship. If disagreement could lead to threats, violence, loss of housing, or another risk, do not test the boundary alone. Discuss a safety plan with someone trustworthy or a professional, and choose a time and way to respond that reduces risk.")
+                P("At dinner with family, you mention work and once again hear, “You should have quit ages ago.” Maybe you just wanted someone to listen. Before you reply, decide what you want from the conversation: support, advice on one question or a change of subject."),
+                H("Say what you are willing to discuss"),
+                P("You could say, “I can see you’re worried. I’ll make the decision about work myself. Could you just hear me out for now?” If there is a specific kind of advice you would welcome, say where it ends: “I’d appreciate your thoughts on my CV. I don’t want to discuss quitting today.” Choose words that sound like you."),
+                H("Choose what to do if the pressure continues"),
+                P("If they insist again, repeat a brief line: “I’ve said I’m not ready to discuss this.” Then suggest another topic or take a break if you can step away safely. Choose an action within your control, such as ending the call, leaving messages on that topic unanswered or returning to the conversation later."),
+                H("If a direct answer could put you at risk"),
+                P("If there are threats, violence or a risk of losing housing or essential support, focus on finding a safe way forward. You can put off the conversation and talk in a safe setting with someone you trust or a support service. Start by identifying whom you can reach and where you could speak freely.")
             ]),
         new(
             ArticleIds.FriendshipInvitation,
@@ -1052,11 +1100,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("When you would like to meet, arranging a big plan can feel like a lot. A specific, low-key invitation reduces uncertainty: it helps the other person picture the plan and answer. A no or a busy day reflects their availability now, not your worth."),
-                H("Make the invitation simple"),
-                P("Name an activity, day, and approximate length: “Would you like to take a twenty-minute walk after work on Thursday?” Add that another time or a no is okay. You do not have to apologise for inviting them or explain why you want to meet."),
-                H("Make room for any answer"),
-                P("After sending it, wait instead of sending several follow-ups. If they cannot make it, offer one alternative if they seem interested, or leave the next move to them. If there is no reply, return to your own plans and decide later whether you want to try again.")
+                P("You have been meaning to see a friend, but the conversation always ends with “We should get together sometime.” Try suggesting a short visit that fits into your own day. It gives the other person a clearer idea of whether they have the time, energy and interest."),
+                H("Offer one clear option"),
+                P("Say when, what and roughly how long. For example: “Fancy a twenty-minute walk after work on Thursday? I can meet at six by the park.” If travel or walking is difficult for either of you, you could suggest a ten-minute call or a cup of tea near home. One workable option is enough. You can add: “We can pick another day if Thursday doesn’t work.”"),
+                H("Confirm details once they say yes"),
+                P("If they agree, briefly confirm the time and place. If they suggest another day, check that it works for you before committing. If they say “I can’t this week,” you could reply: “Thanks for letting me know. Give me a shout if you’d like to meet another time.” You can accept a clear no without suggesting more options or asking them to explain."),
+                H("Keep time for your own plans"),
+                P("If there is no confirmation, you do not need to hold the whole evening open. If you need an answer by a certain time, say so in the invitation: “Let me know by Wednesday evening so I can plan Thursday.” If that time passes, make your own plans. Silence leaves it unclear whether they might like to meet later. If several invitations go unanswered, you can leave the next move to them and spend time with people who are available now.")
             ]),
         new(
             ArticleIds.SmallConnection,
@@ -1154,11 +1204,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("When things are hard, it can seem as if you need to explain everything at once. A first request can be brief. Think of someone who usually respects your boundaries and can listen calmly. They do not have to be the closest person in your life if that relationship does not feel safe."),
-                H("Say what would help"),
-                P("For example: “I am having a hard time. Could you talk with me for ten minutes?” or “Could you help me decide whom to call?” If speaking feels difficult, send a short message you agreed on in advance or ask for company without questions. Check whether now is a good time for them."),
-                H("Have another option ready"),
-                P("A supportive person may be busy or unsure how to respond. That does not mean your request was wrong. Think in advance of someone else you could contact or a local professional service. If there is immediate danger, contact emergency support rather than waiting for one person to reply.")
+                P("It can be hard to talk about what is happening, especially when you are unsure what help you need. Start with the next hour. Would it help to be heard, to have someone with you or to get help finding a professional? You can share just what the person needs to understand your request."),
+                H("Recall how the person has responded before"),
+                P("Who let you finish, accepted it when you declined a question and treated personal matters with care? That person may be a good choice, even if you rarely speak. If you need someone in person, think about who is nearby and can get to you now. One friend may listen well over the phone, while someone else can help you get where you need to go."),
+                H("Keep the first contact short"),
+                P("For example: “I’m having a hard evening. Could you talk for ten minutes today? I’d like to get this off my chest before we talk about advice.” If speaking is hard, send a message without details or suggest meeting somewhere you feel comfortable talking. If they rush you or ask for details you are not ready to share, you can repeat your request or end the conversation."),
+                H("Decide who you could contact next"),
+                P("If the person is unavailable or the support did not suit you, try someone else, a local professional or a support service. You can pick two contacts ahead of time for different situations. If there is immediate danger, contact local emergency services right away without waiting for a reply.")
             ]),
         new(
             ArticleIds.AfterStressRecovery,
@@ -1170,6 +1222,9 @@ public static partial class ArticleContent
                 P("After a stressful event, attention and energy may be limited. You do not have to analyse everything immediately or return to your usual pace at once. First check what you need for the next hour and which task truly cannot wait."),
                 H("Start with one simple support"),
                 P("Choose something available: drink water, eat, change clothes, spend a little time in quiet, or message someone close. If the task list feels heavy, move one non-urgent item to a specific later time. Do not require yourself to feel better after each step."),
+                H("Look at the next hour"),
+                P("Imagine coming home after a difficult conversation at work. Parts of it are still running through your head, and you had several things planned for the evening. Ask what really needs doing today, what can wait and what someone else could take on. For example, confirm tomorrow’s shift in one message and postpone a shopping trip if you do not need anything before morning."),
+                P("Leave some time without fresh demands. You could change clothes and have dinner, or ask someone close to take care of one task. If you keep returning to the conversation, note one question for tomorrow and set the note aside. If something genuinely needs earlier action, such as reporting an issue by an agreed evening deadline, do that one thing separately and decide what to do afterwards."),
                 H("Consider whether more support would help"),
                 P("If the effects continue to disrupt sleep, work, study, or daily life, talk with a professional or clinician. Do not automatically attribute new or severe physical symptoms to stress. You can ask for help before things become unbearable.")
             ]),
@@ -1184,6 +1239,9 @@ public static partial class ArticleContent
                 P("Strong feelings can return after a calmer period because of fatigue, a reminder, or new circumstances. That does not prove your efforts have disappeared or that you are back at the beginning. Instead of judging yourself as a whole, look at what is happening today and what might help you through this stretch."),
                 H("Make the next step manageable"),
                 P("Ask what you could simplify, postpone, or do with someone else today. Choose one basic need and one manageable task. Use something that helped before only if it still fits; you are allowed to choose another approach."),
+                H("Look at what has changed over several days"),
+                P("Suppose it has become easier to finish work in the evenings. After a week of urgent tasks, it is hard to switch off again, and you think, “I’m back where I started.” Look at specific days. Is this one hard evening, or have you been sleeping badly and struggling with morning tasks for several days? You may need a break either way. If the difficulty keeps returning or is getting worse, consider adjusting your workload and getting support."),
+                P("Choose something that helped before and is still available. If you and a colleague used to agree which tasks could wait until morning, try discussing priorities again. If the old approach no longer fits, change one part of the plan. To talk with a professional, you can note when things got harder, what changed in everyday life and what support has helped so far."),
                 H("Reach out again if needed"),
                 P("If the strain is growing, disrupting daily life, or becoming difficult to manage alone, contact someone you trust or a professional. Reaching out again is part of caring for yourself, not proof that progress is gone. If you are in immediate danger, seek urgent help.")
             ]),

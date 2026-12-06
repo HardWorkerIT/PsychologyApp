@@ -104,27 +104,30 @@
                     <ui:MaterialIconView x:Name="StepsSummaryChevron" Grid.Column="2" IconName="ExpandMore" IconSize="22" VerticalOptions="Center" />
                 </Grid>
             </Border>
-            <ui:AlgorithmBoxView
-                x:Name="Steps"
-                TitleText="{Binding Source={x:Reference Root}, Path=AlgorithmTitleText}"
-                BodySource="{Binding Source={x:Reference Root}, Path=Algorithm}" />
+            <VerticalStackLayout x:Name="InstructionsContent" Spacing="{StaticResource SectionSpacing}">
+                <ui:AlgorithmBoxView
+                    x:Name="Steps"
+                    TitleText="{Binding Source={x:Reference Root}, Path=AlgorithmTitleText}"
+                    BodySource="{Binding Source={x:Reference Root}, Path=Algorithm}" />
+                <Border
+                    x:DataType="session:ITechniqueSessionScreen"
+                    Style="{StaticResource BrandCardStyle}"
+                    Margin="0"
+                    IsVisible="{Binding HasLastNote}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label
+                            Text="{Binding LastNoteTitle}"
+                            Style="{StaticResource CaptionStyle}"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}"
+                            FontFamily="{StaticResource SemiBoldFontFamily}" />
+                        <Label
+                            Text="{Binding LastNoteText}"
+                            Style="{StaticResource BodyStyle}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
             <Border
-                x:DataType="session:ITechniqueSessionScreen"
-                Style="{StaticResource BrandCardStyle}"
-                Margin="0"
-                IsVisible="{Binding HasLastNote}">
-                <VerticalStackLayout Spacing="4">
-                    <Label
-                        Text="{Binding LastNoteTitle}"
-                        Style="{StaticResource CaptionStyle}"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}"
-                        FontFamily="{StaticResource SemiBoldFontFamily}" />
-                    <Label
-                        Text="{Binding LastNoteText}"
-                        Style="{StaticResource BodyStyle}" />
-                </VerticalStackLayout>
-            </Border>
-            <Border
+                x:Name="BeforeIntensity"
                 x:DataType="session:ITechniqueSessionScreen"
                 Style="{StaticResource BrandCardStyle}"
                 Margin="0"

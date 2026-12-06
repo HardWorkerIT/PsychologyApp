@@ -104,10 +104,13 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         Navigating += OnShellNavigating;
         Navigated += OnShellNavigated;
         // While the app lock is due, nothing of the app is drawn: the lock screen is a modal page above this, unaffected.
-        _appLock.CoveringChanged += (_, _) => Opacity = _appLock.IsCovering ? 0 : 1;
+        _appLock.CoveringChanged += OnAppLockCoveringChanged;
         InitializeAppAsync().FireAndForget();
         PerfTrace.Measure("AppShell constructor", constructorStarted);
     }
+
+    // A named method, so the singleton coordinator's weak event does not have to hold a closure.
+    private void OnAppLockCoveringChanged() => Opacity = _appLock.IsCovering ? 0 : 1;
 
     private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e)
     {

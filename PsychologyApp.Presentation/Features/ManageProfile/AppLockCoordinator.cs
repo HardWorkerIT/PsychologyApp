@@ -21,6 +21,7 @@ public sealed class AppLockCoordinator(
 
     private bool _unlocked;
     private long? _leftAtMs;
+    private readonly WeakActionEvent _coveringChanged = new();
 
     // The check in progress. The start-up check and a return to the app can overlap (both wait for the window), and two of them
     // would put two lock screens on top of each other.
@@ -65,7 +66,24 @@ public sealed class AppLockCoordinator(
     /// </summary>
     public bool IsCovering { get; private set; }
 
-    public event EventHandler? CoveringChanged;
+    // Weak: this coordinator is a singleton, so a strong subscription would root its subscriber for the life of the process.
+    public event Action? CoveringChanged
+    {
+        add
+        {
+            if (value is not null)
+            {
+                _coveringChanged.Add(value);
+            }
+        }
+        remove
+        {
+            if (value is not null)
+            {
+                _coveringChanged.Remove(value);
+            }
+        }
+    }
 
     /// <summary>At start and on every return: shows the lock screen when it is due and waits until it is passed.</summary>
     public Task GuardAsync()
@@ -167,7 +185,7 @@ public sealed class AppLockCoordinator(
         }
 
         IsCovering = covering;
-        CoveringChanged?.Invoke(this, EventArgs.Empty);
+        _coveringChanged.Raise();
     }
 
     /// <summary>

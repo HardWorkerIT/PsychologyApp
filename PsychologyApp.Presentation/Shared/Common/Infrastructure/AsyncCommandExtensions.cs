@@ -4,10 +4,11 @@ namespace PsychologyApp.Presentation.Shared.Common;
 
 public static class AsyncCommandExtensions
 {
-    public static Action<Exception>? DefaultErrorHandler { get; set; }
+    // Wired once at startup by GlobalExceptionHandler. Kept internal so the global handler is not part of the public surface.
+    internal static Action<Exception>? DefaultErrorHandler { get; set; }
 
     /// <summary>Receives the failure and where it was started from; wired to the logger at startup so every background failure is traceable.</summary>
-    public static Action<Exception, string>? DefaultErrorLogger { get; set; }
+    internal static Action<Exception, string>? DefaultErrorLogger { get; set; }
 
     public static void FireAndForget(
         this Task task,

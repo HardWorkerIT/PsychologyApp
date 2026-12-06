@@ -4,7 +4,6 @@ namespace PsychologyApp.Presentation.Shared.Common;
 
 public static class TemplatePressFeedback
 {
-    private static readonly HashSet<VisualElement> AttachedTargets = [];
     private static readonly ConditionalWeakTable<ContentView, PressFeedbackOptions> ContentViewOptions = new();
 
     public static void Attach(ContentView contentView, PressFeedbackOptions? options = null)
@@ -39,10 +38,12 @@ public static class TemplatePressFeedback
         }
     }
 
+    // VisualElementPressFeedback.Attach is idempotent, so re-attaching an already attached target is a no-op. The duplicate
+    // HashSet that used to guard this rooted every border for the life of the process (a recycled list item was never collected).
     private static void TryAttach(ContentView contentView)
     {
         VisualElement? target = FindPressTarget(contentView);
-        if (target is null || !AttachedTargets.Add(target))
+        if (target is null)
         {
             return;
         }

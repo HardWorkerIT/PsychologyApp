@@ -14,10 +14,12 @@ public sealed class PracticeReminderCoordinator(
     IUserPreferencesStore preferencesStore,
     ITechniqueRecommendationService recommendationService,
     ITechniqueCatalogService techniqueCatalog,
-    IPracticeReminderScheduler scheduler) : IPracticeReminderCoordinator
+    IPracticeReminderScheduler scheduler,
+    TimeProvider? timeProvider = null) : IPracticeReminderCoordinator
 {
     private const int ReadFailureRetryHours = 6;
     private readonly SemaphoreSlim _syncGate = new(1, 1);
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
     public Task SyncAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: true, cancellationToken);
 
@@ -70,7 +72,7 @@ public sealed class PracticeReminderCoordinator(
 
         if (!historyRead)
         {
-            scheduler.ScheduleRetry(DateTimeOffset.UtcNow.AddHours(ReadFailureRetryHours).LocalDateTime);
+            scheduler.ScheduleRetry(TimeZoneInfo.ConvertTime(_time.GetUtcNow().AddHours(ReadFailureRetryHours), _time.LocalTimeZone).DateTime);
             return;
         }
 
@@ -81,7 +83,7 @@ public sealed class PracticeReminderCoordinator(
         state = preferencesStore.Load();
         DateTime? nextFireLocal = PracticeReminderPolicy.ResolveNextFireLocal(
             state.PracticeRemindersEnabled, state.HasCompletedOnboarding, lastPracticeUtc,
-            state.PracticeReminderHour, DateTime.Now);
+            state.PracticeReminderHour, _time.GetLocalNow().DateTime, _time.LocalTimeZone);
         if (nextFireLocal is null)
         {
             scheduler.Cancel();
@@ -111,7 +113,7 @@ public sealed class PracticeReminderCoordinator(
         try
         {
             TodayRecommendationContext context =
-                await TodayRecommendationContextBuilder.BuildAsync(progress, onboardingConcern, cancellationToken);
+                await TodayRecommendationContextBuilder.BuildAsync(progress, onboardingConcern, cancellationToken, _time);
             TodayRecommendationDecision decision = recommendationService.ResolveTodayTechnique(context);
             TechniqueId techniqueId = decision.TechniqueId;
             BuiltInTechniqueDefinition definition = await techniqueCatalog.GetAsync(techniqueId, cancellationToken);

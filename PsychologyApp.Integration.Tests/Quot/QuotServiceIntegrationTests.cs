@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.Abstractions.Persistence;
+using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Application.Quot;
 using PsychologyApp.Testing.Data;
@@ -103,6 +104,50 @@ public sealed class QuotServiceIntegrationTests : IAsyncLifetime
 
         Assert.Equal(previous.Select(quote => quote.QuotId), (await quotes.GetAllAsync(20)).Select(quote => quote.QuotId));
         Assert.Equal(saved.QuotId, Assert.Single(await quotes.GetFavouritesAsync(20)).QuotId);
+    }
+
+    [Fact]
+    public async Task ReadingAQuoteDoesNotRewriteItsFavoriteFlag()
+    {
+        await _provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+        IQuotService quotes = _provider.GetRequiredService<IQuotService>();
+        await quotes.LoadSingleAsync();
+        QuotDTO quote = Assert.Single(await quotes.GetUnreadAsync(20));
+        await quotes.MarkAsFavouriteAsync(quote.QuotId, true);
+        await using (var connection = await _connectionFactory.CreateOpenConnectionAsync())
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                CREATE TRIGGER BlockFavoriteWrites BEFORE UPDATE OF IsFavourite ON Quots
+                BEGIN SELECT RAISE(ABORT, 'reading must not write the favorite flag'); END;
+                """;
+            await command.ExecuteNonQueryAsync();
+        }
+
+        await quotes.MarkAsReadedAsync(quote.QuotId);
+
+        Assert.True(Assert.Single(await quotes.GetFavouritesAsync(20)).IsReaded);
+    }
+
+    [Fact]
+    public async Task Reseed_FillsMissingAuthorAndThemeOfARestoredFavorite()
+    {
+        await _provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+        IQuotService quotes = _provider.GetRequiredService<IQuotService>();
+        QuotSeed seed = (await _provider.GetRequiredService<IQuotContentProvider>().LoadAllAsync())[0];
+        await _provider.GetRequiredService<IBackupRepository>().ImportAsync(new AppBackupDTO
+        {
+            FavoriteQuoteTexts = [seed.Text]
+        });
+        QuotDTO restored = Assert.Single(await quotes.GetFavouritesAsync(20));
+
+        await quotes.ReseedFeedAsync(20);
+
+        QuotDTO favorite = Assert.Single(await quotes.GetFavouritesAsync(20));
+        Assert.Equal(restored.QuotId, favorite.QuotId);
+        Assert.Equal(seed.Author, favorite.Title);
+        Assert.Equal(seed.Theme, favorite.Theme);
+        Assert.True(favorite.IsReaded);
     }
 
     [Fact]

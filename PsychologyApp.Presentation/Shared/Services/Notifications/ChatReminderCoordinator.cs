@@ -9,10 +9,12 @@ namespace PsychologyApp.Presentation.Shared.Services.Notifications;
 public sealed class ChatReminderCoordinator(
     IChatRepository chatRepository,
     IUserPreferencesStore preferencesStore,
-    IChatReminderScheduler scheduler) : IChatReminderCoordinator
+    IChatReminderScheduler scheduler,
+    TimeProvider? timeProvider = null) : IChatReminderCoordinator
 {
     private const int ReadFailureRetryHours = 6;
     private readonly SemaphoreSlim _syncGate = new(1, 1);
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
     public Task SyncAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: true, cancellationToken);
 
@@ -69,7 +71,7 @@ public sealed class ChatReminderCoordinator(
 
         if (!historyRead)
         {
-            scheduler.ScheduleRetry(DateTimeOffset.UtcNow.AddHours(ReadFailureRetryHours).LocalDateTime);
+            scheduler.ScheduleRetry(TimeZoneInfo.ConvertTime(_time.GetUtcNow().AddHours(ReadFailureRetryHours), _time.LocalTimeZone).DateTime);
             return;
         }
 
@@ -78,7 +80,7 @@ public sealed class ChatReminderCoordinator(
             state.HasCompletedOnboarding,
             lastActivityUtc,
             state.ChatReminderHour,
-            DateTime.Now);
+            _time.GetLocalNow().DateTime, _time.LocalTimeZone);
 
         if (nextFireLocal is null)
         {
@@ -94,7 +96,7 @@ public sealed class ChatReminderCoordinator(
         try
         {
             IReadOnlyList<ChatSessionDTO> sessions = await chatRepository.GetSessionsAsync(cancellationToken);
-            DateTime nowUtc = DateTime.UtcNow;
+            DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
             DateTime? lastActivityUtc = sessions
                 .Select(session => session.LastMessageAt)
                 .Where(activity => activity <= nowUtc)

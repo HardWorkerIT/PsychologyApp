@@ -159,6 +159,7 @@ public static partial class UserPreferences
     internal static void GrantAdsReward()
     {
         UserPreferencesState current = Current;
+        // The reward window is real wall-clock time (an ad grant), so it is not routed through TimeProvider.
         long until = Math.Max(current.AdsRewardUntilUtcTicks,
             DateTime.UtcNow.AddMinutes(AdvertisingConfiguration.AdsRewardMinutes).Ticks);
         UserPreferencesState updated = current with { AdsRewardUntilUtcTicks = until };

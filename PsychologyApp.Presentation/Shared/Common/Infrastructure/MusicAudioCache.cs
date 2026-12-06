@@ -20,7 +20,6 @@ public static class MusicAudioCache
     // for the cache directory) is computed once per URL, and a track once found on disk is not stat-ed again.
     // Playback still checks the file itself, so a cache the OS cleared is simply downloaded again.
     private static readonly ConcurrentDictionary<string, string> CachePaths = new(StringComparer.Ordinal);
-    private static readonly ConcurrentDictionary<string, byte> KnownCached = new(StringComparer.Ordinal);
 
     // Files whose first bytes were checked in this run (a cached file is trusted only once it has been seen to be audio).
     private static readonly ConcurrentDictionary<string, byte> Verified = new(StringComparer.Ordinal);
@@ -29,7 +28,7 @@ public static class MusicAudioCache
     // ".part" file, and the loser reported a failed download.
     private static readonly ConcurrentDictionary<string, Lazy<Task<AudioCacheResult>>> InFlight = new(StringComparer.Ordinal);
 
-    private static string? _cacheDirectory;
+    private static readonly Lazy<string> LazyCacheDirectory = new(ResolveCacheDirectory);
 
     public static bool IsCached(string remoteUrl)
     {
@@ -38,17 +37,12 @@ public static class MusicAudioCache
             return false;
         }
 
-        if (KnownCached.ContainsKey(remoteUrl))
-        {
-            return true;
-        }
-
         if (!File.Exists(GetCachePath(remoteUrl)))
         {
+            Verified.TryRemove(remoteUrl, out _);
             return false;
         }
 
-        KnownCached.TryAdd(remoteUrl, 0);
         return true;
     }
 
@@ -57,7 +51,6 @@ public static class MusicAudioCache
     {
         foreach ((string url, string path) in CachePaths.Where(pair => pair.Key == remoteUrlOrCachePath || pair.Value == remoteUrlOrCachePath).ToList())
         {
-            KnownCached.TryRemove(url, out _);
             Verified.TryRemove(url, out _);
             TryDelete(path);
         }
@@ -90,7 +83,7 @@ public static class MusicAudioCache
             Invalidate(remoteUrl);
         }
 
-        KnownCached.TryRemove(remoteUrl, out _);
+        Verified.TryRemove(remoteUrl, out _);
 
         // The download runs on its own deadline and is shared; a caller that gives up only stops waiting for it. The download removes
         // itself from the table when it ends (not the callers: one that gave up early would leave a finished, possibly failed, result
@@ -201,7 +194,6 @@ public static class MusicAudioCache
             }
 
             File.Move(partialPath, cachePath, overwrite: true);
-            KnownCached.TryAdd(remoteUrl, 0);
             Verified.TryAdd(remoteUrl, 0);
             TrimCache(keep: cachePath);
             return new AudioCacheResult(cachePath, UsedNetwork: true);
@@ -250,6 +242,16 @@ public static class MusicAudioCache
                 return;
             }
 
+            // A download cancelled mid-way leaves a ".part" file; remove the stale ones so they cannot pile up.
+            DateTime staleBefore = DateTime.UtcNow - TimeSpan.FromHours(1);
+            foreach (FileInfo partial in new DirectoryInfo(directory).GetFiles("*.part"))
+            {
+                if (partial.LastWriteTimeUtc < staleBefore)
+                {
+                    TryDelete(partial.FullName);
+                }
+            }
+
             List<FileInfo> files = new DirectoryInfo(directory).GetFiles("*.mp3").OrderBy(f => f.LastWriteTimeUtc).ToList();
             long total = files.Sum(f => f.Length);
             foreach (FileInfo file in files)
@@ -268,14 +270,13 @@ public static class MusicAudioCache
                 string path = file.FullName;
                 foreach (string url in CachePaths.Where(pair => pair.Value == path).Select(pair => pair.Key).ToList())
                 {
-                    KnownCached.TryRemove(url, out _);
                     Verified.TryRemove(url, out _);
                 }
 
                 TryDelete(path);
             }
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Trimming is housekeeping; a failure must not turn a successful download into an error.
         }
@@ -315,7 +316,7 @@ public static class MusicAudioCache
             Timeout = HttpTimeout
         };
 
-    private static string GetCachePath(string remoteUrl) =>
+    internal static string GetCachePath(string remoteUrl) =>
         CachePaths.GetOrAdd(remoteUrl, ComputeCachePath);
 
     private static string ComputeCachePath(string remoteUrl)
@@ -325,7 +326,7 @@ public static class MusicAudioCache
         return Path.Combine(GetCacheDirectory(), fileName);
     }
 
-    private static string GetCacheDirectory() => _cacheDirectory ??= ResolveCacheDirectory();
+    private static string GetCacheDirectory() => LazyCacheDirectory.Value;
 
     private static string ResolveCacheDirectory()
     {

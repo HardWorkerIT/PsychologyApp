@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the Release package on the running emulator/device, starts it, drives it with random input and fails on a native crash,
-# an unhandled exception or a cold start slower than MAX_START_MS. Needs adb on PATH. Usage: tools/android-smoke.sh <apk-dir> [package]
+# an unhandled exception, an ANR or a cold start slower than MAX_START_MS. Needs adb on PATH. Usage: tools/android-smoke.sh <apk-dir> [package]
 set -u
 APK_DIR="${1:?apk directory}"
 PKG="${2:-com.subconscious.psychologyapp}"
@@ -11,7 +11,8 @@ APK=$(ls "$APK_DIR"/*-Signed.apk 2>/dev/null | head -1)
 echo "installing $APK"
 adb install -r "$APK" || exit 1
 
-adb logcat -c
+adb logcat -c || exit 1
+adb logcat -b events -c || exit 1
 COMPONENT=$(adb shell cmd package resolve-activity --brief "$PKG" | tail -1 | tr -d '\r')
 echo "starting $COMPONENT"
 adb shell am start -W -n "$COMPONENT" | tee start.txt
@@ -51,7 +52,26 @@ fi
 if [ "$MONKEY_FAILED" -ne 0 ]; then
   cat monkey.txt
 fi
-adb logcat -d > logcat.txt
+if ! adb logcat -d > logcat.txt; then
+  echo "FAIL: unable to read the Android log"
+  STATUS=1
+fi
+
+# am_anr fields begin with [user, pid, process, ...]. Match the process field, not the reason text.
+if anr_events=$(adb logcat -b events -d -v raw -s 'am_anr:I'); then
+  app_anrs=$(printf '%s\n' "$anr_events" | awk -F, -v pkg="$PKG" '/^\[/ {
+    process = $3; gsub(/^[[:space:]]+|[[:space:]]+$/, "", process)
+    if (process == pkg || index(process, pkg ":") == 1) print
+  }')
+  if [ -n "$app_anrs" ]; then
+    echo "FAIL: the app stopped responding during the smoke run"
+    printf '%s\n' "$app_anrs" | tee -a logcat.txt
+    STATUS=1
+  fi
+else
+  echo "FAIL: unable to read Android ANR events"
+  STATUS=1
+fi
 
 if [ -z "$TOTAL" ] || [ "$TOTAL" -ge "$MAX_START_MS" ]; then
   echo "FAIL: cold start missing or slower than ${MAX_START_MS} ms"; STATUS=1

@@ -19,14 +19,16 @@ public static class TodayRecommendationContextBuilder
     public static Task<TodayRecommendationContext> BuildAsync(
         IUserProgressService progress,
         string concern,
-        CancellationToken cancellationToken = default) =>
-        BuildAsync(progress, concern, clinicalCare: null, cancellationToken);
+        CancellationToken cancellationToken = default,
+        TimeProvider? timeProvider = null) =>
+        BuildAsync(progress, concern, clinicalCare: null, cancellationToken, timeProvider);
 
     public static async Task<TodayRecommendationContext> BuildAsync(
         IUserProgressService progress,
         string concern,
         IClinicalCareService? clinicalCare,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        TimeProvider? timeProvider = null)
     {
         Task<TestResultDTO?> recentTestTask =
             progress.GetMostRecentTestResultAsync(TimeSpan.FromDays(7), cancellationToken);
@@ -53,7 +55,9 @@ public static class TodayRecommendationContextBuilder
 
         int? todayMood = null;
         IReadOnlyList<MoodEntryDTO> moods = await moodsTask.ConfigureAwait(false);
-        if (moods.Count > 0 && moods[0].RecordedAt.ToLocalTime().Date == DateTime.Today)
+        TimeProvider time = timeProvider ?? TimeProvider.System;
+        if (moods.Count > 0
+            && ToLocalDay(moods[0].RecordedAt, time.LocalTimeZone) == DateOnly.FromDateTime(time.GetLocalNow().DateTime))
         {
             todayMood = moods[0].MoodLevel;
         }
@@ -81,6 +85,9 @@ public static class TodayRecommendationContextBuilder
             program?.IsActive == true ? program.CurrentWeek : 0,
             effectiveness);
     }
+
+    internal static DateOnly ToLocalDay(DateTime utc, TimeZoneInfo zone) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc.Kind == DateTimeKind.Local ? utc.ToUniversalTime() : utc, zone));
 
     private static async Task<TherapyProgramStateDTO?> LoadProgramForRecommendationAsync(
         IClinicalCareService clinicalCare,

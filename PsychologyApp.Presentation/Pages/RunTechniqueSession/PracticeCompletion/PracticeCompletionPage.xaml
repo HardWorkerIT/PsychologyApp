@@ -75,19 +75,6 @@
                                     VerticalOptions="Center" />
                             </Grid>
                             <VerticalStackLayout IsVisible="{Binding IsCheckInExpanded}" Spacing="{StaticResource SectionSpacing}">
-                                <Label Text="{Binding SudsSectionTitle}" Style="{StaticResource SectionTitleStyle}" />
-                                <ui:RatingEntryView
-                                    TitleText="{Binding PostSudsLabel}"
-                                    BodyText="{Binding PostIntensityText, Mode=TwoWay}" />
-                                <VerticalStackLayout IsVisible="{Binding HasPostIntensitySaveError}" Spacing="8">
-                                    <Label Text="{Binding PostIntensitySaveErrorText}" Style="{StaticResource CaptionStyle}" />
-                                    <ui:ButtonView
-                                        Variant="Secondary"
-                                        BodyText="{Binding RetryPostIntensityText}"
-                                        TapCommand="{Binding RetryPostIntensityCommand}" />
-                                </VerticalStackLayout>
-                                <BoxView Style="{StaticResource SubtleDividerStyle}" Margin="{StaticResource FieldTopMargin}" />
-                                <Label Text="{Binding MoodSectionTitle}" Style="{StaticResource SectionTitleStyle}" />
                                 <mood:MoodStripView
                                     QuestionText=""
                                     RecordMoodCommand="{Binding RecordMoodCommand}"
@@ -101,6 +88,17 @@
                                     FontFamily="{StaticResource SemiBoldFontFamily}"
                                     HorizontalTextAlignment="Center"
                                     Margin="{StaticResource FieldTopMargin}" />
+                                <BoxView Style="{StaticResource SubtleDividerStyle}" Margin="{StaticResource FieldTopMargin}" />
+                                <ui:RatingEntryView
+                                    TitleText="{Binding PostSudsLabel}"
+                                    BodyText="{Binding PostIntensityText, Mode=TwoWay}" />
+                                <VerticalStackLayout IsVisible="{Binding HasPostIntensitySaveError}" Spacing="8">
+                                    <Label Text="{Binding PostIntensitySaveErrorText}" Style="{StaticResource CaptionStyle}" />
+                                    <ui:ButtonView
+                                        Variant="Secondary"
+                                        BodyText="{Binding RetryPostIntensityText}"
+                                        TapCommand="{Binding RetryPostIntensityCommand}" />
+                                </VerticalStackLayout>
                                 <VerticalStackLayout IsVisible="{Binding CanWriteReflection}"
                                                      Margin="{StaticResource FieldTopMargin}" Spacing="8">
                                     <ui:TextEntryView
@@ -166,39 +164,44 @@
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
-                    <today:TodayPracticeRowView
-                        IsVisible="{Binding HasNextPractice}"
-                        Margin="-4,0,-4,0"
-                        CaptionText="{Binding NextPracticeCaption}"
-                        Title="{Binding NextPracticeTitle}"
-                        Subtitle="{Binding NextPracticeSubtitle}"
-                        ReasonText="{Binding NextPracticeReason}"
-                        IconName="{Binding NextPracticeIcon}"
-                        TapCommand="{Binding NextPracticeCommand}" />
-
-                    <Border Style="{StaticResource BrandCardStyle}" IsVisible="{Binding ShowSupportPrompt}">
-                        <VerticalStackLayout Spacing="12">
-                            <Label
-                                Text="{Binding DonationPromptTitle}"
-                                Style="{StaticResource SectionTitleStyle}" />
-                            <Label
-                                Text="{Binding DonationPromptBody}"
-                                Style="{StaticResource BodyStyle}" />
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                                <ui:ButtonView
-                                    IsCompact="True"
-                                    Variant="Secondary"
-                                    BodyText="{Binding DonationButtonText}"
-                                    TapCommand="{Binding SupportProjectCommand}" />
-                                <ui:ButtonView
-                                    Grid.Column="1"
-                                    IsCompact="True"
-                                    Variant="Secondary"
-                                    BodyText="{Binding DonationNotNowText}"
-                                    TapCommand="{Binding DismissSupportPromptCommand}" />
-                            </Grid>
+                    <VerticalStackLayout IsVisible="{Binding HasFollowUp}" Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"
+                              MinimumHeightRequest="44" Padding="8,4"
+                              SemanticProperties.Description="{Binding FollowUpText}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleFollowUpCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{Binding FollowUpText}"
+                                   Style="{StaticResource BodyStyle}" VerticalOptions="Center" />
+                            <ui:MaterialIconView Grid.Column="1" IconName="{Binding FollowUpGlyph}"
+                                                 IconSize="22" VerticalOptions="Center" />
+                        </Grid>
+                        <VerticalStackLayout IsVisible="{Binding IsFollowUpExpanded}" Spacing="12">
+                            <today:TodayPracticeRowView
+                                IsVisible="{Binding HasNextPractice}"
+                                Margin="-4,0,-4,0"
+                                CaptionText="{Binding NextPracticeCaption}"
+                                Title="{Binding NextPracticeTitle}"
+                                Subtitle="{Binding NextPracticeSubtitle}"
+                                ReasonText="{Binding NextPracticeReason}"
+                                IconName="{Binding NextPracticeIcon}"
+                                TapCommand="{Binding NextPracticeCommand}" />
+                            <Border Style="{StaticResource BrandCardStyle}" IsVisible="{Binding ShowSupportPrompt}">
+                                <VerticalStackLayout Spacing="12">
+                                    <Label Text="{Binding DonationPromptTitle}" Style="{StaticResource SectionTitleStyle}" />
+                                    <Label Text="{Binding DonationPromptBody}" Style="{StaticResource BodyStyle}" />
+                                    <ui:ButtonView
+                                        Variant="Secondary"
+                                        BodyText="{Binding DonationButtonText}"
+                                        TapCommand="{Binding SupportProjectCommand}" />
+                                    <ui:ButtonView
+                                        Variant="Secondary"
+                                        BodyText="{Binding DonationNotNowText}"
+                                        TapCommand="{Binding DismissSupportPromptCommand}" />
+                                </VerticalStackLayout>
+                            </Border>
                         </VerticalStackLayout>
-                    </Border>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Grid>
         </ScrollView>

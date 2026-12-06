@@ -64,35 +64,75 @@ public partial class SettingsViewModel
             await _userPreferencesStore.SaveAsync(BuildCurrentState(), cancellationToken);
             _savedState = _userPreferencesStore.Load();
             _userPreferencesStore.ApplyAll();
-            await _languageContentReloader.EnsureReloadedAsync();
+            try
+            {
+                await _languageContentReloader.EnsureReloadedAsync();
+            }
+            catch (Exception error)
+            {
+                // A failed quote refresh must not keep an old reminder schedule active.
+                BestEffort.Report(error);
+            }
 
-            if (_practiceReminderState.PracticeRemindersEnabled != _savedState.PracticeRemindersEnabled)
-                await _practiceReminderCoordinator.SyncAsync();
-            else if (_practiceReminderState.Language != _savedState.Language || _practiceReminderState.PracticeReminderHour != _savedState.PracticeReminderHour || _practiceReminderState.OnboardingConcern != _savedState.OnboardingConcern)
-                await _practiceReminderCoordinator.RescheduleAsync();
-            _practiceReminderState = _savedState;
+            if (await TryUpdateReminderAsync(
+                _practiceReminderState.PracticeRemindersEnabled != _savedState.PracticeRemindersEnabled,
+                _practiceReminderState.Language != _savedState.Language || _practiceReminderState.PracticeReminderHour != _savedState.PracticeReminderHour || _practiceReminderState.OnboardingConcern != _savedState.OnboardingConcern,
+                _practiceReminderCoordinator.SyncAsync, _practiceReminderCoordinator.RescheduleAsync))
+            {
+                _practiceReminderState = _savedState;
+            }
 
-            if (_quoteReminderState.QuoteRemindersEnabled != _savedState.QuoteRemindersEnabled)
-                await _quoteReminderCoordinator.SyncAsync();
-            else if (_quoteReminderState.Language != _savedState.Language || _quoteReminderState.QuoteReminderHour != _savedState.QuoteReminderHour)
-                await _quoteReminderCoordinator.RescheduleAsync();
-            _quoteReminderState = _savedState;
+            if (await TryUpdateReminderAsync(
+                _quoteReminderState.QuoteRemindersEnabled != _savedState.QuoteRemindersEnabled,
+                _quoteReminderState.Language != _savedState.Language || _quoteReminderState.QuoteReminderHour != _savedState.QuoteReminderHour,
+                _quoteReminderCoordinator.SyncAsync, _quoteReminderCoordinator.RescheduleAsync))
+            {
+                _quoteReminderState = _savedState;
+            }
 
-            if (_moodReminderState.MoodRemindersEnabled != _savedState.MoodRemindersEnabled)
-                await _moodReminderCoordinator.SyncAsync();
-            else if (_moodReminderState.Language != _savedState.Language || _moodReminderState.MoodReminderHour != _savedState.MoodReminderHour)
-                await _moodReminderCoordinator.RescheduleAsync();
-            _moodReminderState = _savedState;
+            if (await TryUpdateReminderAsync(
+                _moodReminderState.MoodRemindersEnabled != _savedState.MoodRemindersEnabled,
+                _moodReminderState.Language != _savedState.Language || _moodReminderState.MoodReminderHour != _savedState.MoodReminderHour,
+                _moodReminderCoordinator.SyncAsync, _moodReminderCoordinator.RescheduleAsync))
+            {
+                _moodReminderState = _savedState;
+            }
 
-            if (_chatReminderState.ChatRemindersEnabled != _savedState.ChatRemindersEnabled)
-                await _chatReminderCoordinator.SyncAsync();
-            else if (_chatReminderState.Language != _savedState.Language || _chatReminderState.ChatReminderHour != _savedState.ChatReminderHour)
-                await _chatReminderCoordinator.RescheduleAsync();
-            _chatReminderState = _savedState;
+            if (await TryUpdateReminderAsync(
+                _chatReminderState.ChatRemindersEnabled != _savedState.ChatRemindersEnabled,
+                _chatReminderState.Language != _savedState.Language || _chatReminderState.ChatReminderHour != _savedState.ChatReminderHour,
+                _chatReminderCoordinator.SyncAsync, _chatReminderCoordinator.RescheduleAsync))
+            {
+                _chatReminderState = _savedState;
+            }
         }
         finally
         {
             _saveLock.Release();
+        }
+    }
+
+    private static async Task<bool> TryUpdateReminderAsync(
+        bool enabledChanged, bool scheduleChanged, Func<CancellationToken, Task> sync, Func<CancellationToken, Task> reschedule)
+    {
+        try
+        {
+            if (enabledChanged)
+            {
+                await sync(CancellationToken.None);
+            }
+            else if (scheduleChanged)
+            {
+                await reschedule(CancellationToken.None);
+            }
+
+            return true;
+        }
+        catch (Exception error)
+        {
+            // Retry this reminder on the next save; the other reminder settings still take effect now.
+            BestEffort.Report(error);
+            return false;
         }
     }
 }

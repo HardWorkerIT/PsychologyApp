@@ -104,21 +104,26 @@ public partial class TechniquePageShell : ContentView
         ActionBar.IsVisible = footer || FinishEnabled;
     }
 
-    internal Task ScrollToStartAsync() => SessionScroll.ScrollToAsync(0, 0, animated: false);
+    internal void PrioritizeStep()
+    {
+        int contextIndex = SessionContent.Children.IndexOf(StepsSummary);
+        SessionContent.Children.Remove(BeforeIntensity);
+        SessionContent.Children.Remove(BodyHost);
+        SessionContent.Children.Insert(contextIndex, BeforeIntensity);
+        SessionContent.Children.Insert(contextIndex + 1, BodyHost);
+    }
+
+    internal Task ScrollToStepAsync() => SessionScroll.ScrollToAsync(BodyHost, ScrollToPosition.Start, animated: false);
 
     internal void SetExerciseFocused(bool focused)
     {
+        _exerciseFocused = focused;
         Hero.IsVisible = HasHero && !focused;
-        StepsSummary.IsVisible = !focused && AlgorithmFolded && Algorithm?.Cast<object>().Any() == true;
         if (focused)
         {
             _algorithmOpened = false;
-            Steps.IsVisible = false;
         }
-        else
-        {
-            ApplyFold();
-        }
+        ApplyFold();
     }
 
     internal void SetExerciseActionsInline(bool inline)
@@ -267,6 +272,7 @@ public partial class TechniquePageShell : ContentView
     }
 
     private bool _algorithmOpened;
+    private bool _exerciseFocused;
 
     private void OnStepsSummaryTapped(object? sender, TappedEventArgs? e)
     {
@@ -275,21 +281,21 @@ public partial class TechniquePageShell : ContentView
         ApplyFold();
         if (_algorithmOpened)
         {
-            UiAnimations.SafeRevealLiteAsync(Steps, allowHidden: true).FireAndForget();
+            UiAnimations.SafeRevealLiteAsync(InstructionsContent, allowHidden: true).FireAndForget();
         }
     }
 
     private void ApplyFold()
     {
-        if (StepsSummary is null || Steps is null)
+        if (StepsSummary is null || InstructionsContent is null)
         {
             return;
         }
 
         int count = Algorithm?.Cast<object>().Count() ?? 0;
         bool folded = AlgorithmFolded && count > 0;
-        StepsSummary.IsVisible = folded;
-        Steps.IsVisible = !folded || _algorithmOpened;
+        StepsSummary.IsVisible = !_exerciseFocused && folded;
+        InstructionsContent.IsVisible = !_exerciseFocused && (!folded || _algorithmOpened);
         StepsSummaryLabel.Text = AppStrings.TechniqueInstructions;
         StepsSummaryChevron.IconName = _algorithmOpened ? "ExpandLess" : "ExpandMore";
         SemanticProperties.SetDescription(StepsSummary, StepsSummaryLabel.Text);

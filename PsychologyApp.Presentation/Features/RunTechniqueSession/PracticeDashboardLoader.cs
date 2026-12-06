@@ -13,7 +13,8 @@ public sealed class PracticeDashboardLoader(
     IUserProgressService userProgressService,
     IUserPreferencesStore userPreferencesStore,
     TodayRecommendationResolver todayRecommendationResolver,
-    IClinicalCareService clinicalCareService)
+    IClinicalCareService clinicalCareService,
+    TimeProvider? timeProvider = null)
 {
     public async Task<int> LoadStreakDaysAsync(CancellationToken cancellationToken = default) =>
         await userProgressService.GetStreakDaysAsync(cancellationToken);
@@ -49,7 +50,8 @@ public sealed class PracticeDashboardLoader(
                 userProgressService,
                 concern,
                 clinicalCareService,
-                cancellationToken);
+                cancellationToken,
+                timeProvider);
         return await todayRecommendationResolver.ResolveAsync(
             context,
             navigationService,

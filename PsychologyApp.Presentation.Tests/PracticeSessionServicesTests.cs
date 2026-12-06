@@ -438,7 +438,7 @@ public sealed class EntryDraftCoordinatorTests
         EntryDraftCoordinator coordinator = new(NullLogger<EntryDraftCoordinator>.Instance);
         coordinator.Attach(techniqueId, entries, progress.Object);
 
-        await coordinator.LoadAsync(() => { });
+        await coordinator.LoadAsync(step => Assert.Null(step));
 
         Assert.Equal("Saved text", entries[0].Text);
     }

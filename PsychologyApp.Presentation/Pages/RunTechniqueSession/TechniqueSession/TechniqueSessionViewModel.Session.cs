@@ -11,7 +11,7 @@ public partial class TechniqueSessionViewModel
     internal Task WaitForDraftLoadAsync() => _draftLoadTask;
 
     /// <summary>The practice has its own "tension before" step (breathing, thought record): the separate scale above is not shown.</summary>
-    public bool AsksPreIntensity => !Entries.Any(e => e.Role == EntryFieldRole.IntensityBefore);
+    public bool AsksPreIntensity => CurrentStepIndex == 0 && !Entries.Any(e => e.Role == EntryFieldRole.IntensityBefore);
 
     protected override void OnTechniqueContentChanged()
     {
@@ -22,7 +22,6 @@ public partial class TechniqueSessionViewModel
             if (AppliedUiKind == TechniqueUiKind.Entry)
             {
                 _entryDraftCoordinator.WireHandlers();
-                ResumeWhereLeft();
                 Notify(nameof(NextStepText), nameof(CanFinish), nameof(IsCurrentEmpty), nameof(NextStepVariant));
             }
 
@@ -47,10 +46,10 @@ public partial class TechniqueSessionViewModel
     {
         try
         {
-            await _entryDraftCoordinator.LoadAsync(() =>
+            await _entryDraftCoordinator.LoadAsync(stepIndex =>
             {
                 OnPropertyChanged(nameof(Entries));
-                ResumeWhereLeft();
+                ResumeWhereLeft(stepIndex);
                 Notify(nameof(NextStepText), nameof(CanFinish), nameof(IsCurrentEmpty), nameof(NextStepVariant));
             });
         }
@@ -62,19 +61,22 @@ public partial class TechniqueSessionViewModel
 
     public void SaveEntryDraftIfNeeded() => _entryDraftCoordinator.SaveIfNeeded();
 
-    /// <summary>A practice left half-way opens again at its first unanswered step, not at the start.</summary>
-    private void ResumeWhereLeft()
+    private async Task SaveDraftAndGoBackAsync()
+    {
+        await WaitForDraftLoadAsync();
+        await _entryDraftCoordinator.SaveAsync();
+        await GoBackAsync();
+    }
+
+    private void ResumeWhereLeft(int? savedStepIndex)
     {
         if (!IsWizardMode)
         {
             return;
         }
 
-        int step = PracticeAnswers.ResumeStep(Entries.Select(e => (string?)e.Text).ToList());
-        if (step > 0)
-        {
-            CurrentStepIndex = step;
-        }
+        // Drafts from before step tracking can only be restored from their answers.
+        CurrentStepIndex = savedStepIndex ?? PracticeAnswers.ResumeStep(Entries.Select(e => (string?)e.Text).ToList());
     }
 
     private async Task CompleteSessionAsync()

@@ -245,6 +245,11 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
     private static void ValidateRequiredData(AppBackupDTO backup)
     {
         RequireItems(backup.MoodEntries);
+        if (backup.MoodEntries.Any(mood => mood.MoodLevel is < 1 or > 5))
+        {
+            throw new BackupFormatException("A mood entry is outside the diary scale (1 to 5).");
+        }
+
         if (backup.MoodEntries.Any(mood => mood.BackupKey is { Length: > 128 })
             || backup.MoodEntries.Where(mood => !string.IsNullOrWhiteSpace(mood.BackupKey))
                 .GroupBy(mood => mood.BackupKey, StringComparer.Ordinal).Any(group => group.Count() > 1))

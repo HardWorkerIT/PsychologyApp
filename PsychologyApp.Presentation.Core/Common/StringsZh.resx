@@ -4772,4 +4772,5 @@
   <data name="AdsInviteCodeText" xml:space="preserve">
     <value>有邀请码？输入</value>
   </data>
+  <data name="PracticeCompletionMore" xml:space="preserve"><value>更多选项</value></data>
 </root>

@@ -156,6 +156,29 @@ public sealed class TechniqueRecommendationServiceTests
     }
 
     [Fact]
+    public void ResolveToday_UsesTheProvidersTimeZoneForPracticeRecency()
+    {
+        TechniqueRecommendationService service = new(new InternationalDateLineClock());
+        TodayRecommendationContext context = new(
+            OnboardingConcernKeys.Explore,
+            LastPracticeDatesUtc: new Dictionary<string, DateTime>
+            {
+                [nameof(TechniqueId.Grounding)] = new(2026, 1, 1, 11, 30, 0, DateTimeKind.Utc)
+            },
+            TechniqueEffectiveness: new Dictionary<string, double> { [nameof(TechniqueId.Grounding)] = 5 });
+
+        Assert.NotEqual(TechniqueId.Grounding, service.ResolveTodayTechnique(context).TechniqueId);
+    }
+
+    private sealed class InternationalDateLineClock : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone { get; } =
+            TimeZoneInfo.CreateCustomTimeZone("UTC+14", TimeSpan.FromHours(14), "UTC+14", "UTC+14");
+
+        public override DateTimeOffset GetUtcNow() => new(2026, 1, 2, 14, 30, 0, TimeSpan.Zero);
+    }
+
+    [Fact]
     public void PickFromPool_PrefersNeverPracticed()
     {
         Dictionary<string, DateTime> dates = new(StringComparer.Ordinal)

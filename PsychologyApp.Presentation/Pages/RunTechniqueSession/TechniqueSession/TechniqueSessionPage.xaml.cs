@@ -223,8 +223,6 @@ public partial class TechniqueSessionPage : ContentPage
                     $"{AppStrings.PracticeFilterBody.ToUpperInvariant()} · {AppStrings.TechniqueDuration(definition.ListDurationMinutes)}",
                     AppStrings.BreathSessionInstruction);
             }
-
-            ShowExerciseOnItsStep(exercise, body as EntryFormBody);
         }
 
         content.Children.Add(body);
@@ -241,18 +239,25 @@ public partial class TechniqueSessionPage : ContentPage
         if (body is EntryFormBody form)
         {
             SessionShell.FooterContent = form.DetachNavigation();
+            if ((definition.Entries?.Count ?? 0) > 1)
+            {
+                SessionShell.PrioritizeStep();
+            }
         }
 
         SessionShell.BodyContent = content;
+        if (body is EntryFormBody || exercise is not null)
+        {
+            TrackActiveStep(exercise, body as EntryFormBody);
+        }
         _bodyLoaded = true;
-        _applyStepVisibility?.Invoke();
     }
 
     /// <summary>
     /// The exercise belongs to the step of the practice itself, between the ratings: shown over "tension before" it came first on the
     /// screen, and people started breathing before rating how they felt, which left nothing to compare the "after" with.
     /// </summary>
-    private void ShowExerciseOnItsStep(View exercise, EntryFormBody? form)
+    private void TrackActiveStep(View? exercise, EntryFormBody? form)
     {
         if (BindingContext is not TechniqueSessionViewModel session)
         {
@@ -262,8 +267,11 @@ public partial class TechniqueSessionPage : ContentPage
         // The steps may arrive after the body is built (a saved draft is read first), so this follows them rather than looking once.
         void Apply()
         {
-            exercise.IsVisible = !session.IsWizardMode
-                || session.CurrentEntry?.Kind is not (EntryFieldKind.Rating0To10 or EntryFieldKind.RatingNeg10To10);
+            if (exercise is not null)
+            {
+                exercise.IsVisible = !session.IsWizardMode
+                    || session.CurrentEntry?.Kind is not (EntryFieldKind.Rating0To10 or EntryFieldKind.RatingNeg10To10);
+            }
             if (_techniqueId == TechniqueId.Breathing && exercise is BreathingPacerView pacer)
             {
                 SessionShell.SetExerciseFocused(exercise.IsVisible);
@@ -284,10 +292,15 @@ public partial class TechniqueSessionPage : ContentPage
             if (e.PropertyName is nameof(TechniqueSessionViewModel.CurrentStepIndex) or nameof(TechniqueSessionViewModel.CurrentEntry)
                 or nameof(TechniqueSessionViewModel.IsWizardMode))
             {
-                Apply();
-                if (e.PropertyName == nameof(TechniqueSessionViewModel.CurrentStepIndex))
+                bool moved = e.PropertyName == nameof(TechniqueSessionViewModel.CurrentStepIndex);
+                if (moved)
                 {
-                    SessionShell.ScrollToStartAsync().FireAndForget();
+                    DismissKeyboard();
+                }
+                Apply();
+                if (moved)
+                {
+                    SessionShell.ScrollToStepAsync().FireAndForget();
                 }
             }
         };
@@ -321,6 +334,7 @@ public partial class TechniqueSessionPage : ContentPage
     protected override void OnDisappearing()
     {
         _pageIsVisible = false;
+        DismissKeyboard();
         DetachStepVisibilityHandler();
         base.OnDisappearing();
         CancellationTokenSource? zoomLifetime = _zoomLifetime;
@@ -335,6 +349,15 @@ public partial class TechniqueSessionPage : ContentPage
         if (BindingContext is TechniqueSessionViewModel sessionViewModel)
         {
             sessionViewModel.SaveEntryDraftIfNeeded();
+        }
+    }
+
+    private void DismissKeyboard()
+    {
+        if (VisualTreeSearch.FindFirst<InputView>(this, field => field.IsFocused) is { } input)
+        {
+            input.HideSoftInputAsync(CancellationToken.None).FireAndForget();
+            input.Unfocus();
         }
     }
 }

@@ -106,6 +106,8 @@ public static class AnswerText
             return null;
         }
 
+        // The chip is escaped and the pattern has no nested quantifiers, so there is no catastrophic backtracking and no timeout is needed;
+        // a timeout would only risk turning a real match into "not found" and duplicating the chip.
         System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(
             answer,
             $@"(?<=^|,)\s*{System.Text.RegularExpressions.Regex.Escape(trimmed)}\s*(?=,|$)",

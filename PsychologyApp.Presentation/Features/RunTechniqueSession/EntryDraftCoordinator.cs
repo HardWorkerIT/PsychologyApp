@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Common;
@@ -20,6 +19,7 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
     private CancellationTokenSource? _draftSaveCts;
     private bool _handlersWired;
     private bool _sessionCompleted;
+    private int? _stepIndex;
     private TechniqueId _techniqueId;
     private List<EntryItem> _entries = [];
     private IUserProgressService _userProgressService = default!;
@@ -91,7 +91,7 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
         SaveAsync().FireAndForget();
     }
 
-    public async Task LoadAsync(Action onEntriesChanged)
+    public async Task LoadAsync(Action<int?> onDraftApplied)
     {
         EntryDraft? draft = await SessionDraftStore.LoadAsync(
             _userProgressService,
@@ -99,7 +99,7 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
             SessionDraftJsonSerializerContext.Default.EntryDraft,
             _logger);
 
-        if (draft?.Fields is null || draft.Fields.Count == 0)
+        if (draft is null)
         {
             return;
         }
@@ -113,13 +113,14 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
 
             for (int i = 0; i < _entries.Count; i++)
             {
-                if (draft.Fields.TryGetValue(i.ToString(), out string? value))
+                if (draft.Fields?.TryGetValue(i.ToString(), out string? value) == true)
                 {
                     _entries[i].Text = value;
                 }
             }
 
-            onEntriesChanged();
+            _stepIndex = draft.StepIndex is int index && index >= 0 && index < _entries.Count ? index : null;
+            onDraftApplied(_stepIndex);
         });
     }
 
@@ -143,7 +144,7 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
             }
 
             string key = _techniqueId.ToString();
-            if (fields.Count == 0)
+            if (fields.Count == 0 && _stepIndex is not > 0)
             {
                 await _userProgressService.DeleteSessionDraftAsync(key);
                 return;
@@ -152,7 +153,7 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
             await SessionDraftStore.SaveAsync(
                 _userProgressService,
                 key,
-                new EntryDraft { Fields = fields },
+                new EntryDraft { Fields = fields, StepIndex = _stepIndex },
                 SessionDraftJsonSerializerContext.Default.EntryDraft);
         }
         finally
@@ -163,7 +164,21 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
 
     private void OnEntryFieldChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (_sessionCompleted || e.PropertyName != nameof(EntryItem.Text))
+        if (e.PropertyName == nameof(EntryItem.Text))
+        {
+            ScheduleSave();
+        }
+    }
+
+    public void UpdateStep(int stepIndex)
+    {
+        _stepIndex = stepIndex;
+        ScheduleSave();
+    }
+
+    private void ScheduleSave()
+    {
+        if (_sessionCompleted)
         {
             return;
         }

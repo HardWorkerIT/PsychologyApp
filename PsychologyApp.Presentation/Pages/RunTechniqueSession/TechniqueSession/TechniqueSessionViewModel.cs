@@ -43,7 +43,7 @@ public partial class TechniqueSessionViewModel : BaseViewModel, ITechniqueSessio
 
         BindNavigation(navigationService);
 
-        BackCommand = new AsyncCommand(GoBackAsync);
+        BackCommand = new AsyncCommand(SaveDraftAndGoBackAsync);
         CompleteCommand = new AsyncCommand(CompleteSessionAsync);
         Finish = CompleteCommand;
         InitializeWizardCommands();

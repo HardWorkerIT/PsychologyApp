@@ -8,6 +8,7 @@
              xmlns:behaviors="clr-namespace:PsychologyApp.Presentation.Shared.Common.Behaviors"
              xmlns:session="clr-namespace:PsychologyApp.Presentation.Features.RunTechniqueSession"
              x:DataType="session:ITechniqueSessionScreen"
+             SafeAreaEdges="All"
              Shell.NavBarIsVisible="False"
              Title="{Binding TechniquePageTitle}">
 

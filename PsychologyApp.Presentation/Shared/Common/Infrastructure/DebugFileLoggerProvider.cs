@@ -9,13 +9,15 @@ namespace PsychologyApp.Presentation.Shared.Common.Infrastructure;
 /// Lines are queued and written by one background task, so logging never touches the disk on the caller's
 /// (often the UI) thread.
 /// </summary>
-public sealed class DebugFileLoggerProvider : ILoggerProvider
+public sealed class DebugFileLoggerProvider : ILoggerProvider, IAsyncDisposable
 {
     private const long MaxFileBytes = 2 * 1024 * 1024;
     private const int MaxEntryCharacters = 4096;
+    private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(2);
 
     private readonly string _filePath;
     private readonly LogLevel _minimumLevel;
+    private readonly Task _writeLoop;
     private readonly Channel<string> _lines = Channel.CreateBounded<string>(
         new BoundedChannelOptions(1024) { SingleReader = true, FullMode = BoundedChannelFullMode.DropOldest });
 
@@ -29,7 +31,7 @@ public sealed class DebugFileLoggerProvider : ILoggerProvider
     {
         try
         {
-            string entry = text.Length <= 4096 ? text : text[..4096];
+            string entry = text.Length <= MaxEntryCharacters ? text : text[..MaxEntryCharacters];
             lock (SyncWriteLock)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
@@ -52,13 +54,26 @@ public sealed class DebugFileLoggerProvider : ILoggerProvider
     {
         _filePath = filePath;
         _minimumLevel = minimumLevel;
-        _ = Task.Run(WriteLoopAsync);
+        _writeLoop = Task.Run(WriteLoopAsync);
     }
 
     public ILogger CreateLogger(string categoryName) =>
         new DebugFileLogger(categoryName, _lines.Writer, _minimumLevel);
 
     public void Dispose() => _lines.Writer.TryComplete();
+
+    public async ValueTask DisposeAsync()
+    {
+        Dispose();
+        try
+        {
+            await _writeLoop.WaitAsync(DrainTimeout).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            // Leave draining to the sole writer. Waiting for the file lock here would defeat the deadline.
+        }
+    }
 
     private async Task WriteLoopAsync()
     {

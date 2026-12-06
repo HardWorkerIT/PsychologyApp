@@ -67,6 +67,7 @@ public partial class TechniqueSessionViewModel
             if (CanGoToPreviousStep)
             {
                 CurrentStepIndex--;
+                _entryDraftCoordinator.UpdateStep(CurrentStepIndex);
             }
         });
         NextStepCommand = new DebouncedCommand(() =>
@@ -77,6 +78,7 @@ public partial class TechniqueSessionViewModel
             }
 
             CurrentStepIndex++;
+            _entryDraftCoordinator.UpdateStep(CurrentStepIndex);
             TechniqueEntryFeedback.PlayAddFeedback();
         });
     }
@@ -98,6 +100,7 @@ public partial class TechniqueSessionViewModel
         OnPropertyChanged(nameof(StepProgress));
         OnPropertyChanged(nameof(CanFinish));
         OnPropertyChanged(nameof(IsSingleStep));
+        OnPropertyChanged(nameof(AsksPreIntensity));
         OnPropertyChanged(nameof(IsCurrentEmpty));
         OnPropertyChanged(nameof(NextStepVariant));
         OnPropertyChanged(nameof(NextStepText));

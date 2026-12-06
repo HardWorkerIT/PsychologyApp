@@ -11,11 +11,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Un appel peut inquiéter parce que beaucoup de choses sont inconnues : qui répondra, quelles questions seront posées, quelle sera la réaction ? Choisissez un objectif pratique, comme prendre rendez-vous, vérifier un horaire ou transmettre une information. Cela suffit ; vous n’avez pas à prévoir chaque phrase."),
-                H("Gardez un repère à portée de main"),
-                P("Notez le nom de la personne, votre objectif et une phrase d’ouverture : « Bonjour, j’appelle pour me renseigner sur… ». Préparez les dates et questions utiles. Vous pouvez demander à votre interlocuteur de répéter. Pour un échange difficile, vous pouvez dire : « J’ai besoin d’un instant pour réfléchir » ou proposer de reprendre plus tard."),
-                H("Après l’appel"),
-                P("Notez ce que vous avez appris et la suite éventuelle. Ne vous jugez pas selon la fluidité de vos paroles : les pauses et le stress n’enlèvent rien au but de l’appel. Si vous n’avez pas réussi à joindre la personne, choisissez une prochaine voie : rappeler, écrire ou demander de l’aide. Si les appels vous empêchent souvent d’avancer sur des sujets importants, vous pouvez en parler à un professionnel adapté.")
+                P("Vous devez appeler un atelier pour savoir si votre objet est prêt. Vous composez le numéro, l’effacez et cherchez encore comment commencer. Fixez un résultat pour l’appel. Ici, il suffit de savoir quand récupérer l’objet ou de convenir de la personne qui vous préviendra et du moment où elle le fera."),
+                H("Gardez une courte note sous les yeux"),
+                P("Notez le numéro de dossier, votre question et la première phrase. Par exemple : « Bonjour, j’appelle au sujet d’une réparation. Quand puis-je venir chercher mon objet ? » Si écrire en écoutant est difficile, ouvrez une note ou préparez du papier avant d’appeler. Notez les détails utiles pour la suite, comme le jour, l’heure et l’adresse."),
+                H("Prévoyez une phrase pour faire une pause"),
+                P("Si la réponse va trop vite, demandez de répéter la partie manquée : « Pourriez-vous me redire à quelle heure vous fermez ? » Si l’on vous demande de choisir un horaire, vous pouvez dire : « Un instant, je regarde mon agenda. » À la fin, confirmez l’accord avec vos mots. Vous pouvez obtenir l’information tout en restant un peu nerveux."),
+                H("Choisissez la suite après l’appel"),
+                P("Notez le résultat en une ligne. Si personne ne répond, décidez quand réessayer ou si vous pouvez poser la question par écrit. Si le téléphone est inaccessible ou trop fatigant, envisagez la messagerie, le courriel ou l’aide d’une personne de confiance. Si l’appréhension vous empêche régulièrement de régler des affaires importantes, vous pouvez en parler à un professionnel.")
             ]),
         new(
             ArticleIds.WaitingForReply,
@@ -283,7 +285,10 @@ public static partial class ArticleContent
                 H("Vérifiez ce qui est connu"),
                 P("Notez brièvement ce qui s’est passé et ce que vous en avez déduit. Demandez-vous : « Qu’ai-je directement observé ? Qu’est-ce qui reste une interprétation ? ». Inutile d’analyser chaque pensée ou de vous convaincre du contraire. Pour une décision importante, cherchez seulement les informations susceptibles de changer la prochaine étape."),
                 H("Revenez à une action choisie"),
-                P("Choisissez une petite action liée à votre tâche ou à vos valeurs : ouvrir un document, poser une question ou faire une pause. La pensée peut rester présente ; vous n’avez pas à l’éliminer d’abord. Si l’exercice augmente votre malaise, arrêtez et choisissez un soutien plus adapté.")
+                P("Choisissez une petite action liée à votre tâche ou à vos valeurs : ouvrir un document, poser une question ou faire une pause. La pensée peut rester présente ; vous n’avez pas à l’éliminer d’abord. Si l’exercice augmente votre malaise, arrêtez et choisissez un soutien plus adapté."),
+                H("Quand une pensée vous retient de parler"),
+                P("Vous vous apprêtez à montrer un brouillon à une personne de l’équipe et vous pensez : « Je vais avoir honte de lui montrer ça. » Nommez cette pensée une fois : « Je remarque que je me dis que je vais avoir honte. » Puis choisissez un geste qui vous convient. Vous pouvez montrer le premier paragraphe et demander si l’idée principale est claire. Décidez de ce que vous souhaitez partager maintenant."),
+                P("Si la pensée revient, inutile de refaire l’exercice à chaque fois. Vous pouvez la laisser sans réponse et revenir au brouillon ou à ce que dit l’autre personne. Si vous avez un doute précis à vérifier, posez une question à laquelle elle peut répondre : « Qu’est-ce qui reste flou dans ce paragraphe ? »")
             ]),
         new(
             ArticleIds.MindReading,
@@ -318,11 +323,14 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Quand une réponse manque, une explication inquiète peut sembler certaine. Séparer les faits des inconnues ne supprime pas l’incertitude, mais évite de construire une décision sur une supposition. Notez les faits à part des questions ouvertes."),
-                H("Demandez-vous ce que vous pouvez vérifier"),
-                P("Pour chaque question, choisissez où trouver une information fiable, qui interroger ou quand y revenir. Cherchez uniquement les informations susceptibles de changer une action. Vérifier plusieurs fois la même source n’apporte généralement pas de nouvel élément."),
-                H("Laissez les questions ouvertes en suspens"),
-                P("S’il n’y a pas de réponse pour l’instant, notez « inconnu pour le moment ». Choisissez quand vérifier à nouveau ou mettez la question de côté. Revenez ensuite à une activité accessible. L’incertitude est inconfortable, mais elle n’a pas toujours besoin d’être résolue immédiatement.")
+                P("Vous avez envoyé un fichier à une personne de l’équipe pour validation. Le soir, vous attendez toujours sa réponse. « Mon travail ne lui a sûrement pas plu » peut venir à l’esprit. Quand la validation conditionne l’échéance du lendemain, cette attente est inconfortable. Notez brièvement ce que vous savez et ce que vous avez à décider."),
+                H("Écrivez trois lignes"),
+                P("Commencez par un fait vérifiable : « J’ai envoyé le fichier hier à 15 h. Aujourd’hui, à 17 h, je n’ai toujours pas de réponse. » Écrivez ensuite votre hypothèse : « Le fichier ne lui a peut-être pas convenu. » Enfin, notez la question encore ouverte : « A-t-elle vu le fichier et pourra-t-elle le relire avant midi demain ? » Si vous tournez en rond, un fait et une question suffisent. Inutile de chercher toutes les causes possibles du retard."),
+                H("Posez la question qui peut changer votre décision"),
+                P("Demandez-vous ce que vous feriez différemment avec une réponse. Si vous devez organiser le travail du lendemain, envoyez un seul message précis : « Pourras-tu relire le fichier d’ici midi ? Si le délai est trop court, je préviendrai l’équipe que la validation prendra plus de temps. » Quand le délai est l’information qui vous manque, une question sur l’horaire aide davantage qu’un « Tout va bien ? »."),
+                H("Prévoyez quoi faire en cas de silence"),
+                P("Décidez à l’avance de ce que vous pouvez faire sans réponse. Si la validation n’est pas arrivée à midi, prévenez l’équipe que l’échéance reste incertaine et avancez sur une partie du travail qui peut se faire indépendamment. Si le délai est souple, consultez vos messages à l’heure habituelle. Quand l’envie de vérifier revient, rappelez-vous à quel moment l’information vous sera nécessaire."),
+                P("Avant de remettre la question à plus tard, vérifiez si un délai réel ou un risque exige d’agir plus tôt. Dans ce cas, contactez par le canal approprié une personne qui peut vous aider.")
             ]),
         new(
             ArticleIds.NegativityFilter,
@@ -357,11 +365,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Les petites décisions s’accumulent, surtout lorsqu’il faut tout comparer à nouveau. Pour les choix répétitifs, une règle définie à l’avance peut aider : durée, budget ou critère de qualité. Cela ne signifie pas qu’il faut précipiter les décisions importantes ; réservez-leur un moment distinct."),
-                H("Réduisez le nombre d’options"),
-                P("Pour un choix facile à réviser, gardez deux options acceptables et comparez-les selon un critère. Par exemple : laquelle sera la plus simple à suivre cette semaine ? Limiter les options protège votre attention ; cela ne garantit pas une réponse parfaite."),
-                H("Revenez sur le choix seulement si la situation change"),
-                P("Notez votre décision et ce qui vous ferait la réexaminer, par exemple un changement de circonstances ou un fait important. Si rien n’a changé, essayez de vous y tenir. Si le choix concerne la sécurité, la santé ou un engagement majeur, une règle rapide ne remplace pas une vérification sérieuse.")
+                P("C’est l’heure du déjeuner et vous parcourez le menu depuis déjà dix minutes. Si cela se répète, vous pouvez prendre une partie de la décision à l’avance. Demandez-vous si le choix est facile à modifier et quelles seraient les conséquences d’un mauvais choix. Pour un déjeuner ordinaire, une règle simple peut suffire. Pour un achat important ou une décision qui touche à la sécurité de quelqu’un, prévoyez les vérifications nécessaires."),
+                H("Déterminez ce qui vous convient aujourd’hui"),
+                P("Choisissez deux conditions qui comptent aujourd’hui. Vous avez peut-être une demi-heure pour déjeuner et souhaitez respecter votre budget habituel. Regardez deux options disponibles. Si les deux conviennent, prenez la plus rapide. Si aucune ne convient, essayez le café voisin ou préparez quelque chose avec ce que vous avez déjà."),
+                H("Prévoyez une solution de repli"),
+                P("Pour un choix récurrent, définissez une règle que vous pourrez suivre. Par exemple : « Les jours de travail, je choisis l’un de mes deux plats habituels. S’ils sont indisponibles ou si l’attente est trop longue, je vais au magasin voisin. » Notez la règle si cela vous aide à vous en souvenir. Elle peut servir les jours chargés. Quand vous avez du temps, choisissez plus librement."),
+                H("Réévaluez la règle après quelques essais"),
+                P("Vérifiez si elle vous aide à tenir votre horaire et votre budget. Si vous revenez du magasin le ventre vide ou que vous y trouvez rarement quelque chose qui vous convient, changez de solution de repli. Si rien n’a changé et que votre choix remplit sa fonction, vous pouvez garder la règle une semaine de plus.")
             ]),
         new(
             ArticleIds.GoodEnough,
@@ -370,11 +380,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Quand une tâche compte, vouloir la vérifier encore est compréhensible. Sans limite claire, les retouches peuvent continuer même lorsque le résultat est déjà utilisable. Avant de commencer, définissez ce qui doit être respecté et votre point d’arrêt."),
-                H("Définissez une fin observable"),
-                P("Choisissez deux ou trois critères vérifiables et la manière de les contrôler. Un e-mail doit, par exemple, exprimer la demande, contenir la bonne date et être relu une fois pour les fautes évidentes. Ensuite, enregistrez-le ou envoyez-le. Les critères doivent correspondre à la tâche, sans exiger la perfection partout."),
-                H("Ne revenez au résultat que pour une raison précise"),
-                P("L’envie de vérifier encore ne prouve pas qu’il y a une erreur. Rouvrez le travail si vous repérez un problème concret, recevez une information nouvelle ou devez effectuer une modification nécessaire. Vous distinguerez ainsi une correction utile d’une retouche sans fin à la recherche d’une certitude impossible.")
+                P("Le courriel est prêt, mais vous refaites la première phrase pour la troisième fois. Chaque version est claire et pourtant, l’envoyer reste inconfortable. Pour savoir quand vous avez terminé, définissez quelques exigences vérifiables à l’avance. Pour un courriel ordinaire sur une réunion, il peut s’agir d’une demande claire, de la bonne date et de la bonne adresse."),
+                H("Distinguez le nécessaire du souhaitable"),
+                P("Lisez le message en vous plaçant du côté de la personne qui le recevra. Peut-elle comprendre ce que vous demandez et pour quand ? La date correspond-elle au calendrier ? Ces vérifications ont une utilité. Si la date est fausse ou qu’une pièce jointe manque, corrigez le point et vérifiez la correction. Si vous voulez seulement remplacer « Ça te va ? » par « Ça te convient ? », vous pouvez laisser la phrase en l’état."),
+                H("Essayez sur une tâche à faible enjeu"),
+                P("Choisissez un message que vous pourrez facilement préciser, comme une invitation à prendre un café. Notez votre crainte : « La personne ne comprendra pas qu’elle peut proposer une heure. » Vérifiez vos critères et envoyez le message. Quand la réponse arrive, regardez ce qui s’est réellement passé. Si une question se pose, précisez ce point. Tant que vous attendez, l’issue reste inconnue."),
+                H("Décidez quand reprendre le travail"),
+                P("Revenez à la tâche si vous repérez une erreur, si les circonstances changent ou si l’on vous pose une question précise. Si une erreur aurait de lourdes conséquences ou affecterait la sécurité, prévoyez dès le début les vérifications et validations requises. Pour les tâches courantes, vous pouvez vous arrêter dès que le résultat remplit sa fonction, même si l’envie de l’améliorer persiste.")
             ]),
         new(
             ArticleIds.ControlInfluence,
@@ -419,6 +431,9 @@ public static partial class ArticleContent
                 P("Quand vous remarquez de l’anxiété, une seconde pensée peut apparaître : « Je ne devrais pas réagir ainsi ». Elle peut ajouter de la pression. La première réaction est déjà là ; inutile de vous la reprocher. Le but n’est pas de forcer le calme, mais de choisir une action accessible malgré l’inquiétude."),
                 H("Nommez les deux réactions"),
                 P("Essayez de remarquer : « Je suis anxieux et je m’inquiète maintenant de l’être ». Inutile de débattre avec cette pensée ou de trouver les mots parfaits. Vérifiez ensuite s’il existe une action pratique à faire : vous préparer, demander du soutien ou clarifier une question précise."),
+                H("Quand vous craignez que votre nervosité se voie"),
+                P("Vous allez retrouver des connaissances. Vous pensez d’abord : « Ça me gêne d’arriver seul. » Puis : « Et si tout le monde voyait que je suis nerveux ? » La première phrase décrit ce que vous ressentez. La seconde concerne ce que les autres pourraient remarquer. Repérez brièvement les deux et rappelez-vous pourquoi vous vouliez venir. Peut-être souhaitiez-vous revoir quelqu’un avec qui vous n’avez pas parlé depuis longtemps."),
+                P("Si cette rencontre vous convient, choisissez un premier geste à votre portée. Vous pouvez écrire à quelqu’un : « Tu es déjà là ? On se retrouve à l’entrée ? » Une fois sur place, vous pouvez dire bonjour et décider si vous êtes à l’aise pour rester. Si l’anxiété persiste, inutile d’analyser chaque silence. Pensez à la prochaine décision : poursuivre l’échange, faire une pause ou partir."),
                 H("Mesurez le progrès à l’action choisie"),
                 P("Demandez-vous ce que vous vouliez faire avant l’apparition de l’anxiété et choisissez-en une version plus petite. Ensuite, remarquez l’action ou la pause, pas votre degré de calme. Si l’anxiété limite souvent votre quotidien, vous pouvez en parler à un professionnel.")
             ]),
@@ -429,11 +444,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Les publications montrent souvent un instant, pas les soucis, les doutes et les habitudes ordinaires d’une personne. Comparer votre quotidien aux moments forts des autres peut donner l’impression d’être en retard. Ce ressenti existe, mais il ne définit pas votre valeur et ne raconte pas toute l’histoire."),
-                H("Nommez ce qui vous manque"),
-                P("Fermez la publication un instant et demandez-vous ce qui vous manque : du repos, du lien, de l’argent, de la reconnaissance ou du temps pour quelque chose d’important. Vous n’avez pas à minimiser ce désir. Vous repérez un besoin sans devoir changer toute votre vie immédiatement."),
-                H("Faites un petit pas vers votre propre vie"),
-                P("Si possible, faites quelque chose de concret : écrire à un proche, prévoir un moment de repos ou reprendre votre projet. Si aucun pas n’est possible maintenant, reconnaissez-le simplement. La réussite de quelqu’un ne vous retire pas vos possibilités ; une pause du fil peut vous aider à retrouver votre rythme.")
+                P("Après le travail, vous parcourez votre fil et voyez les photos du voyage d’une autre personne. Un instant plus tard, vous pensez : « Tout le monde a une vie plus intéressante que la mienne. » Faites une pause et demandez-vous ce qui vous a touché. Vous manquez peut-être de repos ou de moments partagés."),
+                H("Distinguez l’image du jugement sur vous-même"),
+                P("Décrivez ce que vous voyez : « Des connaissances ont publié des photos de la mer. » Cette image dit peu de leurs journées habituelles. De votre propre journée, vous connaissez aussi tout ce qui reste hors cadre. Si la comparaison fait naître de l’envie ou de la tristesse, nommez le sentiment et demandez-vous ce que vous souhaitez pour vous en ce moment."),
+                H("Voyez ce qui est à votre portée"),
+                P("Si la compagnie vous manque, proposez une courte promenade à quelqu’un. Si vous rêvez d’un voyage et manquez de temps ou d’argent, reconnaissez cette limite. Vous pouvez choisir d’en parler plus tard ou de garder cette envie pour une autre fois. Vous n’avez pas à trouver aussitôt un substitut à ce qui est hors de portée."),
+                H("Essayez de modifier une partie de votre fil"),
+                P("Si les publications d’un compte vous amènent souvent à vous comparer, masquez-les quelques jours ou arrêtez de défiler dès que vous remarquez la comparaison. Voyez comment votre soirée se passe avec ce petit changement. Gardez ce qui vous laisse plus de temps pour les activités et les liens que vous choisissez.")
             ]),
         new(
             ArticleIds.IntrusiveThoughts,
@@ -498,6 +515,9 @@ public static partial class ArticleContent
                 P("Deux tâches de même durée peuvent demander des efforts très différents. Pour planifier, comptez aussi les déplacements, la préparation, la concentration et la charge émotionnelle. Un agenda sans transitions ni pauses peut être trop dense même s’il semble y avoir du temps libre."),
                 H("Gardez une marge"),
                 P("Choisissez une tâche importante et, si vous en avez la capacité, une petite autre. Intercalez une pause simple ou une activité légère entre les tâches exigeantes. Vous n’avez pas à remplir chaque créneau. Si votre programme dépend d’autres personnes, gardez une autre possibilité ou demandez ce qui est prioritaire."),
+                H("Regardez ce que demande une tâche du planning"),
+                P("Imaginez un rendez-vous en ville et des tâches à la maison. Le rendez-vous occupe une demi-heure dans l’agenda. Avec le trajet aller, l’attente et le retour, il prend presque toute la matinée. Pensez à l’énergie que vous aurez probablement en rentrant. Vous pouvez faire du rendez-vous l’affaire principale de la journée, prévoir le déjeuner et décider le soir si vous avez encore assez d’énergie pour la lessive."),
+                P("Décidez à l’avance ce que vous allégerez en premier. Si le rendez-vous dure, préparez un repas simple avec ce que vous avez et décalez la lessive. Si quelqu’un compte sur une tâche à la maison, prévenez-le et voyez ce qui peut attendre. Une journée qui se passe bien peut laisser de la place à une tâche de plus, si vous le souhaitez. La pause peut aussi rester au programme."),
                 H("Ajustez selon votre expérience"),
                 P("En fin de journée, repérez les tâches qui ont demandé plus d’énergie que prévu et vérifiez si vous avez pu récupérer. Utilisez ces observations pour organiser la suite, sans vous critiquer. Lors d’une journée imprévisible, réduisez la liste à l’essentiel et reportez le reste.")
             ]),
@@ -556,11 +576,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Attendre la motivation peut repousser une tâche, mais vous n’avez pas à commencer par tout son contenu. Choisissez une action qui ouvre simplement la voie : ouvrir le document, lire la consigne ou écrire un titre. C’est un début, pas une promesse de tout terminer."),
-                H("Utilisez un repère clair"),
-                P("Reliez l’action à un moment ordinaire : « Après le petit-déjeuner, j’ouvrirai le fichier et regarderai la première ligne. » Précisez où et quand, puis retirez un obstacle à l’avance. Si vous manquez ce moment, choisissez-en un autre ; un départ manqué n’annule pas le plan."),
-                H("Décidez après avoir commencé"),
-                P("Après cette petite étape, vérifiez votre énergie et choisissez de continuer un peu, de faire une pause ou de vous arrêter. Le fait d’avoir commencé compte, pas la quantité terminée. La tâche est parfois floue, trop grande ou nécessite du soutien. Si cette difficulté gêne souvent votre quotidien, vous pouvez en parler à un professionnel adapté.")
+                P("Depuis plusieurs jours, vous comptez commencer un devoir. Sur votre liste, « préparer l’exposé » tient en une ligne, mais plusieurs décisions se cachent derrière. Choisissez un geste qui rendra la suite plus claire. Par exemple, ouvrez la consigne et notez une question à laquelle l’exposé devra répondre."),
+                H("Reliez le geste à une habitude"),
+                P("Choisissez un moment que vous repérez facilement. Par exemple : « Après avoir rangé ma tasse de petit déjeuner, j’ouvrirai la consigne et lirai le premier paragraphe. » Vous pouvez laisser le lien bien en vue la veille pour le trouver rapidement. Si votre matinée se passe autrement, choisissez une autre occasion, par exemple après le déjeuner. Vous pouvez reprendre sans rien rattraper."),
+                H("Repérez ce qui vous bloque précisément"),
+                P("Vous pouvez ouvrir la consigne et ne pas savoir quel résultat est attendu. Votre prochain geste peut alors être de noter le point obscur et de poser une question. S’il manque un document ou un accès, demandez-le d’abord. Si vous êtes trop fatigué, choisissez un autre moment ou réduisez la taille du premier geste."),
+                H("Décidez jusqu’où aller après le premier geste"),
+                P("Vous pouvez continuer cinq minutes, faire une pause ou vous arrêter en laissant une note : « Consigne lue. Ensuite, choisir un exemple. » Vous saurez où reprendre. S’il vous est souvent difficile de commencer même des tâches familières et que cela perturbe votre quotidien, vous pouvez parler à un professionnel du soutien qui vous conviendrait.")
             ]),
         new(
             ArticleIds.GentleRoutine,
@@ -569,11 +591,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Une routine peut alléger la journée en évitant de tout décider à nouveau. Mais un programme très détaillé peut devenir une source de culpabilité dès qu’un imprévu survient. Choisissez un repère répétable — par exemple planifier après le petit-déjeuner — et laissez le reste de la journée flexible."),
-                H("Rendez l’habitude adaptable"),
-                P("Reliez l’action à un événement, pas seulement à une heure : ouvrir les volets au réveil ou consulter un message après le déjeuner. Prévoyez une version simple pour les jours difficiles : respirer une fois près de la fenêtre au lieu de marcher, ou noter une priorité plutôt qu’une liste complète. Le minimum doit être réellement faisable."),
-                H("Reprenez sans vous punir"),
-                P("Si vous manquez une journée, reprenez à la prochaine occasion adaptée, sans devoir rattraper. Si l’habitude ne vous aide plus ou vous pèse, modifiez-la ou abandonnez-la. Une routine doit s’adapter à votre vie et à vos besoins, pas devenir une épreuve de discipline.")
+                P("Vous aimeriez souffler après le travail, mais vos horaires de fin de journée changent sans cesse. Un planning rigide peut tomber à l’eau dès le premier jour. Commencez par un geste qui facilite une transition précise. Si vous avez du mal à décrocher en rentrant, prenez une minute pour noter par quoi vous commencerez demain."),
+                H("Trouvez un moment qui revient"),
+                P("Reliez le geste à un événement qui arrive même lorsque les horaires changent. « Quand je poserai mon sac, je noterai une tâche pour demain. » Laissez un carnet à cet endroit ou épinglez une note facile à ouvrir. Si vous travaillez chez vous, fermer votre ordinateur de travail peut servir de repère."),
+                H("Prévoyez une version pour les jours fatigants"),
+                P("Un soir ordinaire, vous pouvez noter la tâche et le matériel nécessaire. Après une journée éprouvante, un mot peut suffire pour vous souvenir du point de départ. Si vous n’avez rien à noter ou avez besoin de vous reposer tout de suite, passez votre tour. Reprenez à la prochaine occasion sans doubler la liste."),
+                H("Vérifiez si la transition est plus facile"),
+                P("Au bout de quelques jours, voyez si vous quittez plus facilement le travail. Si vous oubliez souvent le geste, associez-le à un moment plus facile à repérer. Si noter vous replonge dans le travail, essayez une autre façon de terminer, par exemple en rangeant vos affaires professionnelles. Gardez ce qui vous aide au quotidien.")
             ]),
         new(
             ArticleIds.WakeAtNight,
@@ -608,11 +632,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Demander de l’aide peut être gênant, surtout si vous avez l’habitude de vous débrouiller seul ou craignez d’être un poids. Une demande précise réduit l’incertitude et aide l’autre à comprendre votre besoin. Vous n’avez pas à prouver que vous êtes assez épuisé ni que vous méritez de l’aide."),
-                H("Limitez la demande"),
-                P("Nommez une tâche, son ampleur et un délai utile : « Peux-tu relire aujourd’hui le premier paragraphe de ce courriel ? » Dites ce qui est déjà fait et demandez si le moment convient. Laissez la possibilité de refuser ou de proposer moins. Si vous souhaitez réfléchir à deux, indiquez le temps approximatif demandé."),
-                H("Envisagez une autre possibilité"),
-                P("Si la personne ne peut pas aider, cela ne signifie pas forcément qu’elle vous juge ou juge votre relation. Vous pouvez réduire la tâche, reporter le délai ou demander à quelqu’un d’autre. Pour une question de sécurité ou un besoin urgent, ne vous arrêtez pas à un seul refus : cherchez un soutien adapté.")
+                P("Vous devez finir un courriel, mais vous hésitez sur la clarté de la demande à la première lecture. Avec « Peux-tu m’aider pour ce courriel ? », l’autre personne doit encore deviner ce que vous attendez. Repérez le point où vous bloquez et ce qui vous permettrait de poursuivre seul."),
+                H("Précisez la tâche, sa portée et le délai"),
+                P("Par exemple : « J’ai préparé un brouillon. Peux-tu lire le premier paragraphe d’ici 17 h et me dire si on comprend ma demande ? Je finirai le reste. » Si vous devez réfléchir à une décision, proposez un bref échange et indiquez une question à l’avance. Si le brouillon contient des informations privées, partagez uniquement l’extrait que vous pouvez montrer."),
+                H("Précisez l’aide dont vous avez besoin"),
+                P("Si la personne propose de tout réécrire et que vous souhaitez garder vos mots, vous pouvez dire : « Merci. Pour l’instant, j’aimerais juste savoir quelle phrase est difficile à comprendre. » Si elle est disponible demain, voyez si le délai vous convient. Si elle a accepté, prévenez-la lorsque la tâche est réglée ou que le délai change."),
+                H("Prévoyez une solution de repli"),
+                P("En cas de refus ou de silence, réduisez la tâche, revoyez le délai ou sollicitez quelqu’un d’autre. Pour le courriel, vous pouvez lire le paragraphe à voix haute et vérifier si l’on comprend ce que le destinataire doit faire. Si l’aide est urgente ou qu’une personne est en danger, utilisez un moyen de contact adapté à l’urgence et continuez à chercher de l’aide tant que nécessaire.")
             ]),
         new(
             ArticleIds.MeaningfulActivity,
@@ -677,6 +703,9 @@ public static partial class ArticleContent
                 P("Les changements, les relations proches et les décisions suscitent rarement une seule réaction. Vous pouvez vous réjouir d’une possibilité et être triste de ce que vous laissez derrière ; souhaiter de la proximité et avoir aussi besoin de solitude. Des sentiments mêlés ne prouvent ni incohérence ni mauvais choix."),
                 H("Faites une place aux deux côtés"),
                 P("Essayez de compléter deux phrases : « Je me réjouis parce que… » et « Je suis triste ou inquiet parce que… ». Aucun côté n’a besoin d’annuler l’autre, et vous n’avez pas à décider lequel est le sentiment « vrai ». Si vos idées s’emmêlent, écrivez-les séparément ou parlez à quelqu’un qui ne vous presse pas de conclure."),
+                H("Ce que vous pouvez éclaircir malgré des sentiments partagés"),
+                P("Imaginez que l’on vous propose un nouvel emploi. Vous avez envie d’essayer autre chose et vous êtes triste de quitter votre équipe. Notez ce qui compte dans chaque réaction. Peut-être vous réjouissez-vous de pouvoir apprendre et regrettez-vous de ne plus voir au quotidien les mêmes personnes. Vous pouvez garder les deux notes pendant que vous rassemblez les éléments pour décider."),
+                P("Choisissez une question dont la réponse compte. Par exemple, demandez à votre futur responsable comment se passe la première semaine et qui pourra vous aider à prendre vos marques. Si vous avez déjà décidé, pensez aux liens que vous aimeriez garder. Vous pouvez prévoir un déjeuner avec vos anciens collègues ou prendre le temps de leur dire au revoir. L’enthousiasme et la tristesse peuvent rester présents après votre choix."),
                 H("Décidez en tenant compte de vos valeurs et du contexte"),
                 P("Les sentiments donnent des indications ; vous pouvez aussi considérer la sécurité, les faits, les engagements et ce qui compte pour vous. Choisissez une prochaine étape qui ne vous oblige pas à nier l’un des côtés. Attendre, recueillir des informations ou en parler à une personne de confiance peut aider.")
             ]),
@@ -747,6 +776,9 @@ public static partial class ArticleContent
                 P("Une perte, une séparation, une déception ou la fatigue peuvent s’accompagner de tristesse. Inutile de l’expliquer immédiatement ou de vous forcer à aller bien. Vous pouvez reconnaître « c’est difficile en ce moment », même sans savoir encore quoi faire."),
                 H("Choisissez un soutien doux"),
                 P("Demandez-vous ce qui est accessible : un moment seul, un message à un proche, manger, vous reposer ou faire une petite tâche nécessaire. Vous n’avez pas à tout faire d’un coup. Pour demander du soutien, dites clairement : « Je n’ai pas besoin de solution, peux-tu rester avec moi ? » ou « Peux-tu m’aider pour une tâche précise ? »."),
+                H("Quand les rencontres habituelles s’arrêtent"),
+                P("Après le déménagement d’un ami, vous remarquez que les soirées sont particulièrement tristes. Vous vous voyiez souvent à ce moment-là. Vous pouvez vous dire : « Nos rencontres me manquent. » Si vous souhaitez garder le contact, proposez un appel court un jour qui vous convient à tous les deux. Si parler vous demande trop d’énergie aujourd’hui, choisissez un geste qui vous aidera dans l’heure qui vient. Vous pouvez réchauffer le dîner ou demander un message vocal à quelqu’un."),
+                P("Vous pouvez rester triste après cela. Le soulagement n’a pas d’échéance. Voyez si vous avez surtout besoin de parler aujourd’hui ou si vous souhaitez convenir d’un contact plus régulier."),
                 H("Prenez soin de vous sans exiger un changement d’humeur"),
                 P("Les besoins de base comptent même si la tristesse persiste après un premier pas. Si elle gêne durablement votre quotidien ou s’intensifie, demandez un soutien professionnel. Demander de l’aide ne signifie pas avoir échoué ; c’est parfois le prochain appui accessible.")
             ]),
@@ -827,11 +859,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Les conseils viennent souvent d’une bonne intention, mais peuvent ressembler à une pression dans un moment difficile. Avant de proposer une solution, demandez si la personne souhaite être écoutée, accompagnée ou aidée concrètement. Vous respecterez ainsi son choix et éviterez de répondre à côté de son besoin."),
-                H("Proposez une aide concrète et limitée"),
-                P("Demandez : « Tu veux que j’écoute, que je reste avec toi ou qu’on réfléchisse à la suite ? ». Si la personne choisit de parler, écoutez sans interrompre par des conseils ni exiger des détails. Proposez uniquement ce que vous pouvez tenir : un temps donné, un appel ou une tâche précise."),
-                H("Préservez vos capacités et la sécurité"),
-                P("Vous pouvez vous soucier de la personne et dire « pas maintenant ». Ne promettez pas de garder le secret face à une menace immédiate. Si quelqu’un est en danger, contactez un adulte de confiance, un professionnel ou les services d’urgence ; ne restez pas son seul soutien.")
+                P("Un ami vous écrit : « Aujourd’hui, tout m’est tombé dessus. » Votre premier réflexe peut être de proposer une solution. Commencez par lui montrer que vous pouvez être présent : « Ça a l’air d’avoir été une journée difficile. Tu veux en parler ou tu préfères qu’on reste juste un peu en contact ? » Si la personne souhaite parler, demandez quel soutien lui conviendrait maintenant."),
+                H("Écoutez et vérifiez que vous avez bien compris"),
+                P("Laissez la personne terminer. Vous pourriez dire : « Si je comprends bien, le plus dur était de traverser ça seul. C’est bien ça ? » Si elle vous corrige, accueillez la précision. Si elle préfère ne pas raconter, respectez ce choix. Vous pouvez passer un moment ensemble, marcher un peu ou proposer de parler plus tard."),
+                H("Proposez une aide que vous pouvez assurer"),
+                P("Par exemple : « J’ai quinze minutes pour t’appeler maintenant. Si tu veux, je peux t’apporter quelques courses ce soir. » Attendez sa réponse avant d’agir en son nom. Si vous avez peu d’énergie, dites quand vous pourrez reprendre la conversation ou demandez si une autre personne pourrait lui apporter du soutien. Promettez ce que vous pourrez tenir."),
+                H("Cherchez de l’aide en cas de danger immédiat"),
+                P("Si la personne ou quelqu’un autour d’elle court un danger immédiat, contactez aussitôt les services d’urgence locaux. Si c’est possible sans risque, faites aussi appel à un adulte de confiance ou à une personne qui peut aider sur place. Ne promettez pas de garder secrète une menace immédiate.")
             ]),
         new(
             ArticleIds.AfterCrying,
@@ -922,6 +956,9 @@ public static partial class ArticleContent
                 P("Après une dispute, vous pouvez vouloir tout expliquer immédiatement ou ne plus jamais en parler. Avant de chercher à clarifier, demandez si l’autre personne est prête à discuter et vérifiez aussi votre propre disponibilité. Le premier échange peut avoir un objectif modeste : comprendre un épisode, pas résoudre toute la relation."),
                 H("Restez sur un moment précis"),
                 P("Décrivez ce qui s’est passé sans étiquettes ni suppositions sur les intentions. Nommez votre part, s’il y en a une, et demandez comment l’autre a vécu la situation. Écouter son point de vue ne signifie pas être automatiquement d’accord. Si vos souvenirs diffèrent, clarifiez un fait ou le sens d’une phrase avant de débattre de tout."),
+                H("Partez d’un moment précis et d’un petit accord"),
+                P("Pendant une promenade, l’un de vous a consulté plusieurs fois ses messages professionnels et vous vous êtes disputés. Quand vous vous sentez prêt à en reparler, demandez : « Est-ce qu’on peut prendre dix minutes ce soir pour revenir sur ce qui s’est passé pendant la promenade ? » Si l’autre n’est pas encore prêt, laissez-lui du temps. Vous pouvez lui proposer de choisir lui-même un moment."),
+                P("Pendant l’échange, décrivez un geste précis : « J’ai répondu à plusieurs messages du travail pendant que tu me racontais ta journée. Comment l’as-tu vécu ? » Écoutez la réponse et clarifiez un détail qui compte pour vous. Si cela vous convient à tous les deux, prévenez-vous quand l’un doit rester joignable et choisissez un moment pour vous promener sans messages professionnels. Si vous n’avez pas encore trouvé d’accord, vous pouvez terminer sur ce que vous avez déjà compris l’un de l’autre."),
                 H("Terminez avec précaution"),
                 P("Dites ce qui est plus clair et ce qui pourrait suivre : un petit accord, une autre conversation ou du temps pour réfléchir. Si la tension monte, convenez d’une pause. En cas de menaces, d’intimidation ou de peur, ne cherchez pas la réconciliation à tout prix : arrêtez l’échange, mettez-vous en sécurité et demandez du soutien.")
             ]),
@@ -932,11 +969,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Des excuses utiles portent sur l’acte et ses effets, pas sur la preuve que vous êtes une bonne personne. Soyez précis : « Je t’ai interrompu et tu n’as pas pu finir. » Reconnaissez l’effet et dites que vous le regrettez, sans ajouter « mais toi aussi… ». Vous pouvez expliquer votre intention séparément si l’autre personne le souhaite."),
-                H("Proposez une réparation réaliste"),
-                P("Dites ce que vous essaierez de faire autrement la prochaine fois et demandez si un petit geste pourrait aider maintenant. Ne promettez rien que vous ne puissiez tenir. L’autre personne n’est pas obligée de pardonner ou de vous rassurer tout de suite ; laissez-lui du temps et acceptez sa réponse."),
-                H("La responsabilité n’exige pas de renoncer à votre sécurité"),
-                P("Vous pouvez reconnaître une erreur précise tout en refusant les insultes, la pression ou les accusations que vous estimez fausses. N’utilisez pas vos excuses pour obtenir le pardon ou reprendre contact. Si l’échange devient dangereux, arrêtez-le et gardez une distance sûre.")
+                P("En réunion, vous avez interrompu une personne et la discussion a changé de sujet. Vous pouvez nommer votre geste et ce qui a suivi : « Je t’ai interrompu et nous n’avons pas entendu ta proposition jusqu’au bout. Je suis désolé. » Si vous ignorez les conséquences, laissez à l’autre la possibilité de vous en parler au moment qui lui convient."),
+                H("Réparez ce qui peut encore l’être"),
+                P("Proposez une démarche qui dépend de vous : « Si tu veux reprendre ta proposition à la prochaine réunion, je demanderai qu’on lui réserve du temps. » Si les autres ont pris l’interruption pour une absence d’objection, proposez de clarifier les choses avec les personnes présentes, avec l’accord de la personne concernée. Demandez-lui ce qui lui conviendrait."),
+                H("Laissez l’autre choisir s’il veut répondre"),
+                P("Si la personne veut vous dire ce que cela a changé pour elle, écoutez-la jusqu’au bout. Si elle souhaite une pause, accordez-la. Vous pouvez dire : « Je comprends. Je vais te laisser du temps. » Les explications et la demande de pardon peuvent attendre. Tenez votre engagement, par exemple en attendant que la personne qui parle termine lors de la prochaine réunion."),
+                H("Respectez les limites de chacun"),
+                P("Si l’on vous a demandé de couper le contact, respectez cette demande, y compris auprès de vos connaissances communes. Vous pouvez reconnaître votre erreur et interrompre un échange en cas de menaces ou d’insultes. Reprenez la réparation quand cela peut se faire en sécurité et dans le respect de la distance demandée.")
             ]),
         new(
             ArticleIds.FeedbackAsInformation,
@@ -978,7 +1017,10 @@ public static partial class ArticleContent
                 H("Posez une question neutre"),
                 P("Si la réponse compte, demandez : « Ai-je bien compris que… ? » ou « Tu voulais dire… ? ». Évitez les accusations et les séries de messages. Si ce n’est pas urgent, laissez à l’autre le temps de répondre ; choisissez quand consulter à nouveau au lieu d’actualiser sans cesse."),
                 H("Voyez si une précision est vraiment nécessaire"),
-                P("Si la réponse ne changerait pas votre action, vous pouvez laisser la question ouverte. Si elle compte, attendez ou dites ce que vous devez savoir et pour quand. Si l’échange n’est pas sûr, choisissez un autre moyen ou demandez du soutien. Le but est une clarté utile, pas une certitude absolue.")
+                P("Si la réponse ne changerait pas votre action, vous pouvez laisser la question ouverte. Si elle compte, attendez ou dites ce que vous devez savoir et pour quand. Si l’échange n’est pas sûr, choisissez un autre moyen ou demandez du soutien. Le but est une clarté utile, pas une certitude absolue."),
+                H("Quand vous ignorez si la rencontre aura lieu"),
+                P("Vous proposez de vous voir samedi et recevez « On verra ». Si vous devez organiser votre journée, posez une question sur le rendez-vous : « On garde samedi comme possibilité ou chacun fait ses plans pour le moment ? » La personne peut ainsi préciser sa réponse sans devoir expliquer son humeur ou la brièveté du message."),
+                P("Si vous souhaitez parler de la façon dont vous avez vécu l’échange, abordez-le séparément lorsque vous avez le temps. Vous pouvez dire : « Je ne savais pas comment comprendre ta réponse courte. Qu’est-ce que tu voulais dire ? » Si les mêmes suppositions reviennent souvent, convenez ensemble de la façon de confirmer vos prochains projets.")
             ]),
         new(
             ArticleIds.AskSupport,
@@ -1013,11 +1055,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Les conflits du quotidien viennent parfois d’idées différentes sur les délais, les rôles ou le résultat attendu, pas forcément d’une mauvaise intention. « On le fera plus tard » peut signifier aujourd’hui pour l’un et la semaine prochaine pour l’autre. Clarifier tôt permet de voir l’écart avant qu’il devienne un reproche."),
-                H("Convenez de détails concrets"),
-                P("Avant un projet commun, parlez de qui fait quoi, pour quand et de ce qui signifie que c’est terminé. Vérifiez que vous avez compris l’accord de la même façon, éventuellement en le résumant par message. Cela ne garantit pas l’accord, mais rend les attentes visibles."),
-                H("Actualisez l’accord si les plans changent"),
-                P("Si le délai ou vos possibilités changent, prévenez l’autre tôt et proposez une option nouvelle. Parlez du problème et de la prochaine étape sans attribuer d’intentions. Si aucun accord n’est possible, voyez ce que vous pouvez faire séparément et où une aide supplémentaire est nécessaire.")
+                P("Vous avez convenu avec un proche de ranger avant l’arrivée des invités. En fin de journée, la table est débarrassée, mais vous comptiez aussi sur un évier vide. « Ranger » ne désignait peut-être pas la même chose pour vous deux. Si le résultat compte, précisez à l’avance ce dont vous avez besoin et pour quelle heure."),
+                H("Précisez le résultat, l’heure et votre part"),
+                P("Expliquez pourquoi l’heure compte : « Les invités arrivent à 19 h. Peux-tu débarrasser la table et vider l’évier avant 18 h 30 ? Je passerai un chiffon sur la table et j’apporterai les chaises. » Demandez si la personne peut faire les deux. Si elle a seulement le temps de débarrasser la table, vous pouvez répartir le reste à l’avance ou remettre une partie de la vaisselle à plus tard."),
+                H("Vérifiez ce que vous avez convenu"),
+                P("Résumez avec vos propres mots : « Tu débarrasses la table et je m’occupe de l’évier et des chaises. On peut finir pour 18 h 30 ? » Dans une conversation du quotidien, une confirmation rapide suffit souvent. Si plusieurs personnes participent ou si la tâche dure plusieurs jours, un bref message peut rappeler à chacun sa part."),
+                H("Adaptez le plan si les choses changent"),
+                P("Si la personne vous prévient qu’elle sera en retard, voyez ce qui reste faisable. Si elle donne souvent son accord et que le travail vous revient, parlez de ce qui se répète à un moment calme : « Cette fois encore, j’ai fini les deux parties. Peut-on trouver une répartition que chacun peut tenir ? » En attendant un nouvel accord, prévoyez ce que vous êtes disposé à faire et annoncez votre part à l’avance.")
             ]),
         new(
             ArticleIds.DigitalBoundaries,
@@ -1026,11 +1070,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Les alertes fréquentes interrompent l’attention et donnent l’impression qu’il faut répondre tout de suite. Pourtant, être toujours disponible n’est pas la même chose que se soucier des autres. Vous pouvez choisir une routine adaptée à vos responsabilités et à vos relations, si elle est sûre et réaliste."),
-                H("Réglez les attentes et les notifications"),
-                P("Choisissez des horaires pour les messages courants et désactivez les sons ou aperçus de ceux qui peuvent attendre. Si cela vous convient, dites à vos proches quand vous répondez généralement. Prévoyez un moyen de contact distinct pour les urgences réelles, afin de ne pas manquer l’essentiel."),
-                H("Laissez la règle évoluer"),
-                P("Essayez cette routine quelques jours et vérifiez que les messages importants arrivent toujours et que vous vous concentrez mieux. Si la situation change, ajustez-la. Il ne s’agit pas d’interdire les échanges, mais de répondre plus attentivement sans être disponible à chaque minute.")
+                P("Vous vous mettez à table, la discussion de famille s’anime et une notification du travail s’affiche. Avant de tout couper, réfléchissez à l’endroit d’où pourrait venir une demande qui exige une réponse rapide. La discussion de famille peut peut-être attendre, alors qu’un appel d’une personne dont vous vous occupez doit pouvoir passer."),
+                H("Convenez d’un moyen de vous joindre"),
+                P("Commencez par un moment de la journée et annoncez une règle claire. Par exemple : « Après 19 h, je consulte rarement la messagerie. Si quelque chose doit être réglé ce soir, appelle-moi. » Pour le travail, vérifiez les règles de l’équipe et les périodes d’astreinte. Si une réponse est attendue en soirée, précisez quelles demandes nécessitent une réaction et qui peut prendre le relais pour les autres. Annoncez un délai que vous pouvez tenir."),
+                H("Réglez une discussion et vérifiez le canal urgent"),
+                P("Pendant quelques jours, coupez le son d’une discussion animée dont les messages peuvent attendre. Gardez ouvert le canal prévu pour ce qui compte. Si vous utilisez le mode « Ne pas déranger », demandez à un proche de faire un appel d’essai à un moment qui vous convient et vérifiez que vous l’entendez. Décidez aussi quand vous pourrez lire les messages accumulés et y répondre d’un coup."),
+                H("Ajustez selon ce qui s’est passé"),
+                P("Si vous avez raté un message important, voyez quel canal ou quel horaire revoir. Si tout l’essentiel vous parvient mais que vous ouvrez encore la discussion pendant le dîner, essayez de poser le téléphone écran contre la table et de reprendre après le repas. Si quelqu’un vous menace ou fouille votre téléphone, demandez-vous d’abord s’il est prudent de modifier les réglages. Si vous le pouvez, demandez de l’aide en personne ou depuis un appareil auquel cette personne n’a pas accès.")
             ]),
         new(
             ArticleIds.FamilyPressure,
@@ -1039,11 +1085,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Un conseil peut venir d’une intention bienveillante, mais l’insistance répétée fatigue. Vous pouvez reconnaître l’inquiétude d’un proche sans lui laisser prendre la décision. Une phrase courte est souvent plus claire qu’une longue explication qui ouvre un débat sur chaque argument."),
-                H("Préparez une réponse calme"),
-                P("Par exemple : « Je vois que tu t’inquiètes. Je vais y réfléchir et décider. » Si le sujet revient, répétez la phrase, proposez d’en reparler plus tard ou changez de sujet. Vous n’avez pas besoin d’obtenir l’accord pour exprimer votre décision."),
-                H("Pensez d’abord à votre sécurité"),
-                P("Une réponse directe ne convient pas à toutes les relations. Si un désaccord risque de provoquer des menaces, de la violence, une perte de logement ou un autre danger, ne testez pas cette limite seul. Préparez un plan sûr avec une personne de confiance ou un professionnel et choisissez un moment et une façon de répondre qui réduisent le risque.")
+                P("Lors d’un repas de famille, vous parlez du travail et entendez de nouveau : « Tu aurais dû démissionner depuis longtemps. » Peut-être aviez-vous seulement envie qu’on vous écoute. Avant de répondre, demandez-vous ce que vous attendez de l’échange : du soutien, un avis sur une question précise ou un changement de sujet."),
+                H("Dites de quoi vous acceptez de parler"),
+                P("Par exemple : « Je vois que tu t’inquiètes. Pour le travail, je prendrai ma décision. Tu peux simplement m’écouter pour l’instant ? » Si un conseil précis serait utile, délimitez-le : « Ton avis sur mon CV m’intéresse. Je ne veux pas parler de démission aujourd’hui. » Choisissez des mots qui vous ressemblent."),
+                H("Décidez quoi faire si la pression continue"),
+                P("Si la personne insiste, répétez une phrase courte : « J’ai dit que je ne souhaitais pas en parler pour le moment. » Proposez un autre sujet ou faites une pause si vous pouvez vous retirer en sécurité. Choisissez une action qui dépend de vous : mettre fin à l’appel, laisser les messages sur ce sujet sans réponse ou reprendre la conversation plus tard."),
+                H("Si une réponse directe risque de vous mettre en danger"),
+                P("Face à des menaces, à des violences ou au risque de perdre un logement ou une aide indispensable, cherchez d’abord une manière sûre d’agir. Vous pouvez reporter la conversation et parler de la situation avec une personne de confiance ou un service d’aide dans un cadre sûr. Commencez par identifier qui vous pouvez joindre et où vous pourrez parler librement.")
             ]),
         new(
             ArticleIds.FriendshipInvitation,
@@ -1052,11 +1100,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Organiser un grand projet peut sembler compliqué. Une invitation précise et simple réduit l’incertitude : l’autre peut imaginer la rencontre et répondre plus facilement. Un refus ou un emploi du temps chargé indiquent sa disponibilité actuelle, pas votre valeur."),
-                H("Faites une proposition simple"),
-                P("Précisez l’activité, le jour et la durée approximative : « Ça te dirait une promenade de vingt minutes jeudi après le travail ? » Ajoutez qu’un autre moment ou un refus convient. Inutile de vous excuser d’inviter ou de justifier votre envie de voir la personne."),
-                H("Laissez une place à chaque réponse"),
-                P("Après l’envoi, attendez au lieu d’envoyer plusieurs relances. Si la personne ne peut pas, proposez un autre moment si elle semble intéressée, ou laissez-la reprendre l’initiative. Sans réponse, revenez à vos activités et décidez plus tard si vous souhaitez réessayer.")
+                P("Vous avez envie de revoir un ami depuis longtemps, mais la conversation se termine toujours par « Il faudrait qu’on se voie un de ces jours ». Proposez un moment court qui s’insère facilement dans votre propre journée. L’autre personne pourra mieux voir si elle en a le temps, l’énergie et l’envie."),
+                H("Proposez une option précise"),
+                P("Indiquez le jour, l’activité et la durée approximative. Par exemple : « Ça te dirait de marcher vingt minutes jeudi après le travail ? Je peux te retrouver à 18 h près du parc. » Si le trajet ou la marche est difficile pour l’un de vous, vous pouvez proposer dix minutes au téléphone ou un thé près de chez vous. Une option réalisable suffit. Vous pouvez ajouter : « Si jeudi ne te convient pas, cherchons un autre jour. »"),
+                H("Confirmez les détails après l’accord"),
+                P("Si la personne accepte, confirmez l’heure et le lieu en quelques mots. Si elle propose un autre jour, vérifiez qu’il vous convient avant de vous engager. À « Je ne peux pas cette semaine », vous pouvez répondre : « Merci de me l’avoir dit. Fais-moi signe si tu veux qu’on se voie une autre fois. » Vous pouvez accueillir un refus clair sans multiplier les propositions ni demander d’explication."),
+                H("Gardez du temps pour vos propres projets"),
+                P("Sans confirmation, vous n’avez pas à bloquer toute la soirée. Si vous avez besoin d’une réponse à un moment précis, indiquez-le dans l’invitation : « Dis-moi d’ici mercredi soir pour que je puisse organiser mon jeudi. » Passé ce moment, prévoyez votre journée comme vous le souhaitez. Le silence laisse ouverte la question d’une rencontre plus tard. Si plusieurs invitations restent sans réponse, vous pouvez laisser l’initiative à l’autre personne et passer du temps avec celles qui sont disponibles aujourd’hui.")
             ]),
         new(
             ArticleIds.SmallConnection,
@@ -1154,11 +1204,13 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Quand tout est difficile, on peut croire qu’il faut tout expliquer d’un coup. Pour un premier contact, une demande brève suffit. Pensez à quelqu’un qui respecte généralement vos limites et peut écouter calmement. Ce n’est pas forcément la personne la plus proche si cette relation ne vous semble pas sûre."),
-                H("Dites ce qui vous aiderait"),
-                P("Par exemple : « C’est difficile en ce moment. Tu pourrais parler avec moi dix minutes ? » ou « Tu peux m’aider à décider qui appeler ? ». Si parler est difficile, envoyez un signal bref convenu à l’avance ou demandez une présence sans questions. Vérifiez si le moment convient à la personne."),
-                H("Prévoyez une autre possibilité"),
-                P("Une personne de confiance peut être occupée ou ne pas savoir quoi répondre. Cela ne signifie pas que votre demande était mauvaise. Pensez à quelqu’un d’autre ou à un service professionnel local. En cas de danger immédiat, contactez les urgences au lieu d’attendre la réponse d’une seule personne.")
+                P("Parler de ce qui arrive peut être difficile, surtout si vous ignorez encore de quelle aide vous avez besoin. Pensez à l’heure qui vient. Voulez-vous que quelqu’un vous écoute, reste près de vous ou vous aide à trouver un professionnel ? Vous pouvez partager juste ce qui permet de comprendre votre demande."),
+                H("Repensez à la façon dont la personne réagit d’habitude"),
+                P("Qui vous a laissé finir, a accepté que vous ne répondiez pas et a traité les sujets personnels avec discrétion ? Cette personne peut vous convenir même si vous vous parlez peu. Si vous avez besoin de quelqu’un sur place, voyez qui est à proximité et peut venir. Une amie peut bien écouter au téléphone et une autre personne peut vous accompagner là où vous devez aller."),
+                H("Faites un premier contact bref"),
+                P("Par exemple : « Je passe une soirée difficile. Tu as dix minutes pour parler aujourd’hui ? J’ai surtout besoin de sortir ce que j’ai sur le cœur. » Si parler est difficile, envoyez un message sans détails ou proposez un endroit où vous serez à l’aise pour parler. Si la personne vous presse ou demande des détails que vous ne souhaitez pas encore donner, vous pouvez répéter votre demande ou terminer l’échange."),
+                H("Prévoyez qui contacter ensuite"),
+                P("Si cette personne est indisponible ou que son soutien ne vous convient pas, essayez auprès de quelqu’un d’autre, d’un professionnel près de chez vous ou d’un service d’aide. Vous pouvez choisir à l’avance deux contacts pour des situations différentes. En cas de danger immédiat, contactez aussitôt les services d’urgence locaux sans attendre de réponse.")
             ]),
         new(
             ArticleIds.AfterStressRecovery,
@@ -1170,6 +1222,9 @@ public static partial class ArticleContent
                 P("Après un événement stressant, votre énergie et votre attention peuvent être limitées. Vous n’avez pas à tout analyser immédiatement ni à retrouver tout de suite votre rythme habituel. Vérifiez d’abord ce dont vous avez besoin pour l’heure qui vient et ce qui ne peut vraiment pas attendre."),
                 H("Commencez par un appui simple"),
                 P("Choisissez quelque chose d’accessible : boire de l’eau, manger, vous changer, rester un moment au calme ou écrire à un proche. Si la liste pèse, reportez une tâche non urgente à une heure précise. N’exigez pas de vous sentir mieux après chaque étape."),
+                H("Regardez seulement l’heure qui vient"),
+                P("Imaginez rentrer après une conversation difficile au travail. Certaines phrases vous reviennent et vous aviez plusieurs choses de prévues pour la soirée. Demandez-vous ce qui compte vraiment aujourd’hui, ce qui peut attendre et ce que quelqu’un d’autre peut prendre en charge. Par exemple, confirmez votre horaire du lendemain par message et décalez les courses si rien ne vous manque pour le matin."),
+                P("Gardez un peu de temps sans ajouter de tâche. Vous pouvez vous changer et dîner, ou demander à un proche de s’occuper d’une chose. Si la conversation revient en boucle, notez une question pour le lendemain et mettez la note de côté. Si une situation demande d’agir plus tôt, par exemple pour signaler un problème avant l’heure convenue ce soir-là, faites cette démarche puis choisissez la suite."),
                 H("Voyez si un soutien supplémentaire serait utile"),
                 P("Si les effets perturbent encore le sommeil, le travail, les études ou le quotidien, parlez-en à un professionnel de santé. N’attribuez pas automatiquement des symptômes physiques nouveaux ou intenses au stress. Vous pouvez demander de l’aide avant d’être à bout.")
             ]),
@@ -1184,6 +1239,9 @@ public static partial class ArticleContent
                 P("Des émotions fortes peuvent revenir après une période plus calme à cause de la fatigue, d’un rappel ou de nouvelles circonstances. Cela ne prouve pas que vos efforts ont disparu ni que vous êtes revenu au début. Au lieu de vous juger dans votre ensemble, regardez ce qui se passe aujourd’hui et ce qui pourrait vous aider à traverser ce moment."),
                 H("Rendez la prochaine étape faisable"),
                 P("Demandez-vous ce que vous pouvez simplifier, reporter ou faire avec quelqu’un aujourd’hui. Choisissez un besoin de base et une tâche abordable. Réutilisez ce qui vous a aidé seulement si cela vous convient encore ; vous pouvez essayer autrement."),
+                H("Regardez ce qui a changé sur plusieurs jours"),
+                P("Imaginez que vous arriviez plus facilement à terminer le travail le soir. Après une semaine d’urgences, vous avez à nouveau du mal à décrocher et vous pensez : « Je suis revenu au point de départ. » Regardez des journées précises. Est-ce une soirée difficile, ou dormez-vous mal depuis plusieurs jours au point d’avoir du mal à faire les tâches du matin ? Une pause peut aider dans les deux cas. Si les difficultés reviennent ou s’accentuent, envisagez d’ajuster votre charge et de demander du soutien."),
+                P("Choisissez quelque chose qui vous a déjà aidé et qui reste accessible. Si vous conveniez avec un collègue des tâches qui pouvaient attendre le lendemain, reprenez cette discussion sur les priorités. Si cette approche ne vous convient plus, modifiez un élément du plan. Pour en parler à un professionnel, notez depuis quand c’est plus difficile, ce qui a changé au quotidien et le soutien qui vous a déjà aidé."),
                 H("Redemandez du soutien si nécessaire"),
                 P("Si la difficulté augmente, perturbe votre quotidien ou devient difficile à gérer seul, contactez une personne de confiance ou un professionnel. Demander à nouveau de l’aide fait partie du soin de soi et n’annule pas les progrès. En cas de danger immédiat, cherchez une aide urgente.")
             ]),

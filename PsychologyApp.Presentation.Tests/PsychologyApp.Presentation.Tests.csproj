@@ -63,6 +63,8 @@
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/SharedExportFile.cs" Link="Linked/Infrastructure/SharedExportFile.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/DebugLogPrivacyFormatter.cs" Link="Linked/Infrastructure/DebugLogPrivacyFormatter.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/DebugFileLoggerProvider.cs" Link="Linked/Infrastructure/DebugFileLoggerProvider.cs" />
+    <Compile Include="DebugFileLoggerProviderTests.cs" />
+    <Compile Include="MusicAudioCacheTests.cs" />
     <Compile Include="TestScoreLabelMapperTests.cs" />
     <Compile Include="AppStringsErrorTests.cs" />
     <Compile Include="BreathingPatternTests.cs" />
@@ -114,6 +116,8 @@
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/Localization/ILanguageContentReloader.cs" Link="Linked/ViewModels/Settings/%(Filename)%(Extension)" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/IPracticeReminderCoordinator.cs" Link="Linked/ViewModels/Settings/%(Filename)%(Extension)" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/IQuoteReminderCoordinator.cs" Link="Linked/ViewModels/Settings/%(Filename)%(Extension)" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/IQuoteReminderScheduler.cs" Link="Linked/Shared/Services/Notifications/%(Filename)%(Extension)" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/QuoteReminderCoordinator.cs" Link="Linked/Shared/Services/Notifications/%(Filename)%(Extension)" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/IMoodReminderCoordinator.cs" Link="Linked/ViewModels/Settings/%(Filename)%(Extension)" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/IChatReminderCoordinator.cs" Link="Linked/ViewModels/Settings/%(Filename)%(Extension)" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Notifications/IPracticeReminderScheduler.cs" Link="Linked/ViewModels/Settings/%(Filename)%(Extension)" />
@@ -168,6 +172,8 @@
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/TechniqueDefinitionMapper.cs" Link="Linked/ViewModels/TechniqueDefinitionMapper.cs" />
     <Compile Include="ViewModels\**\*.cs" />
     <Compile Include="AsyncCommandTests.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Common/PressFeedback/TemplatePressFeedback.cs" Link="Linked/Shared/Common/PressFeedback/TemplatePressFeedback.cs" />
+    <Compile Include="TemplatePressFeedbackTests.cs" />
     <Compile Include="BaseViewModelLoadingOverlayTests.cs" />
     <Compile Include="BaseViewModelPreferencesTests.cs" />
     <Compile Include="AppLanguagesTests.cs" />

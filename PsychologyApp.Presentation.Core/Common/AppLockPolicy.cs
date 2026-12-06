@@ -29,4 +29,14 @@ public static class AppLockPolicy
 
         return awayFor is TimeSpan away && away >= RelockAfter;
     }
+
+    public static long PinCooldownSeconds(long wallRemainingSeconds, long uptimeMs, long processDeadlineMs,
+        int currentBoot, int storedBoot, long savedDeadlineMs)
+    {
+        long deadline = currentBoot >= 0 && currentBoot == storedBoot
+            ? Math.Max(processDeadlineMs, savedDeadlineMs) : processDeadlineMs;
+        long remainingMs = Math.Max(0, deadline - uptimeMs);
+        long remainingSeconds = (remainingMs + 999) / 1000;
+        return Math.Max(wallRemainingSeconds, remainingSeconds);
+    }
 }
