@@ -26,7 +26,7 @@ public sealed class ChatReminderAlarmReceiver : BroadcastReceiver
         if (intent.GetBooleanExtra(ChatReminderConstants.ExtraRescheduleOnly, false)
             || !AndroidNotificationPermission.CanPost(context))
         {
-            ReminderSyncWork.Run<IChatReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
+            ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Chat);
             return;
         }
 
@@ -50,7 +50,7 @@ public sealed class ChatReminderAlarmReceiver : BroadcastReceiver
         NotificationManagerCompat.From(context)?.Notify(ChatReminderConstants.NotificationId, notification);
         tapIntent.Dispose();
 
-        ReminderSyncWork.Run<IChatReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
+        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Chat);
     }
 }
 #endif

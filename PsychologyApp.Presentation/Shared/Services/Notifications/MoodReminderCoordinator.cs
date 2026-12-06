@@ -10,9 +10,11 @@ namespace PsychologyApp.Presentation.Shared.Services.Notifications;
 public sealed class MoodReminderCoordinator(
     IUserProgressService progress,
     IUserPreferencesStore preferencesStore,
-    IMoodReminderScheduler scheduler) : IMoodReminderCoordinator
+    IMoodReminderScheduler scheduler,
+    TimeProvider? timeProvider = null) : IMoodReminderCoordinator
 {
     private readonly SemaphoreSlim _syncGate = new(1, 1);
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
     public Task SyncAsync(CancellationToken cancellationToken = default) => SyncAsync(askPermission: true, cancellationToken);
 
@@ -68,7 +70,7 @@ public sealed class MoodReminderCoordinator(
             : state.MoodReminderHour;
 
         scheduler.Schedule(
-            MoodReminderPolicy.NextFireLocal(hour, checkInsLocal, DateTime.Now),
+            MoodReminderPolicy.NextFireLocal(hour, checkInsLocal, _time.GetLocalNow().DateTime),
             AppStrings.MoodReminderTitle,
             AppStrings.MoodReminderBody);
     }
@@ -79,10 +81,12 @@ public sealed class MoodReminderCoordinator(
     {
         try
         {
-            DateTime nowUtc = DateTime.UtcNow;
+            DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
             IReadOnlyList<MoodEntryDTO> moods = await progress.GetMoodsAsync(
                 nowUtc - MoodReminderPolicy.HistoryWindow, nowUtc, 500, cancellationToken);
-            return [.. moods.Select(mood => mood.RecordedAt.ToLocalTime())];
+            TimeZoneInfo zone = _time.LocalTimeZone;
+            return [.. moods.Select(mood => TimeZoneInfo.ConvertTimeFromUtc(
+                mood.RecordedAt.Kind == DateTimeKind.Local ? mood.RecordedAt.ToUniversalTime() : mood.RecordedAt, zone))];
         }
         catch (Exception readError) when (readError is not OperationCanceledException)
         {

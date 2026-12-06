@@ -199,11 +199,12 @@ public sealed class JournalMoodLoader(IUserProgressService userProgressService, 
             ? JournalCalendarBuilder.BuildYearCells(resolvedYear, today, moodLevelByDay, selectedCalendarDay)
             : [];
 
-        if (selectedEntryId is not null && !editorDayEntries.Any(entry => entry.MoodEntryId == selectedEntryId))
+        if (moods.Count == TimelineLimit
+            || (selectedEntryId is not null && !editorDayEntries.Any(entry => entry.MoodEntryId == selectedEntryId)))
         {
             DateTime dayStart = resolvedEditorDay.ToDateTime(TimeOnly.MinValue).ToUniversalTime();
             DateTime dayEnd = resolvedEditorDay.AddDays(1).ToDateTime(TimeOnly.MinValue).ToUniversalTime();
-            editorDayEntries = [.. await userProgressService.GetMoodsAsync(dayStart, dayEnd, TimelineLimit, cancellationToken)];
+            editorDayEntries = [.. await userProgressService.GetMoodsAsync(dayStart, dayEnd, int.MaxValue, cancellationToken)];
         }
 
         (MoodEntryDTO? morningEntry, MoodEntryDTO? eveningEntry) = SplitDaySlots(editorDayEntries);
@@ -348,7 +349,7 @@ public sealed class JournalMoodLoader(IUserProgressService userProgressService, 
         DateOnly from = today.AddYears(-1);
         DateTime fromUtc = from.ToDateTime(TimeOnly.MinValue).ToUniversalTime();
         DateTime toUtcExclusive = today.AddDays(1).ToDateTime(TimeOnly.MinValue).ToUniversalTime();
-        return await userProgressService.GetMoodsAsync(fromUtc, toUtcExclusive, TimelineLimit, cancellationToken);
+        return await userProgressService.GetMoodsAsync(fromUtc, toUtcExclusive, int.MaxValue, cancellationToken);
     }
 
     public static DateOnly ClampStripEnd(DateOnly stripEnd, DateOnly today)

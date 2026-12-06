@@ -299,14 +299,7 @@ public sealed class QuotService(
             return null;
         }
 
-        int catalogCount = await catalogLookup.GetCountAsync(cancellationToken).ConfigureAwait(false);
-        if (catalogCount <= 0)
-        {
-            return null;
-        }
-
-        int index = QuotePersonalizationPolicy.ResolveDailyQuoteIndex(date, catalogCount);
-        QuotSeed? seed = await catalogLookup.GetSeedAtAsync(index, cancellationToken).ConfigureAwait(false);
+        QuotSeed? seed = await GetDailyQuoteSeedAsync(date, cancellationToken).ConfigureAwait(false);
         if (seed is null)
         {
             return null;
@@ -324,6 +317,21 @@ public sealed class QuotService(
 
         global::PsychologyApp.Domain.Entities.Quot? inserted =
             await quotRepository.GetByTextAsync(seed.Text, cancellationToken).ConfigureAwait(false);
+
+    public async Task<string?> GetDailyQuoteTextAsync(DateOnly date, CancellationToken cancellationToken = default) =>
+        (await GetDailyQuoteSeedAsync(date, cancellationToken).ConfigureAwait(false))?.Text;
+
+    private async Task<QuotSeed?> GetDailyQuoteSeedAsync(DateOnly date, CancellationToken cancellationToken)
+    {
+        int catalogCount = await catalogLookup.GetCountAsync(cancellationToken).ConfigureAwait(false);
+        if (catalogCount <= 0)
+        {
+            return null;
+        }
+
+        int index = QuotePersonalizationPolicy.ResolveDailyQuoteIndex(date, catalogCount);
+        return await catalogLookup.GetSeedAtAsync(index, cancellationToken).ConfigureAwait(false);
+    }
 
         return inserted is not null ? QuotMapper.GetQuotDTO(inserted) : null;
     }

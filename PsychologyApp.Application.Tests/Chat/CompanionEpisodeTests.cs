@@ -8,6 +8,25 @@ namespace PsychologyApp.Application.Tests.Chat;
 
 public sealed class CompanionEpisodeTests
 {
+    [Fact]
+    public void Returning_to_an_episode_keeps_the_feedback_about_a_practice()
+    {
+        CompanionDialogue chat = Create(english: true);
+        const string firstEpisode = "I argued with my boss yesterday and I am angry.";
+        CompanionState state = Say(chat, new CompanionState(), firstEpisode).State;
+        state = chat.FollowUpAfterPractice(state with { PendingPractice = "PauseBeforeReaction" }).State;
+        state = Say(chat, state, "It didn't help.").State;
+        state = Say(chat, state, "I argued with my boss on Thursday.").State;
+        state = Say(chat, Reload(state), firstEpisode).State;
+
+        var chip = new ChatQuickReply(ChatQuickReplyKinds.Act, "Practice", "practice");
+        CompanionReply offer = chat.Respond(state, new CompanionInput.QuickReply(chip));
+
+        Assert.Equal("2026-12-04", ActiveEpisodeDate(offer.State));
+        Assert.Contains(offer.QuickReplies, item => item.Kind == ChatQuickReplyKinds.Practice);
+        Assert.DoesNotContain(offer.QuickReplies, item => item.Kind == ChatQuickReplyKinds.Practice && item.Payload == "PauseBeforeReaction");
+    }
+
     [Theory]
     [InlineData(false, 0)]
     [InlineData(true, 0)]

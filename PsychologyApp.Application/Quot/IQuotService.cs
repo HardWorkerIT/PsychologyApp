@@ -36,4 +36,5 @@ public interface IQuotService
     Task<bool> IsAllCaughtUpAsync(CancellationToken cancellationToken = default, string? dailyQuoteText = null);
     Task ResetReadStateAsync(CancellationToken cancellationToken = default);
     Task<QuotDTO?> GetDailyQuoteAsync(DateOnly date, CancellationToken cancellationToken = default);
+    Task<string?> GetDailyQuoteTextAsync(DateOnly date, CancellationToken cancellationToken = default);
 }

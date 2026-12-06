@@ -1,58 +1,117 @@
 #if ANDROID
+using Android.App;
+using Android.App.Job;
 using Android.Content;
 using Microsoft.Extensions.DependencyInjection;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Services.Notifications;
 
 namespace PsychologyApp.Presentation.Platforms.Android;
 
-/// <summary>
-/// Runs a reminder coordinator's "schedule the next alarm" from a broadcast receiver, for all four reminder kinds.
-/// <see cref="BroadcastReceiver.GoAsync"/> keeps the receiver (and the process) alive until the asynchronous sync has finished;
-/// a bare fire-and-forget task may be cut off when <c>OnReceive</c> returns, which would leave no next alarm set. The services come
-/// from <c>MauiApplication.Current</c>, which is built in <c>MainApplication.OnCreate</c> before any receiver runs.
-/// </summary>
-internal static class ReminderSyncWork
+[Service(Exported = true, Permission = "android.permission.BIND_JOB_SERVICE")]
+public sealed class ReminderSyncWork : JobService
 {
     internal const string ActionTimeZoneOffsetChanged = "android.intent.action.TIMEZONE_OFFSET_CHANGED";
 
-    internal static void Run<TCoordinator>(BroadcastReceiver receiver, Func<TCoordinator, Task> sync)
-        where TCoordinator : class
+    internal enum Kind
     {
-        if (AppStrings.LanguageProvider is null)
+        Chat = 24601,
+        Mood = 24602,
+        Practice = 24603,
+        Quote = 24604
+    }
+
+    private readonly Dictionary<int, CancellationTokenSource> _activeJobs = [];
+
+    internal static void Schedule(Context context, Kind kind)
+    {
+        try
         {
-            AppStrings.LanguageProvider = UserPreferences.GetPersistedLanguage;
+            if (context.GetSystemService(Context.JobSchedulerService) is not JobScheduler scheduler)
+            {
+                throw new InvalidOperationException("Android JobScheduler is unavailable.");
+            }
+
+            using ComponentName component = new(context, Java.Lang.Class.FromType(typeof(ReminderSyncWork)));
+            using JobInfo.Builder builder = new((int)kind, component);
+            builder.SetPersisted(true);
+            using JobInfo? job = builder.Build();
+            if (job is null || scheduler.Schedule(job) != JobScheduler.ResultSuccess)
+            {
+                throw new InvalidOperationException("Android rejected reminder sync scheduling.");
+            }
+        }
+        catch (Exception error)
+        {
+            BestEffort.Report(error);
+        }
+    }
+
+    public override bool OnStartJob(JobParameters? parameters)
+    {
+        if (parameters is null || !Enum.IsDefined((Kind)parameters.JobId))
+        {
+            return false;
         }
 
-        BroadcastReceiver.PendingResult? pending = receiver.GoAsync();
-        _ = Task.Run(async () =>
+        var cancellation = new CancellationTokenSource();
+        _activeJobs.Add(parameters.JobId, cancellation);
+        Task.Run(() => SyncAsync(parameters, cancellation)).FireAndForget(error => BestEffort.Report(error));
+        return true;
+    }
+
+    public override bool OnStopJob(JobParameters? parameters)
+    {
+        if (parameters is null || !_activeJobs.Remove(parameters.JobId, out CancellationTokenSource? cancellation))
         {
-            try
+            return false;
+        }
+
+        cancellation.Cancel();
+        return true;
+    }
+
+    private async Task SyncAsync(JobParameters parameters, CancellationTokenSource cancellation)
+    {
+        bool retry = false;
+        try
+        {
+            AppStrings.LanguageProvider ??= UserPreferences.GetPersistedLanguage;
+            IServiceProvider services = MauiApplication.Current?.Services
+                ?? throw new InvalidOperationException("Application services are unavailable.");
+            CancellationToken token = cancellation.Token;
+            await ((Kind)parameters.JobId switch
             {
-                IServiceProvider? services = MauiApplication.Current?.Services;
-                if (services?.GetService<TCoordinator>() is TCoordinator coordinator)
+                Kind.Chat => services.GetRequiredService<IChatReminderCoordinator>().RescheduleAsync(token),
+                Kind.Mood => services.GetRequiredService<IMoodReminderCoordinator>().RescheduleAsync(token),
+                Kind.Practice => services.GetRequiredService<IPracticeReminderCoordinator>().RescheduleAsync(token),
+                Kind.Quote => services.GetRequiredService<IQuoteReminderCoordinator>().RescheduleAsync(token),
+                _ => throw new InvalidOperationException("Unknown reminder sync job.")
+            }).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            // Android already requested a retry through OnStopJob.
+        }
+        catch (Exception error)
+        {
+            BestEffort.Report(error);
+            retry = true;
+        }
+        finally
+        {
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                // A stopped job can finish after Android has started its replacement.
+                if (_activeJobs.TryGetValue(parameters.JobId, out CancellationTokenSource? active) && active == cancellation)
                 {
-                    await sync(coordinator).ConfigureAwait(false);
+                    _activeJobs.Remove(parameters.JobId);
+                    JobFinished(parameters, retry);
                 }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"{typeof(TCoordinator).Name} sync from a broadcast failed ({ex.GetType().Name}).");
-            }
-            finally
-            {
-                if (pending is not null)
-                {
-                    try
-                    {
-                        pending.Finish();
-                    }
-                    finally
-                    {
-                        pending.Dispose();
-                    }
-                }
-            }
-        });
+
+                cancellation.Dispose();
+            });
+        }
     }
 }
 #endif

@@ -411,7 +411,8 @@ public sealed partial class CompanionDialogue(
 
             if (UtteranceClassifier.IsUnderstandingCorrection(text)
                 || UtteranceClassifier.ReadWordingRequest(text) is not null
-                || CompanionDecisionContent.ReadChoice(text) is not null)
+                || CompanionDecisionContent.ReadChoice(text) is not null
+                || CompanionUserDecision.ReadChoice(text) is not null)
             {
                 return RespondToTextCore(EndProtocol(previous), text, namePending: false);
             }
@@ -724,6 +725,7 @@ public sealed partial class CompanionDialogue(
         RecentTexts = [],
         ActiveEpisodeTurn = null,
         Decision = null,
+        StandaloneUserDecision = null,
         PendingEpisodeTurns = [],
         FirstQuote = null,
         AskedQuestions = [],

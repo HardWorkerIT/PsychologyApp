@@ -67,7 +67,8 @@ public sealed partial class CompanionDialogue
             Goal = note.Goal ?? state.Goal,
             GoalAsked = note.Goal is not null || state.GoalAsked,
             AskedQuestions = note.AskedQuestions ?? [],
-            LastLaunchedPractice = note.LastPractice
+            LastLaunchedPractice = note.LastPractice,
+            LastUnhelpfulPractice = note.LastUnhelpfulPractice
         };
 
     private CompanionReply? RespondToEpisodeReference(CompanionState state, string text, SituationAnalysis analysis, DateOnly today)

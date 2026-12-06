@@ -26,7 +26,7 @@ public sealed class PracticeReminderAlarmReceiver : BroadcastReceiver
 
         if (intent.GetBooleanExtra(PracticeReminderConstants.ExtraRescheduleOnly, false))
         {
-            ReminderSyncWork.Run<IPracticeReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
+            ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Practice);
             return;
         }
 
@@ -42,7 +42,7 @@ public sealed class PracticeReminderAlarmReceiver : BroadcastReceiver
             ?? string.Empty;
 
         ShowNotification(context, techniqueId, title, body);
-        ReminderSyncWork.Run<IPracticeReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
+        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Practice);
     }
 
     private static void ShowNotification(Context context, TechniqueId techniqueId, string title, string body)

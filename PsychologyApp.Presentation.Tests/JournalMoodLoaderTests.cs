@@ -12,6 +12,46 @@ namespace PsychologyApp.Presentation.Tests;
 public sealed class JournalMoodLoaderTests
 {
     [Fact]
+    public async Task OpeningAnOldDayFromTheCalendarLoadsItsSavedNote()
+    {
+        DateTime day = DateTime.Today.AddDays(-300);
+        MoodEntryDTO older = new() { MoodEntryId = 1, MoodLevel = 3, Note = "Saved note", RecordedAt = day.AddHours(8).ToUniversalTime() };
+        MoodEntryDTO[] recent = Enumerable.Range(2, 500)
+            .Select(id => new MoodEntryDTO { MoodEntryId = id, MoodLevel = 4, RecordedAt = DateTime.Today.AddDays(-id / 2).ToUniversalTime() })
+            .ToArray();
+        Mock<IUserProgressService> progress = new();
+        progress.Setup(p => p.GetMoodsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(recent);
+        progress.Setup(p => p.GetMoodsAsync(day.ToUniversalTime(), day.AddDays(1).ToUniversalTime(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([older]);
+        progress.Setup(p => p.GetRecentTechniqueCompletionsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+
+        JournalMoodSnapshot snapshot = await new JournalMoodLoader(progress.Object, new KeywordCrisisDetector())
+            .LoadAsync(editorDay: DateOnly.FromDateTime(day));
+
+        Assert.Equal(older.MoodEntryId, snapshot.EditorEntryId);
+        Assert.Equal(older.Note, snapshot.EditorNote);
+    }
+
+    [Fact]
+    public async Task ExportContainsAllCheckInsWithinTheYear()
+    {
+        DateTime today = DateTime.Today;
+        MoodEntryDTO[] year = Enumerable.Range(1, 600)
+            .Select(id => new MoodEntryDTO { MoodEntryId = id, RecordedAt = today.AddHours(-12 * id).ToUniversalTime() })
+            .ToArray();
+        Mock<IUserProgressService> progress = new();
+        progress.Setup(p => p.GetMoodsAsync(today.AddYears(-1).ToUniversalTime(), today.AddDays(1).ToUniversalTime(),
+                It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((DateTime? _, DateTime? _, int limit, CancellationToken _) => year.Take(limit).ToArray());
+
+        IReadOnlyList<MoodEntryDTO> exported = await new JournalMoodLoader(progress.Object, new KeywordCrisisDetector()).GetExportMoodsAsync();
+
+        Assert.Equal(year, exported);
+    }
+
+    [Fact]
     public void SplitDaySlots_UsesDistinctEntriesWithEqualTimestamps()
     {
         DateTime timestamp = DateTime.Today.AddHours(12);

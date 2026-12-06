@@ -21,7 +21,7 @@ public sealed class ChatReminderBootReceiver : BroadcastReceiver
             return;
         }
 
-        ReminderSyncWork.Run<IChatReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
+        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Chat);
     }
 }
 #endif

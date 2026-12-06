@@ -25,7 +25,7 @@ public sealed class QuoteReminderAlarmReceiver : BroadcastReceiver
 
         if (!AndroidNotificationPermission.CanPost(context))
         {
-            ReminderSyncWork.Run<IQuoteReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
+            ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Quote);
             return;
         }
 
@@ -49,7 +49,7 @@ public sealed class QuoteReminderAlarmReceiver : BroadcastReceiver
         NotificationManagerCompat.From(context)?.Notify(QuoteReminderConstants.NotificationId, notification);
         tapIntent.Dispose();
 
-        ReminderSyncWork.Run<IQuoteReminderCoordinator>(this, coordinator => coordinator.RescheduleAsync());
+        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Quote);
     }
 }
 #endif

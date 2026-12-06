@@ -264,6 +264,20 @@ public class QuotServiceTests
                 It.Is<DomainQuot>(q => q.Text == "Calm quote" && !q.IsReaded),
                 It.IsAny<CancellationToken>()),
             Times.Once);
+    [Fact]
+    public async Task ReadingDailyQuoteTextForANotificationDoesNotTouchTheFeed()
+    {
+        var repository = new Mock<IQuotRepository>(MockBehavior.Strict);
+        var catalogLookup = new Mock<IQuoteCatalogLookup>();
+        catalogLookup.Setup(l => l.GetCountAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        catalogLookup.Setup(l => l.GetSeedAtAsync(0, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new QuotSeed("Author", "Tomorrow's quote", "wisdom"));
+        var service = QuotServiceTestFactory.Create(repository, catalogLookup: catalogLookup);
+
+        Assert.Equal("Tomorrow's quote", await service.GetDailyQuoteTextAsync(new DateOnly(2026, 12, 7)));
+        repository.VerifyNoOtherCalls();
+    }
+
     }
 
     [Fact]

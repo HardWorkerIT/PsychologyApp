@@ -2,6 +2,7 @@ using Moq;
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Chat;
 using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Quot;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Domain.Practice;
 using PsychologyApp.Presentation.Shared.Common;
@@ -12,6 +13,47 @@ namespace PsychologyApp.Presentation.Tests;
 
 public sealed class MoodReminderCoordinatorTests
 {
+    private sealed class FixedClock(DateTimeOffset utc, TimeZoneInfo zone) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utc;
+        public override TimeZoneInfo LocalTimeZone => zone;
+    }
+
+    [Fact]
+    public async Task MoodReminder_UsesTheProvidersTimeZoneForTheRecentCheckIn()
+    {
+        var store = new InMemoryUserPreferencesStore();
+        store.Save(new UserPreferencesState { HasCompletedOnboarding = true, MoodRemindersEnabled = true, MoodReminderHour = 20 });
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(p => p.GetMoodsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new MoodEntryDTO { MoodLevel = 3, RecordedAt = new DateTime(2026, 12, 6, 5, 0, 0, DateTimeKind.Utc) }]);
+        TimeZoneInfo zone = TimeZoneInfo.CreateCustomTimeZone("Test UTC+14", TimeSpan.FromHours(14), "Test UTC+14", "Test UTC+14");
+        var clock = new FixedClock(new DateTimeOffset(2026, 12, 6, 5, 30, 0, TimeSpan.Zero), zone);
+        var scheduler = new RecordingMoodReminderScheduler();
+
+        await new MoodReminderCoordinator(progress.Object, store, scheduler, clock).RescheduleAsync();
+
+        Assert.Equal(new DateTime(2026, 12, 7, 20, 0, 0), scheduler.LastFireAt);
+    }
+
+    [Fact]
+    public async Task QuoteReminder_UsesTheQuoteFromTheDeliveryDay()
+    {
+        var store = new InMemoryUserPreferencesStore();
+        store.Save(new UserPreferencesState { HasCompletedOnboarding = true, QuoteRemindersEnabled = true, QuoteReminderHour = 20 });
+        var quotes = new Mock<IQuotService>();
+        quotes.Setup(q => q.GetDailyQuoteTextAsync(new DateOnly(2026, 12, 7), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("Tomorrow's quote");
+        var scheduler = new Mock<IQuoteReminderScheduler>();
+        var clock = new FixedClock(new DateTimeOffset(2026, 12, 6, 21, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc);
+
+        await new QuoteReminderCoordinator(store, scheduler.Object, quotes.Object, clock).RescheduleAsync();
+
+        scheduler.Verify(s => s.Schedule(new DateTime(2026, 12, 7, 20, 0, 0), It.IsAny<string>(),
+            AppStrings.QuoteReminderBodySnippet("Tomorrow's quote")), Times.Once);
+        quotes.Verify(q => q.GetDailyQuoteAsync(It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact]
     public async Task DisablingMoodRemindersWhileHistoryLoadsPreventsScheduling()
     {

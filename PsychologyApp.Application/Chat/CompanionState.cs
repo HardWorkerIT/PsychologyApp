@@ -139,6 +139,14 @@ public sealed record CompanionState
     /// <summary>The person said they do not want practices: no automatic offers, only when they ask.</summary>
     public bool PracticesDeclined { get; init; }
     internal CompanionDecision? Decision { get; init; }
+    internal CompanionUserDecision? StandaloneUserDecision { get; init; }
+    internal CompanionUserDecision? UserDecision => ActiveEpisode is { } active
+        ? active.UserDecision : StandaloneUserDecision;
+
+    internal CompanionState WithUserDecision(CompanionUserDecision? decision) =>
+        ActiveEpisode is { } active
+            ? this with { ContextNotes = ContextNotes.Select(note => note == active ? note with { UserDecision = decision } : note).ToArray() }
+            : this with { StandaloneUserDecision = decision };
 
     /// <summary>The person asked to avoid breathing/body-focused practices in this conversation.</summary>
     public bool AvoidsBodyFocus { get; init; }
@@ -329,6 +337,7 @@ public sealed record CompanionState
         string? pendingQuestion = QuestionPending && LastQuestionId?.StartsWith("e:", StringComparison.Ordinal) == true
             ? LastQuestionId : null;
         if (active is null || (active.Goal == Goal && active.LastPractice == LastLaunchedPractice
+            && active.LastUnhelpfulPractice == LastUnhelpfulPractice
             && active.PendingQuestion == pendingQuestion && ReferenceEquals(active.AskedQuestions, AskedQuestions)
             && (!activity || active.LastActiveTurn == Turns)))
         {
@@ -342,6 +351,7 @@ public sealed record CompanionState
                 {
                     Goal = Goal,
                     LastPractice = LastLaunchedPractice,
+                    LastUnhelpfulPractice = LastUnhelpfulPractice,
                     AskedQuestions = AskedQuestions,
                     PendingQuestion = pendingQuestion,
                     LastActiveTurn = activity ? Turns : note.LastActiveTurn
@@ -481,6 +491,7 @@ public sealed record CompanionState
             w.WriteBoolean("journalLogged", JournalLogged);
             w.WriteBoolean("grief", GriefShared);
             w.WriteBoolean("declined", PracticesDeclined);
+            CompanionUserDecision.Write(w, StandaloneUserDecision);
             if (Decision is { } decision && decision.Turn == Turns)
             {
                 w.WriteString("decisionKind", decision.Kind.ToString());
@@ -596,6 +607,7 @@ public sealed record CompanionState
                 GriefShared = Bool(r, "grief"),
                 PracticesDeclined = Bool(r, "declined"),
                 Decision = ReadDecision(r),
+                StandaloneUserDecision = CompanionUserDecision.Read(r),
                 AvoidsBodyFocus = Bool(r, "avoidBodyFocus"),
                 ProfessionalHelpNoted = Bool(r, "helpNoted"),
                 Event = EnumName<CompanionEvent>(r, "event"),
@@ -691,7 +703,9 @@ public sealed record CompanionState
                 w.WriteString("episodeDate", date.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
                 WriteOptional(w, "episodeGoal", note.Goal);
                 WriteOptional(w, "episodePractice", note.LastPractice);
+                WriteOptional(w, "episodeUnhelpfulPractice", note.LastUnhelpfulPractice);
                 WriteOptional(w, "episodeQuestion", note.PendingQuestion);
+                CompanionUserDecision.Write(w, note.UserDecision);
                 if (note.AskedQuestions is { Count: > 0 } asked)
                 {
                     WriteArray(w, "episodeAsked", asked);
@@ -744,7 +758,9 @@ public sealed record CompanionState
                     dated ? Str(item, "episodeGoal") : null,
                     dated ? EnumName<TechniqueId>(item, "episodePractice") : null,
                     dated ? Array(item, "episodeAsked").Distinct(StringComparer.Ordinal).TakeLast(MaxAsked).ToArray() : null,
-                    dated ? Str(item, "episodeQuestion") : null));
+                    dated ? Str(item, "episodeQuestion") : null,
+                    dated ? CompanionUserDecision.Read(item) : null,
+                    dated ? EnumName<TechniqueId>(item, "episodeUnhelpfulPractice") : null));
             }
         }
 
@@ -790,4 +806,5 @@ public sealed record CompanionState
 internal sealed record CompanionContextNote(
     int Turn, string Text, string? Theme, string? Person, string? Event, int LastActiveTurn,
     int? EpisodeTurn = null, DateOnly? EpisodeDate = null, string? Goal = null,
-    string? LastPractice = null, IReadOnlyList<string>? AskedQuestions = null, string? PendingQuestion = null);
+    string? LastPractice = null, IReadOnlyList<string>? AskedQuestions = null, string? PendingQuestion = null,
+    CompanionUserDecision? UserDecision = null, string? LastUnhelpfulPractice = null);
