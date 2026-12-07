@@ -15,7 +15,7 @@ Move one platform service behind a port per slice. Retain the UI shims and the f
 - [x] Phone dialing and phone-call launching via `IPhoneCall`.
 - [x] Email composition via `IEmailComposer` for feedback and diagnostics.
 - [x] Backup file picking via `IBackupFilePicker`.
-- [ ] App lock preferences.
+- [x] App lock preferences via `IAppLockPreferences`.
 - [ ] Haptic feedback.
 - [ ] Text-to-speech and cancellation.
 

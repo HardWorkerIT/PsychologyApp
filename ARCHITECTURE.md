@@ -50,6 +50,8 @@ The feedback form and diagnostics export use `IEmailComposer` to open a draft in
 
 Backup import reads through `IBackupFilePicker`. Android keeps the document URI grant and reads directly from the document provider. Other platforms use the MAUI file picker. Both paths use the bounded `BackupFileReader`.
 
+The app lock uses `IAppLockPreferences` for its separately stored switch. The MAUI adapter keeps the `AppLockEnabled` key, and the coordinator distinguishes an unset preference from an explicit off state when checking an existing PIN.
+
 ```
 PsychologyApp.Presentation/
 ├── App/              Routes, DI composition, Shell, MauiProgram

@@ -16,9 +16,9 @@ public sealed class AppLockCoordinator(
     IAppPinCredentialStore pinCredentialStore,
     IAppClipboardService clipboard,
     IPhoneCall phoneCall,
+    IAppLockPreferences preferences,
     ILogger<AppLockCoordinator> logger) : IAppLock
 {
-    private const string EnabledKey = "AppLockEnabled";
     private static readonly TimeSpan WindowRetryDelay = TimeSpan.FromMilliseconds(250);
 
     private bool _unlocked;
@@ -29,7 +29,7 @@ public sealed class AppLockCoordinator(
     // would put two lock screens on top of each other.
     private Task? _guard;
 
-    public bool IsEnabled => Preferences.Default.Get(EnabledKey, Availability == DeviceUnlockAvailability.Available);
+    public bool IsEnabled => ResolveEnabled(preferences.GetEnabled());
 
     public DeviceUnlockAvailability Availability => authenticator.Availability;
 
@@ -41,7 +41,7 @@ public sealed class AppLockCoordinator(
             return false;
         }
 
-        Preferences.Default.Set(EnabledKey, true);
+        preferences.SetEnabled(true);
         _unlocked = true;
         ApplyRecentsPreview();
         return true;
@@ -49,7 +49,7 @@ public sealed class AppLockCoordinator(
 
     public void Disable()
     {
-        Preferences.Default.Set(EnabledKey, false);
+        preferences.SetEnabled(false);
         ApplyRecentsPreview();
     }
 
@@ -98,8 +98,10 @@ public sealed class AppLockCoordinator(
 
         // Decided here, synchronously, so the content is covered before the next frame is drawn.
         TimeSpan? awayFor = _leftAtMs is long left ? TimeSpan.FromMilliseconds(SinceBootMs() - left) : null;
-        bool mustCheckLegacyPin = !Preferences.Default.ContainsKey(EnabledKey) && !IsEnabled;
-        bool due = AppLockPolicy.NeedsUnlock(IsEnabled, _unlocked, awayFor);
+        bool? storedEnabled = preferences.GetEnabled();
+        bool enabled = ResolveEnabled(storedEnabled);
+        bool mustCheckLegacyPin = storedEnabled is null && !enabled;
+        bool due = AppLockPolicy.NeedsUnlock(enabled, _unlocked, awayFor);
         if (due || mustCheckLegacyPin)
         {
             SetCovering(true);
@@ -169,15 +171,18 @@ public sealed class AppLockCoordinator(
         finally
         {
             // The lock flow must complete before modal navigation can release the cover.
-            if (!Preferences.Default.ContainsKey(EnabledKey))
+            if (preferences.GetEnabled() is null)
             {
-                Preferences.Default.Set(EnabledKey, true);
+                preferences.SetEnabled(true);
             }
             _unlocked = true;
             _leftAtMs = null;
             SetCovering(false);
         }
     }
+
+    private bool ResolveEnabled(bool? storedEnabled) =>
+        storedEnabled ?? Availability == DeviceUnlockAvailability.Available;
 
     private void SetCovering(bool covering)
     {
