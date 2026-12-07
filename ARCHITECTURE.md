@@ -31,14 +31,14 @@ ViewModels and Features must not reference `PsychologyApp.Infrastructure`.
 | Folder | Contents |
 |--------|----------|
 | `Common/` | `AppStrings`, navigation helpers, cross-cutting presentation utilities |
-| `Shared/Common/Infrastructure/` | MAUI-free shared primitives: `AsyncCommand`/`AsyncCommand<T>`, `AsyncCommandExtensions` (`FireAndForget`), `SafeAsync`, `BestEffort`, `DebouncedCommand`, `OperationCancellation`, `AtomicFileWriter`, `RangeObservableCollection`, `IDatabaseReadySignal`, `DebugLogPrivacyFormatter`, `DebugFileLoggerProvider`, `AppLogFiles`, and the `IAppFileSystem` port (implemented by `Presentation/Shared/Platform/MauiAppFileSystem`) |
+| `Shared/Common/Infrastructure/` | MAUI-free shared primitives: `AsyncCommand`/`AsyncCommand<T>`, `AsyncCommandExtensions` (`FireAndForget`), `SafeAsync`, `BestEffort`, `DebouncedCommand`, `OperationCancellation`, `AtomicFileWriter`, `RangeObservableCollection`, `IDatabaseReadySignal`, `DebugLogPrivacyFormatter`, `DebugFileLoggerProvider`, `AppLogFiles`, `SharedExportFile`, `MusicAudioCache`, and the ports `IAppFileSystem`, `IAppDispatcher`, `IShareSheet` (implemented in `Presentation/Shared/Platform` by `MauiAppFileSystem`, `MauiAppDispatcher`, `MauiShareSheet`) |
 | `Charts/` | MAUI-free chart layout math (`TrendLineChartLayout`, `TrendChartPoint`) — rendering lives in `Presentation/Shared/UI/Drawing/` |
 | `Navigation/` | Shared navigation coordination |
 | `Models/` | Small presentation models without UI framework |
 
 Presentation copy for charts (sparse subtitles via `AppStrings.ResolveChartSubtitle`) lives in `Presentation.Core/Common/AppStrings.cs`; layout math stays in `Presentation.Core/Charts/`.
 
-`Presentation.Core` grants `InternalsVisibleTo` to `PsychologyApp.Presentation` (the app sets the process-wide error hooks and signals database readiness) and to the test project. Move more code here only after its MAUI dependency is abstracted away: helpers that still use `FileSystem`, `MainThread`, `Share`, or `Application` stay in `Presentation/Shared/Common` until then.
+`Presentation.Core` grants `InternalsVisibleTo` to `PsychologyApp.Presentation` (the app sets the process-wide error hooks and signals database readiness) and to the test project. Move more code here only after its MAUI dependency is abstracted away: helpers that still use `FileSystem`, `MainThread`, `Share`, or `Application` stay in `Presentation/Shared/Common` until then. The former static `UiThread` facade is gone: view models marshal to the UI thread through the injected `IAppDispatcher` port (`BaseViewModel.Dispatcher` defaults to the MAUI backend), and the platform ports are bound in `AddSharedPresentation`.
 
 ## Presentation (FSD)
 
