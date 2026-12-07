@@ -66,13 +66,13 @@ public static class MauiProgram
 #if DEBUG
         // Keep diagnostics in the privacy-filtered local sink; the platform Debug provider formats exception messages verbatim.
         builder.Logging.SetMinimumLevel(LogLevel.Debug);
-        string logFilePath = Path.Combine(FileSystem.AppDataDirectory, "logs", "app-debug.log");
+        string logFilePath = AppLogFiles.DebugLogPath(FileSystem.AppDataDirectory);
         builder.Logging.AddProvider(new DebugFileLoggerProvider(logFilePath));
 #else
         // Release had no log sink at all, so every LogError vanished and field crashes could not be diagnosed. Warnings and errors now go
         // to a small local file (the person can share it from the data screen); nothing leaves the device by itself.
         builder.Logging.SetMinimumLevel(LogLevel.Information);
-        builder.Logging.AddProvider(new DebugFileLoggerProvider(DebugFileLoggerProvider.ErrorLogPath, LogLevel.Warning));
+        builder.Logging.AddProvider(new DebugFileLoggerProvider(AppLogFiles.ErrorLogPath(FileSystem.AppDataDirectory), LogLevel.Warning));
 #endif
 
         builder.Services.AddPsychologyAppCore(settings =>

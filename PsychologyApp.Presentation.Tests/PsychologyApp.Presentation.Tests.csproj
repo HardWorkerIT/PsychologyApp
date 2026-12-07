@@ -59,10 +59,7 @@
     <Compile Include="JournalCsvExporterTests.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageJournal/JournalCsvExporter.cs" Link="Linked/Journal/JournalCsvExporter.cs" />
     <Compile Include="AtomicFileWriterTests.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/AtomicFileWriter.cs" Link="Linked/Infrastructure/AtomicFileWriter.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/SharedExportFile.cs" Link="Linked/Infrastructure/SharedExportFile.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/DebugLogPrivacyFormatter.cs" Link="Linked/Infrastructure/DebugLogPrivacyFormatter.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/DebugFileLoggerProvider.cs" Link="Linked/Infrastructure/DebugFileLoggerProvider.cs" />
     <Compile Include="DebugFileLoggerProviderTests.cs" />
     <Compile Include="MusicAudioCacheTests.cs" />
     <Compile Include="TestScoreLabelMapperTests.cs" />
@@ -97,19 +94,14 @@
     <Compile Include="SelfHarmCatalogGuardTests.cs" />
     <Compile Include="QuestionnaireScoreRangeTests.cs" />
     <!-- Plain C# (no MAUI types), so the double-tap guards are tested without a device. -->
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/AsyncCommand.cs" Link="Linked/AsyncCommand.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/AsyncCommandOfT.cs" Link="Linked/AsyncCommandOfT.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/SafeAsync.cs" Link="Linked/SafeAsync.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/AsyncCommandExtensions.cs" Link="Linked/AsyncCommandExtensions.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/DebouncedCommand.cs" Link="Linked/DebouncedCommand.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/ViewModels/BaseViewModel.cs" Link="Linked/ViewModels/BaseViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/ViewModels/BaseViewModel.Technique.cs" Link="Linked/ViewModels/BaseViewModel.Technique.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/ViewModels/BaseViewModel.LoadingState.cs" Link="Linked/ViewModels/BaseViewModel.LoadingState.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/ViewModels/BaseViewModel.LoadingState.Properties.cs" Link="Linked/ViewModels/BaseViewModel.LoadingState.Properties.cs" />
     <Compile Include="../PsychologyApp.Presentation/App/Routes/INavigationService.cs" Link="Linked/ViewModels/INavigationService.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ClinicalCare/CrisisHub/CrisisHubViewModel.cs" Link="Linked/ViewModels/CrisisHubViewModel.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/PhoneCall.cs" Link="Linked/ViewModels/PhoneCall.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/DeviceCountry.cs" Link="Linked/ViewModels/DeviceCountry.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Common/PlatformInterop/PhoneCall.cs" Link="Linked/ViewModels/PhoneCall.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Common/PlatformInterop/DeviceCountry.cs" Link="Linked/ViewModels/DeviceCountry.cs" />
     <Compile Include="CrisisLinesTests.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ManageProfile/ProfileSettings/SettingsViewModel*.cs" Link="Linked/ViewModels/Settings/%(Filename)%(Extension)" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageProfile/SettingsPreferencesPresenter.cs" Link="Linked/ViewModels/Settings/%(Filename)%(Extension)" />
@@ -135,10 +127,6 @@
     <Compile Include="../PsychologyApp.Presentation/Pages/Chat/Conversation/ChatViewModel.cs" Link="Linked/ViewModels/ChatViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/Chat/Companion/CompanionProfileViewModel.cs" Link="Linked/ViewModels/CompanionProfileViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/Chat/ChatList/ChatListViewModel.cs" Link="Linked/ViewModels/ChatListViewModel.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/UI/Overlays/AppToastKind.cs" Link="Linked/ViewModels/AppToastKind.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Services/Toasts/IToastService.cs" Link="Linked/ViewModels/IToastService.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Services/Dialogs/IDialogService.cs" Link="Linked/ViewModels/IDialogService.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Services/Dialogs/DialogOptionItem.cs" Link="Linked/ViewModels/DialogOptionItem.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ManageProfile/ProfileDataBackup/DataBackupViewModel.cs" Link="Linked/ViewModels/DataBackupViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageProfile/IPersonalDataEraser.cs" Link="Linked/ViewModels/IPersonalDataEraser.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageProfile/IAppLock.cs" Link="Linked/ViewModels/IAppLock.cs" />
@@ -146,7 +134,6 @@
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Security/IDeviceAuthenticator.cs" Link="Linked/ViewModels/IDeviceAuthenticator.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Security/IAppPinCredentialStore.cs" Link="Linked/ViewModels/IAppPinCredentialStore.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ManageProfile/AppLock/AppLockViewModel.cs" Link="Linked/ViewModels/AppLockViewModel.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/RangeObservableCollection.cs" Link="Linked/ViewModels/RangeObservableCollection.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ClinicalCare/SafetyPlan/SafetyPlanViewModel.cs" Link="Linked/ViewModels/SafetyPlanViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ClinicalCare/RiskCheck/RiskCheckViewModel.cs" Link="Linked/ViewModels/RiskCheckViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ClinicalCare/BodyCheck/BodyCheckViewModel.cs" Link="Linked/ViewModels/BodyCheckViewModel.cs" />
@@ -154,7 +141,7 @@
     <Compile Include="../PsychologyApp.Presentation/Pages/ClinicalCare/Exposure/ExposureViewModel.cs" Link="Linked/ViewModels/ExposureViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ClinicalCare/Exposure/ExposureItems.cs" Link="Linked/ViewModels/ExposureItems.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/Preferences/UserPreferencesState.cs" Link="Linked/ViewModels/UserPreferencesState.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/AdvertisingConfiguration.cs" Link="Linked/ViewModels/AdvertisingConfiguration.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Advertising/AdvertisingConfiguration.cs" Link="Linked/ViewModels/AdvertisingConfiguration.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/Preferences/UserPreferences.Options.cs" Link="Linked/ViewModels/UserPreferences.Options.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Preferences/IUserPreferencesStore.cs" Link="Linked/ViewModels/IUserPreferencesStore.cs" />
     <Compile Include="../PsychologyApp.Presentation/Models/Practice/Techniques/TechniqueDefinition.cs" Link="Linked/ViewModels/TechniqueDefinition.cs" />
@@ -164,7 +151,6 @@
     <Compile Include="TechniqueSectionsTests.cs" />
     <Compile Include="CollapsedSectionsTests.cs" />
     <Compile Include="ChatConsistencyTests.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/BestEffort.cs" Link="Linked/ViewModels/BestEffort.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageJournal/JournalNoteFactors.cs" Link="Linked/Journal/JournalNoteFactors.cs" />
     <Compile Include="JournalNoteFactorsTests.cs" />
     <Compile Include="JournalPromptsTests.cs" />
@@ -192,7 +178,7 @@
     <Compile Include="../PsychologyApp.Presentation/Pages/ManageQuotes/QuoteFeed/QuoteViewModel.Labels.cs" Link="Linked/Pages/ManageQuotes/QuoteFeed/QuoteViewModel.Labels.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ManageQuotes/QuoteFeed/QuoteViewModel.Properties.cs" Link="Linked/Pages/ManageQuotes/QuoteFeed/QuoteViewModel.Properties.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ReadArticles/AnchorThoughts/AnchorThoughtsViewModel.cs" Link="Linked/Pages/ReadArticles/AnchorThoughts/AnchorThoughtsViewModel.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/UiHaptics.cs" Link="Linked/Shared/Common/UiHaptics.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Feedback/UiHaptics.cs" Link="Linked/Shared/Common/UiHaptics.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTests/LuscherTest/LuscherTestViewModel.cs" Link="Linked/Pages/RunTests/LuscherTest/LuscherTestViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTests/LuscherTest/LuscherTestViewModel.Init.cs" Link="Linked/Pages/RunTests/LuscherTest/LuscherTestViewModel.Init.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTests/LuscherTest/LuscherTestViewModel.Labels.cs" Link="Linked/Pages/RunTests/LuscherTest/LuscherTestViewModel.Labels.cs" />
@@ -225,7 +211,7 @@
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/ITechniqueSessionScreen.cs" Link="Linked/Features/RunTechniqueSession/ITechniqueSessionScreen.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/RecentProblemStore.cs" Link="Linked/Features/RunTechniqueSession/RecentProblemStore.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Preferences/ChipUsageStore.cs" Link="Linked/Shared/Services/Preferences/ChipUsageStore.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/TechniqueEntryFeedback.cs" Link="Linked/Shared/Common/TechniqueEntryFeedback.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Feedback/TechniqueEntryFeedback.cs" Link="Linked/Shared/Common/TechniqueEntryFeedback.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTechniqueSession/Techniques/TechniquesViewModel.Collections.cs" Link="Linked/Pages/RunTechniqueSession/Techniques/TechniquesViewModel.Collections.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTechniqueSession/Techniques/TechniquesViewModel.Commands.cs" Link="Linked/Pages/RunTechniqueSession/Techniques/TechniquesViewModel.Commands.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTechniqueSession/Techniques/TechniquesViewModel.cs" Link="Linked/Pages/RunTechniqueSession/Techniques/TechniquesViewModel.cs" />
@@ -336,13 +322,12 @@
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/TechniqueSessionCompletionService.cs" Link="Linked/Features/RunTechniqueSession/TechniqueSessionCompletionService.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/NextPracticeResolver.cs" Link="Linked/Features/RunTechniqueSession/NextPracticeResolver.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTechniqueSession/PracticeCompletion/PracticeCompletionViewModel.cs" Link="Linked/Pages/RunTechniqueSession/PracticeCompletion/PracticeCompletionViewModel.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/DonationConfiguration.cs" Link="Linked/Shared/Common/DonationConfiguration.cs" />
+    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Donations/DonationConfiguration.cs" Link="Linked/Shared/Common/DonationConfiguration.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Donations/IDonationSupportService.cs" Link="Linked/Shared/Services/Donations/IDonationSupportService.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/PracticeCompletionNavigator.cs" Link="Linked/Shared/Common/PracticeCompletionNavigator.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Abstractions/ITestAssetReader.cs" Link="Linked/Shared/Abstractions/ITestAssetReader.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/Index/TechniqueCatalogGateway.cs" Link="Linked/Features/RunTechniqueSession/Index/TechniqueCatalogGateway.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/TodayRecommendationResolver.cs" Link="Linked/Features/RunTechniqueSession/TodayRecommendationResolver.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/IDatabaseReadySignal.cs" Link="Linked/Shared/Common/Infrastructure/IDatabaseReadySignal.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTests/TestsList/TestsListViewModel.cs" Link="Linked/Pages/RunTests/TestsList/TestsListViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTests/TestsList/TestsListViewModel.Labels.cs" Link="Linked/Pages/RunTests/TestsList/TestsListViewModel.Labels.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTests/TestsList/TestsListViewModel.Load.cs" Link="Linked/Pages/RunTests/TestsList/TestsListViewModel.Load.cs" />
@@ -369,7 +354,6 @@
     <Compile Include="../PsychologyApp.Presentation/Pages/RunTechniqueSession/TechniqueDesigner/DesignerViewModel.Steps.cs" Link="Linked/Pages/RunTechniqueSession/TechniqueDesigner/DesignerViewModel.Steps.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/TechniqueMessage.cs" Link="Linked/Features/RunTechniqueSession/TechniqueMessage.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/DesignerTechniqueOperations.cs" Link="Linked/Features/RunTechniqueSession/DesignerTechniqueOperations.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/OperationCancellation.cs" Link="Linked/Shared/Common/Infrastructure/OperationCancellation.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTests/FindProblemContentLoader.cs" Link="Linked/Features/RunTests/FindProblemContentLoader.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageProfile/ProfileStatsLoader.cs" Link="Linked/Features/ManageProfile/ProfileStatsLoader.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTests/TestTrendResolver.cs" Link="Linked/Features/RunTests/TestTrendResolver.cs" />

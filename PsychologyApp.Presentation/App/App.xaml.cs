@@ -23,7 +23,7 @@ public partial class App : Microsoft.Maui.Controls.Application
         componentStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         UserPreferences.ApplyAll();
         PerfTrace.Measure("UserPreferences.ApplyAll", componentStarted);
-        exceptionHandler.Attach(this);
+        exceptionHandler.Attach();
         PerfTrace.Measure("App constructor", started);
     }
 
@@ -46,7 +46,7 @@ public partial class App : Microsoft.Maui.Controls.Application
             _services.GetRequiredService<IDatabaseReadySignal>());
         Task.Run(SharedExportFile.ResumeCleanup).FireAndForget();
 #if DEBUG
-        Shared.Common.Infrastructure.DemoDataImporter.TryImportAsync(_services).FireAndForget();
+        Shared.Common.Infrastructure.DemoDataImporter.TryImportAsync(_services, _services.GetRequiredService<Shared.Common.Infrastructure.IAppFileSystem>()).FireAndForget();
 #endif
         Window window = new(shell);
         PerfTrace.Measure("App.CreateWindow", started);

@@ -21,9 +21,6 @@ public sealed class DebugFileLoggerProvider : ILoggerProvider, IAsyncDisposable
     private readonly Channel<string> _lines = Channel.CreateBounded<string>(
         new BoundedChannelOptions(1024) { SingleReader = true, FullMode = BoundedChannelFullMode.DropOldest });
 
-    /// <summary>Where Release builds keep warnings and errors, for the "share the error log" action.</summary>
-    public static string ErrorLogPath => Path.Combine(FileSystem.AppDataDirectory, "logs", "app-errors.log");
-
     private static readonly object SyncWriteLock = new();
 
     /// <summary>Writes straight to disk (no queue): for a crash, where the process may be gone before the queue is drained.</summary>

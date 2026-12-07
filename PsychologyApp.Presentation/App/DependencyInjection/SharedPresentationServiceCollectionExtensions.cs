@@ -35,6 +35,8 @@ public static class SharedPresentationServiceCollectionExtensions
     public static IServiceCollection AddSharedPresentation(this IServiceCollection services)
     {
         services.AddSingleton<IDatabaseKeyProvider, PsychologyApp.Presentation.Shared.Platform.MauiDatabaseKeyProvider>();
+        services.AddSingleton<IAppFileSystem, PsychologyApp.Presentation.Shared.Platform.MauiAppFileSystem>();
+        services.AddSingleton<IAppDispatcher, PsychologyApp.Presentation.Shared.Platform.MauiAppDispatcher>();
         services.AddSingleton<IToastService, ToastService>();
         services.AddSingleton<IAppClipboardService, AppClipboardService>();
         services.AddSingleton<IPageHost, MauiPageHost>();

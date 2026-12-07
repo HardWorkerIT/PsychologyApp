@@ -239,7 +239,7 @@ public sealed class DataBackupViewModelTests : IDisposable
         Email.Composed.Clear();
         try
         {
-            string path = DebugFileLoggerProvider.ErrorLogPath;
+            string path = AppLogFiles.ErrorLogPath(FileSystem.AppDataDirectory);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             await File.WriteAllTextAsync(path, "Test diagnostics");
             await VmTestHelpers.RunAsync(Create().ShareErrorLogCommand);

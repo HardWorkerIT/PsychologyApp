@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using PsychologyApp.Application.Exceptions;
+using PsychologyApp.Presentation.Common;
 using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Shared.Services.Toasts;
@@ -12,21 +13,26 @@ public sealed class GlobalExceptionHandler
     private readonly ILogger<GlobalExceptionHandler> _logger;
     private readonly IDialogService _dialogService;
     private readonly IToastService _toastService;
+    private readonly IAppFileSystem _fileSystem;
+    private readonly IAppDispatcher _dispatcher;
     private bool _attached;
 
     public GlobalExceptionHandler(
         ILogger<GlobalExceptionHandler> logger,
         IDialogService dialogService,
-        IToastService toastService)
+        IToastService toastService,
+        IAppFileSystem fileSystem,
+        IAppDispatcher dispatcher)
     {
         _logger = logger;
         _dialogService = dialogService;
         _toastService = toastService;
+        _fileSystem = fileSystem;
+        _dispatcher = dispatcher;
     }
 
-    public void Attach(Microsoft.Maui.Controls.Application application)
+    public void Attach()
     {
-        ArgumentNullException.ThrowIfNull(application);
         if (_attached)
         {
             // A second Attach would subscribe the process-wide handlers twice and route every failure through them twice.
@@ -52,7 +58,7 @@ public sealed class GlobalExceptionHandler
         {
             // The process is ending: a dialog would never be seen and the queued logger may not be drained, so write the crash straight to disk.
             DebugFileLoggerProvider.AppendNow(
-                DebugFileLoggerProvider.ErrorLogPath,
+                AppLogFiles.ErrorLogPath(_fileSystem.AppDataDirectory),
                 $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss.fff}] CRASH Unhandled domain exception ({ex.GetType().Name}).");
             return;
         }
@@ -93,7 +99,7 @@ public sealed class GlobalExceptionHandler
         }
 
         string userMessage = GetUserMessage(exception);
-        _ = MainThread.InvokeOnMainThreadAsync(async () =>
+        _ = _dispatcher.RunAsync(async () =>
         {
             try
             {

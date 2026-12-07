@@ -26,14 +26,19 @@ ViewModels and Features must not reference `PsychologyApp.Infrastructure`.
 
 ### Presentation.Core folders
 
+`Presentation.Core` is the MAUI-free half of the presentation layer (net11.0, no MAUI types). A shared primitive that does not touch MAUI belongs here, not in `Presentation/Shared/Common`, so the app and the tests use one compiled type instead of linked copies.
+
 | Folder | Contents |
 |--------|----------|
 | `Common/` | `AppStrings`, navigation helpers, cross-cutting presentation utilities |
+| `Shared/Common/Infrastructure/` | MAUI-free shared primitives: `AsyncCommand`/`AsyncCommand<T>`, `AsyncCommandExtensions` (`FireAndForget`), `SafeAsync`, `BestEffort`, `DebouncedCommand`, `OperationCancellation`, `AtomicFileWriter`, `RangeObservableCollection`, `IDatabaseReadySignal`, `DebugLogPrivacyFormatter`, `DebugFileLoggerProvider`, `AppLogFiles`, and the `IAppFileSystem` port (implemented by `Presentation/Shared/Platform/MauiAppFileSystem`) |
 | `Charts/` | MAUI-free chart layout math (`TrendLineChartLayout`, `TrendChartPoint`) — rendering lives in `Presentation/Shared/UI/Drawing/` |
 | `Navigation/` | Shared navigation coordination |
 | `Models/` | Small presentation models without UI framework |
 
 Presentation copy for charts (sparse subtitles via `AppStrings.ResolveChartSubtitle`) lives in `Presentation.Core/Common/AppStrings.cs`; layout math stays in `Presentation.Core/Charts/`.
+
+`Presentation.Core` grants `InternalsVisibleTo` to `PsychologyApp.Presentation` (the app sets the process-wide error hooks and signals database readiness) and to the test project. Move more code here only after its MAUI dependency is abstracted away: helpers that still use `FileSystem`, `MainThread`, `Share`, or `Application` stay in `Presentation/Shared/Common` until then.
 
 ## Presentation (FSD)
 
@@ -118,7 +123,7 @@ All other cross-feature imports are forbidden and enforced by architecture tests
 ### What belongs in Shared
 
 - `Shared/UI/Components/` — generic UI building blocks
-- `Shared/Common/` — infrastructure helpers (AsyncCommand, exception handler, preferences)
+- `Shared/Common/` — MAUI-bound helpers (exception handler, preferences, platform interop); MAUI-free primitives (`AsyncCommand`, `SafeAsync`, `BestEffort`, `OperationCancellation`, …) live in `Presentation.Core/Shared/Common/Infrastructure/`
 - `Shared/Common/Localization/` — `LanguageContentReloader` (cross-feature language switch)
 - `Shared/Services/` — toasts, dialogs, notifications
 - `Shared/Platform/` — MAUI content providers (Quot, Test catalog)
@@ -181,6 +186,7 @@ List/detail screens follow a shared async lifecycle:
 7. **CollectionView sizing** — use `ItemSizingStrategy="MeasureFirstItem"` only for uniform rows (e.g. truncated technique cards). Variable-height lists (Quotes, Tests with optional meta/result rows) must keep the default / `MeasureAllItems`.
 8. **CollectionView.Footer** — when idle, collapse height (`HeightRequest=0`), do not rely on child `IsVisible=false` alone; MAUI often reserves footer space.
 9. **List reveals** — `ListItemRevealBehavior` may run inside `CollectionView` for the first `LiteRevealMaxIndex` items only; deeper rows skip animation to protect scroll performance.
+10. **Catalog ad rows** — a grouped `CollectionView` adds `LinearItemsLayout.ItemSpacing` to every adapter slot, including an empty ad group footer and an empty continuation header. A collapsed ad slot still keeps that spacing and reads as a phantom gap between items. Keep spacing in item and header margins (`ItemSpacing=0`), reset `MinimumHeightRequest` when collapsing an empty header, and reuse `Shared/Platform/CatalogAdsController` so the catalog pages carry no ad `#if`.
 
 ## UI components
 

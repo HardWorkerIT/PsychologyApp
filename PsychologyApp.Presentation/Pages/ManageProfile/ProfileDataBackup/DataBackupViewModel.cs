@@ -509,7 +509,7 @@ public sealed class DataBackupViewModel : BaseViewModel
         string text;
         try
         {
-            string path = Shared.Common.Infrastructure.DebugFileLoggerProvider.ErrorLogPath;
+            string path = Shared.Common.Infrastructure.AppLogFiles.ErrorLogPath(FileSystem.AppDataDirectory);
             text = File.Exists(path) ? await File.ReadAllTextAsync(path, Encoding.UTF8, cancellationToken) : string.Empty;
         }
         catch (IOException)

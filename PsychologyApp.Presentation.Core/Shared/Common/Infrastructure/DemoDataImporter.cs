@@ -1,4 +1,5 @@
 #if DEBUG
+using Microsoft.Extensions.DependencyInjection;
 using PsychologyApp.Application.DataBackup;
 
 namespace PsychologyApp.Presentation.Shared.Common.Infrastructure;
@@ -12,9 +13,9 @@ internal static class DemoDataImporter
 {
     private const string FileName = "demo-backup.json";
 
-    public static async Task TryImportAsync(IServiceProvider services)
+    public static async Task TryImportAsync(IServiceProvider services, IAppFileSystem fileSystem)
     {
-        string path = Path.Combine(FileSystem.AppDataDirectory, FileName);
+        string path = Path.Combine(fileSystem.AppDataDirectory, FileName);
         if (!File.Exists(path))
         {
             return;

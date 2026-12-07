@@ -14,6 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The MAUI app sets the process-wide error hooks and signals database readiness; those members stay internal. -->
+    <InternalsVisibleTo Include="PsychologyApp.Presentation" />
     <InternalsVisibleTo Include="PsychologyApp.Presentation.Tests" />
   </ItemGroup>
 
