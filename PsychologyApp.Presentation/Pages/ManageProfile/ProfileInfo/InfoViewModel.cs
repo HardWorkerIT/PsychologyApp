@@ -1,4 +1,5 @@
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.ViewModels;
 using System.Windows.Input;
@@ -8,6 +9,8 @@ namespace PsychologyApp.Presentation.Pages.ManageProfile.ProfileInfo;
 
 public class InfoViewModel : BaseViewModel
 {
+    private readonly IAppBrowser _browser;
+
     public string PageTitle => AppStrings.OptionsAboutTitle;
     public string AboutBody => AppStrings.InfoAboutBody;
     public string Tagline => AppStrings.InfoTagline;
@@ -16,11 +19,12 @@ public class InfoViewModel : BaseViewModel
     public string PrivacyPolicyTitle => AppStrings.AdsPrivacyPolicy;
     public string AppVersionText => AppStrings.InfoAppVersion(AppInfo.Current.VersionString);
 
-    public InfoViewModel(INavigationService navigationService)
+    public InfoViewModel(INavigationService navigationService, IAppBrowser browser)
     {
         ModuleName = AppStrings.ShellTabPractice;
         PageName = AppStrings.OptionsAboutTitle;
         BindNavigation(navigationService);
+        _browser = browser;
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         OpenPrivacyPolicyCommand = new AsyncCommand(OpenPrivacyPolicyAsync);
     }
@@ -28,11 +32,11 @@ public class InfoViewModel : BaseViewModel
     public ICommand BackCommand { get; }
     public ICommand OpenPrivacyPolicyCommand { get; }
 
-    private static async Task OpenPrivacyPolicyAsync()
+    private async Task OpenPrivacyPolicyAsync()
     {
         if (AdvertisingConfiguration.IsPrivacyPolicyConfigured)
         {
-            await Browser.Default.OpenAsync(AdvertisingConfiguration.PrivacyPolicyUrl, BrowserLaunchMode.SystemPreferred);
+            await _browser.OpenAsync(AdvertisingConfiguration.PrivacyPolicyUrl);
         }
     }
 

@@ -3,6 +3,7 @@ using Moq;
 using PsychologyApp.Application.ClinicalCare;
 using PsychologyApp.Presentation.Pages.ClinicalCare.CrisisHub;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Clipboard;
 using PsychologyApp.Presentation.Shared.UI.Overlays;
 using Xunit;
@@ -16,12 +17,12 @@ public sealed class CrisisHubViewModelTests
     private readonly Mock<INavigationService> _navigation = new();
     private readonly Mock<IClinicalCareService> _care = new();
     private readonly Mock<IAppClipboardService> _clipboard = new();
+    private readonly Mock<IAppBrowser> _browser = new();
 
     public CrisisHubViewModelTests()
     {
         Launcher.Opened.Clear();
         Launcher.FailWith = null;
-        Browser.Opened.Clear();
         _navigation.Setup(n => n.GoBackAsync()).Returns(Task.CompletedTask);
         _navigation.Setup(n => n.GoToPracticeTabAsync()).Returns(Task.CompletedTask);
         _navigation.Setup(n => n.GoToRiskCheckAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
@@ -31,7 +32,7 @@ public sealed class CrisisHubViewModelTests
     private async Task<CrisisHubViewModel> CreateAsync(bool red)
     {
         _care.Setup(c => c.ShouldRouteToCrisisHubAsync(It.IsAny<CancellationToken>())).ReturnsAsync(red);
-        CrisisHubViewModel viewModel = new(_navigation.Object, _care.Object, _clipboard.Object);
+        CrisisHubViewModel viewModel = new(_navigation.Object, _care.Object, _clipboard.Object, _browser.Object);
         await VmTestHelpers.WaitUntilAsync(() => _care.Invocations.Count > 0);
         await Task.Delay(30);
         return viewModel;
@@ -59,7 +60,7 @@ public sealed class CrisisHubViewModelTests
     public async Task WhenTheRiskStateCannotBeReadTheScreenFailsClosed()
     {
         _care.Setup(c => c.ShouldRouteToCrisisHubAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("db"));
-        CrisisHubViewModel viewModel = new(_navigation.Object, _care.Object, _clipboard.Object);
+        CrisisHubViewModel viewModel = new(_navigation.Object, _care.Object, _clipboard.Object, _browser.Object);
 
         await VmTestHelpers.WaitUntilAsync(() => viewModel.IsRed);
 
@@ -133,7 +134,7 @@ public sealed class CrisisHubViewModelTests
 
         await VmTestHelpers.RunAsync(viewModel.OpenHelplineCommand);
 
-        Assert.Equal(["https://findahelpline.com"], Browser.Opened);
+        _browser.Verify(b => b.OpenAsync("https://findahelpline.com"), Times.Once);
     }
 
     [Fact]

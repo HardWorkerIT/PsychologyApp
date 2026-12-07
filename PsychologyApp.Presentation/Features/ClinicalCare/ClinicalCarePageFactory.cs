@@ -53,10 +53,11 @@ public interface IRiskCheckViewModelFactory
 public sealed class CrisisHubViewModelFactory(
     IClinicalCareService clinicalCareService,
     PsychologyApp.Presentation.Shared.Services.Clipboard.IAppClipboardService clipboard,
+    PsychologyApp.Presentation.Shared.Common.Infrastructure.IAppBrowser browser,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, ICrisisHubViewModelFactory
 {
     public CrisisHubViewModel Create(ContentPage page) =>
-        new(ResolveNavigation(navigationServiceFactory, page), clinicalCareService, clipboard);
+        new(ResolveNavigation(navigationServiceFactory, page), clinicalCareService, clipboard, browser);
 }
 
 public sealed class RiskCheckViewModelFactory(

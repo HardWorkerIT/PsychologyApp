@@ -38,6 +38,7 @@ public static class SharedPresentationServiceCollectionExtensions
         services.AddSingleton<IAppFileSystem, PsychologyApp.Presentation.Shared.Platform.MauiAppFileSystem>();
         services.AddSingleton<IAppDispatcher, PsychologyApp.Presentation.Shared.Platform.MauiAppDispatcher>();
         services.AddSingleton<IShareSheet, PsychologyApp.Presentation.Shared.Platform.MauiShareSheet>();
+        services.AddSingleton<IAppBrowser, PsychologyApp.Presentation.Shared.Platform.MauiAppBrowser>();
         services.AddSingleton<SharedExportFile>();
         services.AddSingleton<IToastService, ToastService>();
         services.AddSingleton<IAppClipboardService, AppClipboardService>();

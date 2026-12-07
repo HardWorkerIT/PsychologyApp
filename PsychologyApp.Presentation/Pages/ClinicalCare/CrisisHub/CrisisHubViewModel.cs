@@ -14,17 +14,20 @@ public sealed class CrisisHubViewModel : BaseViewModel
     private readonly INavigationService _navigationService;
     private readonly IClinicalCareService _clinicalCareService;
     private readonly IAppClipboardService _clipboard;
+    private readonly IAppBrowser _browser;
     private string? _numberToCopy;
 
     public CrisisHubViewModel(
         INavigationService navigationService,
         IClinicalCareService clinicalCareService,
-        IAppClipboardService clipboard)
+        IAppClipboardService clipboard,
+        IAppBrowser browser)
     {
         BindNavigation(navigationService);
         _navigationService = navigationService;
         _clinicalCareService = clinicalCareService;
         _clipboard = clipboard;
+        _browser = browser;
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         OpenHelplineCommand = new AsyncCommand(OpenHelplineAsync);
         CallHotlineCommand = new AsyncCommand(() => Lines.LineNumber is { } number ? DialAsync(number) : Task.CompletedTask);
@@ -149,11 +152,11 @@ public sealed class CrisisHubViewModel : BaseViewModel
         }
     }
 
-    private static async Task OpenHelplineAsync()
+    private async Task OpenHelplineAsync()
     {
         try
         {
-            await Browser.Default.OpenAsync("https://findahelpline.com", BrowserLaunchMode.SystemPreferred);
+            await _browser.OpenAsync("https://findahelpline.com");
         }
         catch (Exception bestEffortError)
         {

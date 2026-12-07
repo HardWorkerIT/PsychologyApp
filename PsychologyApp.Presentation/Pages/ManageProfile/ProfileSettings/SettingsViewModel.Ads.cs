@@ -103,6 +103,6 @@ public partial class SettingsViewModel
             return;
         }
 
-        await Browser.Default.OpenAsync(AdvertisingConfiguration.PrivacyPolicyUrl, BrowserLaunchMode.SystemPreferred);
+        await _browser.OpenAsync(AdvertisingConfiguration.PrivacyPolicyUrl);
     }
 }

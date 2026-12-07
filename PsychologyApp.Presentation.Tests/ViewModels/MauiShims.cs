@@ -142,24 +142,6 @@ namespace Microsoft.Maui.ApplicationModel
             return Task.FromResult(true);
         }
     }
-
-    public enum BrowserLaunchMode
-    {
-        SystemPreferred
-    }
-
-    public sealed class Browser
-    {
-        public static Browser Default { get; } = new();
-
-        public static List<string> Opened { get; } = [];
-
-        public Task<bool> OpenAsync(string uri, BrowserLaunchMode mode)
-        {
-            Opened.Add(uri);
-            return Task.FromResult(true);
-        }
-    }
 }
 
 namespace PsychologyApp.Presentation.Shared.Services.Preferences

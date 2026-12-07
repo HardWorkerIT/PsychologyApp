@@ -1,4 +1,5 @@
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Features.ManageProfile;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.Services.Notifications;
@@ -21,6 +22,7 @@ public partial class SettingsViewModel : BaseViewModel
     private readonly IQuoteReminderCoordinator _quoteReminderCoordinator;
     private readonly IMoodReminderCoordinator _moodReminderCoordinator;
     private readonly IChatReminderCoordinator _chatReminderCoordinator;
+    private readonly IAppBrowser _browser;
     private readonly bool _areRemindersSupported;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
     private CancellationTokenSource? _autoSaveDebounceCts;
@@ -43,7 +45,8 @@ public partial class SettingsViewModel : BaseViewModel
         IMoodReminderCoordinator moodReminderCoordinator,
         IChatReminderCoordinator chatReminderCoordinator,
         IPracticeReminderScheduler practiceReminderScheduler,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        IAppBrowser browser)
     {
         BindPreferences(userPreferencesStore);
         _navigationService = navigationService;
@@ -55,6 +58,7 @@ public partial class SettingsViewModel : BaseViewModel
         _quoteReminderCoordinator = quoteReminderCoordinator;
         _moodReminderCoordinator = moodReminderCoordinator;
         _chatReminderCoordinator = chatReminderCoordinator;
+        _browser = browser;
         _areRemindersSupported = practiceReminderScheduler.IsSupported;
         ModuleName = AppStrings.ShellTabPractice;
         PageName = AppStrings.SettingsTitle;

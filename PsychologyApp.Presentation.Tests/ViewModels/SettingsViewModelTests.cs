@@ -1,5 +1,6 @@
 using Moq;
 using PsychologyApp.Presentation.Pages.ManageProfile.ProfileSettings;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Shared.Services.Notifications;
 using PsychologyApp.Presentation.Shared.Services.Preferences;
@@ -18,6 +19,7 @@ public sealed class SettingsViewModelTests
     private readonly Mock<IMoodReminderCoordinator> _mood = new();
     private readonly Mock<IChatReminderCoordinator> _chat = new();
     private readonly Mock<IDialogService> _dialogs = new();
+    private readonly Mock<IAppBrowser> _browser = new();
     private readonly List<UserPreferencesState> _saved = [];
     private UserPreferencesState _state = new();
 
@@ -55,7 +57,8 @@ public sealed class SettingsViewModelTests
             _mood.Object,
             _chat.Object,
             scheduler.Object,
-            _dialogs.Object);
+            _dialogs.Object,
+            _browser.Object);
     }
 
     [Fact]

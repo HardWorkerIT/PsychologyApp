@@ -112,6 +112,7 @@ public sealed class SettingsViewModelFactory(
     IMoodReminderCoordinator moodReminderCoordinator,
     IChatReminderCoordinator chatReminderCoordinator,
     IPracticeReminderScheduler practiceReminderScheduler,
+    IAppBrowser browser,
     Func<NavigationContext, INavigationService> navigationServiceFactory,
     IDialogService dialogService) : ViewModelFactoryBase, ISettingsViewModelFactory
 {
@@ -126,7 +127,8 @@ public sealed class SettingsViewModelFactory(
             moodReminderCoordinator,
             chatReminderCoordinator,
             practiceReminderScheduler,
-            dialogService);
+            dialogService,
+            browser);
 }
 
 public interface IInfoViewModelFactory
@@ -134,10 +136,10 @@ public interface IInfoViewModelFactory
     InfoViewModel Create(ContentPage page);
 }
 
-public sealed class InfoViewModelFactory(Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IInfoViewModelFactory
+public sealed class InfoViewModelFactory(IAppBrowser browser, Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IInfoViewModelFactory
 {
     public InfoViewModel Create(ContentPage page) =>
-        new(ResolveNavigation(navigationServiceFactory, page));
+        new(ResolveNavigation(navigationServiceFactory, page), browser);
 }
 
 public interface IPracticeHistoryViewModelFactory

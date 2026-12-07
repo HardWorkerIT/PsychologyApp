@@ -31,7 +31,7 @@ ViewModels and Features must not reference `PsychologyApp.Infrastructure`.
 | Folder | Contents |
 |--------|----------|
 | `Common/` | `AppStrings`, navigation helpers, cross-cutting presentation utilities |
-| `Shared/Common/Infrastructure/` | MAUI-free shared primitives: `AsyncCommand`/`AsyncCommand<T>`, `AsyncCommandExtensions` (`FireAndForget`), `SafeAsync`, `BestEffort`, `DebouncedCommand`, `OperationCancellation`, `AtomicFileWriter`, `RangeObservableCollection`, `IDatabaseReadySignal`, `DebugLogPrivacyFormatter`, `DebugFileLoggerProvider`, `AppLogFiles`, `SharedExportFile`, `MusicAudioCache`, and the ports `IAppFileSystem`, `IAppDispatcher`, `IShareSheet` (implemented in `Presentation/Shared/Platform` by `MauiAppFileSystem`, `MauiAppDispatcher`, `MauiShareSheet`) |
+| `Shared/Common/Infrastructure/` | MAUI-free shared primitives: `AsyncCommand`/`AsyncCommand<T>`, `AsyncCommandExtensions` (`FireAndForget`), `SafeAsync`, `BestEffort`, `DebouncedCommand`, `OperationCancellation`, `AtomicFileWriter`, `RangeObservableCollection`, `IDatabaseReadySignal`, `DebugLogPrivacyFormatter`, `DebugFileLoggerProvider`, `AppLogFiles`, `SharedExportFile`, `MusicAudioCache`, and the ports `IAppFileSystem`, `IAppDispatcher`, `IShareSheet`, `IAppBrowser` (implemented in `Presentation/Shared/Platform` by `MauiAppFileSystem`, `MauiAppDispatcher`, `MauiShareSheet`, `MauiAppBrowser`) |
 | `Charts/` | MAUI-free chart layout math (`TrendLineChartLayout`, `TrendChartPoint`) — rendering lives in `Presentation/Shared/UI/Drawing/` |
 | `Navigation/` | Shared navigation coordination |
 | `Models/` | Small presentation models without UI framework |
