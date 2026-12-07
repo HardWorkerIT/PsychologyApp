@@ -28,7 +28,7 @@
 		     Debug, which made every first page/tab open stall the UI thread for seconds (skipped frames on device). -->
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 		<!-- ViewModels are DI-only; nullable init warnings are false positives in partial MAUI types. -->
-		<NoWarn>$(NoWarn);XA4304;CA1416;CS0618</NoWarn>
+		<NoWarn>$(NoWarn);XA4304;CS0618</NoWarn>
 
 		<!-- Display name -->
 		<ApplicationTitle>Psychology App</ApplicationTitle>
@@ -39,8 +39,8 @@
 		<!-- Versions -->
 		<ApplicationDisplayVersion>2.018</ApplicationDisplayVersion>
 		<ApplicationVersion>2018</ApplicationVersion>
-		<!-- Keep NuGet's project metadata stable across MAUI target frameworks in Visual Studio. -->
-		<PackageVersion>2.012</PackageVersion>
+		<!-- Keep NuGet's project metadata stable across MAUI target frameworks in Visual Studio, and in step with the app version. -->
+		<PackageVersion>$(ApplicationDisplayVersion)</PackageVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>

@@ -90,7 +90,11 @@ public sealed class AndroidDeviceAuthenticator(ILogger<AndroidDeviceAuthenticato
         public override void OnAuthenticationSucceeded(BiometricPrompt.AuthenticationResult? authenticationResult) =>
             result.TrySetResult(DeviceUnlockResult.Passed);
 
-        public override void OnAuthenticationError(BiometricErrorCode errorCode, Java.Lang.ICharSequence? errString) =>
+        public override void OnAuthenticationError(BiometricErrorCode errorCode, Java.Lang.ICharSequence? errString)
+        {
+            // The listed BiometricErrorCode members are compile-time constants, and the prompt that reports them is only
+            // built on Android 10+, so referencing them here cannot call a newer API.
+#pragma warning disable CA1416
             result.TrySetResult(errorCode switch
             {
                 // The phone itself cannot confirm anyone right now: no screen lock any more, no working sensor, an update pending.
@@ -102,6 +106,8 @@ public sealed class AndroidDeviceAuthenticator(ILogger<AndroidDeviceAuthenticato
                 // Cancelled, timed out, too many attempts (the phone's PIN is still offered then): the lock screen stays.
                 _ => DeviceUnlockResult.NotPassed
             });
+#pragma warning restore CA1416
+        }
 
         // A finger that was not recognised: the system prompt stays open for another try, so nothing is decided yet.
         public override void OnAuthenticationFailed()

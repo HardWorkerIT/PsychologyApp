@@ -1,27 +1,23 @@
 using PsychologyApp.Presentation.Features.ReadArticles;
 using PsychologyApp.Presentation.Shared.Common.Infrastructure;
-#if ANDROID
-using PsychologyApp.Presentation.Platforms.Android;
-#endif
+using PsychologyApp.Presentation.Shared.Platform;
 
 namespace PsychologyApp.Presentation.Pages.ReadArticles.Articles;
 
 public partial class ArticlesPage : ContentPage
 {
     private readonly ArticlesViewModel _viewModel;
-#if ANDROID
+    private readonly CatalogAdsController _catalogAds;
+
     internal bool IsBrowsingGeneralCatalog => _viewModel.IsBrowsingGeneralCatalog;
-    private VkCatalogAdRows? _catalogAds;
-#endif
 
     public ArticlesPage(IArticlesViewModelFactory viewModelFactory)
     {
         InitializeComponent();
         _viewModel = viewModelFactory.Create(this);
-#if ANDROID
-        _catalogAds = new(_viewModel, nameof(ArticlesViewModel.IsArticleBannerEligible),
-            nameof(ArticlesViewModel.IsArticleAdEligible), new Thickness(0, 16, 0, 16));
-#endif
+        _catalogAds = CatalogAdsController.Create(_viewModel, nameof(ArticlesViewModel.IsArticleBannerEligible),
+            nameof(ArticlesViewModel.IsArticleAdEligible),
+            new Thickness(0, 16, 0, 16), new Thickness(0, 16, 0, 16));
         BindingContext = _viewModel;
     }
 
@@ -29,24 +25,19 @@ public partial class ArticlesPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-#if ANDROID
-        _catalogAds?.SetPageVisible(true);
-#endif
+        _catalogAds.SetPageVisible(true);
         _viewModel.RefreshAdEligibility();
         _viewModel.RefreshAsync().FireAndForget();
     }
 
     protected override void OnDisappearing()
     {
-#if ANDROID
-        _catalogAds?.SetPageVisible(false);
-#endif
+        _catalogAds.SetPageVisible(false);
         base.OnDisappearing();
     }
 
     private void OnArticleAdFooterBindingContextChanged(object? sender, EventArgs e)
     {
-#if ANDROID
         if (sender is ContentView row)
         {
             bool? isBanner = row.BindingContext switch
@@ -55,8 +46,7 @@ public partial class ArticlesPage : ContentPage
                 ArticleSectionItem { HasAdPlacement: true } => false,
                 _ => null
             };
-            _catalogAds?.BindRow(row, isBanner);
+            _catalogAds.BindRow(row, isBanner);
         }
-#endif
     }
 }

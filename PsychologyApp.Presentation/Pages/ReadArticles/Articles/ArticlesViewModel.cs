@@ -24,7 +24,9 @@ public sealed class ArticleSectionItem : List<LibraryCardItem>
     public string Title { get; }
     public bool HasTitle => Title.Length > 0;
     public double GroupHeaderHeightRequest => HasTitle ? -1 : 0;
-    public Thickness GroupHeaderMargin => HasTitle ? new Thickness(4, 12, 4, 0) : default;
+
+    // The list carries no item spacing (see ArticlesPage.xaml): the vertical gap around a section title lives here.
+    public Thickness GroupHeaderMargin => HasTitle ? new Thickness(4, 16, 4, 4) : default;
     public bool HasAdPlacement { get; }
     public bool HasBannerPlacement { get; }
 }

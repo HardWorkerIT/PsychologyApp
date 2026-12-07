@@ -27,7 +27,10 @@
         Margin="20,0"
         VerticalScrollBarVisibility="Never">
         <CollectionView.ItemsLayout>
-            <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource ListItemSpacing}" />
+            <!-- Spacing lives in the card and header margins: the platform adds ItemSpacing to every adapter
+                 slot, including the empty ad footer and the empty continuation header, which left a phantom
+                 gap between articles whenever the ad did not load. -->
+            <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
         </CollectionView.ItemsLayout>
 
         <CollectionView.Header>
@@ -48,6 +51,7 @@
                 <Label Text="{Binding Title}"
                        IsVisible="{Binding HasTitle}"
                        HeightRequest="{Binding GroupHeaderHeightRequest}"
+                       MinimumHeightRequest="{Binding GroupHeaderHeightRequest}"
                        Margin="{Binding GroupHeaderMargin}"
                        Style="{StaticResource SectionTitleStyle}" />
             </DataTemplate>
@@ -55,7 +59,7 @@
 
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="card:LibraryCardItem">
-                <card:LibraryCardView />
+                <card:LibraryCardView Margin="0,4,0,4" />
             </DataTemplate>
         </CollectionView.ItemTemplate>
 

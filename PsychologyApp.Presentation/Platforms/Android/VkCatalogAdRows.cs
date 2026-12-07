@@ -2,7 +2,12 @@
 namespace PsychologyApp.Presentation.Platforms.Android;
 
 /// <summary>Owns the two realized ad rows in a virtualized catalog.</summary>
-internal sealed class VkCatalogAdRows(object source, string bannerEligibility, string nativeEligibility, Thickness bannerMargin)
+internal sealed class VkCatalogAdRows(
+    object source,
+    string bannerEligibility,
+    string nativeEligibility,
+    Thickness bannerMargin,
+    Thickness nativeMargin = default)
 {
     private ContentView? _bannerRow;
     private ContentView? _nativeRow;
@@ -74,7 +79,7 @@ internal sealed class VkCatalogAdRows(object source, string bannerEligibility, s
         }
         else
         {
-            VkNativeView native = new();
+            VkNativeView native = new() { Margin = nativeMargin };
             native.SetBinding(VkNativeView.IsEligibleProperty, new Binding(nativeEligibility) { Source = source });
             native.PropertyChanged += (_, args) =>
             {

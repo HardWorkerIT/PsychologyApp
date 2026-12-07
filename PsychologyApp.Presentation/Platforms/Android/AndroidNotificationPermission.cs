@@ -12,11 +12,18 @@ internal static class AndroidNotificationPermission
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
     private static bool _deniedThisSession;
 
-    internal static bool CanPost(Context context) =>
-        (Build.VERSION.SdkInt < BuildVersionCodes.Tiramisu
-            || ContextCompat.CheckSelfPermission(context, global::Android.Manifest.Permission.PostNotifications)
-                == global::Android.Content.PM.Permission.Granted)
-        && NotificationManagerCompat.From(context)?.AreNotificationsEnabled() == true;
+    internal static bool CanPost(Context context)
+    {
+        // PostNotifications exists from Android 13 (Tiramisu); before that posting is not gated by a runtime permission.
+        if (OperatingSystem.IsAndroidVersionAtLeast(33)
+            && ContextCompat.CheckSelfPermission(context, global::Android.Manifest.Permission.PostNotifications)
+                != global::Android.Content.PM.Permission.Granted)
+        {
+            return false;
+        }
+
+        return NotificationManagerCompat.From(context)?.AreNotificationsEnabled() == true;
+    }
 
     internal static async Task<bool> RequestIfNeededAsync(CancellationToken cancellationToken)
     {

@@ -6,9 +6,7 @@ using PsychologyApp.Presentation.Features.ManageQuotes;
 using PsychologyApp.Presentation.Features.ManageQuotes.DependencyInjection;
 using PsychologyApp.Presentation.Pages.ManageQuotes.QuoteFeed;
 using System.ComponentModel;
-#if ANDROID
-using PsychologyApp.Presentation.Platforms.Android;
-#endif
+using PsychologyApp.Presentation.Shared.Platform;
 
 namespace PsychologyApp.Presentation.Pages.ManageQuotes.QuoteFeed;
 
@@ -18,18 +16,14 @@ public partial class QuotePage : ContentPage
     private PageAnimationHelper? _animationHelper;
     private bool _wasSearching;
     private QuoteFeedMode _lastFeedMode;
-#if ANDROID
-    private VkCatalogAdRows? _catalogAds;
-#endif
+    private readonly CatalogAdsController _catalogAds;
 
     public QuotePage(IPageViewModelActivator pageViewModelActivator, IQuoteViewModelFactory quoteViewModelFactory)
     {
         InitializeComponent();
         ViewModel = this.ActivateViewModel(pageViewModelActivator, page => quoteViewModelFactory.Create(page));
-#if ANDROID
-        _catalogAds = new(ViewModel, nameof(QuoteViewModel.IsQuoteBannerEligible),
+        _catalogAds = CatalogAdsController.Create(ViewModel, nameof(QuoteViewModel.IsQuoteBannerEligible),
             nameof(QuoteViewModel.IsQuoteAdEligible), new Thickness(0, 8, 0, 8));
-#endif
         _animationHelper = new PageAnimationHelper(ViewModel, LoadingProgress, QuotesCollectionView);
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         _wasSearching = ViewModel.IsSearching;
@@ -111,24 +105,19 @@ public partial class QuotePage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-#if ANDROID
-        _catalogAds?.SetPageVisible(true);
-#endif
+        _catalogAds.SetPageVisible(true);
         ViewModel.RefreshQuoteAdEligibility();
         HandleOnAppearingAsync().FireAndForget();
     }
 
     protected override void OnDisappearing()
     {
-#if ANDROID
-        _catalogAds?.SetPageVisible(false);
-#endif
+        _catalogAds.SetPageVisible(false);
         base.OnDisappearing();
     }
 
     private void OnQuoteAdRowBindingContextChanged(object? sender, EventArgs e)
     {
-#if ANDROID
         if (sender is ContentView row)
         {
             bool? isBanner = row.BindingContext switch
@@ -137,9 +126,8 @@ public partial class QuotePage : ContentPage
                 QuoteFeedDisplayItem { IsAdPlacement: true } => false,
                 _ => null
             };
-            _catalogAds?.BindRow(row, isBanner);
+            _catalogAds.BindRow(row, isBanner);
         }
-#endif
     }
 
     private async Task HandleOnAppearingAsync()

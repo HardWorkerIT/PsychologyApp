@@ -45,7 +45,7 @@ public sealed class AndroidQuoteReminderScheduler : IQuoteReminderScheduler
 
     internal static void EnsureNotificationChannel(Context context)
     {
-        if (Build.VERSION.SdkInt < BuildVersionCodes.O)
+        if (!OperatingSystem.IsAndroidVersionAtLeast(26))
         {
             return;
         }
