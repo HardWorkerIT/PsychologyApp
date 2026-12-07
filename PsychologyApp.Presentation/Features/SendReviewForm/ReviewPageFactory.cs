@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using PsychologyApp.Application.Configuration;
 using PsychologyApp.Presentation.App.Providers;
 using PsychologyApp.Presentation.Pages.SendReviewForm.ReviewForm;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 
@@ -20,10 +21,11 @@ public interface IFormViewModelFactory
 public sealed class FormViewModelFactory(
     IDialogService dialogService,
     IOptions<AppSettings> settings,
+    IEmailComposer emailComposer,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IFormViewModelFactory
 {
     public FormViewModel Create(ContentPage page) =>
-        new(dialogService, settings, ResolveNavigation(navigationServiceFactory, page));
+        new(dialogService, settings, ResolveNavigation(navigationServiceFactory, page), emailComposer);
 }
 
 public sealed class ReviewPageFactory(IFormViewModelFactory formViewModelFactory) : IReviewPageFactory

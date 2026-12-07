@@ -40,6 +40,7 @@ public static class SharedPresentationServiceCollectionExtensions
         services.AddSingleton<IShareSheet, PsychologyApp.Presentation.Shared.Platform.MauiShareSheet>();
         services.AddSingleton<IAppBrowser, PsychologyApp.Presentation.Shared.Platform.MauiAppBrowser>();
         services.AddSingleton<IPhoneCall, PsychologyApp.Presentation.Shared.Platform.MauiPhoneCall>();
+        services.AddSingleton<IEmailComposer, PsychologyApp.Presentation.Shared.Platform.MauiEmailComposer>();
         services.AddSingleton<SharedExportFile>();
         services.AddSingleton<IToastService, ToastService>();
         services.AddSingleton<IAppClipboardService, AppClipboardService>();

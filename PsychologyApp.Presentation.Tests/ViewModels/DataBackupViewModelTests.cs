@@ -3,6 +3,7 @@ using Microsoft.Maui.Storage;
 using Moq;
 using PsychologyApp.Application.ClinicalCare;
 using PsychologyApp.Application.DataBackup;
+using PsychologyApp.Domain.Base.Constants;
 using PsychologyApp.Presentation.Features.ManageProfile;
 using PsychologyApp.Presentation.Pages.ManageProfile.ProfileDataBackup;
 using PsychologyApp.Presentation.Shared.Common.Infrastructure;
@@ -28,6 +29,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     private readonly Mock<IAppPinCredentialStore> _appPinCredentialStore = new();
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"backup-vm-{Guid.NewGuid():N}");
     private readonly SharedExportFile _exportFile;
+    private readonly Mock<IEmailComposer> _emailComposer = new();
 
     public DataBackupViewModelTests()
     {
@@ -48,7 +50,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     }
 
     private DataBackupViewModel Create() =>
-        new(new Mock<INavigationService>().Object, _backup.Object, _summary.Object, _toasts.Object, new MauiUserPreferencesStore(), _dialogs.Object, _eraser.Object, _appLock.Object, _appPinCredentialStore.Object, _exportFile);
+        new(new Mock<INavigationService>().Object, _backup.Object, _summary.Object, _toasts.Object, new MauiUserPreferencesStore(), _dialogs.Object, _eraser.Object, _appLock.Object, _appPinCredentialStore.Object, _exportFile, _emailComposer.Object);
 
     private static async Task<T> WaitForCancellationAsync<T>(CancellationToken cancellationToken)
     {
@@ -233,12 +235,16 @@ public sealed class DataBackupViewModelTests : IDisposable
         Assert.True(File.Exists(original));
     }
 
-    [Fact]
-    public async Task ErrorLogAttachmentRemainsReadableAfterOpeningTheMailClient()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ErrorLogAttachmentSurvivesOnlyASuccessfulEmailHandoff(bool emailAvailable)
     {
         string original = FileSystem.AppDataDirectory;
         FileSystem.AppDataDirectory = _folder;
-        Email.Composed.Clear();
+        _emailComposer.Setup(composer => composer.ComposeAsync(
+                Constants.ReviewEmailAddress, AppStrings.ErrorLogTitle, AppStrings.ErrorLogEmailBody, It.IsAny<string?>()))
+            .Returns(() => emailAvailable ? Task.CompletedTask : Task.FromException(new EmailComposerUnavailableException()));
         try
         {
             string path = AppLogFiles.ErrorLogPath(FileSystem.AppDataDirectory);
@@ -246,14 +252,22 @@ public sealed class DataBackupViewModelTests : IDisposable
             await File.WriteAllTextAsync(path, "Test diagnostics");
             await VmTestHelpers.RunAsync(Create().ShareErrorLogCommand);
 
-            EmailMessage message = Assert.Single(Email.Composed);
-            EmailAttachment attachment = Assert.Single(message.Attachments!);
-            Assert.Equal("Test diagnostics", await File.ReadAllTextAsync(attachment.FileName));
+            _emailComposer.Verify(composer => composer.ComposeAsync(
+                Constants.ReviewEmailAddress, AppStrings.ErrorLogTitle, AppStrings.ErrorLogEmailBody, It.IsAny<string?>()), Times.Once);
+            string attachmentPath = Assert.IsType<string>(Assert.Single(_emailComposer.Invocations).Arguments[3]);
+            if (emailAvailable)
+            {
+                Assert.Equal("Test diagnostics", await File.ReadAllTextAsync(attachmentPath));
+            }
+            else
+            {
+                Assert.False(File.Exists(attachmentPath));
+                _toasts.Verify(toasts => toasts.LongToast(AppStrings.ReviewEmailNotSupported, AppToastKind.Error), Times.Once);
+            }
         }
         finally
         {
             FileSystem.AppDataDirectory = original;
-            Email.Composed.Clear();
         }
     }
 

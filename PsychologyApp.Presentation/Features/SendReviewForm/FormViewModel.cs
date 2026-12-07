@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using PsychologyApp.Application.Configuration;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Shared.ViewModels;
@@ -17,11 +18,14 @@ public partial class FormViewModel : BaseViewModel
 
     private readonly IDialogService _dialogService;
     private readonly AppSettings _settings;
+    private readonly IEmailComposer _emailComposer;
 
-    public FormViewModel(IDialogService dialogService, IOptions<AppSettings> settings, INavigationService navigationService)
+    public FormViewModel(IDialogService dialogService, IOptions<AppSettings> settings, INavigationService navigationService,
+        IEmailComposer emailComposer)
     {
         _dialogService = dialogService;
         _settings = settings.Value;
+        _emailComposer = emailComposer;
         BindNavigation(navigationService);
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         ModuleName = AppStrings.ReviewTitle;

@@ -1,5 +1,4 @@
 using Microsoft.Maui.Storage;
-using Microsoft.Maui.ApplicationModel.Communication;
 using PsychologyApp.Application.DataBackup;
 using PsychologyApp.Application.ClinicalCare;
 using PsychologyApp.Domain.Base.Constants;
@@ -25,6 +24,7 @@ public sealed class DataBackupViewModel : BaseViewModel
     private readonly IToastService _toastService;
     private readonly IUserPreferencesStore _preferences;
     private readonly IDialogService _dialogService;
+    private readonly IEmailComposer _emailComposer;
     private readonly IPersonalDataEraser _eraser;
     private readonly IAppLock _appLock;
     private readonly IAppPinCredentialStore _appPinCredentialStore;
@@ -108,7 +108,8 @@ public sealed class DataBackupViewModel : BaseViewModel
         IPersonalDataEraser eraser,
         IAppLock appLock,
         IAppPinCredentialStore appPinCredentialStore,
-        SharedExportFile exportFile)
+        SharedExportFile exportFile,
+        IEmailComposer emailComposer)
     {
         BindNavigation(navigationService);
         _backupService = backupService;
@@ -120,6 +121,7 @@ public sealed class DataBackupViewModel : BaseViewModel
         _appLock = appLock;
         _appPinCredentialStore = appPinCredentialStore;
         _exportFile = exportFile;
+        _emailComposer = emailComposer;
 
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         ExportBackupCommand = new AsyncCommand(() => RunCancelableAsync(ExportBackupAsync));
@@ -536,7 +538,7 @@ public sealed class DataBackupViewModel : BaseViewModel
                 Constants.ReviewEmailAddress,
                 cancellationToken);
         }
-        catch (FeatureNotSupportedException)
+        catch (EmailComposerUnavailableException)
         {
             _toastService.LongToast(AppStrings.ReviewEmailNotSupported, AppToastKind.Error);
         }
@@ -555,13 +557,9 @@ public sealed class DataBackupViewModel : BaseViewModel
         string subject,
         string recipient,
         CancellationToken cancellationToken) =>
-        _exportFile.DeliverAsync(fileName, content, path => Email.Default.ComposeAsync(new EmailMessage
-        {
-            Subject = subject,
-            Body = AppStrings.ErrorLogEmailBody,
-            To = [recipient],
-            Attachments = [new EmailAttachment(path)]
-        }), cancellationToken);
+        _exportFile.DeliverAsync(fileName, content,
+            path => _emailComposer.ComposeAsync(recipient, subject, AppStrings.ErrorLogEmailBody, path),
+            cancellationToken);
 
     private async Task ExportSummaryAsync(CancellationToken cancellationToken)
     {

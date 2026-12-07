@@ -92,10 +92,11 @@ public sealed class DataBackupViewModelFactory(
     IAppLock appLock,
     IAppPinCredentialStore appPinCredentialStore,
     SharedExportFile exportFile,
+    IEmailComposer emailComposer,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IDataBackupViewModelFactory
 {
     public DataBackupViewModel Create(ContentPage page) =>
-        new(ResolveNavigation(navigationServiceFactory, page), backupService, specialistSummaryService, toastService, userPreferencesStore, dialogService, eraser, appLock, appPinCredentialStore, exportFile);
+        new(ResolveNavigation(navigationServiceFactory, page), backupService, specialistSummaryService, toastService, userPreferencesStore, dialogService, eraser, appLock, appPinCredentialStore, exportFile, emailComposer);
 }
 
 public interface ISettingsViewModelFactory

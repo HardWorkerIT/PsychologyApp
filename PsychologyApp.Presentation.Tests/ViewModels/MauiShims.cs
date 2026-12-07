@@ -224,35 +224,6 @@ namespace PsychologyApp.Presentation.Shared.Platform
 
 namespace Microsoft.Maui.ApplicationModel.Communication
 {
-    public sealed class EmailMessage
-    {
-        public string? Subject { get; set; }
-
-        public string? Body { get; set; }
-
-        public List<string>? To { get; set; }
-
-        public List<EmailAttachment>? Attachments { get; set; }
-    }
-
-    public sealed class EmailAttachment(string fileName)
-    {
-        public string FileName { get; } = fileName;
-    }
-
-    public sealed class Email
-    {
-        public static Email Default { get; } = new();
-
-        public static List<EmailMessage> Composed { get; } = [];
-
-        public Task ComposeAsync(EmailMessage message)
-        {
-            Composed.Add(message);
-            return Task.CompletedTask;
-        }
-    }
-
     public sealed class SmsMessage(string body, IEnumerable<string> recipients)
     {
         public string Body { get; } = body;

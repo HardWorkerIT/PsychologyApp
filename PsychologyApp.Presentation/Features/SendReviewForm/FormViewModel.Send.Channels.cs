@@ -1,4 +1,5 @@
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 
 namespace PsychologyApp.Presentation.Features.SendReviewForm;
@@ -9,14 +10,9 @@ public partial class FormViewModel
     {
         try
         {
-            await Email.Default.ComposeAsync(new EmailMessage
-            {
-                Subject = AppStrings.ReviewEmailSubject,
-                Body = messageText,
-                To = [recipient]
-            });
+            await _emailComposer.ComposeAsync(recipient, AppStrings.ReviewEmailSubject, messageText);
         }
-        catch (FeatureNotSupportedException)
+        catch (EmailComposerUnavailableException)
         {
             await _dialogService.ShowAsync(null, AppStrings.ReviewEmailNotSupported);
         }

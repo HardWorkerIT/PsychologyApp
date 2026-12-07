@@ -46,6 +46,8 @@ Text sharing from quote commands and the journal timeline uses `IShareSheet`, th
 
 The crisis hub, safety plan, app lock and shell pass phone numbers to `IPhoneCall` through DI. `MauiPhoneCall` opens the dialer with the number filled in, falls back to a `tel:` request and reports failure to callers that offer manual dialing.
 
+The feedback form and diagnostics export use `IEmailComposer` to open a draft in the user's mail app. The MAUI adapter maps unsupported composition to `EmailComposerUnavailableException`. Diagnostics keep the existing temporary file hand-off and cleanup.
+
 ```
 PsychologyApp.Presentation/
 ├── App/              Routes, DI composition, Shell, MauiProgram
