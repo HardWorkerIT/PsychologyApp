@@ -123,25 +123,6 @@ namespace Microsoft.Maui.ApplicationModel
         }
     }
 
-    public sealed class Launcher
-    {
-        public static Launcher Default { get; } = new();
-
-        public static List<string> Opened { get; } = [];
-
-        public static Exception? FailWith { get; set; }
-
-        public Task<bool> OpenAsync(string uri)
-        {
-            if (FailWith is not null)
-            {
-                throw FailWith;
-            }
-
-            Opened.Add(uri);
-            return Task.FromResult(true);
-        }
-    }
 }
 
 namespace PsychologyApp.Presentation.Shared.Services.Preferences
@@ -243,17 +224,6 @@ namespace PsychologyApp.Presentation.Shared.Platform
 
 namespace Microsoft.Maui.ApplicationModel.Communication
 {
-    public sealed class PhoneDialer
-    {
-        public static PhoneDialer Default { get; } = new();
-
-        public static List<string> Dialled { get; } = [];
-
-        public bool IsSupported => false;
-
-        public void Open(string number) => Dialled.Add(number);
-    }
-
     public sealed class EmailMessage
     {
         public string? Subject { get; set; }

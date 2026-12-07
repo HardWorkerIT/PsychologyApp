@@ -43,6 +43,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
     private readonly LanguageContentReloader _languageContentReloader;
     private readonly Func<INavigationService> _navigationServiceFactory;
     private readonly PsychologyApp.Presentation.Features.ManageProfile.AppLockCoordinator _appLock;
+    private readonly IPhoneCall _phoneCall;
     private readonly (ShellContent Content, string Icon)[] _bottomTabs;
     private readonly bool[] _tabsMaterialized;
     private bool _lazyTabsReady;
@@ -59,12 +60,14 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         IUserPreferencesStore preferences,
         LanguageContentReloader languageContentReloader,
         Func<INavigationService> navigationServiceFactory,
-        PsychologyApp.Presentation.Features.ManageProfile.AppLockCoordinator appLock)
+        PsychologyApp.Presentation.Features.ManageProfile.AppLockCoordinator appLock,
+        IPhoneCall phoneCall)
     {
         long constructorStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         PerfTrace.Event("AppShell constructor entered");
         _navigationServiceFactory = navigationServiceFactory;
         _appLock = appLock;
+        _phoneCall = phoneCall;
         _preferences = preferences;
         _languageContentReloader = languageContentReloader;
         _pageFactory = pageFactory;
@@ -526,7 +529,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         Button emergency = new()
         {
             Text = AppStrings.AppLockEmergencyCall,
-            Command = new AsyncCommand(() => PhoneCall.DialAsync(CrisisLines.For(DeviceCountry.Code).Emergency))
+            Command = new AsyncCommand(() => _phoneCall.TryDialAsync(CrisisLines.For(DeviceCountry.Code).Emergency))
         };
         Label heading = new() { Text = AppStrings.CrisisHubTitle, FontAttributes = FontAttributes.Bold, FontSize = 20 };
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);

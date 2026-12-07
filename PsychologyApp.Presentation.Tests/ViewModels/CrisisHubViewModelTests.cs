@@ -1,4 +1,3 @@
-using Microsoft.Maui.ApplicationModel;
 using Moq;
 using PsychologyApp.Application.ClinicalCare;
 using PsychologyApp.Presentation.Pages.ClinicalCare.CrisisHub;
@@ -18,11 +17,11 @@ public sealed class CrisisHubViewModelTests
     private readonly Mock<IClinicalCareService> _care = new();
     private readonly Mock<IAppClipboardService> _clipboard = new();
     private readonly Mock<IAppBrowser> _browser = new();
+    private readonly Mock<IPhoneCall> _phoneCall = new();
 
     public CrisisHubViewModelTests()
     {
-        Launcher.Opened.Clear();
-        Launcher.FailWith = null;
+        _phoneCall.Setup(phone => phone.TryDialAsync(It.IsAny<string>())).ReturnsAsync(true);
         _navigation.Setup(n => n.GoBackAsync()).Returns(Task.CompletedTask);
         _navigation.Setup(n => n.GoToPracticeTabAsync()).Returns(Task.CompletedTask);
         _navigation.Setup(n => n.GoToRiskCheckAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
@@ -32,7 +31,7 @@ public sealed class CrisisHubViewModelTests
     private async Task<CrisisHubViewModel> CreateAsync(bool red)
     {
         _care.Setup(c => c.ShouldRouteToCrisisHubAsync(It.IsAny<CancellationToken>())).ReturnsAsync(red);
-        CrisisHubViewModel viewModel = new(_navigation.Object, _care.Object, _clipboard.Object, _browser.Object);
+        CrisisHubViewModel viewModel = new(_navigation.Object, _care.Object, _clipboard.Object, _browser.Object, _phoneCall.Object);
         await VmTestHelpers.WaitUntilAsync(() => _care.Invocations.Count > 0);
         await Task.Delay(30);
         return viewModel;
@@ -60,7 +59,7 @@ public sealed class CrisisHubViewModelTests
     public async Task WhenTheRiskStateCannotBeReadTheScreenFailsClosed()
     {
         _care.Setup(c => c.ShouldRouteToCrisisHubAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("db"));
-        CrisisHubViewModel viewModel = new(_navigation.Object, _care.Object, _clipboard.Object, _browser.Object);
+        CrisisHubViewModel viewModel = new(_navigation.Object, _care.Object, _clipboard.Object, _browser.Object, _phoneCall.Object);
 
         await VmTestHelpers.WaitUntilAsync(() => viewModel.IsRed);
 
@@ -68,9 +67,9 @@ public sealed class CrisisHubViewModelTests
     }
 
     [Theory]
-    [InlineData("RU", "tel:88002000122", "tel:112")]
-    [InlineData("BR", "tel:188", "tel:192")]
-    [InlineData("DE", "tel:08001110111", "tel:112")]
+    [InlineData("RU", "88002000122", "112")]
+    [InlineData("BR", "188", "192")]
+    [InlineData("DE", "08001110111", "112")]
     public async Task TheDialButtonsCallTheLinesOfTheCountryThePhoneIsIn(string country, string hotline, string emergency)
     {
         DeviceCountry.Override = country;
@@ -82,8 +81,8 @@ public sealed class CrisisHubViewModelTests
             await VmTestHelpers.RunAsync(viewModel.CallEmergencyCommand);
 
             Assert.True(viewModel.HasHotline);
-            Assert.Equal([hotline, emergency], Launcher.Opened);
-            Assert.Contains(emergency["tel:".Length..], viewModel.SafetyPlanStep3);
+            Assert.Equal([hotline, emergency], _phoneCall.Invocations.Select(call => Assert.IsType<string>(call.Arguments[0])));
+            Assert.Contains(emergency, viewModel.SafetyPlanStep3);
         }
         finally
         {
@@ -103,7 +102,8 @@ public sealed class CrisisHubViewModelTests
             await VmTestHelpers.RunAsync(viewModel.CallEmergencyCommand);
 
             Assert.False(viewModel.HasHotline);
-            Assert.Equal(["tel:112"], Launcher.Opened);
+            _phoneCall.Verify(phone => phone.TryDialAsync("112"), Times.Once);
+            _phoneCall.VerifyNoOtherCalls();
             Assert.Contains("112", viewModel.CallEmergencyText);
         }
         finally
@@ -116,7 +116,7 @@ public sealed class CrisisHubViewModelTests
     public async Task ADialIntentThatFailsOffersToCopyTheNumber()
     {
         CrisisHubViewModel viewModel = await CreateAsync(red: true);
-        Launcher.FailWith = new InvalidOperationException("no dialer");
+        _phoneCall.Setup(phone => phone.TryDialAsync(It.IsAny<string>())).ReturnsAsync(false);
 
         await VmTestHelpers.RunAsync(viewModel.CallEmergencyCommand);
 

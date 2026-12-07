@@ -12,7 +12,7 @@ Move one platform service behind a port per slice. Retain the UI shims and the f
 
 - [x] Browser via `IAppBrowser`.
 - [x] Text sharing via `IShareSheet` for quotes and journal entries.
-- [ ] Phone dialing and phone-call launching.
+- [x] Phone dialing and phone-call launching via `IPhoneCall`.
 - [ ] Email composition.
 - [ ] Backup file picking.
 - [ ] App lock preferences.

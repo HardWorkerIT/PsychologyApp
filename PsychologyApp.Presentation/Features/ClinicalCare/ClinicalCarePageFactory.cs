@@ -54,10 +54,11 @@ public sealed class CrisisHubViewModelFactory(
     IClinicalCareService clinicalCareService,
     PsychologyApp.Presentation.Shared.Services.Clipboard.IAppClipboardService clipboard,
     PsychologyApp.Presentation.Shared.Common.Infrastructure.IAppBrowser browser,
+    IPhoneCall phoneCall,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, ICrisisHubViewModelFactory
 {
     public CrisisHubViewModel Create(ContentPage page) =>
-        new(ResolveNavigation(navigationServiceFactory, page), clinicalCareService, clipboard, browser);
+        new(ResolveNavigation(navigationServiceFactory, page), clinicalCareService, clipboard, browser, phoneCall);
 }
 
 public sealed class RiskCheckViewModelFactory(
@@ -75,10 +76,11 @@ public sealed class SafetyPlanViewModelFactory(
     IClinicalCareService clinicalCareService,
     IDialogService dialogs,
     PsychologyApp.Presentation.Shared.Services.Clipboard.IAppClipboardService clipboard,
+    IPhoneCall phoneCall,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, ISafetyPlanViewModelFactory
 {
     public SafetyPlanViewModel Create(ContentPage page) =>
-        new(ResolveNavigation(navigationServiceFactory, page), clinicalCareService, dialogs, clipboard);
+        new(ResolveNavigation(navigationServiceFactory, page), clinicalCareService, dialogs, clipboard, phoneCall);
 }
 
 public sealed class ExposureViewModelFactory(

@@ -1,5 +1,6 @@
 using Moq;
 using PsychologyApp.Presentation.Pages.ManageProfile.AppLock;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Clipboard;
 using PsychologyApp.Presentation.Shared.UI.Overlays;
 using PsychologyApp.Presentation.Shared.Services.Security;
@@ -14,6 +15,7 @@ public sealed class AppLockViewModelTests
     private readonly Mock<IDeviceAuthenticator> _authenticator = new();
     private readonly Mock<IAppPinCredentialStore> _pinStore = new();
     private readonly Mock<IAppClipboardService> _clipboard = new();
+    private readonly Mock<IPhoneCall> _phoneCall = new();
 
     private AppLockViewModel Create(DeviceUnlockAvailability availability, DeviceUnlockResult result, bool hasPin = true, TimeProvider? clock = null)
     {
@@ -22,7 +24,7 @@ public sealed class AppLockViewModelTests
         _pinStore.Setup(s => s.HasPinAsync()).ReturnsAsync(hasPin);
         _pinStore.Setup(s => s.VerifyPinAsync(It.IsAny<string>()))
             .ReturnsAsync(new AppPinVerificationResult(true, TimeSpan.Zero));
-        return new AppLockViewModel(_authenticator.Object, _pinStore.Object, _clipboard.Object, clock);
+        return new AppLockViewModel(_authenticator.Object, _pinStore.Object, _clipboard.Object, _phoneCall.Object, clock);
     }
 
     [Fact]
@@ -180,22 +182,16 @@ public sealed class AppLockViewModelTests
     {
         AppLockViewModel viewModel = Create(DeviceUnlockAvailability.Available, DeviceUnlockResult.Passed);
         await viewModel.InitializeAsync();
-        Launcher.FailWith = new InvalidOperationException("No dialer");
-        try
-        {
-            await VmTestHelpers.RunAsync(viewModel.CallEmergencyCommand);
+        _phoneCall.Setup(phone => phone.TryDialAsync(It.IsAny<string>())).ReturnsAsync(false);
 
-            Assert.True(viewModel.ShowDialFailure);
-            Assert.False(string.IsNullOrWhiteSpace(viewModel.DialFailureText));
-            await VmTestHelpers.RunAsync(viewModel.CopyNumberCommand);
-            _clipboard.Verify(service => service.CopyWithFeedbackAsync(
-                It.Is<string>(number => viewModel.DialFailureText.Contains(number)), AppStrings.QuoteCopied, AppToastKind.Success), Times.Once);
-            Assert.False(viewModel.Unlocked.IsCompleted);
-        }
-        finally
-        {
-            Launcher.FailWith = null;
-        }
+        await VmTestHelpers.RunAsync(viewModel.CallEmergencyCommand);
+
+        Assert.True(viewModel.ShowDialFailure);
+        Assert.False(string.IsNullOrWhiteSpace(viewModel.DialFailureText));
+        await VmTestHelpers.RunAsync(viewModel.CopyNumberCommand);
+        _clipboard.Verify(service => service.CopyWithFeedbackAsync(
+            It.Is<string>(number => viewModel.DialFailureText.Contains(number)), AppStrings.QuoteCopied, AppToastKind.Success), Times.Once);
+        Assert.False(viewModel.Unlocked.IsCompleted);
     }
 
     [Fact]

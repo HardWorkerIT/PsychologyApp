@@ -1,11 +1,13 @@
-namespace PsychologyApp.Presentation.Shared.Common;
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.ApplicationModel.Communication;
+using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 
-/// <summary>Opens the phone app with a help number filled in. Used where a person in distress must reach a line in one tap.</summary>
-public static class PhoneCall
+namespace PsychologyApp.Presentation.Shared.Platform;
+
+internal sealed class MauiPhoneCall : IPhoneCall
 {
-    public static Task DialAsync(string number) => TryDialAsync(number);
-
-    public static async Task<bool> TryDialAsync(string number)
+    public async Task<bool> TryDialAsync(string number)
     {
         try
         {

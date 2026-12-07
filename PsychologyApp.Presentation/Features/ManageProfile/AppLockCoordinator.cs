@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using PsychologyApp.Presentation.Pages.ManageProfile.AppLock;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Clipboard;
 using PsychologyApp.Presentation.Shared.Services.Security;
 
@@ -14,6 +15,7 @@ public sealed class AppLockCoordinator(
     IDeviceAuthenticator authenticator,
     IAppPinCredentialStore pinCredentialStore,
     IAppClipboardService clipboard,
+    IPhoneCall phoneCall,
     ILogger<AppLockCoordinator> logger) : IAppLock
 {
     private const string EnabledKey = "AppLockEnabled";
@@ -132,7 +134,7 @@ public sealed class AppLockCoordinator(
         (Window window, Page root) = await WaitForWindowAsync();
         ApplyRecentsPreview();
 
-        AppLockPage page = new(new AppLockViewModel(authenticator, pinCredentialStore, clipboard));
+        AppLockPage page = new(new AppLockViewModel(authenticator, pinCredentialStore, clipboard, phoneCall));
         bool useRootFallback = false;
         try
         {
@@ -142,7 +144,7 @@ public sealed class AppLockCoordinator(
         {
             logger.LogWarning(ex, "Could not present the app lock as a modal");
             useRootFallback = true;
-            page = new AppLockPage(new AppLockViewModel(authenticator, pinCredentialStore, clipboard));
+            page = new AppLockPage(new AppLockViewModel(authenticator, pinCredentialStore, clipboard, phoneCall));
             // The dedicated lock page also works without a modal navigation stack.
             window.Page = page;
         }

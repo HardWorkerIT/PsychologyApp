@@ -15,19 +15,22 @@ public sealed class CrisisHubViewModel : BaseViewModel
     private readonly IClinicalCareService _clinicalCareService;
     private readonly IAppClipboardService _clipboard;
     private readonly IAppBrowser _browser;
+    private readonly IPhoneCall _phoneCall;
     private string? _numberToCopy;
 
     public CrisisHubViewModel(
         INavigationService navigationService,
         IClinicalCareService clinicalCareService,
         IAppClipboardService clipboard,
-        IAppBrowser browser)
+        IAppBrowser browser,
+        IPhoneCall phoneCall)
     {
         BindNavigation(navigationService);
         _navigationService = navigationService;
         _clinicalCareService = clinicalCareService;
         _clipboard = clipboard;
         _browser = browser;
+        _phoneCall = phoneCall;
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         OpenHelplineCommand = new AsyncCommand(OpenHelplineAsync);
         CallHotlineCommand = new AsyncCommand(() => Lines.LineNumber is { } number ? DialAsync(number) : Task.CompletedTask);
@@ -50,7 +53,7 @@ public sealed class CrisisHubViewModel : BaseViewModel
 
     private async Task DialAsync(string number)
     {
-        _numberToCopy = await PhoneCall.TryDialAsync(number) ? null : number;
+        _numberToCopy = await _phoneCall.TryDialAsync(number) ? null : number;
         Notify(nameof(ShowDialFailure), nameof(DialFailureText));
     }
     public string LeadText => AppStrings.CrisisHubLead;

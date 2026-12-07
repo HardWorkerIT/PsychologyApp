@@ -44,6 +44,8 @@ Presentation copy for charts (sparse subtitles via `AppStrings.ResolveChartSubti
 
 Text sharing from quote commands and the journal timeline uses `IShareSheet`, the same port used for file exports. The MAUI adapter creates the native share requests.
 
+The crisis hub, safety plan, app lock and shell pass phone numbers to `IPhoneCall` through DI. `MauiPhoneCall` opens the dialer with the number filled in, falls back to a `tel:` request and reports failure to callers that offer manual dialing.
+
 ```
 PsychologyApp.Presentation/
 ├── App/              Routes, DI composition, Shell, MauiProgram

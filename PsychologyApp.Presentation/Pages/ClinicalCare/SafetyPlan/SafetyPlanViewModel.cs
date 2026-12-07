@@ -35,6 +35,7 @@ public sealed class SafetyPlanViewModel : BaseViewModel
     private readonly IClinicalCareService _clinicalCareService;
     private readonly IDialogService _dialogs;
     private readonly IAppClipboardService _clipboard;
+    private readonly IPhoneCall _phoneCall;
     private readonly SemaphoreSlim _editGate = new(1, 1);
     private Task? _loadTask;
     private bool _isLoading = true;
@@ -80,13 +81,15 @@ public sealed class SafetyPlanViewModel : BaseViewModel
         INavigationService navigationService,
         IClinicalCareService clinicalCareService,
         IDialogService dialogs,
-        IAppClipboardService clipboard)
+        IAppClipboardService clipboard,
+        IPhoneCall phoneCall)
     {
         BindNavigation(navigationService);
         _navigationService = navigationService;
         _clinicalCareService = clinicalCareService;
         _dialogs = dialogs;
         _clipboard = clipboard;
+        _phoneCall = phoneCall;
 
         BackCommand = new AsyncCommand(() => _navigationService.GoBackAsync());
         AddWarningSignCommand = new AsyncCommand(() => AddTextAsync(WarningSigns, () => NewWarningSignText, value => NewWarningSignText = value, nameof(NewWarningSignText)));
@@ -297,7 +300,7 @@ public sealed class SafetyPlanViewModel : BaseViewModel
 
     private async Task DialAsync(string number)
     {
-        if (await PhoneCall.TryDialAsync(number))
+        if (await _phoneCall.TryDialAsync(number))
         {
             return;
         }

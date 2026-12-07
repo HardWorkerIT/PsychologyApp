@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Clipboard;
 using PsychologyApp.Presentation.Shared.Services.Security;
 using PsychologyApp.Presentation.Shared.ViewModels;
@@ -13,6 +14,7 @@ namespace PsychologyApp.Presentation.Pages.ManageProfile.AppLock;
 /// </summary>
 public sealed class AppLockViewModel : BaseViewModel
 {
+    private readonly IPhoneCall _phoneCall;
     private readonly IDeviceAuthenticator _authenticator;
     private readonly IAppPinCredentialStore _pinCredentialStore;
     private readonly TimeProvider _clock;
@@ -40,9 +42,10 @@ public sealed class AppLockViewModel : BaseViewModel
     }
 
     public AppLockViewModel(IDeviceAuthenticator authenticator, IAppPinCredentialStore pinCredentialStore,
-        IAppClipboardService clipboard, TimeProvider? clock = null)
+        IAppClipboardService clipboard, IPhoneCall phoneCall, TimeProvider? clock = null)
     {
         _authenticator = authenticator;
+        _phoneCall = phoneCall;
         _pinCredentialStore = pinCredentialStore;
         _clock = clock ?? TimeProvider.System;
         SubmitPinCommand = new AsyncCommand(SubmitPinAsync);
@@ -191,7 +194,7 @@ public sealed class AppLockViewModel : BaseViewModel
 
     private async Task CallEmergencyAsync()
     {
-        bool opened = await PhoneCall.TryDialAsync(Lines.Emergency);
+        bool opened = await _phoneCall.TryDialAsync(Lines.Emergency);
         SetProperty(ref _showDialFailure, !opened, nameof(ShowDialFailure));
     }
 

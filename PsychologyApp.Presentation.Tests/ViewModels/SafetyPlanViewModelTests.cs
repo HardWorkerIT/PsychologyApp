@@ -1,8 +1,8 @@
-using Microsoft.Maui.ApplicationModel;
 using Moq;
 using PsychologyApp.Application.ClinicalCare;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Presentation.Pages.ClinicalCare.SafetyPlan;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Clipboard;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Shared.UI.Overlays;
@@ -18,12 +18,12 @@ public sealed class SafetyPlanViewModelTests
     private readonly Mock<IClinicalCareService> _care = new();
     private readonly Mock<IDialogService> _dialogs = new();
     private readonly Mock<IAppClipboardService> _clipboard = new();
+    private readonly Mock<IPhoneCall> _phoneCall = new();
     private readonly List<SafetyPlanDTO> _saved = [];
 
     public SafetyPlanViewModelTests()
     {
-        Launcher.Opened.Clear();
-        Launcher.FailWith = null;
+        _phoneCall.Setup(phone => phone.TryDialAsync(It.IsAny<string>())).ReturnsAsync(true);
         _navigation.Setup(n => n.GoBackAsync()).Returns(Task.CompletedTask);
         _care.Setup(c => c.SaveSafetyPlanAsync(It.IsAny<SafetyPlanDTO>(), It.IsAny<CancellationToken>()))
             .Callback<SafetyPlanDTO, CancellationToken>((plan, _) => _saved.Add(plan))
@@ -33,7 +33,7 @@ public sealed class SafetyPlanViewModelTests
     private async Task<SafetyPlanViewModel> CreateAsync(SafetyPlanDTO? plan = null)
     {
         _care.Setup(c => c.GetSafetyPlanAsync(It.IsAny<CancellationToken>())).ReturnsAsync(plan ?? new SafetyPlanDTO());
-        SafetyPlanViewModel viewModel = new(_navigation.Object, _care.Object, _dialogs.Object, _clipboard.Object);
+        SafetyPlanViewModel viewModel = new(_navigation.Object, _care.Object, _dialogs.Object, _clipboard.Object, _phoneCall.Object);
         await VmTestHelpers.WaitUntilAsync(() => _care.Invocations.Any(i => i.Method.Name == nameof(IClinicalCareService.GetSafetyPlanAsync)));
         await Task.Delay(30);
         return viewModel;
@@ -46,7 +46,7 @@ public sealed class SafetyPlanViewModelTests
         _care.SetupSequence(c => c.GetSafetyPlanAsync(It.IsAny<CancellationToken>()))
             .Returns(initialRead.Task)
             .ReturnsAsync(new SafetyPlanDTO { Contacts = [new SafetyPlanContactDTO { Name = "Anna", Phone = "1" }] });
-        SafetyPlanViewModel viewModel = new(_navigation.Object, _care.Object, _dialogs.Object, _clipboard.Object);
+        SafetyPlanViewModel viewModel = new(_navigation.Object, _care.Object, _dialogs.Object, _clipboard.Object, _phoneCall.Object);
         Assert.True(viewModel.IsPlanLoading);
         Assert.False(viewModel.IsPlanReady);
 
@@ -81,7 +81,7 @@ public sealed class SafetyPlanViewModelTests
     {
         TaskCompletionSource<SafetyPlanDTO> load = new(TaskCreationOptions.RunContinuationsAsynchronously);
         _care.Setup(c => c.GetSafetyPlanAsync(It.IsAny<CancellationToken>())).Returns(load.Task);
-        SafetyPlanViewModel viewModel = new(_navigation.Object, _care.Object, _dialogs.Object, _clipboard.Object)
+        SafetyPlanViewModel viewModel = new(_navigation.Object, _care.Object, _dialogs.Object, _clipboard.Object, _phoneCall.Object)
         {
             NewCopingStrategyText = "call a friend"
         };
@@ -188,26 +188,20 @@ public sealed class SafetyPlanViewModelTests
         Assert.False(viewModel.Contacts[1].CanCall);
         Assert.Null(viewModel.Contacts[1].CallCommand);
 
-        Assert.Equal(["tel:+7 900"], Launcher.Opened);
+        _phoneCall.Verify(phone => phone.TryDialAsync("+7 900"), Times.Once);
+        _phoneCall.VerifyNoOtherCalls();
     }
 
     [Fact]
     public async Task ADialIntentThatFailsOffersToCopyTheContactNumber()
     {
         SafetyPlanViewModel viewModel = await CreateAsync(new SafetyPlanDTO { Contacts = [new SafetyPlanContactDTO { Name = "Anna", Phone = "1" }] });
-        Launcher.FailWith = new InvalidOperationException("no dialer");
+        _phoneCall.Setup(phone => phone.TryDialAsync("1")).ReturnsAsync(false);
 
         _dialogs.Setup(dialogs => dialogs.AskAsync(null, AppStrings.CrisisDialUnavailable("1"), AppStrings.DonateCopyNumber, AppStrings.Cancel))
             .ReturnsAsync(true);
-        try
-        {
-            await VmTestHelpers.RunAsync(Assert.IsAssignableFrom<System.Windows.Input.ICommand>(viewModel.Contacts[0].CallCommand));
+        await VmTestHelpers.RunAsync(Assert.IsAssignableFrom<System.Windows.Input.ICommand>(viewModel.Contacts[0].CallCommand));
 
-            _clipboard.Verify(service => service.CopyWithFeedbackAsync("1", AppStrings.QuoteCopied, AppToastKind.Success), Times.Once);
-        }
-        finally
-        {
-            Launcher.FailWith = null;
-        }
+        _clipboard.Verify(service => service.CopyWithFeedbackAsync("1", AppStrings.QuoteCopied, AppToastKind.Success), Times.Once);
     }
 }
