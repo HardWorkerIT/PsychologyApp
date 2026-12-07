@@ -27,6 +27,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     private readonly Mock<IAppLock> _appLock = new();
     private readonly Mock<IAppPinCredentialStore> _appPinCredentialStore = new();
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"backup-vm-{Guid.NewGuid():N}");
+    private readonly SharedExportFile _exportFile;
 
     public DataBackupViewModelTests()
     {
@@ -35,6 +36,7 @@ public sealed class DataBackupViewModelTests : IDisposable
         Share.Shared.Clear();
         Share.FileShareError = null;
         FilePicker.Next = null;
+        _exportFile = new SharedExportFile(new FakeAppFileSystem(_folder, _folder), new ShimShareSheet());
         _backup.Setup(b => b.ExportAsync(It.IsAny<CancellationToken>())).ReturnsAsync("PLAIN-BACKUP");
         _backup.Setup(b => b.ExportEncryptedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync("ENCRYPTED-BACKUP");
     }
@@ -46,7 +48,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     }
 
     private DataBackupViewModel Create() =>
-        new(new Mock<INavigationService>().Object, _backup.Object, _summary.Object, _toasts.Object, new MauiUserPreferencesStore(), _dialogs.Object, _eraser.Object, _appLock.Object, _appPinCredentialStore.Object);
+        new(new Mock<INavigationService>().Object, _backup.Object, _summary.Object, _toasts.Object, new MauiUserPreferencesStore(), _dialogs.Object, _eraser.Object, _appLock.Object, _appPinCredentialStore.Object, _exportFile);
 
     private static async Task<T> WaitForCancellationAsync<T>(CancellationToken cancellationToken)
     {
@@ -203,7 +205,7 @@ public sealed class DataBackupViewModelTests : IDisposable
         Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(expired)!, DateTime.UtcNow.AddHours(-1));
         await VmTestHelpers.RunAsync(viewModel.ExportBackupCommand);
 
-        SharedExportFile.ResumeCleanup();
+        _exportFile.ResumeCleanup();
 
         Assert.False(File.Exists(expired));
         Assert.Single(Directory.GetFiles(_folder, "*.json", SearchOption.AllDirectories));

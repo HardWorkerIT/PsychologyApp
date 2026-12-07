@@ -44,7 +44,8 @@ public partial class App : Microsoft.Maui.Controls.Application
             tabNavigator,
             _services.GetRequiredService<JournalMoodLoader>(),
             _services.GetRequiredService<IDatabaseReadySignal>());
-        Task.Run(SharedExportFile.ResumeCleanup).FireAndForget();
+        SharedExportFile exportFile = _services.GetRequiredService<SharedExportFile>();
+        Task.Run(exportFile.ResumeCleanup).FireAndForget();
 #if DEBUG
         Shared.Common.Infrastructure.DemoDataImporter.TryImportAsync(_services, _services.GetRequiredService<Shared.Common.Infrastructure.IAppFileSystem>()).FireAndForget();
 #endif

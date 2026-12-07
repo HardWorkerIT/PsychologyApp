@@ -28,6 +28,7 @@ public sealed class DataBackupViewModel : BaseViewModel
     private readonly IPersonalDataEraser _eraser;
     private readonly IAppLock _appLock;
     private readonly IAppPinCredentialStore _appPinCredentialStore;
+    private readonly SharedExportFile _exportFile;
     private readonly object _operationCancellationSync = new();
     private readonly HashSet<CancellationTokenSource> _activeOperationCancellations = [];
 
@@ -106,7 +107,8 @@ public sealed class DataBackupViewModel : BaseViewModel
         IDialogService dialogService,
         IPersonalDataEraser eraser,
         IAppLock appLock,
-        IAppPinCredentialStore appPinCredentialStore)
+        IAppPinCredentialStore appPinCredentialStore,
+        SharedExportFile exportFile)
     {
         BindNavigation(navigationService);
         _backupService = backupService;
@@ -117,6 +119,7 @@ public sealed class DataBackupViewModel : BaseViewModel
         _eraser = eraser;
         _appLock = appLock;
         _appPinCredentialStore = appPinCredentialStore;
+        _exportFile = exportFile;
 
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         ExportBackupCommand = new AsyncCommand(() => RunCancelableAsync(ExportBackupAsync));
@@ -348,7 +351,7 @@ public sealed class DataBackupViewModel : BaseViewModel
             }
 
             string fileName = SharedFileNames.Backup(passphraseProtected, DateTime.Now);
-            await SharedExportFile.ShareAsync(fileName, json, AppStrings.DataBackupExportTitle, cancellationToken);
+            await _exportFile.ShareAsync(fileName, json, AppStrings.DataBackupExportTitle, cancellationToken);
         }
         catch (BackupExportDataException)
         {
@@ -546,13 +549,13 @@ public sealed class DataBackupViewModel : BaseViewModel
         }
     }
 
-    private static Task EmailTemporaryFileAsync(
+    private Task EmailTemporaryFileAsync(
         string fileName,
         string content,
         string subject,
         string recipient,
         CancellationToken cancellationToken) =>
-        SharedExportFile.DeliverAsync(fileName, content, path => Email.Default.ComposeAsync(new EmailMessage
+        _exportFile.DeliverAsync(fileName, content, path => Email.Default.ComposeAsync(new EmailMessage
         {
             Subject = subject,
             Body = AppStrings.ErrorLogEmailBody,
@@ -565,6 +568,6 @@ public sealed class DataBackupViewModel : BaseViewModel
         string language = UserPreferences.NormalizeLanguageKey(_preferences.Load().Language);
         string summary = await _specialistSummaryService.BuildSummaryAsync(language, cancellationToken);
         string fileName = SharedFileNames.SpecialistSummary(DateTime.Now);
-        await SharedExportFile.ShareAsync(fileName, summary, AppStrings.DataBackupSummaryTitle, cancellationToken);
+        await _exportFile.ShareAsync(fileName, summary, AppStrings.DataBackupSummaryTitle, cancellationToken);
     }
 }

@@ -1,20 +1,20 @@
 using System.Text;
-using Microsoft.Maui.ApplicationModel.DataTransfer;
-using Microsoft.Maui.Storage;
 
 namespace PsychologyApp.Presentation.Shared.Common.Infrastructure;
 
-internal static class SharedExportFile
+/// <summary>Writes an export to a throwaway cache file, hands it to a recipient (share sheet or e-mail), and removes it
+/// afterwards. MAUI-free: the cache directory comes from <see cref="IAppFileSystem"/> and the hand-off from
+/// <see cref="IShareSheet"/>.</summary>
+public sealed class SharedExportFile(IAppFileSystem fileSystem, IShareSheet shareSheet)
 {
     private static readonly TimeSpan Retention = TimeSpan.FromMinutes(15);
 
-    private static string CacheRoot => Path.Combine(FileSystem.CacheDirectory, "shared-exports");
+    private string CacheRoot => Path.Combine(fileSystem.CacheDirectory, "shared-exports");
 
-    internal static Task ShareAsync(string fileName, string content, string title, CancellationToken cancellationToken) =>
-        DeliverAsync(fileName, content,
-            path => Share.Default.RequestAsync(new ShareFileRequest { Title = title, File = new ShareFile(path) }), cancellationToken);
+    public Task ShareAsync(string fileName, string content, string title, CancellationToken cancellationToken) =>
+        DeliverAsync(fileName, content, path => shareSheet.ShareFileAsync(path, title), cancellationToken);
 
-    internal static async Task DeliverAsync(string fileName, string content, Func<string, Task> handOff, CancellationToken cancellationToken)
+    public async Task DeliverAsync(string fileName, string content, Func<string, Task> handOff, CancellationToken cancellationToken)
     {
         // Independent paths keep a second export from replacing a file a recipient has yet to read.
         string directory = Path.Combine(CacheRoot, Guid.NewGuid().ToString("N"));
@@ -39,7 +39,7 @@ internal static class SharedExportFile
         }
     }
 
-    internal static void ResumeCleanup()
+    public void ResumeCleanup()
     {
         string root = CacheRoot;
         if (!Directory.Exists(root))

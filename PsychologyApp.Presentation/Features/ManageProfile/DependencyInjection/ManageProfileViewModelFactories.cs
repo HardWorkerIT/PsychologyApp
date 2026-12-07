@@ -11,6 +11,7 @@ using PsychologyApp.Application.Configuration;
 using PsychologyApp.Application.Conversation.Companion;
 using PsychologyApp.Application.Quot;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Shared.Services.Donations;
 using PsychologyApp.Presentation.Shared.Navigation;
@@ -90,10 +91,11 @@ public sealed class DataBackupViewModelFactory(
     IPersonalDataEraser eraser,
     IAppLock appLock,
     IAppPinCredentialStore appPinCredentialStore,
+    SharedExportFile exportFile,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IDataBackupViewModelFactory
 {
     public DataBackupViewModel Create(ContentPage page) =>
-        new(ResolveNavigation(navigationServiceFactory, page), backupService, specialistSummaryService, toastService, userPreferencesStore, dialogService, eraser, appLock, appPinCredentialStore);
+        new(ResolveNavigation(navigationServiceFactory, page), backupService, specialistSummaryService, toastService, userPreferencesStore, dialogService, eraser, appLock, appPinCredentialStore, exportFile);
 }
 
 public interface ISettingsViewModelFactory

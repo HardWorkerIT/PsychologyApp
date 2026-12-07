@@ -1,7 +1,7 @@
 using Microsoft.Maui.ApplicationModel.DataTransfer;
-using Microsoft.Maui.Storage;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Presentation.Features.ManageJournal;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using Xunit;
 
 namespace PsychologyApp.Presentation.Tests;
@@ -37,15 +37,14 @@ public sealed class JournalCsvExporterTests
     {
         string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
-        string previous = FileSystem.CacheDirectory;
-        FileSystem.CacheDirectory = directory;
         Share.FileShareError = shareFails ? new IOException("Share unavailable") : null;
         try
         {
+            SharedExportFile exportFile = new(new FakeAppFileSystem(directory, directory), new ShimShareSheet());
             Task sharing = JournalCsvExporter.ShareAsync([new MoodEntryDTO
             {
                 MoodLevel = 3, Note = "private journal note", RecordedAt = DateTime.UtcNow
-            }]);
+            }], exportFile);
             if (shareFails)
             {
                 await Assert.ThrowsAsync<IOException>(() => sharing);
@@ -60,7 +59,6 @@ public sealed class JournalCsvExporterTests
         }
         finally
         {
-            FileSystem.CacheDirectory = previous;
             Share.FileShareError = null;
             Directory.Delete(directory, recursive: true);
         }
@@ -71,16 +69,16 @@ public sealed class JournalCsvExporterTests
     {
         string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
-        string previous = FileSystem.CacheDirectory;
-        FileSystem.CacheDirectory = directory;
         int previousShareCount = Share.Shared.Count;
         using CancellationTokenSource cancellation = new();
         cancellation.Cancel();
 
         try
         {
+            SharedExportFile exportFile = new(new FakeAppFileSystem(directory, directory), new ShimShareSheet());
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => JournalCsvExporter.ShareAsync(
                 [new MoodEntryDTO { MoodLevel = 3, Note = "private journal note", RecordedAt = DateTime.UtcNow }],
+                exportFile,
                 cancellation.Token));
 
             Assert.Equal(previousShareCount, Share.Shared.Count);
@@ -88,7 +86,6 @@ public sealed class JournalCsvExporterTests
         }
         finally
         {
-            FileSystem.CacheDirectory = previous;
             Directory.Delete(directory, recursive: true);
         }
     }

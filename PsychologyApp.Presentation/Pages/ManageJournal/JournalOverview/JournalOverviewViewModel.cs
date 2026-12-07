@@ -6,6 +6,7 @@ using PsychologyApp.Presentation.Entities.Journal;
 using PsychologyApp.Presentation.Entities.Profile;
 using PsychologyApp.Presentation.Features.ManageJournal;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Shared.ViewModels;
@@ -19,6 +20,7 @@ public sealed class JournalOverviewViewModel : BaseViewModel
     private readonly JournalScreenCoordinator _journalScreenCoordinator;
     private readonly INavigationService _navigationService;
     private readonly IDialogService _dialogService;
+    private readonly SharedExportFile _exportFile;
     private int _loadGeneration;
     private int _rangeDays = 7;
     private DateOnly _weekStripEnd = DateOnly.FromDateTime(DateTime.Today);
@@ -35,12 +37,14 @@ public sealed class JournalOverviewViewModel : BaseViewModel
         JournalMoodLoader journalMoodLoader,
         JournalScreenCoordinator journalScreenCoordinator,
         INavigationService navigationService,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        SharedExportFile exportFile)
     {
         _journalMoodLoader = journalMoodLoader;
         _journalScreenCoordinator = journalScreenCoordinator;
         _navigationService = navigationService;
         _dialogService = dialogService;
+        _exportFile = exportFile;
         BindNavigation(navigationService);
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         ReloadCommand = new AsyncCommand(ReloadAsync);
@@ -460,7 +464,7 @@ public sealed class JournalOverviewViewModel : BaseViewModel
                 return;
             }
 
-            await JournalCsvExporter.ShareAsync(moods);
+            await JournalCsvExporter.ShareAsync(moods, _exportFile);
         }
         catch (Exception ex)
         {

@@ -546,3 +546,19 @@ namespace Microsoft.Maui.Media
         public Task SpeakAsync(string text, SpeechOptions options, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }
+
+namespace PsychologyApp.Presentation.Tests
+{
+    /// <summary>An <see cref="PsychologyApp.Presentation.Shared.Common.Infrastructure.IShareSheet"/> backed by the share
+    /// stand-in, so tests keep observing <c>Share.Shared</c> and can simulate a share failure.</summary>
+    internal sealed class ShimShareSheet : PsychologyApp.Presentation.Shared.Common.Infrastructure.IShareSheet
+    {
+        public Task ShareFileAsync(string path, string title) =>
+            Microsoft.Maui.ApplicationModel.DataTransfer.Share.Default.RequestAsync(
+                new Microsoft.Maui.ApplicationModel.DataTransfer.ShareFileRequest
+                {
+                    Title = title,
+                    File = new Microsoft.Maui.ApplicationModel.DataTransfer.ShareFile(path)
+                });
+    }
+}

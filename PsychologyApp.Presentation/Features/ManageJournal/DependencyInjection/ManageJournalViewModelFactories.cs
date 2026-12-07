@@ -4,6 +4,7 @@ using PsychologyApp.Presentation.Features.ManageJournal;
 using PsychologyApp.Presentation.Pages.ManageJournal.Journal;
 using PsychologyApp.Presentation.Pages.ManageJournal.JournalOverview;
 using PsychologyApp.Presentation.Pages.ManageJournal.JournalTimeline;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Lib.Navigation;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
@@ -39,6 +40,7 @@ public sealed class JournalOverviewViewModelFactory(
     JournalMoodLoader journalMoodLoader,
     JournalScreenCoordinator journalScreenCoordinator,
     IDialogService dialogService,
+    SharedExportFile exportFile,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IJournalOverviewViewModelFactory
 {
     public JournalOverviewViewModel Create(ContentPage page) =>
@@ -46,7 +48,8 @@ public sealed class JournalOverviewViewModelFactory(
             journalMoodLoader,
             journalScreenCoordinator,
             ResolveNavigation(navigationServiceFactory, page),
-            dialogService);
+            dialogService,
+            exportFile);
 }
 
 public interface IJournalTimelineViewModelFactory

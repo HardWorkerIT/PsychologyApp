@@ -32,10 +32,11 @@ public static class JournalCsvExporter
 
     public static Task ShareAsync(
         IReadOnlyList<MoodEntryDTO> entries,
+        SharedExportFile exportFile,
         CancellationToken cancellationToken = default)
     {
         string fileName = SharedFileNames.JournalExport(DateTime.Now);
-        return SharedExportFile.ShareAsync(fileName, BuildCsv(entries), AppStrings.JournalExportTitle, cancellationToken);
+        return exportFile.ShareAsync(fileName, BuildCsv(entries), AppStrings.JournalExportTitle, cancellationToken);
     }
 
     private static string Csv(string? value)
