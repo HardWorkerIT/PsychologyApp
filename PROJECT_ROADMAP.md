@@ -6,6 +6,19 @@ AI companion backlog: [docs/ai-companion-roadmap.md](docs/ai-companion-roadmap.m
 Technique improvement backlog: [docs/technique-improvement-roadmap.md](docs/technique-improvement-roadmap.md) (21 tasks focused on clarity, shorter flows, fit, and safe feedback; no visual UI changes).
 Performance and engineering-quality backlog: [docs/performance-quality-roadmap.md](docs/performance-quality-roadmap.md) (20 Android-first tasks for the offline app).
 
+## Presentation platform ports — step 4
+
+Move one platform service behind a port per slice. Retain the UI shims and the file-sharing test double needed by the tests.
+
+- [x] Browser via `IAppBrowser`.
+- [x] Text sharing via `IShareSheet` for quotes and journal entries.
+- [ ] Phone dialing and phone-call launching.
+- [ ] Email composition.
+- [ ] Backup file picking.
+- [ ] App lock preferences.
+- [ ] Haptic feedback.
+- [ ] Text-to-speech and cancellation.
+
 ## Performance and quality — 2026-11-03
 - [x] Remove the abandoned local LLM download/runtime/settings path; deterministic offline chat and practice suggestions remain. See `docs/chat-companion.md` and the threat model.
 - [x] Replace post-`Task.WhenAll` `.Result` access with `await`; add a CI check for blocking task waits in production layers, with one documented debug-watchdog allowlist.

@@ -379,13 +379,6 @@ namespace Microsoft.Maui.ApplicationModel.DataTransfer
         public ShareFile? File { get; set; }
     }
 
-    public sealed class ShareTextRequest
-    {
-        public string? Title { get; set; }
-
-        public string? Text { get; set; }
-    }
-
     public sealed class Share
     {
         public static Share Default { get; } = new();
@@ -394,15 +387,7 @@ namespace Microsoft.Maui.ApplicationModel.DataTransfer
         public static List<(string Title, string FileName, string Content)> Shared { get; } = [];
 
         /// <summary>The text of every text share.</summary>
-        public static List<string> SharedTexts { get; } = [];
-
         public static Exception? FileShareError { get; set; }
-
-        public Task RequestAsync(ShareTextRequest request)
-        {
-            SharedTexts.Add(request.Text ?? string.Empty);
-            return Task.CompletedTask;
-        }
 
         public Task RequestAsync(ShareFileRequest request)
         {
@@ -535,6 +520,8 @@ namespace PsychologyApp.Presentation.Tests
     /// stand-in, so tests keep observing <c>Share.Shared</c> and can simulate a share failure.</summary>
     internal sealed class ShimShareSheet : PsychologyApp.Presentation.Shared.Common.Infrastructure.IShareSheet
     {
+        public Task ShareTextAsync(string text, string title) => throw new NotSupportedException();
+
         public Task ShareFileAsync(string path, string title) =>
             Microsoft.Maui.ApplicationModel.DataTransfer.Share.Default.RequestAsync(
                 new Microsoft.Maui.ApplicationModel.DataTransfer.ShareFileRequest

@@ -60,8 +60,9 @@ public interface IJournalTimelineViewModelFactory
 public sealed class JournalTimelineViewModelFactory(
     JournalMoodLoader journalMoodLoader,
     JournalScreenCoordinator journalScreenCoordinator,
+    IShareSheet shareSheet,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IJournalTimelineViewModelFactory
 {
     public JournalTimelineViewModel Create(ContentPage page) =>
-        new(journalMoodLoader, journalScreenCoordinator, ResolveNavigation(navigationServiceFactory, page));
+        new(journalMoodLoader, journalScreenCoordinator, ResolveNavigation(navigationServiceFactory, page), shareSheet);
 }

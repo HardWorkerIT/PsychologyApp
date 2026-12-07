@@ -20,14 +20,13 @@ public sealed class QuoteItemCommandsFactory(
     IAppClipboardService clipboardService,
     IToastService toastService,
     IOptions<AppSettings> settings,
+    IShareSheet shareSheet,
     ILogger<QuoteItemCommandsFactory> logger)
 {
     public ICommand CreateShareCommand(string? text, string? author) =>
-        new AsyncCommand(() => Share.Default.RequestAsync(new ShareTextRequest
-        {
-            Text = QuoteShareFormatter.Format(text ?? string.Empty, author ?? AppStrings.UnknownAuthor),
-            Title = AppStrings.QuoteShareTitle
-        }));
+        new AsyncCommand(() => shareSheet.ShareTextAsync(
+            QuoteShareFormatter.Format(text ?? string.Empty, author ?? AppStrings.UnknownAuthor),
+            AppStrings.QuoteShareTitle));
 
     public ICommand CreateCopyCommand(string text, string author) =>
         new AsyncCommand(() => clipboardService.CopyWithFeedbackAsync(

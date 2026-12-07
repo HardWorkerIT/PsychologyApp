@@ -42,6 +42,8 @@ Presentation copy for charts (sparse subtitles via `AppStrings.ResolveChartSubti
 
 ## Presentation (FSD)
 
+Text sharing from quote commands and the journal timeline uses `IShareSheet`, the same port used for file exports. The MAUI adapter creates the native share requests.
+
 ```
 PsychologyApp.Presentation/
 ├── App/              Routes, DI composition, Shell, MauiProgram

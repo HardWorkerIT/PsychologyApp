@@ -1,7 +1,8 @@
 namespace PsychologyApp.Presentation.Shared.Common.Infrastructure;
 
-/// <summary>Hands a local file to the platform share sheet. Kept as a port so export code stays MAUI-free.</summary>
+/// <summary>Opens the platform share sheet with text or a local file.</summary>
 public interface IShareSheet
 {
     Task ShareFileAsync(string path, string title);
+    Task ShareTextAsync(string text, string title);
 }

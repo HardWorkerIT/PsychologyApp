@@ -394,6 +394,7 @@ file static class TopViewModelTestHelpers
             Mock.Of<IAppClipboardService>(),
             Mock.Of<IToastService>(),
             Options.Create(new AppSettings()),
+            Mock.Of<IShareSheet>(),
             NullLogger<QuoteItemCommandsFactory>.Instance);
 
     public static LanguageContentReloader CreateLanguageReloader(IQuotService quotService, IUserPreferencesStore preferences) =>

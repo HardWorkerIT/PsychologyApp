@@ -1,8 +1,8 @@
-using Microsoft.Maui.ApplicationModel.DataTransfer;
 using PsychologyApp.Presentation.Entities.Journal;
 using PsychologyApp.Presentation.Entities.Profile;
 using PsychologyApp.Presentation.Features.ManageJournal;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.ViewModels;
 using System.Windows.Input;
@@ -14,6 +14,7 @@ public sealed class JournalTimelineViewModel : BaseViewModel
     private readonly JournalMoodLoader _journalMoodLoader;
     private readonly JournalScreenCoordinator _journalScreenCoordinator;
     private readonly INavigationService _navigationService;
+    private readonly IShareSheet _shareSheet;
     private int _loadGeneration;
     private IReadOnlyList<JournalTimelineDayGroup> _allTimelineGroups = [];
     private string _loadedLanguageKey = AppStrings.Language;
@@ -24,11 +25,13 @@ public sealed class JournalTimelineViewModel : BaseViewModel
     public JournalTimelineViewModel(
         JournalMoodLoader journalMoodLoader,
         JournalScreenCoordinator journalScreenCoordinator,
-        INavigationService navigationService)
+        INavigationService navigationService,
+        IShareSheet shareSheet)
     {
         _journalMoodLoader = journalMoodLoader;
         _journalScreenCoordinator = journalScreenCoordinator;
         _navigationService = navigationService;
+        _shareSheet = shareSheet;
         BindNavigation(navigationService);
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         ReloadCommand = new AsyncCommand(ReloadAsync);
@@ -224,10 +227,8 @@ public sealed class JournalTimelineViewModel : BaseViewModel
 
         string note = entry.HasNote ? entry.NoteText : string.Empty;
         IReadOnlyList<string> factors = JournalNoteFactors.ExtractActiveLabels(note);
-        await Share.Default.RequestAsync(new ShareTextRequest
-        {
-            Title = AppStrings.JournalShareTitle,
-            Text = AppStrings.JournalShareEntryWithFactors(entry.DateText, entry.MoodLevel, note, factors)
-        });
+        await _shareSheet.ShareTextAsync(
+            AppStrings.JournalShareEntryWithFactors(entry.DateText, entry.MoodLevel, note, factors),
+            AppStrings.JournalShareTitle);
     }
 }

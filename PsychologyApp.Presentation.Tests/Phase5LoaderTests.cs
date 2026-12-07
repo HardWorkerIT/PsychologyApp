@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Application.ClinicalCare;
 using PsychologyApp.Application.Configuration;
 using PsychologyApp.Application.Models;
@@ -149,6 +150,7 @@ public sealed class QuoteFeedCoordinatorLoadTests
             Mock.Of<IAppClipboardService>(),
             Mock.Of<IToastService>(),
             Options.Create(new AppSettings()),
+            Mock.Of<IShareSheet>(),
             NullLogger<QuoteItemCommandsFactory>.Instance);
 }
 

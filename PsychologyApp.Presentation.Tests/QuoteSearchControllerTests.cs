@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.Quot;
 using PsychologyApp.Presentation.Entities.Quote;
@@ -172,6 +173,7 @@ public sealed class QuoteSearchControllerTests
             Mock.Of<IAppClipboardService>(),
             Mock.Of<IToastService>(),
             Microsoft.Extensions.Options.Options.Create(new PsychologyApp.Application.Configuration.AppSettings()),
+            Mock.Of<IShareSheet>(),
             NullLogger<QuoteItemCommandsFactory>.Instance);
 
         return new QuoteSearchController(

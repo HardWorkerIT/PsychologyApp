@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Application.Configuration;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Application.Quot;
@@ -114,6 +115,7 @@ public sealed class ProfileQuotesLoaderTests
             Mock.Of<IAppClipboardService>(),
             Mock.Of<IToastService>(),
             Options.Create(new AppSettings { SmallTimeoutMs = 5000 }),
+            Mock.Of<IShareSheet>(),
             NullLogger<QuoteItemCommandsFactory>.Instance);
 }
 
@@ -161,6 +163,28 @@ public sealed class TechniqueDashboardApplierTests
 public sealed class QuoteItemCommandsFactoryTests
 {
     [Fact]
+    public void ShareCommand_PassesFormattedQuoteAndTitleToShareSheet()
+    {
+        Mock<IShareSheet> shareSheet = new();
+        shareSheet.Setup(sheet => sheet.ShareTextAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(Task.CompletedTask);
+        QuoteItemCommandsFactory factory = new(
+            Mock.Of<IQuotService>(),
+            new QuotesChangeNotifier(),
+            Mock.Of<IAppClipboardService>(),
+            Mock.Of<IToastService>(),
+            Options.Create(new AppSettings()),
+            shareSheet.Object,
+            NullLogger<QuoteItemCommandsFactory>.Instance);
+
+        factory.CreateShareCommand("Text", null).Execute(null);
+
+        shareSheet.Verify(sheet => sheet.ShareTextAsync(
+            $"\"Text\"\n\n— {AppStrings.UnknownAuthor}\n\n✦ {AppStrings.QuoteShareFooter}",
+            AppStrings.QuoteShareTitle), Times.Once);
+    }
+
+    [Fact]
     public void CreateQuoteItem_AssignsCommands()
     {
         QuoteItemCommandsFactory factory = new(
@@ -169,6 +193,7 @@ public sealed class QuoteItemCommandsFactoryTests
             Mock.Of<IAppClipboardService>(),
             Mock.Of<IToastService>(),
             Options.Create(new AppSettings()),
+            Mock.Of<IShareSheet>(),
             NullLogger<QuoteItemCommandsFactory>.Instance);
 
         QuoteItem item = factory.CreateQuoteItem(
@@ -195,6 +220,7 @@ public sealed class QuoteItemCommandsFactoryTests
             Mock.Of<IAppClipboardService>(),
             Mock.Of<IToastService>(),
             Options.Create(new AppSettings()),
+            Mock.Of<IShareSheet>(),
             NullLogger<QuoteItemCommandsFactory>.Instance);
 
         QuoteItem item = new()

@@ -332,6 +332,7 @@ public sealed class QuoteViewModelTests
                 Mock.Of<IAppClipboardService>(),
                 toast.Object,
                 settings,
+                Mock.Of<IShareSheet>(),
                 NullLogger<QuoteItemCommandsFactory>.Instance),
             TestDatabaseReady.CreateSignaled(),
             languageReloader ?? CreateLanguageReloader(quotService, preferences),
