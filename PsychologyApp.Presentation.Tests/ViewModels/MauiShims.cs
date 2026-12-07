@@ -394,26 +394,6 @@ namespace Microsoft.Maui.Dispatching
     }
 }
 
-namespace Microsoft.Maui.Devices
-{
-    public enum HapticFeedbackType
-    {
-        Click,
-        LongPress
-    }
-
-    public sealed class HapticFeedback
-    {
-        public static HapticFeedback Default { get; } = new();
-
-        public bool IsSupported => false;
-
-        public void Perform(HapticFeedbackType type)
-        {
-        }
-    }
-}
-
 namespace Microsoft.Maui.Media
 {
     public sealed record Locale(string Language);

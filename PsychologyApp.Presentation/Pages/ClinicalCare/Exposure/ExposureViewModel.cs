@@ -7,6 +7,8 @@ using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.ViewModels;
 
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
+
 namespace PsychologyApp.Presentation.Pages.ClinicalCare.Exposure;
 
 public enum ExposureMode
@@ -42,8 +44,11 @@ public sealed class ExposureViewModel : BaseViewModel
     private bool? _usedSafety;
     private bool _deleteArmed;
 
-    public ExposureViewModel(INavigationService navigation, IExposureService service, TimeProvider? time = null)
+    private readonly IUiHaptics _haptics;
+
+    public ExposureViewModel(INavigationService navigation, IExposureService service, IUiHaptics haptics, TimeProvider? time = null)
     {
+        _haptics = haptics;
         BindNavigation(navigation);
         _navigation = navigation;
         _service = service;
@@ -433,7 +438,7 @@ public sealed class ExposureViewModel : BaseViewModel
         }
 
         example.IsChosen = chosen is null;
-        UiHaptics.Tick();
+        _haptics.Tick();
         NotifyLadder();
     }
 
@@ -447,7 +452,7 @@ public sealed class ExposureViewModel : BaseViewModel
 
         InsertSorted(EditableRow(string.Empty, text, FromScale(NewStepDistress)));
         NewStepText = string.Empty;
-        UiHaptics.Tick();
+        _haptics.Tick();
         NotifyLadder();
     }
 
@@ -468,7 +473,7 @@ public sealed class ExposureViewModel : BaseViewModel
         row.Distress += delta;
         ChosenSteps.Remove(row);
         InsertSorted(row);
-        UiHaptics.Tick();
+        _haptics.Tick();
     }
 
     private void InsertSorted(ExposureStepRow row)
@@ -713,7 +718,7 @@ public sealed class ExposureViewModel : BaseViewModel
             return;
         }
         _plan = await _service.GetPlanAsync();
-        UiHaptics.Tick();
+        _haptics.Tick();
         ShowHome();
     }
 
@@ -818,7 +823,7 @@ public sealed class ExposureViewModel : BaseViewModel
             Outcomes[i].IsSelected = order[i] == outcome;
         }
 
-        UiHaptics.Tick();
+        _haptics.Tick();
         OnPropertyChanged(nameof(CanReport));
     }
 
@@ -905,7 +910,7 @@ public sealed class ExposureViewModel : BaseViewModel
         }
 
         OnPropertyChanged(nameof(HasBeliefChange));
-        UiHaptics.Tick();
+        _haptics.Tick();
         Mode = ExposureMode.Feedback;
     }
 

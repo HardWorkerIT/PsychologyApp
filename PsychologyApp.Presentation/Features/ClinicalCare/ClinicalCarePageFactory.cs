@@ -85,10 +85,11 @@ public sealed class SafetyPlanViewModelFactory(
 
 public sealed class ExposureViewModelFactory(
     IExposureService exposureService,
+    IUiHaptics haptics,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IExposureViewModelFactory
 {
     public ExposureViewModel Create(ContentPage page) =>
-        new(ResolveNavigation(navigationServiceFactory, page), exposureService);
+        new(ResolveNavigation(navigationServiceFactory, page), exposureService, haptics);
 }
 
 public sealed class BodyCheckViewModelFactory(
@@ -96,11 +97,12 @@ public sealed class BodyCheckViewModelFactory(
     ICrisisDetector crisisDetector,
     IDialogService dialogs,
     IDatabaseReadySignal databaseReady,
+    IUiHaptics haptics,
     Func<NavigationContext, INavigationService> navigationServiceFactory,
     ITechniqueCatalogService? techniqueCatalog = null) : ViewModelFactoryBase, IBodyCheckViewModelFactory
 {
     public BodyCheckViewModel Create(ContentPage page) =>
-        new(ResolveNavigation(navigationServiceFactory, page), bodyService, crisisDetector, dialogs, databaseReady, techniqueCatalog);
+        new(ResolveNavigation(navigationServiceFactory, page), bodyService, crisisDetector, dialogs, databaseReady, haptics, techniqueCatalog);
 }
 
 public sealed class ClinicalCarePageFactory(

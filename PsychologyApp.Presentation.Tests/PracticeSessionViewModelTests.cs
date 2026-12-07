@@ -3,6 +3,7 @@ using Moq;
 using PsychologyApp.Application.Practice;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Models.Practice.Techniques;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
@@ -41,12 +42,14 @@ public sealed class PracticeSessionViewModelTests
     [Fact]
     public void PaperListViewModel_Add_AddsPaperAndClearsTextWhenConfigured()
     {
-        PaperListViewModel viewModel = CreatePaperListViewModel(clearTextAfterAdd: true);
+        Mock<IUiHaptics> haptics = new();
+        PaperListViewModel viewModel = CreatePaperListViewModel(clearTextAfterAdd: true, haptics.Object);
 
         viewModel.Text = "Worry thought";
         viewModel.AddCommand.Execute(null);
 
         Assert.Single(viewModel.PapersObservableCollection);
+        haptics.Verify(feedback => feedback.EntryAdded(), Times.Once);
         Assert.Equal(string.Empty, viewModel.Text);
         Assert.True(viewModel.IsFull);
     }
@@ -72,7 +75,7 @@ public sealed class PracticeSessionViewModelTests
             progress.Object,
             sessionHelper,
             draftCoordinator,
-            Catalog());
+            Catalog(), Mock.Of<IUiHaptics>());
 
         await viewModel.InitializeTechniqueAsync(TechniqueId.Spin);
         await draftLoadStarted.Task.WaitAsync(TimeSpan.FromSeconds(1));
@@ -105,7 +108,7 @@ public sealed class PracticeSessionViewModelTests
         async Task<TechniqueSessionViewModel> OpenAsync(EntryDraftCoordinator coordinator)
         {
             TechniqueSessionViewModel viewModel = new(
-                TechniqueId.ThoughtRecord, CreateNavigationService(), progress.Object, CreateSessionHelper(progress.Object), coordinator, Catalog());
+                TechniqueId.ThoughtRecord, CreateNavigationService(), progress.Object, CreateSessionHelper(progress.Object), coordinator, Catalog(), Mock.Of<IUiHaptics>());
             await viewModel.InitializeTechniqueAsync(TechniqueId.ThoughtRecord);
             await viewModel.WaitForDraftLoadAsync();
             return viewModel;
@@ -128,7 +131,7 @@ public sealed class PracticeSessionViewModelTests
             progress.Object,
             sessionHelper,
             draftCoordinator,
-            Catalog());
+            Catalog(), Mock.Of<IUiHaptics>());
 
         await draftCoordinator.MarkSessionCompletedAsync();
         viewModel.SaveEntryDraftIfNeeded();
@@ -152,10 +155,10 @@ public sealed class PracticeSessionViewModelTests
             progress.Object,
             CreateSessionHelper(progress.Object),
             coordinator,
-            Catalog());
+            Catalog(), Mock.Of<IUiHaptics>());
     }
 
-    private static PaperListViewModel CreatePaperListViewModel(bool clearTextAfterAdd)
+    private static PaperListViewModel CreatePaperListViewModel(bool clearTextAfterAdd, IUiHaptics haptics)
     {
         Mock<IUserProgressService> progress = new();
         progress
@@ -171,7 +174,7 @@ public sealed class PracticeSessionViewModelTests
             progress.Object,
             CreateSessionHelper(progress.Object),
             coordinator,
-            Catalog());
+            Catalog(), haptics);
     }
 
     private static ITechniqueCatalogService Catalog() =>

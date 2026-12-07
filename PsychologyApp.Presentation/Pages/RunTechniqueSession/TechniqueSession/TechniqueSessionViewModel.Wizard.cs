@@ -79,7 +79,7 @@ public partial class TechniqueSessionViewModel
 
             CurrentStepIndex++;
             _entryDraftCoordinator.UpdateStep(CurrentStepIndex);
-            TechniqueEntryFeedback.PlayAddFeedback();
+            _haptics.EntryAdded();
         });
     }
 

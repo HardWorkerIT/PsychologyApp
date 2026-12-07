@@ -50,14 +50,18 @@ public sealed class BodyCheckViewModel : BaseViewModel
     private IReadOnlyList<BodyPatternItem> _patterns = [];
     private IReadOnlyList<BodyEntryItem> _recent = [];
 
+    private readonly IUiHaptics _haptics;
+
     public BodyCheckViewModel(
         INavigationService navigation,
         IBodyService service,
         ICrisisDetector crisisDetector,
         IDialogService dialogs,
         IDatabaseReadySignal databaseReady,
+        IUiHaptics haptics,
         ITechniqueCatalogService? techniqueCatalog = null)
     {
+        _haptics = haptics;
         BindNavigation(navigation);
         BackCommand = new AsyncCommand(GoBackAsync);
         _navigation = navigation;
@@ -331,7 +335,7 @@ public sealed class BodyCheckViewModel : BaseViewModel
 
     private void SelectArea(BodyArea area)
     {
-        UiHaptics.Tick();
+        _haptics.Tick();
         SelectedArea = area;
         foreach (BodyChoiceItem chip in AreaChips)
         {
@@ -343,7 +347,7 @@ public sealed class BodyCheckViewModel : BaseViewModel
 
     private void SelectSensation(BodySensation sensation)
     {
-        UiHaptics.Tick();
+        _haptics.Tick();
         _sensation = sensation;
         foreach (BodyChoiceItem chip in SensationChips)
         {
@@ -378,7 +382,7 @@ public sealed class BodyCheckViewModel : BaseViewModel
     /// <summary>Several feelings can be chosen; "I don't know" and a named feeling exclude each other.</summary>
     private void ToggleFeeling(BodyFeeling feeling)
     {
-        UiHaptics.Tick();
+        _haptics.Tick();
         if (!_feelings.Remove(feeling))
         {
             if (feeling == BodyFeeling.Unknown)

@@ -93,7 +93,7 @@ public partial class PolarityViewModel
         Negative = string.Empty;
         Positive = string.Empty;
         OnPropertyChanged(nameof(EntryCountText));
-        TechniqueEntryFeedback.PlayAddFeedback();
+        _haptics.EntryAdded();
         SaveDraftAsync().FireAndForget();
     }
 }

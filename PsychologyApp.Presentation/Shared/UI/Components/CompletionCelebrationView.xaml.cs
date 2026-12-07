@@ -169,7 +169,7 @@ public partial class CompletionCelebrationView : ContentView
         {
             await Task.Delay((int)UiAnimations.MicroDuration, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            MilestoneCelebrationFeedback.Play();
+            UiHaptics.Milestone();
             VisualElement target = _iconHalo
                 ?? GetTemplateChild("IconHalo") as VisualElement
                 ?? this;

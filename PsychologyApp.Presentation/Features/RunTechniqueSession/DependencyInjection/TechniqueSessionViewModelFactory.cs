@@ -11,6 +11,7 @@ using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Shared.Services.Toasts;
 using PsychologyApp.Presentation.Features.RunTechniqueSession;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Pages.RunTechniqueSession.TechniqueDesigner;
 using PsychologyApp.Presentation.Shared.ViewModels;
@@ -92,6 +93,7 @@ public sealed class TechniqueViewModelFactory(
     Func<PaperListDraftCoordinator> paperListDraftCoordinatorFactory,
     Func<PolarityListDraftCoordinator> polarityListDraftCoordinatorFactory,
     ISupportPhraseSuggester supportPhraseSuggester,
+    IUiHaptics haptics,
     RecentProblemStore recentProblems,
     PsychologyApp.Presentation.Shared.Services.Preferences.ChipUsageStore chipUsage) : ViewModelFactoryBase, ITechniqueViewModelFactory
 {
@@ -128,10 +130,10 @@ public sealed class TechniqueViewModelFactory(
 
         return techniqueId switch
         {
-            TechniqueId.Paper => new PaperListViewModel(navigationService, TechniqueId.Paper, clearTextAfterAdd: true, userProgressService, sessionHelper, paperListDraftCoordinatorFactory(), techniqueCatalogService),
-            TechniqueId.Polarity => new PolarityViewModel(navigationService, userProgressService, sessionHelper, polarityListDraftCoordinatorFactory(), techniqueCatalogService),
-            TechniqueId.Copied => new PaperListViewModel(navigationService, TechniqueId.Copied, clearTextAfterAdd: false, userProgressService, sessionHelper, paperListDraftCoordinatorFactory(), techniqueCatalogService),
-            _ => new TechniqueSessionViewModel(techniqueId, navigationService, userProgressService, sessionHelper, entryDraftCoordinatorFactory(), techniqueCatalogService, supportPhraseSuggester, recentProblems, chipUsage)
+            TechniqueId.Paper => new PaperListViewModel(navigationService, TechniqueId.Paper, clearTextAfterAdd: true, userProgressService, sessionHelper, paperListDraftCoordinatorFactory(), techniqueCatalogService, haptics),
+            TechniqueId.Polarity => new PolarityViewModel(navigationService, userProgressService, sessionHelper, polarityListDraftCoordinatorFactory(), techniqueCatalogService, haptics),
+            TechniqueId.Copied => new PaperListViewModel(navigationService, TechniqueId.Copied, clearTextAfterAdd: false, userProgressService, sessionHelper, paperListDraftCoordinatorFactory(), techniqueCatalogService, haptics),
+            _ => new TechniqueSessionViewModel(techniqueId, navigationService, userProgressService, sessionHelper, entryDraftCoordinatorFactory(), techniqueCatalogService, haptics, supportPhraseSuggester, recentProblems, chipUsage)
         };
     }
 }

@@ -1,4 +1,3 @@
-using Microsoft.Maui.Devices;
 using System.Runtime.CompilerServices;
 
 namespace PsychologyApp.Presentation.Shared.Common;
@@ -220,7 +219,7 @@ public static class VisualElementPressFeedback
     {
         try
         {
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+            UiHaptics.PerformClick();
         }
         catch (Exception ex)
         {

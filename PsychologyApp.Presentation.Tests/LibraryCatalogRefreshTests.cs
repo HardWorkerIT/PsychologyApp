@@ -87,7 +87,7 @@ public sealed class LibraryCatalogRefreshTests
         reading.SetupSequence(service => service.GetAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new IOException("Bookmarks unavailable"))
             .ReturnsAsync(new ReadingState { Saved = [ArticleIds.Sleep] });
-        var viewModel = new ArticlesViewModel(new TestNavigationService(Mock.Of<INavigation>()), reading.Object, ReadyDatabase());
+        var viewModel = new ArticlesViewModel(new TestNavigationService(Mock.Of<INavigation>()), reading.Object, ReadyDatabase(), Mock.Of<IUiHaptics>());
         viewModel.SelectFilterCommand.Execute("saved");
         Assert.True(viewModel.ShowSavedLoading);
         Assert.False(viewModel.HasEmptyText);
@@ -109,7 +109,7 @@ public sealed class LibraryCatalogRefreshTests
         var reading = new Mock<IReadingService>();
         reading.Setup(service => service.GetAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ReadingState { Saved = [ArticleIds.Sleep] });
-        var viewModel = new ArticlesViewModel(new TestNavigationService(Mock.Of<INavigation>()), reading.Object, database);
+        var viewModel = new ArticlesViewModel(new TestNavigationService(Mock.Of<INavigation>()), reading.Object, database, Mock.Of<IUiHaptics>());
         viewModel.SelectFilterCommand.Execute("saved");
         await viewModel.RefreshAsync();
         Assert.True(viewModel.ShowSavedLoadFailure);
@@ -127,7 +127,7 @@ public sealed class LibraryCatalogRefreshTests
     public void ReselectingAnArticleFilterKeepsItsListInPlace()
     {
         var viewModel = new ArticlesViewModel(new TestNavigationService(Mock.Of<INavigation>()),
-            Mock.Of<IReadingService>(), ReadyDatabase());
+            Mock.Of<IReadingService>(), ReadyDatabase(), Mock.Of<IUiHaptics>());
         var allSections = viewModel.Sections;
 
         viewModel.SelectFilterCommand.Execute(viewModel.Filters[0].Key);
@@ -153,7 +153,7 @@ public sealed class LibraryCatalogRefreshTests
             .ThrowsAsync(new IOException("Reading progress unavailable"))
             .Returns(Task.CompletedTask);
         var viewModel = new ArticleReaderViewModel(new TestNavigationService(Mock.Of<INavigation>()),
-            reading.Object, ReadyDatabase(), ArticleIds.Sleep);
+            reading.Object, ReadyDatabase(), ArticleIds.Sleep, Mock.Of<IUiHaptics>());
 
         await viewModel.ReachedEndAsync();
 
@@ -182,7 +182,7 @@ public sealed class LibraryCatalogRefreshTests
             .ReturnsAsync(false)
             .ReturnsAsync(true);
         string courseId = ArticleContent.Courses(AppStrings.Language)[0].Id;
-        var viewModel = new CourseDayViewModel(navigation.Object, reading.Object, dialogs.Object, ReadyDatabase(), courseId, 1);
+        var viewModel = new CourseDayViewModel(navigation.Object, reading.Object, dialogs.Object, ReadyDatabase(), courseId, 1, Mock.Of<IUiHaptics>());
         await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.CanWrite);
         viewModel.Reflection = "My note";
 

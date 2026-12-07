@@ -61,10 +61,11 @@ public interface IReadArticlesPageFactory
 public sealed class ArticlesViewModelFactory(
     Func<NavigationContext, INavigationService> navigationServiceFactory,
     IReadingService reading,
-    IDatabaseReadySignal databaseReady)
+    IDatabaseReadySignal databaseReady,
+    IUiHaptics haptics)
     : ViewModelFactoryBase, IArticlesViewModelFactory
 {
-    public ArticlesViewModel Create(ContentPage page) => new(ResolveNavigation(navigationServiceFactory, page), reading, databaseReady);
+    public ArticlesViewModel Create(ContentPage page) => new(ResolveNavigation(navigationServiceFactory, page), reading, databaseReady, haptics);
 }
 
 public sealed class ForYouViewModelFactory(
@@ -89,11 +90,12 @@ public sealed class CoursesViewModelFactory(
 public sealed class ArticleReaderViewModelFactory(
     Func<NavigationContext, INavigationService> navigationServiceFactory,
     IReadingService reading,
-    IDatabaseReadySignal databaseReady)
+    IDatabaseReadySignal databaseReady,
+    IUiHaptics haptics)
     : ViewModelFactoryBase, IArticleReaderViewModelFactory
 {
     public ArticleReaderViewModel Create(ContentPage page, string articleId) =>
-        new(ResolveNavigation(navigationServiceFactory, page), reading, databaseReady, articleId);
+        new(ResolveNavigation(navigationServiceFactory, page), reading, databaseReady, articleId, haptics);
 }
 
 public sealed class CourseViewModelFactory(
@@ -112,18 +114,20 @@ public sealed class CourseDayViewModelFactory(
     Func<NavigationContext, INavigationService> navigationServiceFactory,
     IReadingService reading,
     IDialogService dialogs,
-    IDatabaseReadySignal databaseReady)
+    IDatabaseReadySignal databaseReady,
+    IUiHaptics haptics)
     : ViewModelFactoryBase, ICourseDayViewModelFactory
 {
     public CourseDayViewModel Create(ContentPage page, string courseId, int day) =>
-        new(ResolveNavigation(navigationServiceFactory, page), reading, dialogs, databaseReady, courseId, day);
+        new(ResolveNavigation(navigationServiceFactory, page), reading, dialogs, databaseReady, courseId, day, haptics);
 }
 
 public sealed class AnchorThoughtsViewModelFactory(
-    Func<NavigationContext, INavigationService> navigationServiceFactory)
+    Func<NavigationContext, INavigationService> navigationServiceFactory,
+    IUiHaptics haptics)
     : ViewModelFactoryBase, IAnchorThoughtsViewModelFactory
 {
-    public AnchorThoughtsViewModel Create(ContentPage page) => new(ResolveNavigation(navigationServiceFactory, page));
+    public AnchorThoughtsViewModel Create(ContentPage page) => new(ResolveNavigation(navigationServiceFactory, page), haptics);
 }
 
 public sealed class ReadArticlesPageFactory(

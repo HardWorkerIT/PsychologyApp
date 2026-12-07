@@ -2,6 +2,7 @@ using Moq;
 using PsychologyApp.Application.AnchorThoughts;
 using PsychologyApp.Presentation.Common;
 using PsychologyApp.Presentation.Pages.ReadArticles.AnchorThoughts;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 using Xunit;
 
@@ -13,7 +14,7 @@ public sealed class AnchorThoughtsViewModelTests
     [Fact]
     public void The_page_opens_with_every_thought_and_a_chip_for_each_theme()
     {
-        AnchorThoughtsViewModel viewModel = new(Mock.Of<INavigationService>());
+        AnchorThoughtsViewModel viewModel = new(Mock.Of<INavigationService>(), Mock.Of<IUiHaptics>());
 
         Assert.Equal(AnchorThoughtContent.All(AppStrings.Language).Select(thought => thought.Text), viewModel.Items.Select(item => item.Text));
         Assert.Equal(Enum.GetValues<AnchorTheme>().Length + 1, viewModel.Filters.Count);
@@ -24,7 +25,8 @@ public sealed class AnchorThoughtsViewModelTests
     [Fact]
     public void A_theme_chip_shows_only_the_thoughts_of_that_theme()
     {
-        AnchorThoughtsViewModel viewModel = new(Mock.Of<INavigationService>());
+        Mock<IUiHaptics> haptics = new();
+        AnchorThoughtsViewModel viewModel = new(Mock.Of<INavigationService>(), haptics.Object);
 
         viewModel.SelectThemeCommand.Execute(nameof(AnchorTheme.HardTimes));
 
@@ -33,13 +35,14 @@ public sealed class AnchorThoughtsViewModelTests
         Assert.Equal(expected, viewModel.Items.Select(item => item.Text));
         Assert.Single(viewModel.Filters, filter => filter.IsSelected);
         Assert.Equal(nameof(AnchorTheme.HardTimes), viewModel.Filters.Single(filter => filter.IsSelected).Key);
+        haptics.Verify(feedback => feedback.Tick(), Times.Once);
     }
 
     [Fact]
     public void A_thought_opens_its_article_and_the_help_button_opens_the_crisis_screen()
     {
         Mock<INavigationService> navigation = new();
-        AnchorThoughtsViewModel viewModel = new(navigation.Object);
+        AnchorThoughtsViewModel viewModel = new(navigation.Object, Mock.Of<IUiHaptics>());
         AnchorThought first = AnchorThoughtContent.All(AppStrings.Language)[0];
 
         Assert.All(viewModel.Items, item => Assert.False(string.IsNullOrWhiteSpace(item.ReadMoreText)));

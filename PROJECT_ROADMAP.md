@@ -16,7 +16,7 @@ Move one platform service behind a port per slice. Retain the UI shims and the f
 - [x] Email composition via `IEmailComposer` for feedback and diagnostics.
 - [x] Backup file picking via `IBackupFilePicker`.
 - [x] App lock preferences via `IAppLockPreferences`.
-- [ ] Haptic feedback.
+- [x] Haptic feedback via `IUiHaptics` and the shared MAUI adapter.
 - [ ] Text-to-speech and cancellation.
 
 ## Performance and quality — 2026-11-03

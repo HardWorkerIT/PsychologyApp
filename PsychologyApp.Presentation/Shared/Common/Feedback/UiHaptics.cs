@@ -1,20 +1,15 @@
+using PsychologyApp.Presentation.Shared.Platform;
+
 namespace PsychologyApp.Presentation.Shared.Common;
 
-/// <summary>A light tap under the finger. Silent where the device cannot vibrate.</summary>
+/// <summary>Haptic feedback for controls created by XAML.</summary>
 public static class UiHaptics
 {
-    public static void Tick()
-    {
-        try
-        {
-            if (HapticFeedback.Default.IsSupported)
-            {
-                HapticFeedback.Default.Perform(HapticFeedbackType.Click);
-            }
-        }
-        catch (Exception ex) when (ex is FeatureNotSupportedException or PermissionException)
-        {
-            // No vibration on this device: the picture and the words are enough.
-        }
-    }
+    public static void Tick() => MauiUiHaptics.Instance.Tick();
+
+    internal static void EntryAdded() => MauiUiHaptics.Instance.EntryAdded();
+
+    internal static void Milestone() => MauiUiHaptics.Instance.Milestone();
+
+    internal static void PerformClick() => MauiUiHaptics.PerformClick();
 }

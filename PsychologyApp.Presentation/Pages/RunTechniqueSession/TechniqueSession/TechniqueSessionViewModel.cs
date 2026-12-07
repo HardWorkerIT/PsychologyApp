@@ -7,6 +7,8 @@ using PsychologyApp.Presentation.Features.RunTechniqueSession;
 using PsychologyApp.Presentation.Shared.ViewModels;
 using System.Windows.Input;
 
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
+
 namespace PsychologyApp.Presentation.Pages.RunTechniqueSession.TechniqueSession;
 
 public partial class TechniqueSessionViewModel : BaseViewModel, ITechniqueSessionScreen
@@ -20,6 +22,8 @@ public partial class TechniqueSessionViewModel : BaseViewModel, ITechniqueSessio
     public ICommand BackCommand { get; }
     public ICommand CompleteCommand { get; }
 
+    private readonly IUiHaptics _haptics;
+
     public TechniqueSessionViewModel(
         TechniqueId techniqueId,
         INavigationService navigationService,
@@ -27,10 +31,12 @@ public partial class TechniqueSessionViewModel : BaseViewModel, ITechniqueSessio
         ListTechniqueSessionHelper sessionHelper,
         EntryDraftCoordinator entryDraftCoordinator,
         ITechniqueCatalogService techniqueCatalogService,
+        IUiHaptics haptics,
         ISupportPhraseSuggester? supportPhraseSuggester = null,
         RecentProblemStore? recentProblems = null,
         PsychologyApp.Presentation.Shared.Services.Preferences.ChipUsageStore? chipUsage = null)
     {
+        _haptics = haptics;
         _chipUsage = chipUsage;
         TechniqueCatalogService = techniqueCatalogService;
         _techniqueId = techniqueId;

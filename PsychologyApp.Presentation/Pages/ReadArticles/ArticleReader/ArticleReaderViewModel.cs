@@ -25,8 +25,11 @@ public sealed class ArticleReaderViewModel : BaseViewModel
     private bool _isMarkingRead;
     private bool _readSaveFailed;
 
-    public ArticleReaderViewModel(INavigationService navigation, IReadingService reading, IDatabaseReadySignal databaseReady, string articleId)
+    private readonly IUiHaptics _haptics;
+
+    public ArticleReaderViewModel(INavigationService navigation, IReadingService reading, IDatabaseReadySignal databaseReady, string articleId, IUiHaptics haptics)
     {
+        _haptics = haptics;
         BindNavigation(navigation);
         _navigation = navigation;
         _reading = reading;
@@ -128,7 +131,7 @@ public sealed class ArticleReaderViewModel : BaseViewModel
 
         Title = article.Title;
         Summary = article.Summary;
-        Blocks = ArticleBlockItems.Build(article.Blocks, _navigation);
+        Blocks = ArticleBlockItems.Build(article.Blocks, _navigation, _haptics);
         _spoken = ArticleSpeech.Parts(article.Title, article.Summary, article.Blocks);
     }
 
@@ -148,7 +151,7 @@ public sealed class ArticleReaderViewModel : BaseViewModel
     private async Task ToggleSavedAsync()
     {
         _isSaved = await _reading.ToggleSavedAsync(_articleId);
-        UiHaptics.Tick();
+        _haptics.Tick();
         Notify(nameof(SaveText), nameof(SaveIcon));
     }
 

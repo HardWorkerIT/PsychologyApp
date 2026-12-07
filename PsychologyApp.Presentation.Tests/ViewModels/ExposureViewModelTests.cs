@@ -1,4 +1,5 @@
 using Moq;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Conversation;
 using PsychologyApp.Application.Exposure;
@@ -25,7 +26,7 @@ public sealed class ExposureViewModelTests
         service.Setup(s => s.StartTaskAsync("step", It.IsAny<string>(), It.IsAny<int>(),
                 It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new ExposureScreeningRequiredException());
-        ExposureViewModel viewModel = new(_navigation.Object, service.Object);
+        ExposureViewModel viewModel = new(_navigation.Object, service.Object, Mock.Of<IUiHaptics>());
         await VmTestHelpers.WaitUntilAsync(() => viewModel.IsHome);
         foreach (ExposureQuestionItem question in viewModel.Questions)
         {
@@ -58,7 +59,7 @@ public sealed class ExposureViewModelTests
             screen.ReturnsAsync(ExposureScreeningResult.Crisis);
         }
 
-        ExposureViewModel viewModel = new(_navigation.Object, service.Object);
+        ExposureViewModel viewModel = new(_navigation.Object, service.Object, Mock.Of<IUiHaptics>());
         await VmTestHelpers.WaitUntilAsync(() => viewModel.IsScreening);
         foreach (ExposureQuestionItem question in viewModel.Questions)
         {
@@ -86,7 +87,7 @@ public sealed class ExposureViewModelTests
             Steps = hasOtherStep ? [new ExposureStep("other", "Another step", 30)] : [],
             Sessions = [new ExposureSession { Id = "session", StepId = "removed", CreatedAt = now }]
         });
-        ExposureViewModel viewModel = new(_navigation.Object, service.Object);
+        ExposureViewModel viewModel = new(_navigation.Object, service.Object, Mock.Of<IUiHaptics>());
         await VmTestHelpers.WaitUntilAsync(() => viewModel.IsHome);
 
         Assert.True(viewModel.HasPending);
@@ -112,7 +113,7 @@ public sealed class ExposureViewModelTests
             .ThrowsAsync(new IOException("Could not save the report."));
         ICrisisDetector detector = Mock.Of<ICrisisDetector>(d => d.IsCrisis("crisis signal"));
         ExposureService service = new(repository.Object, detector);
-        ExposureViewModel viewModel = new(_navigation.Object, service);
+        ExposureViewModel viewModel = new(_navigation.Object, service, Mock.Of<IUiHaptics>());
         await VmTestHelpers.WaitUntilAsync(() => viewModel.IsHome);
 
         viewModel.ReportCommand.Execute(null);

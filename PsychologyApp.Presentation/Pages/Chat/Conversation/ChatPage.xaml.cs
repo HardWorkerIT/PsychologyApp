@@ -276,7 +276,7 @@ public partial class ChatPage : ContentPage
 
         try
         {
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+            UiHaptics.PerformClick();
         }
         catch (FeatureNotSupportedException)
         {

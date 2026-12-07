@@ -8,6 +8,8 @@ using PsychologyApp.Presentation.Shared.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
+
 namespace PsychologyApp.Presentation.Pages.RunTechniqueSession.TechniqueSession.SubViewModels.PaperList;
 
 public partial class PaperListViewModel : BaseViewModel, ITechniqueSessionScreen
@@ -26,6 +28,8 @@ public partial class PaperListViewModel : BaseViewModel, ITechniqueSessionScreen
     public ICommand BackCommand { get; private set; } = default!;
     public ICommand CompleteCommand { get; private set; } = default!;
 
+    private readonly IUiHaptics _haptics;
+
     public PaperListViewModel(
         INavigationService navigationService,
         TechniqueId techniqueId,
@@ -33,8 +37,10 @@ public partial class PaperListViewModel : BaseViewModel, ITechniqueSessionScreen
         IUserProgressService userProgressService,
         ListTechniqueSessionHelper sessionHelper,
         PaperListDraftCoordinator draftCoordinator,
-        ITechniqueCatalogService techniqueCatalogService)
+        ITechniqueCatalogService techniqueCatalogService,
+        IUiHaptics haptics)
     {
+        _haptics = haptics;
         TechniqueCatalogService = techniqueCatalogService;
         _techniqueId = techniqueId;
         _clearTextAfterAdd = clearTextAfterAdd;

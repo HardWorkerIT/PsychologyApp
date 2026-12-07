@@ -57,8 +57,11 @@ public sealed class ArticlesViewModel : BaseViewModel
     private string _emptyText = string.Empty;
     private (bool Banner, bool Native)? _lastArticleAdEligibility;
 
-    public ArticlesViewModel(INavigationService navigation, IReadingService reading, IDatabaseReadySignal databaseReady)
+    private readonly IUiHaptics _haptics;
+
+    public ArticlesViewModel(INavigationService navigation, IReadingService reading, IDatabaseReadySignal databaseReady, IUiHaptics haptics)
     {
+        _haptics = haptics;
         BindNavigation(navigation);
         BackCommand = new AsyncCommand(GoBackAsync);
         _navigation = navigation;
@@ -67,7 +70,7 @@ public sealed class ArticlesViewModel : BaseViewModel
         SelectFilterCommand = new Command<string?>(key =>
         {
             string selectedKey = string.IsNullOrEmpty(key) ? AllKey : key;
-            UiHaptics.Tick();
+            _haptics.Tick();
             if (selectedKey == _selectedKey && _lastArticleAdEligibility == ArticleAdEligibility)
             {
                 return;

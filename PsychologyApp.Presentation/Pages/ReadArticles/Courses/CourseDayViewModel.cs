@@ -30,14 +30,18 @@ public sealed class CourseDayViewModel : BaseViewModel
     private bool _busy;
     private bool _isLoadFailed;
 
+    private readonly IUiHaptics _haptics;
+
     public CourseDayViewModel(
         INavigationService navigation,
         IReadingService reading,
         IDialogService dialogs,
         IDatabaseReadySignal databaseReady,
         string courseId,
-        int day)
+        int day,
+        IUiHaptics haptics)
     {
+        _haptics = haptics;
         BindNavigation(navigation);
         _navigation = navigation;
         _reading = reading;
@@ -168,7 +172,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         Caption = $"{course.Title} · {AppStrings.CourseDayLabel(_day)}";
         Question = day.Reflection;
         IReadOnlyList<ArticleBlock> blocks = [.. day.Blocks, new ArticleBlock(ArticleBlockKind.Task, day.Task)];
-        Blocks = ArticleBlockItems.Build(blocks, _navigation);
+        Blocks = ArticleBlockItems.Build(blocks, _navigation, _haptics);
         _spoken = ArticleSpeech.Parts(day.Title, blocks);
     }
 
@@ -223,7 +227,7 @@ public sealed class CourseDayViewModel : BaseViewModel
 
                 default:
                     IsDayDone = true;
-                    UiHaptics.Tick();
+                    _haptics.Tick();
                     bool finished = await TryReadCourseFinishedAsync();
                     await _dialogs.ShowAsync(null, finished ? AppStrings.CourseAllDone : AppStrings.CourseDayClosed(_day));
                     await _navigation.GoBackAsync();

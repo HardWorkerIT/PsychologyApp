@@ -8,6 +8,8 @@ using PsychologyApp.Presentation.Shared.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
+
 namespace PsychologyApp.Presentation.Pages.RunTechniqueSession.TechniqueSession.SubViewModels.Polarity;
 
 public partial class PolarityViewModel : BaseViewModel, ITechniqueSessionScreen
@@ -24,13 +26,17 @@ public partial class PolarityViewModel : BaseViewModel, ITechniqueSessionScreen
     public ICommand CompleteCommand { get; private set; } = default!;
     public ObservableCollection<Models.Practice.Techniques.Polarity> polarities { get; private set; } = [];
 
+    private readonly IUiHaptics _haptics;
+
     public PolarityViewModel(
         INavigationService navigationService,
         IUserProgressService userProgressService,
         ListTechniqueSessionHelper sessionHelper,
         PolarityListDraftCoordinator draftCoordinator,
-        ITechniqueCatalogService techniqueCatalogService)
+        ITechniqueCatalogService techniqueCatalogService,
+        IUiHaptics haptics)
     {
+        _haptics = haptics;
         TechniqueCatalogService = techniqueCatalogService;
         _userProgressService = userProgressService;
         _sessionHelper = sessionHelper;

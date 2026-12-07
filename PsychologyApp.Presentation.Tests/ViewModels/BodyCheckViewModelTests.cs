@@ -24,7 +24,7 @@ public sealed class BodyCheckViewModelTests
         detector.Setup(service => service.IsCrisis(note)).Returns(true);
         var navigation = new Mock<INavigationService>();
         var viewModel = new BodyCheckViewModel(navigation.Object, body.Object, detector.Object,
-            Mock.Of<IDialogService>(), Mock.Of<IDatabaseReadySignal>());
+            Mock.Of<IDialogService>(), Mock.Of<IDatabaseReadySignal>(), Mock.Of<IUiHaptics>());
         viewModel.AreaChips[0].TapCommand.Execute(null);
         viewModel.SensationChips[0].TapCommand.Execute(null);
         viewModel.Note = note;

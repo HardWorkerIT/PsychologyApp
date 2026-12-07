@@ -52,6 +52,8 @@ Backup import reads through `IBackupFilePicker`. Android keeps the document URI 
 
 The app lock uses `IAppLockPreferences` for its separately stored switch. The MAUI adapter keeps the `AppLockEnabled` key, and the coordinator distinguishes an unset preference from an explicit off state when checking an existing PIN.
 
+View models receive `IUiHaptics` through DI. XAML controls use `UiHaptics`, which calls the same stateless `MauiUiHaptics` adapter. The adapter owns the MAUI haptic API.
+
 ```
 PsychologyApp.Presentation/
 ├── App/              Routes, DI composition, Shell, MauiProgram

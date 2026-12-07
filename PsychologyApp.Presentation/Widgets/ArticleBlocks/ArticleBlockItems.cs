@@ -1,5 +1,6 @@
 using PsychologyApp.Application.Articles;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 
 namespace PsychologyApp.Presentation.Widgets.ArticleBlocks;
@@ -7,10 +8,10 @@ namespace PsychologyApp.Presentation.Widgets.ArticleBlocks;
 /// <summary>Turns the blocks of an article or a course day into what the screen shows, links and interactive parts included.</summary>
 public static class ArticleBlockItems
 {
-    public static IReadOnlyList<ArticleBlockItem> Build(IEnumerable<ArticleBlock> blocks, INavigationService navigation) =>
-        blocks.Select(block => ToItem(block, navigation)).ToList();
+    public static IReadOnlyList<ArticleBlockItem> Build(IEnumerable<ArticleBlock> blocks, INavigationService navigation, IUiHaptics haptics) =>
+        blocks.Select(block => ToItem(block, navigation, haptics)).ToList();
 
-    private static ArticleBlockItem ToItem(ArticleBlock block, INavigationService navigation) => block.Kind switch
+    private static ArticleBlockItem ToItem(ArticleBlock block, INavigationService navigation, IUiHaptics haptics) => block.Kind switch
     {
         ArticleBlockKind.Bullets => new ArticleBlockItem
         {
@@ -27,8 +28,8 @@ public static class ArticleBlockItems
             () => navigation.GoToArticleAsync(articleId)),
         ArticleBlockKind.TraumaChat => Link(block, AppStrings.ArticleChatCaption, "Forum",
             () => navigation.GoToChatAsync(topic: PsychologyApp.Application.Chat.CompanionTraumaContent.Topic)),
-        ArticleBlockKind.Checklist => Checklist(block),
-        ArticleBlockKind.Quiz => Quiz(block),
+        ArticleBlockKind.Checklist => Checklist(block, haptics),
+        ArticleBlockKind.Quiz => Quiz(block, haptics),
         ArticleBlockKind.Cycle => new ArticleBlockItem
         {
             Kind = block.Kind,
@@ -48,7 +49,7 @@ public static class ArticleBlockItems
         LinkCommand = new AsyncCommand(open)
     };
 
-    private static ArticleBlockItem Checklist(ArticleBlock block)
+    private static ArticleBlockItem Checklist(ArticleBlock block, IUiHaptics haptics)
     {
         List<ArticleChoiceItem> statements = [.. (block.Items ?? []).Select((text, index) => new ArticleChoiceItem { Text = text, Index = index })];
         ArticleBlockItem item = new() { Kind = block.Kind, Text = block.Text, Choices = statements };
@@ -57,7 +58,7 @@ public static class ArticleBlockItems
             statement.TapCommand = new Command(() =>
             {
                 statement.IsChecked = !statement.IsChecked;
-                UiHaptics.Tick();
+                haptics.Tick();
                 int ticked = statements.Count(choice => choice.IsChecked);
                 item.Feedback = ticked == 0 ? string.Empty : ticked >= block.Threshold ? block.Verdict ?? string.Empty : block.VerdictLow ?? string.Empty;
             });
@@ -66,7 +67,7 @@ public static class ArticleBlockItems
         return item;
     }
 
-    private static ArticleBlockItem Quiz(ArticleBlock block)
+    private static ArticleBlockItem Quiz(ArticleBlock block, IUiHaptics haptics)
     {
         List<ArticleChoiceItem> options = [.. (block.Items ?? []).Select((text, index) => new ArticleChoiceItem { Text = text, Index = index, IsQuizOption = true })];
         ArticleBlockItem item = new() { Kind = block.Kind, Text = block.Text, Choices = options };
@@ -84,7 +85,7 @@ public static class ArticleBlockItems
                 option.IsChecked = true;
                 option.IsWrong = !right;
                 options[block.Correct].IsRight = true;
-                UiHaptics.Tick();
+                haptics.Tick();
                 item.Feedback = $"{(right ? AppStrings.ArticleRight : AppStrings.ArticleNotQuite)} {block.Explanation}";
                 foreach (ArticleChoiceItem choice in options)
                 {

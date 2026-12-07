@@ -233,7 +233,7 @@ public partial class RatingEntryView : ContentView
         if (_lastHapticStep != rounded)
         {
             _lastHapticStep = rounded;
-            TechniqueEntryFeedback.PlayAddFeedback();
+            UiHaptics.EntryAdded();
             if (UiAnimations.ShouldAnimate(NumberLabel))
             {
                 NumberLabel.Scale = 1.18;

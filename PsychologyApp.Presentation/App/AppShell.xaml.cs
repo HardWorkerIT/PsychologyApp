@@ -4,7 +4,6 @@ using PsychologyApp.Presentation.Shared.Common.Diagnostics;
 using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Core;
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.Devices;
 using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Common.Localization;
@@ -162,7 +161,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
     {
         try
         {
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+            UiHaptics.PerformClick();
         }
         catch (Exception ex)
         {

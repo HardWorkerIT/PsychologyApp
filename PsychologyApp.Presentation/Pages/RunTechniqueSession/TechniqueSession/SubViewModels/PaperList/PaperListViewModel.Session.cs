@@ -64,7 +64,7 @@ public partial class PaperListViewModel
         });
         OnPropertyChanged(nameof(EntryCountText));
         Notify(nameof(StageText), nameof(RepeatCount));
-        TechniqueEntryFeedback.PlayAddFeedback();
+        _haptics.EntryAdded();
 
         if (_clearTextAfterAdd)
         {

@@ -8,6 +8,8 @@ using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.ViewModels;
 
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
+
 namespace PsychologyApp.Presentation.Pages.ReadArticles.AnchorThoughts;
 
 /// <summary>
@@ -66,8 +68,11 @@ public sealed class AnchorThoughtsViewModel : BaseViewModel
     private string _selectedKey = AllKey;
     private IReadOnlyList<AnchorThoughtItem> _items = [];
 
-    public AnchorThoughtsViewModel(INavigationService navigation)
+    private readonly IUiHaptics _haptics;
+
+    public AnchorThoughtsViewModel(INavigationService navigation, IUiHaptics haptics)
     {
+        _haptics = haptics;
         BindNavigation(navigation);
         _navigation = navigation;
         BackCommand = new AsyncCommand(GoBackAsync);
@@ -75,7 +80,7 @@ public sealed class AnchorThoughtsViewModel : BaseViewModel
         SelectThemeCommand = new Command<string?>(key =>
         {
             _selectedKey = string.IsNullOrEmpty(key) ? AllKey : key;
-            UiHaptics.Tick();
+            _haptics.Tick();
             foreach (FilterChipTabItem filter in Filters)
             {
                 filter.IsSelected = filter.Key == _selectedKey;
