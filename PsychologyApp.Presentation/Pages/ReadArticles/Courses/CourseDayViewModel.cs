@@ -18,7 +18,7 @@ public sealed class CourseDayViewModel : BaseViewModel
     private readonly IDatabaseReadySignal _databaseReady;
     private readonly string _courseId;
     private readonly int _day;
-    private readonly ReadAloud _readAloud = new();
+    private readonly ReadAloud _readAloud;
     private IReadOnlyList<ArticleBlockItem> _blocks = [];
     private IReadOnlyList<string> _spoken = [];
     private string _title = string.Empty;
@@ -39,9 +39,11 @@ public sealed class CourseDayViewModel : BaseViewModel
         IDatabaseReadySignal databaseReady,
         string courseId,
         int day,
-        IUiHaptics haptics)
+        IUiHaptics haptics,
+        IReadAloudSpeech speech)
     {
         _haptics = haptics;
+        _readAloud = new ReadAloud(speech);
         BindNavigation(navigation);
         _navigation = navigation;
         _reading = reading;

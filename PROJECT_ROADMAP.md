@@ -17,7 +17,7 @@ Move one platform service behind a port per slice. Retain the UI shims and the f
 - [x] Backup file picking via `IBackupFilePicker`.
 - [x] App lock preferences via `IAppLockPreferences`.
 - [x] Haptic feedback via `IUiHaptics` and the shared MAUI adapter.
-- [ ] Text-to-speech and cancellation.
+- [x] Text-to-speech via `IReadAloudSpeech`, including cancellation during voice lookup.
 
 ## Performance and quality — 2026-11-03
 - [x] Remove the abandoned local LLM download/runtime/settings path; deterministic offline chat and practice suggestions remain. See `docs/chat-companion.md` and the threat model.

@@ -153,7 +153,7 @@ public sealed class LibraryCatalogRefreshTests
             .ThrowsAsync(new IOException("Reading progress unavailable"))
             .Returns(Task.CompletedTask);
         var viewModel = new ArticleReaderViewModel(new TestNavigationService(Mock.Of<INavigation>()),
-            reading.Object, ReadyDatabase(), ArticleIds.Sleep, Mock.Of<IUiHaptics>());
+            reading.Object, ReadyDatabase(), ArticleIds.Sleep, Mock.Of<IUiHaptics>(), Mock.Of<IReadAloudSpeech>());
 
         await viewModel.ReachedEndAsync();
 
@@ -182,7 +182,8 @@ public sealed class LibraryCatalogRefreshTests
             .ReturnsAsync(false)
             .ReturnsAsync(true);
         string courseId = ArticleContent.Courses(AppStrings.Language)[0].Id;
-        var viewModel = new CourseDayViewModel(navigation.Object, reading.Object, dialogs.Object, ReadyDatabase(), courseId, 1, Mock.Of<IUiHaptics>());
+        var viewModel = new CourseDayViewModel(navigation.Object, reading.Object, dialogs.Object, ReadyDatabase(),
+            courseId, 1, Mock.Of<IUiHaptics>(), Mock.Of<IReadAloudSpeech>());
         await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.CanWrite);
         viewModel.Reflection = "My note";
 

@@ -394,25 +394,6 @@ namespace Microsoft.Maui.Dispatching
     }
 }
 
-namespace Microsoft.Maui.Media
-{
-    public sealed record Locale(string Language);
-
-    public sealed class SpeechOptions
-    {
-        public Locale? Locale { get; set; }
-    }
-
-    public sealed class TextToSpeech
-    {
-        public static TextToSpeech Default { get; } = new();
-
-        public Task<IEnumerable<Locale>> GetLocalesAsync() => Task.FromResult<IEnumerable<Locale>>([]);
-
-        public Task SpeakAsync(string text, SpeechOptions options, CancellationToken cancellationToken) => Task.CompletedTask;
-    }
-}
-
 namespace PsychologyApp.Presentation.Tests
 {
     /// <summary>An <see cref="PsychologyApp.Presentation.Shared.Common.Infrastructure.IShareSheet"/> backed by the share

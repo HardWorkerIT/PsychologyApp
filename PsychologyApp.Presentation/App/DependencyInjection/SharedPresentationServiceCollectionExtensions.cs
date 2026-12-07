@@ -43,6 +43,7 @@ public static class SharedPresentationServiceCollectionExtensions
         services.AddSingleton<IEmailComposer, PsychologyApp.Presentation.Shared.Platform.MauiEmailComposer>();
         services.AddSingleton<IAppLockPreferences, PsychologyApp.Presentation.Shared.Platform.MauiAppLockPreferences>();
         services.AddSingleton<IUiHaptics>(PsychologyApp.Presentation.Shared.Platform.MauiUiHaptics.Instance);
+        services.AddSingleton<IReadAloudSpeech, PsychologyApp.Presentation.Shared.Platform.MauiReadAloudSpeech>();
 #if ANDROID
         services.AddSingleton<IBackupFilePicker, BackupDocumentPicker>();
 #else

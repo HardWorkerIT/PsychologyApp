@@ -54,6 +54,8 @@ The app lock uses `IAppLockPreferences` for its separately stored switch. The MA
 
 View models receive `IUiHaptics` through DI. XAML controls use `UiHaptics`, which calls the same stateless `MauiUiHaptics` adapter. The adapter owns the MAUI haptic API.
 
+Article and course pages each own a `ReadAloud` session in Presentation.Core. The `IReadAloudSpeech` port hands curated text to the local MAUI engine. Stopping cancels the wait for the voice list and prevents further blocks from being spoken. The adapter observes late failures from the native voice lookup.
+
 ```
 PsychologyApp.Presentation/
 ├── App/              Routes, DI composition, Shell, MauiProgram

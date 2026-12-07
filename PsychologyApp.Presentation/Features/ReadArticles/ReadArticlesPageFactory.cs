@@ -91,11 +91,12 @@ public sealed class ArticleReaderViewModelFactory(
     Func<NavigationContext, INavigationService> navigationServiceFactory,
     IReadingService reading,
     IDatabaseReadySignal databaseReady,
-    IUiHaptics haptics)
+    IUiHaptics haptics,
+    IReadAloudSpeech speech)
     : ViewModelFactoryBase, IArticleReaderViewModelFactory
 {
     public ArticleReaderViewModel Create(ContentPage page, string articleId) =>
-        new(ResolveNavigation(navigationServiceFactory, page), reading, databaseReady, articleId, haptics);
+        new(ResolveNavigation(navigationServiceFactory, page), reading, databaseReady, articleId, haptics, speech);
 }
 
 public sealed class CourseViewModelFactory(
@@ -115,11 +116,12 @@ public sealed class CourseDayViewModelFactory(
     IReadingService reading,
     IDialogService dialogs,
     IDatabaseReadySignal databaseReady,
-    IUiHaptics haptics)
+    IUiHaptics haptics,
+    IReadAloudSpeech speech)
     : ViewModelFactoryBase, ICourseDayViewModelFactory
 {
     public CourseDayViewModel Create(ContentPage page, string courseId, int day) =>
-        new(ResolveNavigation(navigationServiceFactory, page), reading, dialogs, databaseReady, courseId, day, haptics);
+        new(ResolveNavigation(navigationServiceFactory, page), reading, dialogs, databaseReady, courseId, day, haptics, speech);
 }
 
 public sealed class AnchorThoughtsViewModelFactory(

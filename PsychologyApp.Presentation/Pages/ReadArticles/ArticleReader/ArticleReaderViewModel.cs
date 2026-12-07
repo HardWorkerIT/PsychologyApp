@@ -15,7 +15,7 @@ public sealed class ArticleReaderViewModel : BaseViewModel
     private readonly IReadingService _reading;
     private readonly IDatabaseReadySignal _databaseReady;
     private readonly string _articleId;
-    private readonly ReadAloud _readAloud = new();
+    private readonly ReadAloud _readAloud;
     private IReadOnlyList<ArticleBlockItem> _blocks = [];
     private IReadOnlyList<string> _spoken = [];
     private string _title = string.Empty;
@@ -27,9 +27,11 @@ public sealed class ArticleReaderViewModel : BaseViewModel
 
     private readonly IUiHaptics _haptics;
 
-    public ArticleReaderViewModel(INavigationService navigation, IReadingService reading, IDatabaseReadySignal databaseReady, string articleId, IUiHaptics haptics)
+    public ArticleReaderViewModel(INavigationService navigation, IReadingService reading, IDatabaseReadySignal databaseReady,
+        string articleId, IUiHaptics haptics, IReadAloudSpeech speech)
     {
         _haptics = haptics;
+        _readAloud = new ReadAloud(speech);
         BindNavigation(navigation);
         _navigation = navigation;
         _reading = reading;
