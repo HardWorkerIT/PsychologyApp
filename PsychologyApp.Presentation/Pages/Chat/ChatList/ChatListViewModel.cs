@@ -183,7 +183,7 @@ public sealed class ChatListViewModel : BaseViewModel
         string languageKey = AppStrings.Language;
         if (!_loaded)
         {
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (requestId == Volatile.Read(ref _refreshGeneration))
                 {
@@ -197,7 +197,7 @@ public sealed class ChatListViewModel : BaseViewModel
         {
             if (!AppLanguages.HasChat(languageKey))
             {
-                await UiThread.RunAsync(() =>
+                await Dispatcher.RunAsync(() =>
                 {
                     if (requestId == Volatile.Read(ref _refreshGeneration))
                     {
@@ -212,7 +212,7 @@ public sealed class ChatListViewModel : BaseViewModel
             DateTime now = _time.GetUtcNow().UtcDateTime;
             List<ChatListItem> fresh = sessions.Where(s => s.HasConversation()).Select(s => ToItem(s, now)).ToList();
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (requestId != Volatile.Read(ref _refreshGeneration)
                     || refreshCts.IsCancellationRequested
@@ -241,7 +241,7 @@ public sealed class ChatListViewModel : BaseViewModel
         catch (Exception loadError)
         {
             BestEffort.Report(loadError);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (requestId == Volatile.Read(ref _refreshGeneration))
                 {

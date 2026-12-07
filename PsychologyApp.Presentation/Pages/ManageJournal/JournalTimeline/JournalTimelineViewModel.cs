@@ -173,7 +173,7 @@ public sealed class JournalTimelineViewModel : BaseViewModel
                 return;
             }
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (generation != Volatile.Read(ref _loadGeneration))
                 {
@@ -193,7 +193,7 @@ public sealed class JournalTimelineViewModel : BaseViewModel
             BestEffort.Report(bestEffortError);
             if (!_loaded)
             {
-                await UiThread.RunAsync(() =>
+                await Dispatcher.RunAsync(() =>
                 {
                     if (generation == Volatile.Read(ref _loadGeneration))
                     {

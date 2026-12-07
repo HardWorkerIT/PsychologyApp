@@ -42,7 +42,7 @@ public partial class QuestionViewModel
             }
         }
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             Questions.ReplaceRange(reloaded);
             _wizard.ClampIndex(Questions.Count);

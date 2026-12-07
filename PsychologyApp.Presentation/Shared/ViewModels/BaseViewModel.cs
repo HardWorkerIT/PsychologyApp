@@ -1,4 +1,5 @@
-﻿using PsychologyApp.Presentation.Shared.Services.Preferences;
+﻿using PsychologyApp.Presentation.Shared.Common.Infrastructure;
+using PsychologyApp.Presentation.Shared.Services.Preferences;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -7,6 +8,9 @@ namespace PsychologyApp.Presentation.Shared.ViewModels;
 
 public partial class BaseViewModel : INotifyPropertyChanged
 {
+    /// <summary>The UI-thread hop shared by all view models; the MAUI backend matches the former static UiThread.</summary>
+    protected IAppDispatcher Dispatcher { get; } = new PsychologyApp.Presentation.Shared.Platform.MauiAppDispatcher();
+
     public ICommand Finish { get; protected set; } = new Command(() => { });
     public ICommand Theory { get; protected set; } = new Command(() => { });
     public ICommand? Cancel { get; protected set; }

@@ -117,14 +117,14 @@ public sealed class PracticeHistoryViewModel : BaseViewModel
         try
         {
             int languageGeneration = Volatile.Read(ref _languageGeneration);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 IsLoading = true;
                 HasLoadError = false;
             });
 
             IReadOnlyList<PracticeHistoryItem> loaded = await _loader.LoadAsync(40);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (languageGeneration != Volatile.Read(ref _languageGeneration))
                 {
@@ -143,7 +143,7 @@ public sealed class PracticeHistoryViewModel : BaseViewModel
         catch (Exception loadError)
         {
             BestEffort.Report(loadError);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 IsLoading = false;
                 // Preserve an existing snapshot if a later reload fails.

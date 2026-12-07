@@ -51,7 +51,7 @@ public partial class QuestionViewModel
                 openHelpOnSaveFailure: _navigationService.GoToCrisisHubAsync);
             NotifyCompletionState();
 
-            await UiThread.RunAsync(async () =>
+            await Dispatcher.RunAsync(async () =>
             {
                 await _runCoordinator.NavigateQuestionnaireResultAsync(
                     _savedResult,

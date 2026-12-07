@@ -244,18 +244,18 @@ namespace PsychologyApp.Presentation.Shared.Navigation
     internal static class Anchor;
 }
 
-namespace PsychologyApp.Presentation.Shared.Common
+namespace PsychologyApp.Presentation.Shared.Platform
 {
     /// <summary>The real one hops to the MAUI main thread; in tests everything already runs inline.</summary>
-    public static class UiThread
+    internal sealed class MauiAppDispatcher : PsychologyApp.Presentation.Shared.Common.Infrastructure.IAppDispatcher
     {
-        public static Task RunAsync(Action action)
+        public Task RunAsync(Action action)
         {
             action();
             return Task.CompletedTask;
         }
 
-        public static Task RunAsync(Func<Task> action) => action();
+        public Task RunAsync(Func<Task> action) => action();
     }
 }
 

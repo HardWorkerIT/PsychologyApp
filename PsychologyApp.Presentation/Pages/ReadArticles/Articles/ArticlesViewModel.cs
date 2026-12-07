@@ -195,7 +195,7 @@ public sealed class ArticlesViewModel : BaseViewModel
         {
             await _databaseReady.WaitAsync();
             ReadingState state = await _reading.GetAsync();
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 // The page appears again after every article: rebuild the list only when a read or saved mark actually changed.
                 bool marksChanged = retrying || !_readingStateLoaded || !state.Read.SequenceEqual(_state.Read) || !state.Saved.SequenceEqual(_state.Saved);

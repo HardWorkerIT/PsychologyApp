@@ -21,7 +21,7 @@ public partial class TestHistoryViewModel
                 _userProgressService,
                 _testCatalogService);
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (generation != Volatile.Read(ref _loadGeneration))
                 {
@@ -50,7 +50,7 @@ public partial class TestHistoryViewModel
             if (generation == Volatile.Read(ref _loadGeneration))
             {
                 _logger.LogError(ex, "TestHistoryViewModel load failed for {TestId}.", _testId);
-                await UiThread.RunAsync(SetFail);
+                await Dispatcher.RunAsync(SetFail);
             }
         }
     }

@@ -47,7 +47,7 @@ public partial class TechniqueSessionViewModel
         try
         {
             string recent = await _recentProblems.GetAsync();
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 foreach (EntryItem entry in Entries.Where(e => e.Role == EntryFieldRole.Problem))
                 {
@@ -88,7 +88,7 @@ public partial class TechniqueSessionViewModel
                 entry.Role, context, AppStrings.Language, token);
             if (!token.IsCancellationRequested)
             {
-                await UiThread.RunAsync(() => entry.AssistSuggestions = phrases);
+                await Dispatcher.RunAsync(() => entry.AssistSuggestions = phrases);
             }
         }
         catch (OperationCanceledException)

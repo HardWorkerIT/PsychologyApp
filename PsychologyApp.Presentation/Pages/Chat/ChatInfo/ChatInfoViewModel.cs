@@ -204,7 +204,7 @@ public sealed class ChatInfoViewModel : BaseViewModel
             }
         }
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             if (requestId == Volatile.Read(ref _practiceTitleRequestId) && _summary.Practice == practice)
             {

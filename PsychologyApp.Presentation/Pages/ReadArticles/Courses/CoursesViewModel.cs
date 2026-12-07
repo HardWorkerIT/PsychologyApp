@@ -93,7 +93,7 @@ public sealed class CoursesViewModel : BaseViewModel
         {
             await _databaseReady.WaitAsync();
             ReadingState state = await _reading.GetAsync();
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 IReadOnlyList<Course> catalog = ArticleContent.Courses(AppStrings.Language);
                 bool progressChanged = HasVisibleProgressChanged(catalog, _state, state);

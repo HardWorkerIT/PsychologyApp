@@ -59,7 +59,7 @@ public partial class TechniquesViewModel
             IReadOnlyList<SavedNextStep> savedNextSteps = await savedNextStepsTask;
             PracticeClinicalDashboardSnapshot clinical = await clinicalTask;
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 StreakDays = streakDays;
                 IsReturning = isReturning;
@@ -147,7 +147,7 @@ public partial class TechniquesViewModel
             .MapCustomItems([dto], _navigationService)
             .Single();
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             if (!IsTechniquesGrouped || _customTechniquesGroup is null)
             {
@@ -172,7 +172,7 @@ public partial class TechniquesViewModel
 
     private async Task ApplyTechniqueRemovedAsync(long techniqueId)
     {
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             TechniqueGroup? group = _customTechniquesGroup;
             if (group is null)
@@ -207,7 +207,7 @@ public partial class TechniquesViewModel
             .MapCustomItems([dto], _navigationService)
             .Single();
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             TechniqueGroup? group = _customTechniquesGroup;
             if (group is null)

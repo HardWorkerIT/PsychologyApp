@@ -28,7 +28,7 @@ public partial class CreatedViewModel
         }
         catch (Exception e)
         {
-            await UiThread.RunAsync(SetFail);
+            await Dispatcher.RunAsync(SetFail);
             _logger.LogError(e, "Failed to remove custom technique.");
         }
     }
@@ -37,14 +37,14 @@ public partial class CreatedViewModel
     {
         try
         {
-            await UiThread.RunAsync(SetInit);
+            await Dispatcher.RunAsync(SetInit);
 
             string[] actions = await _sessionOperations.LoadAlgorithmLinesAsync(
                 _techniqueId,
                 _techniqueService,
                 cancellationToken);
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 Algorithm.Clear();
@@ -55,11 +55,11 @@ public partial class CreatedViewModel
         }
         catch (OperationCanceledException)
         {
-            await UiThread.RunAsync(SetFail);
+            await Dispatcher.RunAsync(SetFail);
         }
         catch (Exception e)
         {
-            await UiThread.RunAsync(SetFail);
+            await Dispatcher.RunAsync(SetFail);
             _logger.LogError(e, "Failed to load custom technique.");
         }
     }

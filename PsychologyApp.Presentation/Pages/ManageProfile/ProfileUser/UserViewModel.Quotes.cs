@@ -31,7 +31,7 @@ public partial class UserViewModel
 
     private async Task LoadQuotesAsync(int generation, CancellationToken outerToken)
     {
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             IsQuotesFailed = false;
             IsQuotesReady = false;
@@ -52,7 +52,7 @@ public partial class UserViewModel
         switch (result.Status)
         {
             case ProfileQuotesLoadStatus.Ready:
-                await UiThread.RunAsync(() =>
+                await Dispatcher.RunAsync(() =>
                 {
                     Quotes.Clear();
                     DisplayQuotes.Clear();
@@ -73,7 +73,7 @@ public partial class UserViewModel
             case ProfileQuotesLoadStatus.Failed:
                 if (generation == Volatile.Read(ref _initGeneration))
                 {
-                    await UiThread.RunAsync(SetQuotesFailed);
+                    await Dispatcher.RunAsync(SetQuotesFailed);
                     _logger.LogError("Failed to load profile quotes.");
                 }
 
@@ -125,7 +125,7 @@ public partial class UserViewModel
     }
 
     private Task RefreshProfileQuoteBindingAsync(QuoteItem quoteItem) =>
-        UiThread.RunAsync(() =>
+        Dispatcher.RunAsync(() =>
         {
             ReplaceQuoteItem(Quotes, quoteItem);
             ReplaceQuoteItem(DisplayQuotes, quoteItem);

@@ -248,7 +248,7 @@ public sealed class BodyCheckViewModel : BaseViewModel
                 return;
             }
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (requestId == Volatile.Read(ref _logLoadRequestId))
                 {
@@ -422,7 +422,7 @@ public sealed class BodyCheckViewModel : BaseViewModel
             return;
         }
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             IsCrisis |= result.Crisis;
             IsSaved = true;
@@ -473,7 +473,7 @@ public sealed class BodyCheckViewModel : BaseViewModel
                 localized.Add(new BodyPracticeItem(title, new AsyncCommand(() => _navigation.GoToTechniqueAsync(id))));
             }
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (requestId == Volatile.Read(ref _practiceTitleRequestId)
                     && IsSaved

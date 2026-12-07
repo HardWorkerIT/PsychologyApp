@@ -22,7 +22,7 @@ public partial class QuoteViewModel
         {
             if (isInitialLoad)
             {
-                await UiThread.RunAsync(SetInit);
+                await Dispatcher.RunAsync(SetInit);
                 await _databaseReadySignal.WaitAsync(cancellationToken);
             }
 
@@ -49,7 +49,7 @@ public partial class QuoteViewModel
             }
 
             bool applied = false;
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (generation != _feedLoadGeneration)
                 {
@@ -69,7 +69,7 @@ public partial class QuoteViewModel
         {
             if (generation == _feedLoadGeneration)
             {
-                await UiThread.RunAsync(RestoreAfterCancelledLoad);
+                await Dispatcher.RunAsync(RestoreAfterCancelledLoad);
             }
 
             return false;
@@ -78,7 +78,7 @@ public partial class QuoteViewModel
         {
             if (generation == _feedLoadGeneration)
             {
-                await UiThread.RunAsync(SetFail);
+                await Dispatcher.RunAsync(SetFail);
             }
 
             _logger.LogError(e, isInitialLoad ? "QuoteViewModel init failed." : "QuoteViewModel feed reload failed.");
@@ -101,7 +101,7 @@ public partial class QuoteViewModel
         cancellationToken.ThrowIfCancellationRequested();
         if (daily is not { Text: not null and not "" } dailyDto)
         {
-            await UiThread.RunAsync(() => DailyQuote = null);
+            await Dispatcher.RunAsync(() => DailyQuote = null);
             return;
         }
 
@@ -111,14 +111,14 @@ public partial class QuoteViewModel
             SetFail,
             isDailyQuote: true);
 
-        await UiThread.RunAsync(() => DailyQuote = item);
+        await Dispatcher.RunAsync(() => DailyQuote = item);
     }
 
     private Task RefreshQuoteBindingAsync(QuoteItem quoteItem) =>
-        UiThread.RunAsync(() => _feedState.TryUpdateFeedItem(quoteItem, IsSearching));
+        Dispatcher.RunAsync(() => _feedState.TryUpdateFeedItem(quoteItem, IsSearching));
 
     private Task RefreshDailyQuoteBindingAsync(QuoteItem quoteItem) =>
-        UiThread.RunAsync(() =>
+        Dispatcher.RunAsync(() =>
         {
             DailyQuote = quoteItem;
             OnPropertyChanged(nameof(DailyQuoteIsFavourite));
@@ -148,7 +148,7 @@ public partial class QuoteViewModel
                 SetFail,
                 effectiveToken);
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 _feedState.AppendItems(items);
                 if (items.Count > 0)
@@ -165,14 +165,14 @@ public partial class QuoteViewModel
                 effectiveToken,
                 DailyQuote?.Text);
 
-            await UiThread.RunAsync(() => ShowAllReadEmpty = allReadEmpty);
+            await Dispatcher.RunAsync(() => ShowAllReadEmpty = allReadEmpty);
         }
         catch (OperationCanceledException)
         {
         }
         catch (Exception e)
         {
-            await UiThread.RunAsync(SetFail);
+            await Dispatcher.RunAsync(SetFail);
             _logger.LogError(e, "Failed to add fresh quotes.");
         }
     }

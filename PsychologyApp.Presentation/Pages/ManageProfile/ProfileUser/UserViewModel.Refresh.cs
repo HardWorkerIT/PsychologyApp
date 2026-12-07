@@ -54,7 +54,7 @@ public partial class UserViewModel
             TestsCompletedCount = result.Stats.TestsCompletedCount;
             ActiveDaysCount = result.Stats.ActiveDaysCount;
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 ReplaceTechniquesIfChanged(featuredTechniques);
 
@@ -88,7 +88,7 @@ public partial class UserViewModel
             // Dashboard/history failures must not masquerade as a quotes-only error.
             if (generation == Volatile.Read(ref _initGeneration))
             {
-                await UiThread.RunAsync(SetFail);
+                await Dispatcher.RunAsync(SetFail);
             }
 
             _logger.LogError(e, "UserViewModel refresh failed.");
@@ -109,7 +109,7 @@ public partial class UserViewModel
             _navigationService,
             cancellationToken);
 
-        await UiThread.RunAsync(() => ReplaceTechniquesIfChanged(items));
+        await Dispatcher.RunAsync(() => ReplaceTechniquesIfChanged(items));
     }
 
     private void ReplaceTechniquesIfChanged(IReadOnlyList<TechniqueItem> items)

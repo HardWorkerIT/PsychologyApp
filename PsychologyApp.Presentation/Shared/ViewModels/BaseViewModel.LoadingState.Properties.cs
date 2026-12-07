@@ -85,7 +85,7 @@ public partial class BaseViewModel
     private async Task ShowSlowLoadingAsync(int token)
     {
         await Task.Delay(SlowLoadingDelayMilliseconds).ConfigureAwait(false);
-        await PsychologyApp.Presentation.Shared.Common.UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             if (token == _slowLoadingToken && IsLoadingOverlayVisible)
             {

@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using PsychologyApp.Application.Quot;
 using PsychologyApp.Presentation.Entities.Quote;
 using PsychologyApp.Presentation.Features.ManageQuotes.Index;
-using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 
 namespace PsychologyApp.Presentation.Features.ManageQuotes;
 
@@ -12,6 +12,7 @@ public sealed class QuoteSearchController
     private readonly QuoteItemCommandsFactory _quoteCommandsFactory;
     private readonly QuoteFeedState _feedState;
     private readonly ILogger _logger;
+    private readonly IAppDispatcher _dispatcher;
     private readonly Action _onStateChanged;
     private readonly Action _onSearchCleared;
     private readonly Action _onFail;
@@ -28,12 +29,14 @@ public sealed class QuoteSearchController
         Action onStateChanged,
         Action onSearchCleared,
         Action onFail,
-        Action? onSearchFailed = null)
+        Action? onSearchFailed = null,
+        IAppDispatcher? dispatcher = null)
     {
         _quoteSearchService = quoteSearchService;
         _quoteCommandsFactory = quoteCommandsFactory;
         _feedState = feedState;
         _logger = logger;
+        _dispatcher = dispatcher ?? new PsychologyApp.Presentation.Shared.Platform.MauiAppDispatcher();
         _onStateChanged = onStateChanged;
         _onSearchCleared = onSearchCleared;
         _onFail = onFail;
@@ -98,7 +101,7 @@ public sealed class QuoteSearchController
         if (!IsSearching)
         {
             CancelPendingSearch();
-            await UiThread.RunAsync(() =>
+            await _dispatcher.RunAsync(() =>
             {
                 if (IsSearching)
                 {
@@ -134,7 +137,7 @@ public sealed class QuoteSearchController
                     _onFail))
                 .ToList();
 
-            await UiThread.RunAsync(() =>
+            await _dispatcher.RunAsync(() =>
             {
                 if (token.IsCancellationRequested || !string.Equals(query, _query, StringComparison.Ordinal))
                 {
@@ -170,6 +173,6 @@ public sealed class QuoteSearchController
             return Task.CompletedTask;
         }
 
-        return UiThread.RunAsync(() => _feedState.UpdateDisplayItem(index, quoteItem));
+        return _dispatcher.RunAsync(() => _feedState.UpdateDisplayItem(index, quoteItem));
     }
 }

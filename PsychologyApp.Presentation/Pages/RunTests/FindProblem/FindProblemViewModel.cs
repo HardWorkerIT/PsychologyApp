@@ -93,7 +93,7 @@ public partial class FindProblemViewModel : BaseViewModel
         try
         {
             IReadOnlyList<TestHistoryEntryItem> entries = await _loadHistoryAsync();
-            await UiThread.RunAsync(() => PastResults = [.. entries.Take(3)]);
+            await Dispatcher.RunAsync(() => PastResults = [.. entries.Take(3)]);
         }
         catch (Exception loadError)
         {

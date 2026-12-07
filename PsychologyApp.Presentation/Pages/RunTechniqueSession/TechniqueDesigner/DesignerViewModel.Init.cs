@@ -12,7 +12,7 @@ public partial class DesignerViewModel
         {
             if (_techniqueId <= 0)
             {
-                await UiThread.RunAsync(() =>
+                await Dispatcher.RunAsync(() =>
                 {
                     _initialized = true;
                     SetDone();
@@ -21,7 +21,7 @@ public partial class DesignerViewModel
                 return;
             }
 
-            await UiThread.RunAsync(SetInit);
+            await Dispatcher.RunAsync(SetInit);
 
             DesignerTechniqueForm? form = await _techniqueOperations.LoadFormAsync(
                 _techniqueId,
@@ -30,7 +30,7 @@ public partial class DesignerViewModel
 
             if (form is null)
             {
-                await UiThread.RunAsync(() =>
+                await Dispatcher.RunAsync(() =>
                 {
                     SetFail();
                     RaiseSaveCanExecuteChanged();
@@ -39,7 +39,7 @@ public partial class DesignerViewModel
                 return;
             }
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 ApplyForm(form);
@@ -51,7 +51,7 @@ public partial class DesignerViewModel
         }
         catch (OperationCanceledException)
         {
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 SetFail();
                 RaiseSaveCanExecuteChanged();
@@ -60,7 +60,7 @@ public partial class DesignerViewModel
         catch (Exception e)
         {
             _logger.LogError(e, "Failed to load technique for designer.");
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 SetFail();
                 RaiseSaveCanExecuteChanged();

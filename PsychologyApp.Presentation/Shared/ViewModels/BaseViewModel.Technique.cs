@@ -105,7 +105,7 @@ public partial class BaseViewModel
 
         TechniqueDefinition definition = TechniqueDefinitionMapper.ToPresentation(builtIn);
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             if (requestId == Volatile.Read(ref _techniqueDefinitionRequestId)
                 && string.Equals(languageKey, AppStrings.Language, StringComparison.Ordinal))

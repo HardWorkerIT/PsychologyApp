@@ -496,7 +496,7 @@ public sealed class JournalOverviewViewModel : BaseViewModel
                 return;
             }
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (generation != Volatile.Read(ref _loadGeneration))
                 {
@@ -542,7 +542,7 @@ public sealed class JournalOverviewViewModel : BaseViewModel
             BestEffort.Report(bestEffortError);
             if (!_loaded)
             {
-                await UiThread.RunAsync(() =>
+                await Dispatcher.RunAsync(() =>
                 {
                     if (generation == Volatile.Read(ref _loadGeneration))
                     {

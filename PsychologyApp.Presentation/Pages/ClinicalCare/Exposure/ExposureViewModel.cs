@@ -122,7 +122,7 @@ public sealed class ExposureViewModel : BaseViewModel
             BestEffort.Report(error);
         }
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             if (_plan is null || !ExposureScreening.IsCurrent(_plan, Now))
             {

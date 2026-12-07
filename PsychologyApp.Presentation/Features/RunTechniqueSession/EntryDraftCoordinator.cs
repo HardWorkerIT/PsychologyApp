@@ -3,16 +3,17 @@ using Microsoft.Extensions.Logging;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Common;
 using PsychologyApp.Presentation.Features.RunTechniqueSession.Serialization;
-using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Models.Practice.Techniques;
 
 namespace PsychologyApp.Presentation.Features.RunTechniqueSession;
 
-public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
+public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger, IAppDispatcher? dispatcher = null)
 {
     private const int DraftSaveDebounceMs = 400;
 
     private readonly ILogger<EntryDraftCoordinator> _logger = logger;
+    private readonly IAppDispatcher _dispatcher = dispatcher ?? new PsychologyApp.Presentation.Shared.Platform.MauiAppDispatcher();
     private readonly SemaphoreSlim _draftGate = new(1, 1);
     private readonly List<EntryItem> _wiredEntries = [];
 
@@ -104,7 +105,7 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
             return;
         }
 
-        await UiThread.RunAsync(() =>
+        await _dispatcher.RunAsync(() =>
         {
             if (_sessionCompleted)
             {
@@ -193,7 +194,7 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger)
         try
         {
             await Task.Delay(DraftSaveDebounceMs, token);
-            await UiThread.RunAsync(async () =>
+            await _dispatcher.RunAsync(async () =>
             {
                 if (_sessionCompleted || token.IsCancellationRequested)
                 {

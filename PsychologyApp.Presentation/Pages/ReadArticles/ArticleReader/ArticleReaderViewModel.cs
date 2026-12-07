@@ -41,7 +41,7 @@ public sealed class ArticleReaderViewModel : BaseViewModel
         });
         // This command must remain executable during speech so the same control can stop playback.
         ListenCommand = new Command(() => _readAloud.ToggleAsync(_spoken).FireAndForget());
-        _readAloud.Changed += () => UiThread.RunAsync(() => Notify(
+        _readAloud.Changed += () => Dispatcher.RunAsync(() => Notify(
             nameof(ListenText), nameof(ListenIcon), nameof(ListenError), nameof(HasListenError))).FireAndForget();
         Load();
         LoadStateAsync().FireAndForget();
@@ -137,7 +137,7 @@ public sealed class ArticleReaderViewModel : BaseViewModel
         await _databaseReady.WaitAsync();
         await _reading.OpenedAsync(_articleId);
         ReadingState state = await _reading.GetAsync();
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             _isSaved = state.Saved.Contains(_articleId);
             IsRead |= state.Read.Contains(_articleId);

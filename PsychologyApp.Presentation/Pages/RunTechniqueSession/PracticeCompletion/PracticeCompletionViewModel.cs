@@ -430,7 +430,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         PsychologyApp.Application.Models.Practice.BuiltInTechniqueDefinition definition = await _techniqueCatalog.GetAsync(techniqueId);
         bool answersReadable = PracticeAnswers.TryFromPayload(result.PayloadJson, definition.Entries ?? [], out IReadOnlyList<PracticeAnswer> answers);
         bool crisis = PracticeAnswers.ReadLikeCrisis(answers, _crisisDetector);
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             foreach (PracticeAnswer answer in answers)
             {
@@ -456,10 +456,10 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
             SessionResultDTO? result = await _userProgressService.GetSessionResultAsync(_sessionResultId.Value);
             if (_crisisDetector.IsCrisis(result?.Note))
             {
-                await UiThread.RunAsync(() => IsCrisis = true);
+                await Dispatcher.RunAsync(() => IsCrisis = true);
             }
             bool outcomeReviewed = await ShowAnswersAsync(result);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (result?.PreIntensity is >= 0 and <= 10)
                 {
@@ -477,7 +477,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
 
             if (outcomeReviewed)
             {
-                await UiThread.RunAsync(() =>
+                await Dispatcher.RunAsync(() =>
                 {
                     _sessionOutcomeReviewed = true;
                     OnPropertyChanged(nameof(HasNextPractice));
@@ -559,7 +559,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         try
         {
             long lifetimeCount = await _userProgressService.CountTechniqueCompletionsAsync();
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 _lifetimeCount = lifetimeCount;
                 OnPropertyChanged(nameof(IsLifetimeMilestone));

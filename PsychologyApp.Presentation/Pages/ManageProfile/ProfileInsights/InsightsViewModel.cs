@@ -168,7 +168,7 @@ public sealed class InsightsViewModel : BaseViewModel
         try
         {
             int languageGeneration = Volatile.Read(ref _languageGeneration);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 IsLoading = true;
                 HasLoadError = false;
@@ -224,7 +224,7 @@ public sealed class InsightsViewModel : BaseViewModel
                 null,
                 null))];
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (languageGeneration != Volatile.Read(ref _languageGeneration))
                 {
@@ -248,7 +248,7 @@ public sealed class InsightsViewModel : BaseViewModel
         catch (Exception loadError)
         {
             BestEffort.Report(loadError);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 IsLoading = false;
                 // Keep a previous snapshot visible when a later refresh fails. Only the first load needs a retry state.

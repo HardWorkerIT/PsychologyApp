@@ -576,7 +576,7 @@ public sealed class JournalViewModel : BaseViewModel
                 editorSlot: _editorSlot,
                 calendarScale: JournalCalendarScale.Week,
                 selectedEntryId: _selectedTimelineEntryId);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (generation == Volatile.Read(ref _loadGeneration))
                 {
@@ -604,7 +604,7 @@ public sealed class JournalViewModel : BaseViewModel
         {
             if (!keepReady)
             {
-                await UiThread.RunAsync(() =>
+                await Dispatcher.RunAsync(() =>
                 {
                     if (generation == Volatile.Read(ref _loadGeneration))
                     {

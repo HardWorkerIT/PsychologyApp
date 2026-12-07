@@ -30,7 +30,7 @@ public partial class TechniquesViewModel
         {
             if (showLoadingOverlay)
             {
-                await UiThread.RunAsync(SetInit);
+                await Dispatcher.RunAsync(SetInit);
             }
 
             // The first start opens, and on a fresh install creates, the encrypted database; on a slow phone that alone outlasted the
@@ -42,7 +42,7 @@ public partial class TechniquesViewModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "The practice tab could not start loading.");
-            await UiThread.RunAsync(SetFail);
+            await Dispatcher.RunAsync(SetFail);
         }
         finally
         {
@@ -56,7 +56,7 @@ public partial class TechniquesViewModel
         {
             if (showLoadingOverlay)
             {
-                await UiThread.RunAsync(SetInit);
+                await Dispatcher.RunAsync(SetInit);
             }
 
             await _databaseReadySignal.WaitAsync(cancellationToken);
@@ -84,7 +84,7 @@ public partial class TechniquesViewModel
                 cancellationToken);
             bool hasDraft = await hasDraftTask;
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 long applyStarted = System.Diagnostics.Stopwatch.GetTimestamp();
                 StreakDays = snapshot.StreakDays;
@@ -106,7 +106,7 @@ public partial class TechniquesViewModel
         }
         catch (OperationCanceledException)
         {
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (_hasLoadedList)
                 {
@@ -123,7 +123,7 @@ public partial class TechniquesViewModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "Practice tab initialization failed.");
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 SetFail();
                 _initialized = false;

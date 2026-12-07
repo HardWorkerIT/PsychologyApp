@@ -54,7 +54,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         CompleteCommand = new AsyncCommand(CompleteAsync);
         // This command must remain executable during speech so the same control can stop playback.
         ListenCommand = new Command(() => _readAloud.ToggleAsync(_spoken).FireAndForget());
-        _readAloud.Changed += () => UiThread.RunAsync(() => Notify(
+        _readAloud.Changed += () => Dispatcher.RunAsync(() => Notify(
             nameof(ListenText), nameof(ListenIcon), nameof(ListenError), nameof(HasListenError))).FireAndForget();
         Load();
         LoadStateAsync().FireAndForget();
@@ -181,7 +181,7 @@ public sealed class CourseDayViewModel : BaseViewModel
             CourseProgress? progress = (await _reading.GetAsync()).Course(_courseId);
             CourseDayRecord? record = progress?.Days.FirstOrDefault(entry => entry.Day == _day);
             CourseDayState state = _reading.StateOf(_day, progress);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 IsDayDone = state == CourseDayState.Done;
                 IsOpen = state is CourseDayState.Open or CourseDayState.Done;

@@ -149,7 +149,7 @@ public partial class TheoryViewModel : BaseViewModel
     {
         try
         {
-            await UiThread.RunAsync(SetInit);
+            await Dispatcher.RunAsync(SetInit);
             TechniqueDefinition definition = await _techniqueCatalog.GetAsync(techniqueId, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (!string.Equals(languageKey, AppStrings.Language, StringComparison.Ordinal))
@@ -157,7 +157,7 @@ public partial class TheoryViewModel : BaseViewModel
                 return;
             }
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (!string.Equals(languageKey, AppStrings.Language, StringComparison.Ordinal))
@@ -173,12 +173,12 @@ public partial class TheoryViewModel : BaseViewModel
         }
         catch (OperationCanceledException)
         {
-            await UiThread.RunAsync(SetFail);
+            await Dispatcher.RunAsync(SetFail);
         }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Failed to load technique theory content.");
-            await UiThread.RunAsync(SetFail);
+            await Dispatcher.RunAsync(SetFail);
         }
     }
 }

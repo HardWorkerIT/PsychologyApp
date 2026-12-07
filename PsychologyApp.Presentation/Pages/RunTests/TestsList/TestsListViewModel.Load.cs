@@ -19,7 +19,7 @@ public partial class TestsListViewModel
     {
         try
         {
-            await UiThread.RunAsync(SetInit);
+            await Dispatcher.RunAsync(SetInit);
             await _databaseReadySignal.WaitAsync(cancellationToken);
 
             TestsListLoadResult result = await _testsListLoader.LoadItemsAsync(
@@ -27,7 +27,7 @@ public partial class TestsListViewModel
                 HandleSelectionAsync,
                 cancellationToken);
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 TestItemCollection.ReplaceRange(result.Items);
@@ -42,12 +42,12 @@ public partial class TestsListViewModel
         }
         catch (OperationCanceledException)
         {
-            await UiThread.RunAsync(CancelProgress);
+            await Dispatcher.RunAsync(CancelProgress);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "TestsListViewModel init failed.");
-            await UiThread.RunAsync(SetFail);
+            await Dispatcher.RunAsync(SetFail);
         }
     }
 

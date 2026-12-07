@@ -32,7 +32,7 @@ public partial class QuoteViewModel
         _feedCoordinator.SyncThemeFilterSelection(ThemeFilters);
         ClearSearchQuerySilently();
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             _feedState.ClearFeed();
             ShowAllReadEmpty = false;
@@ -48,7 +48,7 @@ public partial class QuoteViewModel
         _feedCoordinator.SyncFeedFilterSelection(FeedFilters);
         ClearSearchQuerySilently();
 
-        await UiThread.RunAsync(() =>
+        await Dispatcher.RunAsync(() =>
         {
             _feedState.ClearFeed();
             ShowAllReadEmpty = false;

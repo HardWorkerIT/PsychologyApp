@@ -166,7 +166,7 @@ public sealed class CourseViewModel : BaseViewModel
             await _databaseReady.WaitAsync();
             ReadingState reading = await _reading.GetAsync();
             CourseProgress? state = reading.Course(course.Id);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (generation == Volatile.Read(ref _refreshGeneration)
                     && string.Equals(languageKey, AppStrings.Language, StringComparison.Ordinal))
@@ -200,7 +200,7 @@ public sealed class CourseViewModel : BaseViewModel
         try
         {
             IReadOnlyList<TestResultDTO> history = await _progress.GetTestResultHistoryAsync(course.TestId, HistoryLimit);
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (generation != Volatile.Read(ref _refreshGeneration)
                     || !string.Equals(languageKey, AppStrings.Language, StringComparison.Ordinal))

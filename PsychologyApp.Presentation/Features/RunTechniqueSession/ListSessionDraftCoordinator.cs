@@ -2,7 +2,7 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Features.RunTechniqueSession.Serialization;
-using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 
 namespace PsychologyApp.Presentation.Features.RunTechniqueSession;
 
@@ -16,14 +16,16 @@ public class ListSessionDraftCoordinator<TItem, TDraft, TDraftItem>
 {
     private readonly JsonTypeInfo<TDraft> _draftTypeInfo;
     private readonly ILogger? _logger;
+    private readonly IAppDispatcher _dispatcher;
     private readonly SemaphoreSlim _saveGate = new(1, 1);
     private string _techniqueKey = string.Empty;
     private IUserProgressService _userProgressService = default!;
 
-    protected ListSessionDraftCoordinator(JsonTypeInfo<TDraft> draftTypeInfo, ILogger? logger = null)
+    protected ListSessionDraftCoordinator(JsonTypeInfo<TDraft> draftTypeInfo, ILogger? logger = null, IAppDispatcher? dispatcher = null)
     {
         _draftTypeInfo = draftTypeInfo;
         _logger = logger;
+        _dispatcher = dispatcher ?? new PsychologyApp.Presentation.Shared.Platform.MauiAppDispatcher();
     }
 
     public void Attach(string techniqueKey, IUserProgressService userProgressService)
@@ -49,7 +51,7 @@ public class ListSessionDraftCoordinator<TItem, TDraft, TDraftItem>
                 return;
             }
 
-            await UiThread.RunAsync(() =>
+            await _dispatcher.RunAsync(() =>
             {
                 foreach (TDraftItem item in draft.Items)
                 {
@@ -91,10 +93,11 @@ public sealed class PaperListDraftItem
     public string? Text { get; set; }
 }
 
-public sealed class PaperListDraftCoordinator(ILogger<PaperListDraftCoordinator> logger)
+public sealed class PaperListDraftCoordinator(ILogger<PaperListDraftCoordinator> logger, IAppDispatcher? dispatcher = null)
     : ListSessionDraftCoordinator<Models.Practice.Techniques.Paper, PaperListDraft, PaperListDraftItem>(
         SessionDraftJsonSerializerContext.Default.PaperListDraft,
-        logger);
+        logger,
+        dispatcher);
 
 public sealed class PolarityListDraft : IListSessionDraft<PolarityListDraftItem>
 {
@@ -108,7 +111,8 @@ public sealed class PolarityListDraftItem
     public string? Negative { get; set; }
 }
 
-public sealed class PolarityListDraftCoordinator(ILogger<PolarityListDraftCoordinator> logger)
+public sealed class PolarityListDraftCoordinator(ILogger<PolarityListDraftCoordinator> logger, IAppDispatcher? dispatcher = null)
     : ListSessionDraftCoordinator<Models.Practice.Techniques.Polarity, PolarityListDraft, PolarityListDraftItem>(
         SessionDraftJsonSerializerContext.Default.PolarityListDraft,
-        logger);
+        logger,
+        dispatcher);

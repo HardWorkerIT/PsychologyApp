@@ -69,7 +69,7 @@ public partial class TechniquesViewModel
                     _navigationService)
                 .ToList();
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (!ReferenceEquals(_customTechniquesGroup, requestedGroup)
                     || _customTechniquesOffset != requestedOffset)

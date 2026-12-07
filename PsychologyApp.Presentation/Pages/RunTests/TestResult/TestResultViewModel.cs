@@ -130,7 +130,7 @@ public partial class TestResultViewModel : BaseViewModel
 
             IReadOnlyList<TestScoreChartPoint> chartPoints = _trendResolver.BuildChartPoints(history);
 
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (snapshot is not null)
                 {

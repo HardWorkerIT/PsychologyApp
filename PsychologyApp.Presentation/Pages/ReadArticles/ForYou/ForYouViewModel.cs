@@ -124,7 +124,7 @@ public sealed class ForYouViewModel : BaseViewModel
             IReadOnlyList<MoodEntryDTO> moods = await moodsTask;
             IReadOnlyList<ReadingPick> picks = ReadingRecommender.Pick([.. results.Values], moods, state, DateTime.UtcNow);
             string language = AppStrings.Language;
-            await UiThread.RunAsync(() =>
+            await Dispatcher.RunAsync(() =>
             {
                 if (generation != Volatile.Read(ref _refreshGeneration)
                     || !string.Equals(language, AppStrings.Language, StringComparison.Ordinal))
@@ -150,7 +150,7 @@ public sealed class ForYouViewModel : BaseViewModel
                 BestEffort.Report(loadError);
                 if (!_loaded)
                 {
-                    await UiThread.RunAsync(() =>
+                    await Dispatcher.RunAsync(() =>
                     {
                         if (generation == Volatile.Read(ref _refreshGeneration))
                         {
