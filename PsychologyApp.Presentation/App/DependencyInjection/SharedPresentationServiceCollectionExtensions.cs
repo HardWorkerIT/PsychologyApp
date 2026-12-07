@@ -41,6 +41,11 @@ public static class SharedPresentationServiceCollectionExtensions
         services.AddSingleton<IAppBrowser, PsychologyApp.Presentation.Shared.Platform.MauiAppBrowser>();
         services.AddSingleton<IPhoneCall, PsychologyApp.Presentation.Shared.Platform.MauiPhoneCall>();
         services.AddSingleton<IEmailComposer, PsychologyApp.Presentation.Shared.Platform.MauiEmailComposer>();
+#if ANDROID
+        services.AddSingleton<IBackupFilePicker, BackupDocumentPicker>();
+#else
+        services.AddSingleton<IBackupFilePicker, PsychologyApp.Presentation.Shared.Platform.MauiBackupFilePicker>();
+#endif
         services.AddSingleton<SharedExportFile>();
         services.AddSingleton<IToastService, ToastService>();
         services.AddSingleton<IAppClipboardService, AppClipboardService>();

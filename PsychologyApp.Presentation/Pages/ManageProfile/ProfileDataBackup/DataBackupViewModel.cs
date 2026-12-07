@@ -25,6 +25,7 @@ public sealed class DataBackupViewModel : BaseViewModel
     private readonly IUserPreferencesStore _preferences;
     private readonly IDialogService _dialogService;
     private readonly IEmailComposer _emailComposer;
+    private readonly IBackupFilePicker _backupFilePicker;
     private readonly IPersonalDataEraser _eraser;
     private readonly IAppLock _appLock;
     private readonly IAppPinCredentialStore _appPinCredentialStore;
@@ -109,7 +110,8 @@ public sealed class DataBackupViewModel : BaseViewModel
         IAppLock appLock,
         IAppPinCredentialStore appPinCredentialStore,
         SharedExportFile exportFile,
-        IEmailComposer emailComposer)
+        IEmailComposer emailComposer,
+        IBackupFilePicker backupFilePicker)
     {
         BindNavigation(navigationService);
         _backupService = backupService;
@@ -122,6 +124,7 @@ public sealed class DataBackupViewModel : BaseViewModel
         _appPinCredentialStore = appPinCredentialStore;
         _exportFile = exportFile;
         _emailComposer = emailComposer;
+        _backupFilePicker = backupFilePicker;
 
         BackCommand = new AsyncCommand(() => navigationService.GoBackAsync());
         ExportBackupCommand = new AsyncCommand(() => RunCancelableAsync(ExportBackupAsync));
@@ -373,23 +376,7 @@ public sealed class DataBackupViewModel : BaseViewModel
             string? json;
             try
             {
-#if ANDROID
-                json = await PsychologyApp.Presentation.Platforms.Android.BackupDocumentPicker.ReadAsync(
-                    AppStrings.DataBackupImportTitle, cancellationToken);
-#else
-                FileResult? file = await FilePicker.Default.PickAsync(new PickOptions
-                {
-                    PickerTitle = AppStrings.DataBackupImportTitle
-                });
-                if (file is null)
-                {
-                    return;
-                }
-
-                cancellationToken.ThrowIfCancellationRequested();
-                await using Stream stream = await file.OpenReadAsync();
-                json = await Task.Run(() => BackupFileReader.ReadAsync(stream, cancellationToken), cancellationToken);
-#endif
+                json = await _backupFilePicker.ReadAsync(AppStrings.DataBackupImportTitle, cancellationToken);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

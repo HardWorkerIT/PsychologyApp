@@ -30,6 +30,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"backup-vm-{Guid.NewGuid():N}");
     private readonly SharedExportFile _exportFile;
     private readonly Mock<IEmailComposer> _emailComposer = new();
+    private readonly Mock<IBackupFilePicker> _backupFilePicker = new();
 
     public DataBackupViewModelTests()
     {
@@ -37,7 +38,6 @@ public sealed class DataBackupViewModelTests : IDisposable
         FileSystem.CacheDirectory = _folder;
         Share.Shared.Clear();
         Share.FileShareError = null;
-        FilePicker.Next = null;
         _exportFile = new SharedExportFile(new FakeAppFileSystem(_folder, _folder), new ShimShareSheet());
         _backup.Setup(b => b.ExportAsync(It.IsAny<CancellationToken>())).ReturnsAsync("PLAIN-BACKUP");
         _backup.Setup(b => b.ExportEncryptedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync("ENCRYPTED-BACKUP");
@@ -50,7 +50,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     }
 
     private DataBackupViewModel Create() =>
-        new(new Mock<INavigationService>().Object, _backup.Object, _summary.Object, _toasts.Object, new MauiUserPreferencesStore(), _dialogs.Object, _eraser.Object, _appLock.Object, _appPinCredentialStore.Object, _exportFile, _emailComposer.Object);
+        new(new Mock<INavigationService>().Object, _backup.Object, _summary.Object, _toasts.Object, new MauiUserPreferencesStore(), _dialogs.Object, _eraser.Object, _appLock.Object, _appPinCredentialStore.Object, _exportFile, _emailComposer.Object, _backupFilePicker.Object);
 
     private static async Task<T> WaitForCancellationAsync<T>(CancellationToken cancellationToken)
     {
@@ -74,7 +74,17 @@ public sealed class DataBackupViewModelTests : IDisposable
     {
         string path = Path.Combine(_folder, $"picked-{Guid.NewGuid():N}.json");
         File.WriteAllText(path, content);
-        FilePicker.Next = new FileResult(path);
+        SelectBackup(() => File.OpenRead(path));
+    }
+
+    private void SelectBackup(Func<Stream> open)
+    {
+        _backupFilePicker.Setup(picker => picker.ReadAsync(AppStrings.DataBackupImportTitle, It.IsAny<CancellationToken>()))
+            .Returns(async (string _, CancellationToken token) =>
+            {
+                await using Stream stream = open();
+                return await BackupFileReader.ReadAsync(stream, token);
+            });
     }
 
     [Fact]
@@ -230,8 +240,9 @@ public sealed class DataBackupViewModelTests : IDisposable
         await File.WriteAllTextAsync(original, "{}");
         _backup.Setup(b => b.ImportAsync("{}", It.IsAny<CancellationToken>())).ReturnsAsync(new BackupImportResult(0, 0, 0, 0, 0, false));
 
-        FilePicker.Next = new FileResult(original);
+        SelectBackup(() => File.OpenRead(original));
         await VmTestHelpers.RunAsync(Create().ImportBackupCommand);
+        _backup.Verify(b => b.ImportAsync("{}", It.IsAny<CancellationToken>()), Times.Once);
         Assert.True(File.Exists(original));
     }
 
@@ -317,10 +328,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     [Fact]
     public async Task ABackupFromADocumentProviderIsImportedWithoutAFilePath()
     {
-        FilePicker.Next = new FileResult("content://documents/backup.json")
-        {
-            OpenStream = () => new NonSeekableBackupStream([0xEF, 0xBB, 0xBF, (byte)'{', (byte)'}'])
-        };
+        SelectBackup(() => new NonSeekableBackupStream([0xEF, 0xBB, 0xBF, (byte)'{', (byte)'}']));
         _backup.Setup(b => b.ImportAsync("{}", It.IsAny<CancellationToken>())).ReturnsAsync(new BackupImportResult(1, 0, 0, 0, 0, false));
 
         await VmTestHelpers.RunAsync(Create().ImportBackupCommand);
@@ -331,10 +339,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     [Fact]
     public async Task AnInvalidUtf8BackupWithABomIsRejectedBeforeImport()
     {
-        FilePicker.Next = new FileResult("content://documents/backup.json")
-        {
-            OpenStream = () => new NonSeekableBackupStream([0xEF, 0xBB, 0xBF, 0xFF])
-        };
+        SelectBackup(() => new NonSeekableBackupStream([0xEF, 0xBB, 0xBF, 0xFF]));
 
         await VmTestHelpers.RunAsync(Create().ImportBackupCommand);
 
@@ -353,7 +358,7 @@ public sealed class DataBackupViewModelTests : IDisposable
     [Fact]
     public async Task AnUnreadableSelectedFileDoesNotReportARollback()
     {
-        FilePicker.Next = new FileResult(Path.Combine(_folder, "unavailable.json"));
+        SelectBackup(() => File.OpenRead(Path.Combine(_folder, "unavailable.json")));
 
         await VmTestHelpers.RunAsync(Create().ImportBackupCommand);
 
@@ -405,10 +410,30 @@ public sealed class DataBackupViewModelTests : IDisposable
     [Fact]
     public async Task CancellingTheFilePickerDoesNothing()
     {
-        FilePicker.Next = null;
+        _backupFilePicker.Setup(picker => picker.ReadAsync(AppStrings.DataBackupImportTitle, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string?)null);
 
         await VmTestHelpers.RunAsync(Create().ImportBackupCommand);
 
+        _backupFilePicker.Verify(picker => picker.ReadAsync(AppStrings.DataBackupImportTitle, It.IsAny<CancellationToken>()), Times.Once);
+        _backup.Verify(b => b.ImportAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        _toasts.Verify(t => t.LongToast(It.IsAny<string>(), It.IsAny<AppToastKind>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task LeavingDuringFileSelectionCancelsThePickerWithoutImporting()
+    {
+        DataBackupViewModel viewModel = Create();
+        _backupFilePicker.Setup(picker => picker.ReadAsync(AppStrings.DataBackupImportTitle, It.IsAny<CancellationToken>()))
+            .Returns((string _, CancellationToken token) =>
+            {
+                viewModel.CancelPendingOperations();
+                return WaitForCancellationAsync<string?>(token);
+            });
+
+        await VmTestHelpers.RunAsync(viewModel.ImportBackupCommand);
+
+        _backupFilePicker.Verify(picker => picker.ReadAsync(AppStrings.DataBackupImportTitle, It.IsAny<CancellationToken>()), Times.Once);
         _backup.Verify(b => b.ImportAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         _toasts.Verify(t => t.LongToast(It.IsAny<string>(), It.IsAny<AppToastKind>()), Times.Never);
     }

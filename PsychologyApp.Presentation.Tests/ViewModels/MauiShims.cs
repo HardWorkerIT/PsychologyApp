@@ -273,28 +273,6 @@ namespace Microsoft.Maui.Storage
         public static string AppDataDirectory { get; set; } = Path.GetTempPath();
     }
 
-    public sealed class FileResult(string fullPath)
-    {
-        public string FullPath { get; } = fullPath;
-        public Func<Stream>? OpenStream { get; init; }
-
-        public Task<Stream> OpenReadAsync() => Task.FromResult(OpenStream?.Invoke() ?? File.OpenRead(FullPath));
-    }
-
-    public sealed class PickOptions
-    {
-        public string? PickerTitle { get; set; }
-    }
-
-    public sealed class FilePicker
-    {
-        public static FilePicker Default { get; } = new();
-
-        /// <summary>What the next call to <see cref="PickAsync"/> returns (null means the person cancelled).</summary>
-        public static FileResult? Next { get; set; }
-
-        public Task<FileResult?> PickAsync(PickOptions? options = null) => Task.FromResult(Next);
-    }
 }
 
 namespace PsychologyApp.Presentation.Pages.ManageProfile.AppLock

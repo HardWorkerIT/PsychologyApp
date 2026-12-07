@@ -14,7 +14,7 @@ Move one platform service behind a port per slice. Retain the UI shims and the f
 - [x] Text sharing via `IShareSheet` for quotes and journal entries.
 - [x] Phone dialing and phone-call launching via `IPhoneCall`.
 - [x] Email composition via `IEmailComposer` for feedback and diagnostics.
-- [ ] Backup file picking.
+- [x] Backup file picking via `IBackupFilePicker`.
 - [ ] App lock preferences.
 - [ ] Haptic feedback.
 - [ ] Text-to-speech and cancellation.

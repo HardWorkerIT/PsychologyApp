@@ -48,6 +48,8 @@ The crisis hub, safety plan, app lock and shell pass phone numbers to `IPhoneCal
 
 The feedback form and diagnostics export use `IEmailComposer` to open a draft in the user's mail app. The MAUI adapter maps unsupported composition to `EmailComposerUnavailableException`. Diagnostics keep the existing temporary file hand-off and cleanup.
 
+Backup import reads through `IBackupFilePicker`. Android keeps the document URI grant and reads directly from the document provider. Other platforms use the MAUI file picker. Both paths use the bounded `BackupFileReader`.
+
 ```
 PsychologyApp.Presentation/
 ├── App/              Routes, DI composition, Shell, MauiProgram

@@ -1,16 +1,17 @@
 using Android.App;
 using Android.Content;
 using PsychologyApp.Application.DataBackup;
+using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using AndroidUri = Android.Net.Uri;
 
 namespace PsychologyApp.Presentation.Platforms.Android;
 
-internal static class BackupDocumentPicker
+internal sealed class BackupDocumentPicker : IBackupFilePicker
 {
     private const int RequestCode = 19841;
     private static (Activity Owner, TaskCompletionSource<AndroidUri?> Completion)? _pending;
 
-    internal static async Task<string?> ReadAsync(string title, CancellationToken cancellationToken)
+    public async Task<string?> ReadAsync(string title, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Activity owner = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity
