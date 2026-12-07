@@ -14,7 +14,7 @@ public sealed class MusicPlaylistState
     public required string SelectedCategoryKey { get; init; }
 }
 
-public sealed class MusicPlaylistPresenter
+public sealed class MusicPlaylistPresenter(MusicAudioCache cache)
 {
     public MusicPlaylistState Initialize(
         ObservableCollection<Audio> source,
@@ -25,7 +25,7 @@ public sealed class MusicPlaylistPresenter
         foreach (Audio item in source)
         {
             item.ClickCommand = clickCommandFactory(item);
-            item.IsCached = !string.IsNullOrWhiteSpace(item.URL) && MusicAudioCache.IsCached(item.URL);
+            item.IsCached = !string.IsNullOrWhiteSpace(item.URL) && cache.IsCached(item.URL);
             allItems.Add(item);
         }
 

@@ -128,7 +128,7 @@ public sealed class MusicPlaybackPresenterTests
     [Fact]
     public void CreateProgress_CalculatesFraction()
     {
-        MusicPlaybackPresenter presenter = new(NullLogger<MusicPlaybackPresenter>.Instance, new MusicPlaylistPresenter());
+        MusicPlaybackPresenter presenter = new(NullLogger<MusicPlaybackPresenter>.Instance, new MusicPlaylistPresenter(TestMusicCache.Create()));
         MusicPlaybackProgress progress = presenter.CreateProgress(TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(1));
 
         Assert.Equal("0:30", progress.PositionDisplay);

@@ -15,6 +15,7 @@ public sealed class MusicPlayerViewModelFactory(
     ILogger<MusicPlayerViewModel> logger,
     MusicPlaylistPresenter playlistPresenter,
     MusicPlaybackPresenter playbackPresenter,
+    MusicAudioCache cache,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IMusicPlayerViewModelFactory
 {
     public MusicPlayerViewModel Create(ContentPage page, IAudioPlaybackService playbackService) =>
@@ -23,5 +24,6 @@ public sealed class MusicPlayerViewModelFactory(
             logger,
             playbackService,
             playlistPresenter,
-            playbackPresenter);
+            playbackPresenter,
+            cache);
 }

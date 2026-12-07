@@ -16,6 +16,7 @@ public partial class MusicPlayerPage : ContentPage
 {
     private readonly MusicPlayerViewModel _viewModel;
     private readonly IToastService _toastService;
+    private readonly MusicAudioCache _cache;
 #if ANDROID
     // Android plays through the platform MediaPlayer; MediaElement (ExoPlayer) is only kept for iOS and Mac.
     private readonly PsychologyApp.Presentation.Platforms.Android.AndroidAudioPlaybackService _playbackService;
@@ -28,15 +29,16 @@ public partial class MusicPlayerPage : ContentPage
     private CancellationTokenSource? _prefetchCts;
     private bool _isSeeking;
 
-    public MusicPlayerPage(IMusicPlayerViewModelFactory musicPlayerViewModelFactory, IToastService toastService)
+    public MusicPlayerPage(IMusicPlayerViewModelFactory musicPlayerViewModelFactory, IToastService toastService, MusicAudioCache cache)
     {
         InitializeComponent();
 
         _toastService = toastService;
+        _cache = cache;
 #if ANDROID
-        _playbackService = new PsychologyApp.Presentation.Platforms.Android.AndroidAudioPlaybackService();
+        _playbackService = new PsychologyApp.Presentation.Platforms.Android.AndroidAudioPlaybackService(cache);
 #else
-        _playbackService = new MediaElementAudioPlaybackService();
+        _playbackService = new MediaElementAudioPlaybackService(cache);
 #endif
         _playbackService.PlaybackFailed += (_, _) =>
             _toastService.LongToast(AppStrings.CleanerPlaybackError);
@@ -176,7 +178,7 @@ public partial class MusicPlayerPage : ContentPage
         // Downloading and hashing a whole playlist is background work; only the flag refresh needs the UI thread.
         try
         {
-            await Task.Run(() => MusicAudioCache.PrefetchAsync(urls, cancellationToken), cancellationToken);
+            await Task.Run(() => _cache.PrefetchAsync(urls, cancellationToken), cancellationToken);
         }
         catch (OperationCanceledException)
         {

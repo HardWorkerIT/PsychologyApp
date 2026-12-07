@@ -7,30 +7,39 @@ namespace PsychologyApp.Presentation.Shared.Common;
 
 public readonly record struct AudioCacheResult(string Uri, bool UsedNetwork, bool DownloadFailed = false);
 
-public static class MusicAudioCache
+/// <summary>Downloads meditation tracks into an app-private cache folder and hands playback a local path. MAUI-free:
+/// the cache directory comes from <see cref="Infrastructure.IAppFileSystem"/>.</summary>
+public sealed class MusicAudioCache
 {
     private static readonly TimeSpan HttpTimeout = TimeSpan.FromSeconds(30);
 
     // A whole track, headers and body, may not take longer than this however slowly the server trickles it.
     private static readonly TimeSpan DownloadDeadline = TimeSpan.FromMinutes(3);
 
-    private static readonly HttpClient HttpClient = CreateHttpClient();
+    private readonly Infrastructure.IAppFileSystem _fileSystem;
+    private readonly HttpClient _httpClient = CreateHttpClient();
 
-    // The playlist asks IsCached for every track on the UI thread: the path (a SHA-256 of the URL plus a JNI call
+    // The playlist asks IsCached for every track on the UI thread: the path (a SHA-256 of the URL plus a platform call
     // for the cache directory) is computed once per URL, and a track once found on disk is not stat-ed again.
     // Playback still checks the file itself, so a cache the OS cleared is simply downloaded again.
-    private static readonly ConcurrentDictionary<string, string> CachePaths = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, string> _cachePaths = new(StringComparer.Ordinal);
 
     // Files whose first bytes were checked in this run (a cached file is trusted only once it has been seen to be audio).
-    private static readonly ConcurrentDictionary<string, byte> Verified = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, byte> _verified = new(StringComparer.Ordinal);
 
     // One download per track at a time: the playlist prefetch and a tap on Play for the same track used to write the same
     // ".part" file, and the loser reported a failed download.
-    private static readonly ConcurrentDictionary<string, Lazy<Task<AudioCacheResult>>> InFlight = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Lazy<Task<AudioCacheResult>>> _inFlight = new(StringComparer.Ordinal);
 
-    private static readonly Lazy<string> LazyCacheDirectory = new(ResolveCacheDirectory);
+    private readonly Lazy<string> _lazyCacheDirectory;
 
-    public static bool IsCached(string remoteUrl)
+    public MusicAudioCache(Infrastructure.IAppFileSystem fileSystem)
+    {
+        _fileSystem = fileSystem;
+        _lazyCacheDirectory = new Lazy<string>(ResolveCacheDirectory);
+    }
+
+    public bool IsCached(string remoteUrl)
     {
         if (string.IsNullOrWhiteSpace(remoteUrl))
         {
@@ -39,7 +48,7 @@ public static class MusicAudioCache
 
         if (!File.Exists(GetCachePath(remoteUrl)))
         {
-            Verified.TryRemove(remoteUrl, out _);
+            _verified.TryRemove(remoteUrl, out _);
             return false;
         }
 
@@ -47,16 +56,16 @@ public static class MusicAudioCache
     }
 
     /// <summary>Forgets a track that would not play (a damaged or wrong file), so the next attempt downloads it again.</summary>
-    public static void Invalidate(string remoteUrlOrCachePath)
+    public void Invalidate(string remoteUrlOrCachePath)
     {
-        foreach ((string url, string path) in CachePaths.Where(pair => pair.Key == remoteUrlOrCachePath || pair.Value == remoteUrlOrCachePath).ToList())
+        foreach ((string url, string path) in _cachePaths.Where(pair => pair.Key == remoteUrlOrCachePath || pair.Value == remoteUrlOrCachePath).ToList())
         {
-            Verified.TryRemove(url, out _);
+            _verified.TryRemove(url, out _);
             TryDelete(path);
         }
     }
 
-    public static async Task<AudioCacheResult> ResolvePlaybackUriAsync(
+    public async Task<AudioCacheResult> ResolvePlaybackUriAsync(
         string remoteUrl,
         CancellationToken cancellationToken = default)
     {
@@ -83,18 +92,18 @@ public static class MusicAudioCache
             Invalidate(remoteUrl);
         }
 
-        Verified.TryRemove(remoteUrl, out _);
+        _verified.TryRemove(remoteUrl, out _);
 
         // The download runs on its own deadline and is shared; a caller that gives up only stops waiting for it. The download removes
         // itself from the table when it ends (not the callers: one that gave up early would leave a finished, possibly failed, result
         // there for every later tap to receive without ever trying again).
-        Lazy<Task<AudioCacheResult>> download = InFlight.GetOrAdd(
+        Lazy<Task<AudioCacheResult>> download = _inFlight.GetOrAdd(
             remoteUrl,
             url => new Lazy<Task<AudioCacheResult>>(() => DownloadAndForgetAsync(url, GetCachePath(url))));
         return await download.Value.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public static async Task PrefetchAsync(IEnumerable<string> remoteUrls, CancellationToken cancellationToken = default)
+    public async Task PrefetchAsync(IEnumerable<string> remoteUrls, CancellationToken cancellationToken = default)
     {
         foreach (string url in remoteUrls)
         {
@@ -119,7 +128,7 @@ public static class MusicAudioCache
         }
     }
 
-    private static async Task<AudioCacheResult> DownloadAndForgetAsync(string remoteUrl, string cachePath)
+    private async Task<AudioCacheResult> DownloadAndForgetAsync(string remoteUrl, string cachePath)
     {
         try
         {
@@ -127,17 +136,17 @@ public static class MusicAudioCache
         }
         finally
         {
-            InFlight.TryRemove(remoteUrl, out _);
+            _inFlight.TryRemove(remoteUrl, out _);
         }
     }
 
-    private static async Task<AudioCacheResult> DownloadAsync(string remoteUrl, string cachePath)
+    private async Task<AudioCacheResult> DownloadAsync(string remoteUrl, string cachePath)
     {
         string partialPath = cachePath + ".part";
         using CancellationTokenSource deadline = new(DownloadDeadline);
         try
         {
-            using HttpResponseMessage response = await HttpClient.GetAsync(
+            using HttpResponseMessage response = await _httpClient.GetAsync(
                 remoteUrl,
                 HttpCompletionOption.ResponseHeadersRead,
                 deadline.Token).ConfigureAwait(false);
@@ -194,7 +203,7 @@ public static class MusicAudioCache
             }
 
             File.Move(partialPath, cachePath, overwrite: true);
-            Verified.TryAdd(remoteUrl, 0);
+            _verified.TryAdd(remoteUrl, 0);
             TrimCache(keep: cachePath);
             return new AudioCacheResult(cachePath, UsedNetwork: true);
         }
@@ -205,9 +214,9 @@ public static class MusicAudioCache
         }
     }
 
-    private static bool IsVerifiedAudio(string remoteUrl, string cachePath)
+    private bool IsVerifiedAudio(string remoteUrl, string cachePath)
     {
-        if (Verified.ContainsKey(remoteUrl))
+        if (_verified.ContainsKey(remoteUrl))
         {
             return true;
         }
@@ -227,12 +236,12 @@ public static class MusicAudioCache
             return false;
         }
 
-        Verified.TryAdd(remoteUrl, 0);
+        _verified.TryAdd(remoteUrl, 0);
         return true;
     }
 
     /// <summary>Removes the least recently used tracks until the folder is within <see cref="AudioDownloadPolicy.MaxCacheBytes"/>.</summary>
-    private static void TrimCache(string keep)
+    private void TrimCache(string keep)
     {
         try
         {
@@ -268,9 +277,9 @@ public static class MusicAudioCache
 
                 total -= file.Length;
                 string path = file.FullName;
-                foreach (string url in CachePaths.Where(pair => pair.Value == path).Select(pair => pair.Key).ToList())
+                foreach (string url in _cachePaths.Where(pair => pair.Value == path).Select(pair => pair.Key).ToList())
                 {
-                    Verified.TryRemove(url, out _);
+                    _verified.TryRemove(url, out _);
                 }
 
                 TryDelete(path);
@@ -308,31 +317,29 @@ public static class MusicAudioCache
         }
     }
 
-    internal static HttpClient SharedHttpClient => HttpClient;
-
     private static HttpClient CreateHttpClient() =>
         new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
         {
             Timeout = HttpTimeout
         };
 
-    internal static string GetCachePath(string remoteUrl) =>
-        CachePaths.GetOrAdd(remoteUrl, ComputeCachePath);
+    internal string GetCachePath(string remoteUrl) =>
+        _cachePaths.GetOrAdd(remoteUrl, ComputeCachePath);
 
-    private static string ComputeCachePath(string remoteUrl)
+    private string ComputeCachePath(string remoteUrl)
     {
         byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(remoteUrl));
         string fileName = Convert.ToHexString(hash).ToLowerInvariant() + ".mp3";
         return Path.Combine(GetCacheDirectory(), fileName);
     }
 
-    private static string GetCacheDirectory() => LazyCacheDirectory.Value;
+    private string GetCacheDirectory() => _lazyCacheDirectory.Value;
 
-    private static string ResolveCacheDirectory()
+    private string ResolveCacheDirectory()
     {
         try
         {
-            return Path.Combine(FileSystem.CacheDirectory, "music");
+            return Path.Combine(_fileSystem.CacheDirectory, "music");
         }
         catch
         {

@@ -9,6 +9,9 @@ public sealed class MediaElementAudioPlaybackService : IAudioPlaybackService
     private MediaElement? _player;
     private Func<MediaElement>? _createPlayer;
     private bool _isPlaying;
+    private readonly MusicAudioCache _cache;
+
+    public MediaElementAudioPlaybackService(MusicAudioCache cache) => _cache = cache;
 
     public bool IsPlaying => _isPlaying;
 
@@ -43,7 +46,7 @@ public sealed class MediaElementAudioPlaybackService : IAudioPlaybackService
     public async Task PlayAsync(string uri, CancellationToken cancellationToken = default)
     {
         await PauseAsync(cancellationToken);
-        AudioCacheResult result = await MusicAudioCache.ResolvePlaybackUriAsync(uri, cancellationToken);
+        AudioCacheResult result = await _cache.ResolvePlaybackUriAsync(uri, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (result.DownloadFailed)
         {

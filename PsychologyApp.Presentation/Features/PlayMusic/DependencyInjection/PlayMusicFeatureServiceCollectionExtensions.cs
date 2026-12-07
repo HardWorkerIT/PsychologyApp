@@ -6,6 +6,7 @@ public static class PlayMusicFeatureServiceCollectionExtensions
 {
     public static IServiceCollection AddPlayMusicFeature(this IServiceCollection services)
     {
+        services.AddSingleton<MusicAudioCache>();
         services.AddSingleton<MusicPlaylistPresenter>();
         services.AddSingleton<MusicPlaybackPresenter>();
         services.AddSingleton<IMusicPlayerViewModelFactory, MusicPlayerViewModelFactory>();

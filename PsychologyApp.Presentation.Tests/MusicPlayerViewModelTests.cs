@@ -22,14 +22,16 @@ public sealed class MusicPlayerViewModelTests
         playbackMock.Setup(p => p.PlayAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         playbackMock.Setup(p => p.Duration).Returns(TimeSpan.FromMinutes(3));
         playbackMock.Setup(p => p.Position).Returns(TimeSpan.Zero);
+        MusicAudioCache cache = new(new FakeAppFileSystem(Path.GetTempPath(), Path.GetTempPath()));
         return new MusicPlayerViewModel(
             Mock.Of<INavigationService>(),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<MusicPlayerViewModel>.Instance,
             playbackMock.Object,
-            new MusicPlaylistPresenter(),
+            new MusicPlaylistPresenter(cache),
             new MusicPlaybackPresenter(
                 Microsoft.Extensions.Logging.Abstractions.NullLogger<MusicPlaybackPresenter>.Instance,
-                new MusicPlaylistPresenter()));
+                new MusicPlaylistPresenter(cache)),
+            cache);
     }
 
     [Fact]
@@ -73,7 +75,7 @@ public sealed class MusicPlayerViewModelTests
         playback.Setup(p => p.ResumeAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         MusicPlaybackPresenter presenter = new(
             Microsoft.Extensions.Logging.Abstractions.NullLogger<MusicPlaybackPresenter>.Instance,
-            new MusicPlaylistPresenter());
+            new MusicPlaylistPresenter(TestMusicCache.Create()));
         Audio track = CreateViewModel(playback).AllItems[0];
 
         Assert.False(await presenter.PlayTrackAsync(playback.Object, track, CancellationToken.None));

@@ -250,7 +250,6 @@
     <Compile Include="../PsychologyApp.Presentation/Entities/Quote/QuoteItem.cs" Link="Linked/Entities/Quote/QuoteItem.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageQuotes/IQuotesChangeNotifier.cs" Link="Linked/Features/ManageQuotes/IQuotesChangeNotifier.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Services/Clipboard/IAppClipboardService.cs" Link="Linked/Shared/Services/Clipboard/IAppClipboardService.cs" />
-    <Compile Include="../PsychologyApp.Presentation/Shared/Common/Infrastructure/MusicAudioCache.cs" Link="Linked/Shared/Common/Infrastructure/MusicAudioCache.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/ManageQuotes/QuoteThemeLabels.cs" Link="Linked/Features/ManageQuotes/QuoteThemeLabels.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/PlayMusic/IAudioPlaybackService.cs" Link="Linked/Features/PlayMusic/IAudioPlaybackService.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/PlayMusic/MusicPlayer/MusicPlayerViewModel.cs" Link="Linked/Pages/PlayMusic/MusicPlayer/MusicPlayerViewModel.cs" />

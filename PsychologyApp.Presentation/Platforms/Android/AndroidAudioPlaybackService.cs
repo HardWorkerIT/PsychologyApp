@@ -20,6 +20,9 @@ public sealed class AndroidAudioPlaybackService : Java.Lang.Object, IAudioPlayba
     private bool _legacyFocusRequested;
     private bool _isPrepared;
     private bool _isPlaying;
+    private readonly MusicAudioCache _cache;
+
+    public AndroidAudioPlaybackService(MusicAudioCache cache) => _cache = cache;
 
     public bool IsPlaying => _isPlaying;
 
@@ -38,7 +41,7 @@ public sealed class AndroidAudioPlaybackService : Java.Lang.Object, IAudioPlayba
     public async Task PlayAsync(string uri, CancellationToken cancellationToken = default)
     {
         await PauseAsync(cancellationToken);
-        AudioCacheResult result = await MusicAudioCache.ResolvePlaybackUriAsync(uri, cancellationToken);
+        AudioCacheResult result = await _cache.ResolvePlaybackUriAsync(uri, cancellationToken);
         if (result.DownloadFailed)
         {
             throw new InvalidOperationException("Audio download failed.");
@@ -113,7 +116,7 @@ public sealed class AndroidAudioPlaybackService : Java.Lang.Object, IAudioPlayba
     }
 
     /// <summary>Frees the native player when its page goes away.</summary>
-    private static void DiscardIfCached(AudioCacheResult result) => MusicAudioCache.Invalidate(result.Uri);
+    private void DiscardIfCached(AudioCacheResult result) => _cache.Invalidate(result.Uri);
 
     public void Release()
     {

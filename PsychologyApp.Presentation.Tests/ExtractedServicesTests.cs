@@ -210,7 +210,7 @@ public sealed class MusicPlaylistPresenterTests
     [Fact]
     public void Filter_AppliesCategoryAndSearch()
     {
-        MusicPlaylistPresenter presenter = new();
+        MusicPlaylistPresenter presenter = new(TestMusicCache.Create());
         List<Audio> items =
         [
             new() { Name = "Alpha", Category = "Core", URL = "a" },

@@ -73,7 +73,8 @@ public sealed class PageRegistry(
     Func<IMusicPlayerViewModelFactory> musicPlayerViewModelFactory,
     Func<IQuoteViewModelFactory> quoteViewModelFactory,
     IPageViewModelActivator pageViewModelActivator,
-    IToastService toastService) : IPageFactory
+    IToastService toastService,
+    MusicAudioCache musicCache) : IPageFactory
 {
     public TechniquesPage CreateTechniquesPage() =>
         WithPressFeedback(techniquePageFactory().CreateTechniquesPage());
@@ -85,7 +86,7 @@ public sealed class PageRegistry(
         WithPressFeedback(testPageFactory().CreateTestHistoryPage(testId, testTitle));
 
     public MusicPlayerPage CreateMusicPlayerPage() =>
-        WithPressFeedback(new MusicPlayerPage(musicPlayerViewModelFactory(), toastService));
+        WithPressFeedback(new MusicPlayerPage(musicPlayerViewModelFactory(), toastService, musicCache));
 
     public QuotePage CreateQuotePage() =>
         WithPressFeedback(new QuotePage(pageViewModelActivator, quoteViewModelFactory()));

@@ -19,6 +19,7 @@ public partial class MusicPlayerViewModel : BaseViewModel
     private readonly IAudioPlaybackService _playbackService;
     private readonly MusicPlaylistPresenter _playlistPresenter;
     private readonly MusicPlaybackPresenter _playbackPresenter;
+    private readonly MusicAudioCache _cache;
     private Audio? _activeTrack;
     private string search_text = string.Empty;
     private string _selectedCategoryKey = string.Empty;
@@ -43,12 +44,14 @@ public partial class MusicPlayerViewModel : BaseViewModel
         ILogger<MusicPlayerViewModel> logger,
         IAudioPlaybackService playbackService,
         MusicPlaylistPresenter playlistPresenter,
-        MusicPlaybackPresenter playbackPresenter)
+        MusicPlaybackPresenter playbackPresenter,
+        MusicAudioCache cache)
     {
         _logger = logger;
         _playbackService = playbackService;
         _playlistPresenter = playlistPresenter;
         _playbackPresenter = playbackPresenter;
+        _cache = cache;
         BindNavigation(navigationService);
         BackCommand = new AsyncCommand(GoBackAsync);
         _playbackService.PlaybackEnded += (_, _) => SetPlaybackState(false);

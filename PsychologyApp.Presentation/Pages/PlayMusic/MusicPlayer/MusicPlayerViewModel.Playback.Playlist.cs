@@ -31,7 +31,7 @@ public partial class MusicPlayerViewModel
     {
         foreach (Audio item in AllItems)
         {
-            item.IsCached = !string.IsNullOrWhiteSpace(item.URL) && MusicAudioCache.IsCached(item.URL);
+            item.IsCached = !string.IsNullOrWhiteSpace(item.URL) && _cache.IsCached(item.URL);
         }
     }
 
