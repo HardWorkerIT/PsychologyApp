@@ -32,7 +32,7 @@ public partial class QuoteViewModel
     public Task ReloadFromPullAsync()
     {
         _databaseReadySignal.RequestRetry();
-        return RunInitAsync(seedNewQuote: false);
+        return ReloadFeedForLanguageAsync(retry: true);
     }
 
     private bool ApplyPendingQuoteFeedIfNeeded()

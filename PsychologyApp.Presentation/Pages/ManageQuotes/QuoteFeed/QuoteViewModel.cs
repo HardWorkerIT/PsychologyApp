@@ -99,6 +99,7 @@ public partial class QuoteViewModel : BaseViewModel
             Reload = new AsyncCommand(ReloadFromPullAsync);
             EnsureFeedFilters();
             EnsureThemeFilters();
+            BindPreferences(preferences);
         }
         catch (Exception e)
         {

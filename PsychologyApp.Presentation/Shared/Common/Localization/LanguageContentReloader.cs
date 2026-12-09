@@ -47,6 +47,19 @@ public sealed class LanguageContentReloader : ILanguageContentReloader
         }
     }
 
+    internal Task RetryFailedReloadAsync()
+    {
+        lock (_sync)
+        {
+            if (!_isPreparingForErase && (_reloadTask.IsFaulted || _reloadTask.IsCanceled))
+            {
+                _reloadTask = QueueReseedAsync(_reloadTask);
+            }
+
+            return _reloadTask;
+        }
+    }
+
     private void OnPreferencesChanged()
     {
         lock (_sync)

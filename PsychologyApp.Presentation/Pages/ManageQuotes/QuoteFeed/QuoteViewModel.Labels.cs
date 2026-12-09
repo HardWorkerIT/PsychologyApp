@@ -77,9 +77,19 @@ public partial class QuoteViewModel
         ReloadFeedForLanguageAsync().FireAndForget();
     }
 
-    private async Task ReloadFeedForLanguageAsync()
+    private async Task ReloadFeedForLanguageAsync(bool retry = false)
     {
-        await _languageContentReloader.EnsureReloadedAsync();
+        try
+        {
+            await (retry ? _languageContentReloader.RetryFailedReloadAsync() : _languageContentReloader.EnsureReloadedAsync());
+        }
+        catch (Exception error)
+        {
+            BestEffort.Report(error);
+            await Dispatcher.RunAsync(SetFail);
+            return;
+        }
+
         _feedCoordinator.ResetKnownQuotes();
         await RunInitAsync(seedNewQuote: false);
     }

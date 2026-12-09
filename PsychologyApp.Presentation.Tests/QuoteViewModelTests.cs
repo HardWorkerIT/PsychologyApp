@@ -301,6 +301,27 @@ public sealed class QuoteViewModelTests
             Times.Once);
     }
 
+    [Fact]
+    public async Task ARetryAfterLanguageReseedFailureLoadsTheFeed()
+    {
+        var quotes = CreateQuotServiceMock();
+        quotes.SetupSequence(service => service.ReseedFeedAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new IOException("Temporary write failure"))
+            .Returns(Task.CompletedTask);
+        InMemoryUserPreferencesStore preferences = new();
+        LanguageContentReloader reloader = CreateLanguageReloader(quotes.Object, preferences);
+        QuoteViewModel viewModel = CreateViewModel(quotes.Object, languageReloader: reloader, preferences: preferences);
+        await viewModel.EnsureInitializedAsync();
+
+        preferences.Save(preferences.Load() with { Language = "en" });
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.IsFail);
+        await viewModel.ReloadFromPullAsync();
+
+        Assert.True(viewModel.IsDone);
+        Assert.False(viewModel.IsFail);
+        quotes.Verify(service => service.ReseedFeedAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
     private static QuoteViewModel CreateViewModel(
         IQuotService quotService,
         IQuotesChangeNotifier? notifier = null,
