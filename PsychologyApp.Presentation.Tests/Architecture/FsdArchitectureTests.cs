@@ -1,5 +1,6 @@
-using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace PsychologyApp.Presentation.Tests.Architecture;
@@ -9,33 +10,45 @@ public sealed class FsdArchitectureTests
     private static readonly string PresentationRoot = Path.GetFullPath(
         Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "PsychologyApp.Presentation"));
 
-    private static readonly Regex UsingRegex = new(
-        @"^\s*(?:global\s+)?using\s+(?:static\s+|\w+\s*=\s*)?(?:global::)?(?<ns>[\w\.]+)\s*;",
-        RegexOptions.Compiled);
-
-    private static readonly Regex QualifiedPresentationName = new(
-        @"\b(?<ns>PsychologyApp\.Presentation\.(?:[A-Z][\w]*\.)*[A-Z][\w]*)",
-        RegexOptions.Compiled);
-
     private static IEnumerable<string> ReadPresentationReferences(string path) =>
-        FindPresentationReferences(File.ReadLines(path));
+        FindPresentationReferences(File.ReadAllText(path));
 
-    private static IEnumerable<string> FindPresentationReferences(IEnumerable<string> lines) =>
-        lines
-            .Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)
-                && !line.TrimStart().StartsWith("namespace ", StringComparison.Ordinal))
-            .SelectMany(line => QualifiedPresentationName.Matches(line).Select(match => match.Groups["ns"].Value));
+    private static IEnumerable<string> FindPresentationReferences(string source) =>
+        new string[][] { [], ["ANDROID"], ["IOS"], ["MACCATALYST"] }
+            .SelectMany(symbols => CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(preprocessorSymbols: symbols))
+                .GetRoot().DescendantNodes()
+                .Where(node => node is QualifiedNameSyntax or MemberAccessExpressionSyntax)
+                .Where(node => node.Parent is not QualifiedNameSyntax and not MemberAccessExpressionSyntax)
+                .Where(node => !node.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().Any(declaration => declaration.Name.Span.Contains(node.Span)))
+                .Select(node => string.Concat(node.DescendantTokens().Select(token => token.ValueText)))
+                .Select(name => name.StartsWith("global::", StringComparison.Ordinal) ? name["global::".Length..] : name)
+                .Where(name => name.StartsWith("PsychologyApp.Presentation.", StringComparison.Ordinal)))
+            .Distinct(StringComparer.Ordinal);
 
     [Theory]
     [InlineData("global using PsychologyApp.Presentation.Features.Chat;")]
     [InlineData("using Alias = global::PsychologyApp.Presentation.Features.Chat;")]
     [InlineData("private global::PsychologyApp.Presentation.Features.Chat.Controller? _controller;")]
+    [InlineData("using Alias = PsychologyApp .\n Presentation . Features . Chat;")]
+    [InlineData("#if ANDROID\nusing PsychologyApp.Presentation.Features.Chat;\n#endif")]
     public void FsdChecksSeeQualifiedFeatureReferences(string source)
     {
-        Assert.Contains(FindPresentationReferences([source]), name =>
+        Assert.Contains(FindPresentationReferences(source), name =>
             name.StartsWith("PsychologyApp.Presentation.Features.Chat", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void FsdChecksIgnoreCommentsStringsAndNamespaceDeclarations()
+    {
+        Assert.Empty(FindPresentationReferences("""
+            namespace PsychologyApp.Presentation.Features.Chat;
+            class Example
+            {
+                // PsychologyApp.Presentation.Features.Chat
+                string text = "PsychologyApp.Presentation.Features.Chat";
+            }
+            """));
+    }
 
     private static readonly string[] ForbiddenSharedImports =
     [
@@ -286,29 +299,13 @@ public sealed class FsdArchitectureTests
         string globalUsingsPath = Path.Combine(PresentationRoot, "GlobalUsings.cs");
         Assert.True(File.Exists(globalUsingsPath), "GlobalUsings.cs is missing.");
 
-        List<string> violations = [];
-        foreach (string line in File.ReadLines(globalUsingsPath))
-        {
-            Match match = UsingRegex.Match(line);
-            if (!match.Success)
-            {
-                continue;
-            }
-
-            string ns = match.Groups["ns"].Value;
-            if (ns.StartsWith("PsychologyApp.Presentation.Features.", StringComparison.Ordinal))
-            {
-                violations.Add(line.Trim());
-            }
-
-            if (string.Equals(ns, "PsychologyApp.Presentation.App", StringComparison.Ordinal))
-            {
-                violations.Add(line.Trim());
-            }
-        }
+        string[] violations = ReadPresentationReferences(globalUsingsPath)
+            .Where(name => name.StartsWith("PsychologyApp.Presentation.Features.", StringComparison.Ordinal)
+                || string.Equals(name, "PsychologyApp.Presentation.App", StringComparison.Ordinal))
+            .ToArray();
 
         Assert.True(
-            violations.Count == 0,
+            violations.Length == 0,
             "GlobalUsings must not import feature slices or App root namespace:\n"
             + string.Join("\n", violations));
     }

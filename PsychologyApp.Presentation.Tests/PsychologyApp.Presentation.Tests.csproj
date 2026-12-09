@@ -35,6 +35,8 @@
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <Compile Include="Architecture\**\*.cs" />
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
     <Compile Include="Charts\**\*.cs" />
     <Compile Include="Body\**\*.cs" />
     <Compile Include="Serialization\**\*.cs" />
@@ -394,6 +396,7 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android37.0'">
     <!-- The stand-ins and linked files of the net11.0 build would clash with the real MAUI types here. -->
     <Compile Remove="ViewModels\**" />
+    <Compile Remove="Architecture\FsdArchitectureTests.cs" />
     <!-- These tests use the net11.0 test shims for static MAUI storage and language state. -->
     <Compile Remove="JournalCsvExporterTests.cs;LocalizationTestCollection.cs" />
   </ItemGroup>

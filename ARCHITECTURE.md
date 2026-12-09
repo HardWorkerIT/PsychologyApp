@@ -122,7 +122,7 @@ Each slice under `Features/{Slice}/` exposes `Index/{Slice}PublicApi.cs` as the 
 3. **Pages** must live under `Pages/{Slice}/` and must not import other feature slices.
 4. ViewModels use `INavigationService`; no direct `PopAsync` in page code-behind.
 
-The FSD source checks scan qualified Presentation references, including aliases and global imports. They scan source text and do not resolve C# symbols or transitive dependencies.
+The FSD source checks use the .NET SDK's Roslyn parser to inspect qualified Presentation references, including aliases and global imports, across platform branches. They check syntax. Project reference checks cover the solution-layer boundaries separately.
 
 ### Allowed cross-slice imports
 
