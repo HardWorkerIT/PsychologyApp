@@ -28,8 +28,14 @@ public sealed class ShellStartupCoordinator(
     IUserPreferencesStore preferences,
     ILogger<ShellStartupCoordinator> logger) : IShellStartupCoordinator
 {
-    public async Task InitializeAsync()
+    public async Task InitializeAsync(Func<Task>? waitForRecoveryRetry = null)
     {
+        if (waitForRecoveryRetry is not null)
+        {
+            databaseReadySignal.Reset();
+            await waitForRecoveryRetry();
+        }
+
         while (true)
         {
             using CancellationTokenSource timeoutSource = OperationCancellation.CreateLargeTimeoutSource(settings);
@@ -42,6 +48,12 @@ public sealed class ShellStartupCoordinator(
                 logger.LogError(ex, "Database startup failed.");
                 Task retryRequested = databaseReadySignal.SignalFailureAndWaitForRetryAsync(ex);
                 toastService.ShortToast(AppStrings.LoadFailed, AppToastKind.Error);
+                if (waitForRecoveryRetry is not null)
+                {
+                    await waitForRecoveryRetry();
+                    databaseReadySignal.RequestRetry();
+                }
+
                 await retryRequested;
                 continue;
             }

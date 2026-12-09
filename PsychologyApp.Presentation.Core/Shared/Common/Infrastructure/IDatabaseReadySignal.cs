@@ -44,6 +44,17 @@ public sealed class DatabaseReadySignal : IDatabaseReadySignal
         }
     }
 
+    internal void Reset()
+    {
+        lock (_sync)
+        {
+            if (_ready.Task.IsCompleted)
+            {
+                _ready = NewSignal();
+            }
+        }
+    }
+
     internal Task SignalFailureAndWaitForRetryAsync(Exception exception)
     {
         lock (_sync)

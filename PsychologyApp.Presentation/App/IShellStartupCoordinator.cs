@@ -4,7 +4,7 @@ namespace PsychologyApp.Presentation.App;
 
 public interface IShellStartupCoordinator
 {
-    Task InitializeAsync();
+    Task InitializeAsync(Func<Task>? waitForRecoveryRetry = null);
 
     Task ShowOnboardingIfNeededAsync(
         INavigation navigation,

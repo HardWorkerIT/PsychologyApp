@@ -24,6 +24,7 @@ public sealed class PersonalDataEraser(
     // exclusive callback, before a queued write can reach the replacement database.
     public async Task EraseAllAsync(CancellationToken cancellationToken = default)
     {
+        bool databaseReady = true;
         try
         {
             await eraseLifecycle.PrepareForEraseAsync();
@@ -34,6 +35,7 @@ public sealed class PersonalDataEraser(
 
             await database.RecreateDatabaseAsync(async schemaReady =>
             {
+                databaseReady = schemaReady;
                 try
                 {
                     await pinCredentialStore.ClearPinAsync();
@@ -59,7 +61,7 @@ public sealed class PersonalDataEraser(
                 chatEraseLifecycle.CompleteErase();
             }
 
-            await eraseLifecycle.CompleteEraseAsync();
+            await eraseLifecycle.CompleteEraseAsync(databaseReady);
         }
     }
 

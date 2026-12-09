@@ -16,6 +16,20 @@ namespace PsychologyApp.Presentation.Tests;
 [Collection("Localization")]
 public sealed class TestsListViewModelTests
 {
+    [Fact]
+    public async Task DatabaseReadinessMustBeConfirmedAgainAfterReset()
+    {
+        DatabaseReadySignal signal = new();
+        signal.SignalReady();
+        signal.Reset();
+
+        Task wait = signal.WaitAsync();
+        Assert.False(wait.IsCompleted);
+
+        signal.SignalReady();
+        await wait.WaitAsync(TimeSpan.FromSeconds(3));
+    }
+
     public TestsListViewModelTests()
     {
         AppStrings.LanguageOverride = UserPreferences.DefaultLanguage;

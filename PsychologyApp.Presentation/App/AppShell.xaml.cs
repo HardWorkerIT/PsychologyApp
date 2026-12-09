@@ -393,8 +393,19 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         await _languageContentReloader.PrepareForEraseAsync();
     }
 
-    public async Task CompleteEraseAsync()
+    public async Task CompleteEraseAsync(bool databaseReady)
     {
+        if (!databaseReady)
+        {
+            Window? window;
+            while ((window = Window) is null)
+            {
+                await Task.Delay(50);
+            }
+
+            await _startupCoordinator.InitializeAsync(() => WaitForStartupRetryAsync(window, AppStrings.DataBackupTitle));
+        }
+
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
             try
@@ -513,7 +524,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
             _logger.LogError("Clinical startup could not present help ({ExceptionType}).", ex.GetType().Name);
             recovering = true;
             IsEnabled = false;
-            await WaitForClinicalRetryAsync(window);
+            await WaitForStartupRetryAsync(window, AppStrings.CrisisHubTitle);
         });
         if (recovering)
         {
@@ -521,7 +532,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         }
     }
 
-    private async Task WaitForClinicalRetryAsync(Window window)
+    private async Task WaitForStartupRetryAsync(Window window, string title)
     {
         TaskCompletionSource retryRequested = new(TaskCreationOptions.RunContinuationsAsynchronously);
         Button retry = new() { Text = AppStrings.Repeat, Command = new Command(() => retryRequested.TrySetResult()) };
@@ -530,11 +541,11 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
             Text = AppStrings.AppLockEmergencyCall,
             Command = new AsyncCommand(() => _phoneCall.TryDialAsync(CrisisLines.For(DeviceCountry.Code).Emergency))
         };
-        Label heading = new() { Text = AppStrings.CrisisHubTitle, FontAttributes = FontAttributes.Bold, FontSize = 20 };
+        Label heading = new() { Text = title, FontAttributes = FontAttributes.Bold, FontSize = 20 };
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);
         ContentPage recovery = new()
         {
-            Title = AppStrings.CrisisHubTitle,
+            Title = title,
             Content = new ScrollView
             {
                 Content = new VerticalStackLayout

@@ -4,5 +4,5 @@ namespace PsychologyApp.Presentation.Features.ManageProfile;
 public interface IPersonalDataEraseLifecycle
 {
     Task PrepareForEraseAsync();
-    Task CompleteEraseAsync();
+    Task CompleteEraseAsync(bool databaseReady);
 }
