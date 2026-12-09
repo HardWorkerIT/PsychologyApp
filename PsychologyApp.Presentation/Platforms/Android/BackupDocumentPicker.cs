@@ -8,8 +8,8 @@ namespace PsychologyApp.Presentation.Platforms.Android;
 
 internal sealed class BackupDocumentPicker : IBackupFilePicker
 {
-    private const int RequestCode = 19841;
-    private static (Activity Owner, TaskCompletionSource<AndroidUri?> Completion)? _pending;
+    private static int _nextRequestCode = 19841;
+    private static (Activity Owner, int RequestCode, TaskCompletionSource<AndroidUri?> Completion)? _pending;
 
     public async Task<string?> ReadAsync(string title, CancellationToken cancellationToken)
     {
@@ -27,11 +27,14 @@ internal sealed class BackupDocumentPicker : IBackupFilePicker
         pick.SetType("*/*");
         using Intent chooser = Intent.CreateChooser(pick, title)
             ?? throw new IOException("Android could not create the document picker.");
-        _pending = (owner, result);
+        int requestCode = _nextRequestCode;
+        // Keep document requests in their own range and away from Android's reserved high bits.
+        _nextRequestCode = requestCode == 19999 ? 19841 : requestCode + 1;
+        _pending = (owner, requestCode, result);
         try
         {
 #pragma warning disable CS0618 // The host receives the result, retaining the document grant without copying it to cache.
-            owner.StartActivityForResult(chooser, RequestCode);
+            owner.StartActivityForResult(chooser, requestCode);
 #pragma warning restore CS0618
         }
         catch (ActivityNotFoundException)
@@ -87,7 +90,7 @@ internal sealed class BackupDocumentPicker : IBackupFilePicker
 
     internal static void OnActivityResult(Activity owner, int requestCode, Result result, Intent? data)
     {
-        if (requestCode == RequestCode && _pending is { } pending && ReferenceEquals(pending.Owner, owner))
+        if (_pending is { } pending && requestCode == pending.RequestCode && ReferenceEquals(pending.Owner, owner))
         {
             _pending = null;
             AndroidUri? document = result == Result.Ok ? data?.Data : null;
@@ -100,6 +103,9 @@ internal sealed class BackupDocumentPicker : IBackupFilePicker
 
     internal static void OnDestroyed(Activity owner)
     {
-        OnActivityResult(owner, RequestCode, Result.Canceled, null);
+        if (_pending is { } pending && ReferenceEquals(pending.Owner, owner))
+        {
+            OnActivityResult(owner, pending.RequestCode, Result.Canceled, null);
+        }
     }
 }
