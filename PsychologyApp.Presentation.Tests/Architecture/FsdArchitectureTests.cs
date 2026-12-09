@@ -10,8 +10,32 @@ public sealed class FsdArchitectureTests
         Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "PsychologyApp.Presentation"));
 
     private static readonly Regex UsingRegex = new(
-        @"^\s*using\s+(?<ns>[\w\.]+)\s*;",
+        @"^\s*(?:global\s+)?using\s+(?:static\s+|\w+\s*=\s*)?(?:global::)?(?<ns>[\w\.]+)\s*;",
         RegexOptions.Compiled);
+
+    private static readonly Regex QualifiedPresentationName = new(
+        @"\b(?<ns>PsychologyApp\.Presentation\.(?:[A-Z][\w]*\.)*[A-Z][\w]*)",
+        RegexOptions.Compiled);
+
+    private static IEnumerable<string> ReadPresentationReferences(string path) =>
+        FindPresentationReferences(File.ReadLines(path));
+
+    private static IEnumerable<string> FindPresentationReferences(IEnumerable<string> lines) =>
+        lines
+            .Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)
+                && !line.TrimStart().StartsWith("namespace ", StringComparison.Ordinal))
+            .SelectMany(line => QualifiedPresentationName.Matches(line).Select(match => match.Groups["ns"].Value));
+
+    [Theory]
+    [InlineData("global using PsychologyApp.Presentation.Features.Chat;")]
+    [InlineData("using Alias = global::PsychologyApp.Presentation.Features.Chat;")]
+    [InlineData("private global::PsychologyApp.Presentation.Features.Chat.Controller? _controller;")]
+    public void FsdChecksSeeQualifiedFeatureReferences(string source)
+    {
+        Assert.Contains(FindPresentationReferences([source]), name =>
+            name.StartsWith("PsychologyApp.Presentation.Features.Chat", StringComparison.Ordinal));
+    }
+
 
     private static readonly string[] ForbiddenSharedImports =
     [
@@ -106,15 +130,8 @@ public sealed class FsdArchitectureTests
         List<string> violations = [];
         foreach ((string file, string slice) in featureFiles)
         {
-            foreach (string line in File.ReadLines(file))
+            foreach (string ns in ReadPresentationReferences(file))
             {
-                Match match = UsingRegex.Match(line);
-                if (!match.Success)
-                {
-                    continue;
-                }
-
-                string ns = match.Groups["ns"].Value;
                 if (!ns.StartsWith("PsychologyApp.Presentation.Features.", StringComparison.Ordinal))
                 {
                     continue;
@@ -131,7 +148,7 @@ public sealed class FsdArchitectureTests
                     continue;
                 }
 
-                violations.Add($"{file}: {line.Trim()}");
+                violations.Add($"{file}: {ns}");
             }
         }
 
@@ -189,15 +206,8 @@ public sealed class FsdArchitectureTests
                 continue;
             }
 
-            foreach (string line in File.ReadLines(file))
+            foreach (string ns in ReadPresentationReferences(file))
             {
-                Match match = UsingRegex.Match(line);
-                if (!match.Success)
-                {
-                    continue;
-                }
-
-                string ns = match.Groups["ns"].Value;
                 if (!ns.StartsWith("PsychologyApp.Presentation.Features.", StringComparison.Ordinal))
                 {
                     continue;
@@ -214,7 +224,7 @@ public sealed class FsdArchitectureTests
                     continue;
                 }
 
-                violations.Add($"{file}: {line.Trim()}");
+                violations.Add($"{file}: {ns}");
             }
         }
 
@@ -309,19 +319,12 @@ public sealed class FsdArchitectureTests
         List<string> violations = [];
         foreach (string file in ScanCsFilesUnder("Shared"))
         {
-            foreach (string line in File.ReadLines(file))
+            foreach (string ns in ReadPresentationReferences(file))
             {
-                Match match = UsingRegex.Match(line);
-                if (!match.Success)
-                {
-                    continue;
-                }
-
-                string ns = match.Groups["ns"].Value;
                 if (ns.StartsWith("PsychologyApp.Presentation.App", StringComparison.Ordinal)
                     && !ns.StartsWith("PsychologyApp.Presentation.App.Routes", StringComparison.Ordinal))
                 {
-                    violations.Add($"{file}: {line.Trim()}");
+                    violations.Add($"{file}: {ns}");
                 }
             }
 
@@ -394,15 +397,8 @@ public sealed class FsdArchitectureTests
         string[] forbiddenMarkers,
         bool excludeLibNavigationPort)
     {
-        foreach (string line in File.ReadLines(filePath))
+        foreach (string ns in ReadPresentationReferences(filePath))
         {
-            Match match = UsingRegex.Match(line);
-            if (!match.Success)
-            {
-                continue;
-            }
-
-            string ns = match.Groups["ns"].Value;
             if (!ns.StartsWith("PsychologyApp.Presentation.", StringComparison.Ordinal))
             {
                 continue;
@@ -414,9 +410,9 @@ public sealed class FsdArchitectureTests
                 continue;
             }
 
-            if (forbiddenMarkers.Any(marker => ns.Contains(marker, StringComparison.Ordinal)))
+            if (forbiddenMarkers.Any(marker => (ns + ".").Contains(marker, StringComparison.Ordinal)))
             {
-                yield return $"{filePath}: {line.Trim()}";
+                yield return $"{filePath}: {ns}";
             }
         }
     }
