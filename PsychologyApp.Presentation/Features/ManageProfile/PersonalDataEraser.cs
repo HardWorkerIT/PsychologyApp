@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using PsychologyApp.Application.Abstractions.Persistence;
+using PsychologyApp.Application.Abstractions.Startup;
 using PsychologyApp.Application.Chat;
 using PsychologyApp.Presentation.Shared.Services.Security;
 
@@ -15,6 +16,7 @@ namespace PsychologyApp.Presentation.Features.ManageProfile;
 /// </summary>
 public sealed class PersonalDataEraser(
     IDatabaseInitializer database,
+    IAppStartupService startup,
     IPersonalDataEraseLifecycle eraseLifecycle,
     IChatService chat,
     IAppPinCredentialStore pinCredentialStore,
@@ -25,8 +27,10 @@ public sealed class PersonalDataEraser(
     public async Task EraseAllAsync(CancellationToken cancellationToken = default)
     {
         bool databaseReady = true;
+        Task warmup = startup.PauseWarmupAsync();
         try
         {
+            await warmup;
             await eraseLifecycle.PrepareForEraseAsync();
             if (chat is IChatEraseLifecycle chatEraseLifecycle)
             {
@@ -61,7 +65,17 @@ public sealed class PersonalDataEraser(
                 chatEraseLifecycle.CompleteErase();
             }
 
-            await eraseLifecycle.CompleteEraseAsync(databaseReady);
+            try
+            {
+                await eraseLifecycle.CompleteEraseAsync(databaseReady);
+            }
+            finally
+            {
+                await warmup;
+                startup.ResumeWarmup();
+            }
+
+            startup.WarmupAsync(UserPreferences.GetPersistedLanguage).FireAndForget();
         }
     }
 

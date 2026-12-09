@@ -26,7 +26,7 @@ public sealed class ContentAssetsTests
     [InlineData("en", new[] { "quotes/quotes.en.json" })]
     [InlineData("zh", new[] { "quotes/quotes.zh.json", "quotes/quotes.en.json" })]
     public void Quotes_come_from_the_language_file_or_the_english_one(string language, string[] expected) =>
-        WithLanguage(language, () => Assert.Equal(expected, ContentAssets.QuotesFiles));
+        WithLanguage(language == "ru" ? "en" : "ru", () => Assert.Equal(expected, ContentAssets.QuotesFiles(language)));
 
     private static void WithLanguage(string language, Action check)
     {

@@ -17,7 +17,7 @@ public sealed class QuoteCatalogVersionStore(
     private const string Key = "QuoteCatalogVersion";
     private int CommandTimeoutSeconds => settings.Value.DbCommandTimeoutSeconds;
 
-    public async Task<int> GetAsync(CancellationToken cancellationToken = default)
+    public async Task<QuoteCatalogStamp> GetAsync(CancellationToken cancellationToken = default)
     {
         await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
         string? value = await connection.ExecuteScalarAsync<string?>(DapperCommandFactory.Create(
@@ -26,10 +26,13 @@ public sealed class QuoteCatalogVersionStore(
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);
 
-        return int.TryParse(value, out int version) ? version : 0;
+        string[] fields = value?.Split(':', 2) ?? [];
+        return fields.Length > 0 && int.TryParse(fields[0], out int version)
+            ? new QuoteCatalogStamp(version, fields.Length == 2 ? fields[1] : null)
+            : default;
     }
 
-    public async Task SetAsync(int version, CancellationToken cancellationToken = default)
+    public async Task SetAsync(QuoteCatalogStamp stamp, CancellationToken cancellationToken = default)
     {
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
         await connection.ExecuteAsync(DapperCommandFactory.Create(
@@ -38,7 +41,7 @@ public sealed class QuoteCatalogVersionStore(
             VALUES (@key, @value)
             ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value;
             """,
-            new { key = Key, value = version.ToString() },
+            new { key = Key, value = FormattableString.Invariant($"{stamp.Version}:{stamp.Language}") },
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);
     }

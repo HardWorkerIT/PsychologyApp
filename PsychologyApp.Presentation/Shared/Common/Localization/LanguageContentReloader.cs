@@ -1,5 +1,6 @@
 using PsychologyApp.Presentation.Shared.Services.Preferences;
 using PsychologyApp.Application.Practice;
+using PsychologyApp.Application.Abstractions.Startup;
 using PsychologyApp.Application.Quot;
 using PsychologyApp.Application.Tests;
 using PsychologyApp.Presentation.Shared.Common;
@@ -12,6 +13,7 @@ public sealed class LanguageContentReloader : ILanguageContentReloader
     public const int DefaultQuoteFeedCount = 20;
 
     private readonly IQuotService _quotService;
+    private readonly IAppStartupService _startup;
     private readonly CachedQuotContentProvider _quotCache;
     private readonly CachedTestCatalogProvider _testCatalogCache;
     private readonly CachedTechniqueCatalogProvider _techniqueCatalogCache;
@@ -27,10 +29,12 @@ public sealed class LanguageContentReloader : ILanguageContentReloader
         CachedTestCatalogProvider testCatalogCache,
         CachedTechniqueCatalogProvider techniqueCatalogCache,
         ITechniqueCatalogService techniqueCatalogService,
-        IUserPreferencesStore preferences)
+        IUserPreferencesStore preferences,
+        IAppStartupService startup)
     {
         _preferences = preferences;
         _quotService = quotService;
+        _startup = startup;
         _quotCache = quotCache;
         _testCatalogCache = testCatalogCache;
         _techniqueCatalogCache = techniqueCatalogCache;
@@ -112,6 +116,7 @@ public sealed class LanguageContentReloader : ILanguageContentReloader
         lock (_sync)
         {
             _lastPersistedLanguage = _preferences.PersistedLanguage;
+            _reloadTask = Task.CompletedTask;
             _quotCache.Invalidate();
             _testCatalogCache.Invalidate();
             _techniqueCatalogCache.Invalidate();
@@ -131,6 +136,6 @@ public sealed class LanguageContentReloader : ILanguageContentReloader
             // Keep later language selections usable after one failed background reload.
         }
 
-        await _quotService.ReseedFeedAsync(DefaultQuoteFeedCount).ConfigureAwait(false);
+        await _startup.RefreshQuoteFeedAsync(() => _preferences.PersistedLanguage).ConfigureAwait(false);
     }
 }

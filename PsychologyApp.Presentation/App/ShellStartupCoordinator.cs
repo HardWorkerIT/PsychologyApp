@@ -69,7 +69,7 @@ public sealed class ShellStartupCoordinator(
             }
 
             databaseReadySignal.SignalReady();
-            startupService.WarmupAsync().FireAndForget();
+            startupService.WarmupAsync(() => preferences.PersistedLanguage).FireAndForget();
             return;
         }
     }

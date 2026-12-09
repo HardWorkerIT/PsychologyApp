@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using PsychologyApp.Application.Abstractions.Startup;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.Configuration;
@@ -360,14 +361,19 @@ public sealed class QuoteViewModelTests
             preferences);
     }
 
-    private static LanguageContentReloader CreateLanguageReloader(IQuotService quotService, IUserPreferencesStore preferences) =>
-        new(
+    private static LanguageContentReloader CreateLanguageReloader(IQuotService quotService, IUserPreferencesStore preferences)
+    {
+        Mock<IAppStartupService> startup = new();
+        startup.Setup(service => service.RefreshQuoteFeedAsync(It.IsAny<Func<string>>(), It.IsAny<CancellationToken>()))
+            .Returns((Func<string> _, CancellationToken token) => quotService.ReseedFeedAsync(QuoteCatalogPolicy.DefaultFeedSeedCount, token));
+        return new(
             quotService,
             new CachedQuotContentProvider(Mock.Of<IQuotContentProvider>()),
             new CachedTestCatalogProvider(Mock.Of<ITestCatalogProvider>()),
             new CachedTechniqueCatalogProvider(Mock.Of<ITechniqueCatalogProvider>()),
             Mock.Of<ITechniqueCatalogService>(),
-            preferences);
+            preferences, startup.Object);
+    }
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {

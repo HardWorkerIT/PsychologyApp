@@ -10,6 +10,7 @@ namespace PsychologyApp.Presentation.Shared.Platform;
 public sealed class MauiQuotContentProvider : IQuotContentProvider
 {
     private readonly ILogger<MauiQuotContentProvider> _logger;
+    private readonly IUserPreferencesStore _preferences;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private string? _loadedAsset;
     private IReadOnlyList<QuotSeed>? _cache;
@@ -17,6 +18,7 @@ public sealed class MauiQuotContentProvider : IQuotContentProvider
     public MauiQuotContentProvider(ILogger<MauiQuotContentProvider> logger, IUserPreferencesStore preferences)
     {
         _logger = logger;
+        _preferences = preferences;
         preferences.Changed += InvalidateCache;
     }
 
@@ -31,7 +33,7 @@ public sealed class MauiQuotContentProvider : IQuotContentProvider
 
     private async Task<IReadOnlyList<QuotSeed>> EnsureCacheAsync(CancellationToken cancellationToken)
     {
-        IReadOnlyList<string> candidates = ContentAssets.QuotesFiles;
+        IReadOnlyList<string> candidates = ContentAssets.QuotesFiles(_preferences.PersistedLanguage);
         string assetPath = candidates[0];
         if (_cache is not null && _loadedAsset == assetPath)
         {

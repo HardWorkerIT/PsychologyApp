@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using PsychologyApp.Application.Abstractions.Startup;
 using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.ClinicalCare;
 using PsychologyApp.Application.Configuration;
@@ -397,13 +398,18 @@ file static class TopViewModelTestHelpers
             Mock.Of<IShareSheet>(),
             NullLogger<QuoteItemCommandsFactory>.Instance);
 
-    public static LanguageContentReloader CreateLanguageReloader(IQuotService quotService, IUserPreferencesStore preferences) =>
-        new(
+    public static LanguageContentReloader CreateLanguageReloader(IQuotService quotService, IUserPreferencesStore preferences)
+    {
+        Mock<IAppStartupService> startup = new();
+        startup.Setup(service => service.RefreshQuoteFeedAsync(It.IsAny<Func<string>>(), It.IsAny<CancellationToken>()))
+            .Returns((Func<string> _, CancellationToken token) => quotService.ReseedFeedAsync(QuoteCatalogPolicy.DefaultFeedSeedCount, token));
+        return new(
             quotService,
             new CachedQuotContentProvider(Mock.Of<IQuotContentProvider>()),
             new CachedTestCatalogProvider(
                 Mock.Of<ITestCatalogProvider>()),
             new CachedTechniqueCatalogProvider(Mock.Of<ITechniqueCatalogProvider>()),
             Mock.Of<ITechniqueCatalogService>(),
-            preferences);
+            preferences, startup.Object);
+    }
 }

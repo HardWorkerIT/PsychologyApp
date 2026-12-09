@@ -22,21 +22,41 @@ public sealed class AppStartupService(
 {
     private readonly object _warmupLock = new();
     private Task? _warmupTask;
+    private bool _warmupPaused;
+    private readonly SemaphoreSlim _quoteRefreshGate = new(1, 1);
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         await databaseInitializer.InitializeAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public Task WarmupAsync()
+    public Task WarmupAsync(Func<string>? getLanguage = null)
     {
         lock (_warmupLock)
         {
-            return _warmupTask ??= Task.Run(InitializeOptionalWorkAsync);
+            return _warmupPaused ? Task.CompletedTask : _warmupTask ??= Task.Run(() => InitializeOptionalWorkAsync(getLanguage ?? (() => "ru")));
         }
     }
 
-    private async Task InitializeOptionalWorkAsync()
+    public Task PauseWarmupAsync()
+    {
+        lock (_warmupLock)
+        {
+            _warmupPaused = true;
+            return _warmupTask ?? Task.CompletedTask;
+        }
+    }
+
+    public void ResumeWarmup()
+    {
+        lock (_warmupLock)
+        {
+            _warmupTask = null;
+            _warmupPaused = false;
+        }
+    }
+
+    private async Task InitializeOptionalWorkAsync(Func<string> getLanguage)
     {
         using var timeoutSource = new CancellationTokenSource();
         timeoutSource.CancelAfter(settings.Value.MiddleTimeoutMs);
@@ -44,7 +64,7 @@ public sealed class AppStartupService(
         try
         {
             await Task.WhenAll(
-                SeedQuotesAsync(timeoutSource.Token),
+                SynchronizeQuoteFeedAsync(getLanguage, preload: true, timeoutSource.Token),
                 PrewarmTechniqueCatalogAsync(timeoutSource.Token),
                 PrewarmEmotionGuesserAsync(),
                 PruneStatisticsAsync(timeoutSource.Token)).ConfigureAwait(false);
@@ -77,26 +97,34 @@ public sealed class AppStartupService(
 
     private static readonly TimeSpan StatisticsRetention = TimeSpan.FromDays(90);
 
-    private async Task SeedQuotesAsync(CancellationToken cancellationToken)
+    public Task RefreshQuoteFeedAsync(Func<string> getLanguage, CancellationToken cancellationToken = default) =>
+        SynchronizeQuoteFeedAsync(getLanguage, preload: false, cancellationToken);
+
+    private async Task SynchronizeQuoteFeedAsync(Func<string> getLanguage, bool preload, CancellationToken cancellationToken)
     {
+        await _quoteRefreshGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            int persistedVersion = await quoteCatalogVersionStore.GetAsync(cancellationToken).ConfigureAwait(false);
-            if (persistedVersion < QuoteCatalogPolicy.CurrentVersion)
+            QuoteCatalogStamp current = new(QuoteCatalogPolicy.CurrentVersion, getLanguage());
+            QuoteCatalogStamp persisted = await quoteCatalogVersionStore.GetAsync(cancellationToken).ConfigureAwait(false);
+            if (persisted != current)
             {
+                // Invalidate the previous stamp before replacing the feed. A failed or superseded refresh must be retried.
+                await quoteCatalogVersionStore.SetAsync(default, cancellationToken).ConfigureAwait(false);
                 await quotService.ReseedFeedAsync(QuoteCatalogPolicy.DefaultFeedSeedCount, cancellationToken).ConfigureAwait(false);
-                await quoteCatalogVersionStore.SetAsync(QuoteCatalogPolicy.CurrentVersion, cancellationToken).ConfigureAwait(false);
+                if (string.Equals(current.Language, getLanguage(), StringComparison.Ordinal))
+                {
+                    await quoteCatalogVersionStore.SetAsync(current, cancellationToken).ConfigureAwait(false);
+                }
             }
-            else
+            else if (preload)
             {
                 await quotService.LoadSingleAsync(cancellationToken).ConfigureAwait(false);
             }
         }
-        catch (Exception ex)
+        finally
         {
-            // Any failure here (a bad asset, a database error, the startup deadline) is survivable: the quotes are seeded again next start,
-            // because the catalogue version is only recorded after a complete seeding.
-            logger.LogError(ex, "Preload quotes failed; app can continue.");
+            _quoteRefreshGate.Release();
         }
     }
 

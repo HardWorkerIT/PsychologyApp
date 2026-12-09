@@ -2,7 +2,9 @@ namespace PsychologyApp.Application.Abstractions.Persistence;
 
 public interface IQuoteCatalogVersionStore
 {
-    Task<int> GetAsync(CancellationToken cancellationToken = default);
+    Task<QuoteCatalogStamp> GetAsync(CancellationToken cancellationToken = default);
 
-    Task SetAsync(int version, CancellationToken cancellationToken = default);
+    Task SetAsync(QuoteCatalogStamp stamp, CancellationToken cancellationToken = default);
 }
+
+public readonly record struct QuoteCatalogStamp(int Version, string? Language);

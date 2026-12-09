@@ -22,19 +22,13 @@ public static class ContentAssets
     }
 
     /// <summary>The quote files to try in order; the Russian one has its own suffix, so English is the last resort here.</summary>
-    public static IReadOnlyList<string> QuotesFiles
-    {
-        get
+    public static IReadOnlyList<string> QuotesFiles(string persistedLanguage) =>
+        AppLanguages.Normalize(persistedLanguage) switch
         {
-            string language = AppLanguages.Normalize(AppStrings.Language);
-            return language switch
-            {
-                AppLanguages.Russian => ["quotes/quotes.ru.json"],
-                AppLanguages.English => ["quotes/quotes.en.json"],
-                _ => [$"quotes/quotes.{language}.json", "quotes/quotes.en.json"]
-            };
-        }
-    }
+            AppLanguages.Russian => ["quotes/quotes.ru.json"],
+            AppLanguages.English => ["quotes/quotes.en.json"],
+            string language => [$"quotes/quotes.{language}.json", "quotes/quotes.en.json"]
+        };
 
     private static string WithSuffix(string assetPath, string language)
     {
