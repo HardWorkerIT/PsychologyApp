@@ -84,7 +84,7 @@ public sealed class TestHistoryViewModelTests
             "beck",
             "Beck");
 
-        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.HasChart);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.IsDone);
 
         Assert.True(viewModel.HasChart);
         Assert.Equal(2, viewModel.ChartPoints.Count);
@@ -126,7 +126,7 @@ public sealed class TestHistoryViewModelTests
             "beck",
             "Beck");
 
-        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.HasChart);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.IsDone);
 
         Assert.True(viewModel.HasChart);
         Assert.Single(viewModel.ChartPoints);
