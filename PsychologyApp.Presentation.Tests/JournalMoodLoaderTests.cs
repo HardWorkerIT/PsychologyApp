@@ -12,6 +12,31 @@ namespace PsychologyApp.Presentation.Tests;
 public sealed class JournalMoodLoaderTests
 {
     [Fact]
+    public async Task EarlierCalendarYearRetainsItsMoodWhenRecentEntriesFillTheTimeline()
+    {
+        int year = DateTime.Today.Year - 1;
+        DateTime day = new(year, 1, 1, 8, 0, 0);
+        Mock<IUserProgressService> progress = new();
+        MoodEntryDTO[] recent = Enumerable.Range(1, 500)
+            .Select(id => new MoodEntryDTO { MoodEntryId = id, RecordedAt = day.AddDays(1).AddHours(id).ToUniversalTime(), MoodLevel = 3 })
+            .ToArray();
+        progress.Setup(service => service.GetMoodsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), 500, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(recent);
+        progress.Setup(service => service.GetMoodsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), int.MaxValue, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        progress.Setup(service => service.GetMoodsAsync(
+                new DateTime(year, 1, 1).ToUniversalTime(), new DateTime(year + 1, 1, 1).ToUniversalTime(),
+                int.MaxValue, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new MoodEntryDTO { MoodEntryId = 501, RecordedAt = day.ToUniversalTime(), MoodLevel = 4 }]);
+
+        JournalMoodSnapshot snapshot = await new JournalMoodLoader(progress.Object, new KeywordCrisisDetector())
+            .LoadAsync(yearCursor: year, calendarScale: JournalCalendarScale.Year);
+
+        Assert.Equal(4, Assert.Single(snapshot.YearCells, cell => cell.Date == DateOnly.FromDateTime(day)).MoodLevel);
+        Assert.Equal(500, snapshot.TimelineEntries.Count);
+    }
+
+    [Fact]
     public async Task OpeningAnOldDayFromTheCalendarLoadsItsSavedNote()
     {
         DateTime day = DateTime.Today.AddDays(-300);

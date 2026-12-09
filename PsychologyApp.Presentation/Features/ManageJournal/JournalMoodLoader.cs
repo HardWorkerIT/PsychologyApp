@@ -188,6 +188,24 @@ public sealed class JournalMoodLoader(IUserProgressService userProgressService, 
         points.Reverse();
 
         List<JournalTimelineDayGroup> groups = BuildTimelineGroups(timeline);
+        if (moods.Count == TimelineLimit)
+        {
+            (DateOnly first, DateOnly last) = calendarScale switch
+            {
+                JournalCalendarScale.Year => (yearStart, new DateOnly(resolvedYear, 12, 31)),
+                JournalCalendarScale.Month => (monthStart, monthStart.AddMonths(1).AddDays(-1)),
+                _ => (stripStart, stripEnd)
+            };
+            DateTime periodStart = first.ToDateTime(TimeOnly.MinValue).ToUniversalTime();
+            DateTime periodEnd = (last < today ? last : today).AddDays(1).ToDateTime(TimeOnly.MinValue).ToUniversalTime();
+            IReadOnlyList<MoodEntryDTO> calendarEntries = await userProgressService.GetMoodsAsync(
+                periodStart, periodEnd, int.MaxValue, cancellationToken);
+            foreach (MoodEntryDTO entry in calendarEntries.OrderByDescending(entry => entry.RecordedAt))
+            {
+                moodLevelByDay.TryAdd(DateOnly.FromDateTime(entry.RecordedAt.ToLocalTime()), entry.MoodLevel);
+            }
+        }
+
         DateOnly? selectedCalendarDay = filterDay ?? editorDay;
         List<JournalDayChip> weekDays = calendarScale == JournalCalendarScale.Week
             ? JournalCalendarBuilder.BuildWeekDays(stripEnd, moodLevelByDay, selectedCalendarDay)
