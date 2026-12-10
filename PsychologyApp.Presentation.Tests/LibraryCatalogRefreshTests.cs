@@ -197,6 +197,29 @@ public sealed class LibraryCatalogRefreshTests
         navigation.Verify(service => service.GoBackAsync(), Times.Once);
     }
 
+    [Fact]
+    public async Task CourseReflectionIsReadOnlyWhileCompletionIsSaving()
+    {
+        var reading = new Mock<IReadingService>();
+        reading.Setup(service => service.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new ReadingState());
+        reading.Setup(service => service.StateOf(1, null)).Returns(CourseDayState.Open);
+        string courseId = ArticleContent.Courses(AppStrings.Language)[0].Id;
+        var save = new TaskCompletionSource<CourseDayOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
+        reading.Setup(service => service.CompleteDayAsync(courseId, 1, "My note", It.IsAny<CancellationToken>()))
+            .Returns(save.Task);
+        var viewModel = new CourseDayViewModel(Mock.Of<INavigationService>(), reading.Object,
+            Mock.Of<IDialogService>(), ReadyDatabase(), courseId, 1, Mock.Of<IUiHaptics>(), Mock.Of<IReadAloudSpeech>());
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.CanWrite);
+        viewModel.Reflection = "My note";
+
+        viewModel.CompleteCommand.Execute(null);
+
+        Assert.False(viewModel.CanWrite);
+        save.SetResult(CourseDayOutcome.NotOpen);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.CanWrite);
+        Assert.Equal("My note", viewModel.Reflection);
+    }
+
     private static DatabaseReadySignal ReadyDatabase()
     {
         DatabaseReadySignal ready = new();

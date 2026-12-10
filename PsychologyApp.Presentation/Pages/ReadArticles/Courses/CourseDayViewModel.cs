@@ -143,7 +143,7 @@ public sealed class CourseDayViewModel : BaseViewModel
     }
 
     public bool CanComplete => IsOpen && !IsDayDone;
-    public bool CanWrite => CanComplete;
+    public bool CanWrite => CanComplete && !_busy;
 
     public void StopListening() => _readAloud.Stop();
 
@@ -212,6 +212,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         }
 
         _busy = true;
+        OnPropertyChanged(nameof(CanWrite));
         try
         {
             // Completion checks the reflection before opening the database and can start a new course itself.
@@ -239,6 +240,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         finally
         {
             _busy = false;
+            OnPropertyChanged(nameof(CanWrite));
         }
     }
 
