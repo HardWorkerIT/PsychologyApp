@@ -20,10 +20,30 @@ public sealed class FsdArchitectureTests
                 .Where(node => node is QualifiedNameSyntax or MemberAccessExpressionSyntax)
                 .Where(node => node.Parent is not QualifiedNameSyntax and not MemberAccessExpressionSyntax)
                 .Where(node => !node.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().Any(declaration => declaration.Name.Span.Contains(node.Span)))
-                .Select(node => string.Concat(node.DescendantTokens().Select(token => token.ValueText)))
-                .Select(name => name.StartsWith("global::", StringComparison.Ordinal) ? name["global::".Length..] : name)
+                .Select(node => QualifyPresentationReference(node))
                 .Where(name => name.StartsWith("PsychologyApp.Presentation.", StringComparison.Ordinal)))
             .Distinct(StringComparer.Ordinal);
+
+    private static string QualifyPresentationReference(Microsoft.CodeAnalysis.SyntaxNode node)
+    {
+        string name = string.Concat(node.DescendantTokens().Select(token => token.ValueText));
+        if (name.StartsWith("global::", StringComparison.Ordinal))
+        {
+            return name["global::".Length..];
+        }
+
+        int separator = name.IndexOf('.');
+        if (separator <= 0 || name[..separator] is not ("App" or "Entities" or "Features" or "Pages" or "Shared" or "Widgets"))
+        {
+            return name;
+        }
+
+        string containingNamespace = string.Join('.', node.Ancestors().OfType<BaseNamespaceDeclarationSyntax>()
+            .Reverse().Select(declaration => string.Concat(declaration.Name.DescendantTokens().Select(token => token.ValueText))));
+        return containingNamespace == "PsychologyApp.Presentation" || containingNamespace.StartsWith("PsychologyApp.Presentation.", StringComparison.Ordinal)
+            ? "PsychologyApp.Presentation." + name
+            : name;
+    }
 
     [Theory]
     [InlineData("global using PsychologyApp.Presentation.Features.Chat;")]
@@ -31,6 +51,8 @@ public sealed class FsdArchitectureTests
     [InlineData("private global::PsychologyApp.Presentation.Features.Chat.Controller? _controller;")]
     [InlineData("using Alias = PsychologyApp .\n Presentation . Features . Chat;")]
     [InlineData("#if ANDROID\nusing PsychologyApp.Presentation.Features.Chat;\n#endif")]
+    [InlineData("namespace PsychologyApp.Presentation.Shared; using Features.Chat;")]
+    [InlineData("namespace PsychologyApp.Presentation { namespace Shared { using Alias = Features.Chat.Controller; } }")]
     public void FsdChecksSeeQualifiedFeatureReferences(string source)
     {
         Assert.Contains(FindPresentationReferences(source), name =>
