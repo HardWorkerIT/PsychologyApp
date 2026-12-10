@@ -24,6 +24,9 @@ internal static partial class CompanionDecisionContent
     [GeneratedRegex(@"\b(?:после разговора|после беседы|после ссоры|after (?:the |that |our )?(?:conversation|argument)|after talking)\b", RegexOptions.CultureInvariant)]
     private static partial Regex AfterConversation();
 
+    [GeneratedRegex(@"^срок сегодня\s*,?\s*до\s+\d{1,2}(?::\d{2})?[.!]?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex TodayDeadlineWithTime();
+
     private static readonly char[] SentenceBreaks = ['.', '!', '?', ';', '…', '\r', '\n'];
     private static readonly char[] ConstraintBreaks = [.. SentenceBreaks, ','];
 
@@ -60,6 +63,11 @@ internal static partial class CompanionDecisionContent
 
     internal static CompanionDecision? ApplyConstraints(CompanionDecision decision, string text, bool requireOnlyConstraints = false)
     {
+        if (decision.Kind == CompanionDecisionKind.ReplyTiming && TodayDeadlineWithTime().IsMatch(text.Trim()))
+        {
+            return decision with { SecondUnavailable = true };
+        }
+
         bool recognised = false;
         foreach (string part in UtteranceText.WithoutQuotedSpeech(text).Split(ConstraintBreaks, StringSplitOptions.RemoveEmptyEntries))
         {
@@ -72,14 +80,14 @@ internal static partial class CompanionDecisionContent
                     "могу ответить сейчас" or "i can reply now" => (false, null),
                     "завтра уже поздно" or "завтра поздно" or "нужно ответить сегодня" or "надо ответить сегодня"
                         or "tomorrow is too late" or "tomorrow would be too late" or "i need to reply today"
-                        or "the deadline is today" => (null, true),
+                        or "the deadline is today" or "срок сегодня" or "срок до конца дня" => (null, true),
                     "завтра еще можно ответить" or "могу ответить завтра" or "tomorrow is still fine"
                         or "i can reply tomorrow" => (null, false),
                     _ => (null, null)
                 },
                 CompanionDecisionKind.ContactChannel => clause switch
                 {
-                    "не могу позвонить" or "я не могу позвонить" or "не хочу звонить" or "i dont want to call"
+                    "не могу позвонить" or "позвонить не могу" or "я не могу позвонить" or "не хочу звонить" or "i dont want to call"
                         or "i cant call" or "i cannot call" => (true, null),
                     "могу позвонить" or "i can call" => (false, null),
                     "не могу написать" or "я не могу написать" or "i cant text" or "i cannot text" => (null, true),

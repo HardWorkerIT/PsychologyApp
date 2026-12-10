@@ -23,6 +23,7 @@ public sealed partial class ChatService
     {
         DateTime receivedAt = Now();
         bool isCrisis = CompanionDialogue.IsCrisisInput(crisisDetector, language.IsEnglish, input);
+        string? crisisMessage = null;
         await _memoryGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -41,7 +42,8 @@ public sealed partial class ChatService
             {
                 DateTime now = Now();
                 var dialogue = new CompanionDialogue(analyzer, crisisDetector, language.IsEnglish);
-                CompanionReply reply = dialogue.CrisisReply(state, language.CrisisMessage);
+                crisisMessage = CompanionDialogue.CrisisMessageFor(input, crisisDetector, language.IsEnglish) ?? language.CrisisMessage;
+                CompanionReply reply = dialogue.CrisisReply(state, crisisMessage);
                 CompanionState updated = ApplyReply(session, state, reply, now, firstText: null);
                 IReadOnlyList<ChatMessageDTO> added = await StoreAsync(session, updated,
                     [UserMessage(sessionId, userText, now), .. CompanionMessages(session, reply, now)], [], cancellationToken)
@@ -53,7 +55,7 @@ public sealed partial class ChatService
         }
         catch (Exception error) when (isCrisis && error is not OperationCanceledException)
         {
-            throw new ChatCrisisTurnNotSavedException(language.CrisisMessage, error);
+            throw new ChatCrisisTurnNotSavedException(crisisMessage ?? language.CrisisMessage, error);
         }
         finally
         {

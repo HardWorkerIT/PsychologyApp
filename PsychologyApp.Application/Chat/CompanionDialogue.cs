@@ -89,9 +89,11 @@ public sealed partial class CompanionDialogue(
     [
         "давай поговорим о другом", "давайте поговорим о другом", "давай о другом", "давайте о другом",
         "сменим тему", "другая тема", "можно сменить тему", "можно о другом", "хочу поговорить о другом",
+        "а теперь хочу поговорить о", "а теперь хочу поговорить про",
         "теперь хочу поговорить о", "теперь хочу поговорить про",
         "let's talk about something else", "let’s talk about something else", "can we talk about something else",
-        "let's change the subject", "let’s change the subject", "can we change the subject", "different topic", "new topic"
+        "let's change the subject", "let’s change the subject", "can we change the subject", "different topic", "new topic",
+        "now i want to talk about", "and now i want to talk about"
     ];
     /// <summary>For each topic, how many earlier chats of the last month it came up in (<see cref="RecurringTopics"/>).</summary>
     private readonly IReadOnlyDictionary<string, int> _earlierTopicChats = earlierTopicChats ?? new Dictionary<string, int>();
@@ -199,7 +201,7 @@ public sealed partial class CompanionDialogue(
         DateTime now = _time.GetUtcNow().UtcDateTime;
         if (IsCrisisInput(crisisDetector, english, input, state, now))
         {
-            return CrisisReply(state);
+            return CrisisReply(state, CrisisMessageFor(input, crisisDetector, english));
         }
 
         CompanionState clean = state with { NamePending = false };
@@ -262,7 +264,7 @@ public sealed partial class CompanionDialogue(
     {
         SituationAnalysis analysis = analyzer.Analyze(record.Situation);
         CompanionState updated = RememberMeaningfulContext(state, state, record.Format(english), analysis, analysis.Emotion)
-            with { Turns = state.Turns + 1 };
+            with { Turns = state.Turns + 1, SavedThoughtRecord = record };
         string question = !string.IsNullOrWhiteSpace(record.LaterConclusion)
             ? english ? "Looking at your first conclusion and what you wrote later, what feels clearer now?"
                       : "Если сравнить первый вывод и то, что вы записали позже, что сейчас стало яснее?"
@@ -423,6 +425,15 @@ public sealed partial class CompanionDialogue(
 
         text = FixWrongLayout(text);
 
+        if (previous.SavedThoughtRecord is { } saved
+            && UtteranceText.Normalize(text) is "what did i originally conclude" or "what was my original conclusion"
+                or "какой у меня был первый вывод" or "что я решил изначально" or "что я решила изначально"
+                or "какой был исходный вывод" or "какой был первый вывод")
+        {
+            string original = english ? $"Your original conclusion was: “{saved.Conclusion}”." : $"Первый вывод был таким: «{saved.Conclusion}».";
+            return Reply([original], [], previous.WithText(text), ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+        }
+
         if (allowTopicSwitch && TryReadTopicSwitch(text, out string nextTopic))
         {
             CompanionState next = StartNewTopic(previous);
@@ -512,6 +523,14 @@ public sealed partial class CompanionDialogue(
         }
 
         single = single with { AvoidsBodyFocus = previous.AvoidsBodyFocus };
+
+        if (previous.QuestionPending && IsScaleQuestion(previous) && UtteranceText.Normalize(text) is "а почему" or "почему" or "why" or "but why")
+        {
+            string clarify = english ? "Are you asking why I suggested the rating, or why you feel this way?"
+                : "Вы спрашиваете, зачем я предложил оценку, или почему вам сейчас так?";
+            return Reply([clarify], [], previous with { LastQuestionId = null, AwaitingPostPracticeRating = false },
+                ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+        }
 
         if ((previous.AwaitingPostPracticeRating || previous.LastQuestionId == PracticeFeedbackQuestionId)
             && ReadPracticeFeedback(text) is { } feedback)
@@ -612,6 +631,39 @@ public sealed partial class CompanionDialogue(
         }
 
         Utterance act = UtteranceClassifier.Classify(text, single.Emotion != CompanionEmotion.Unknown);
+        if (previous.Decision is not null && act is not (Utterance.Thanks or Utterance.Acknowledge or Utterance.Reaction or Utterance.Noise))
+        {
+            previous = previous with { Decision = null };
+        }
+
+        string normalized = UtteranceText.Normalize(text);
+        if (HasRememberedSituation(previous) && !HasCurrentSituationContext(single) && single.Emotion == CompanionEmotion.Unknown
+            && (normalized.StartsWith("а еще ", StringComparison.Ordinal) || normalized.StartsWith("and also ", StringComparison.Ordinal)
+                || normalized.StartsWith("also ", StringComparison.Ordinal)))
+        {
+            return AskWhichSituation(previous.WithText(text));
+        }
+
+        if (previous.LastQuestionId == "choose_situation" && act == Utterance.AsksForAdvice && !HasUserContext(single))
+        {
+            return AskWhichSituation(previous.WithText(text));
+        }
+
+        if (previous.LastQuestionId == "choose_situation")
+        {
+            if (normalized is "предыдущую" or "про предыдущую" or "the earlier one")
+            {
+                return Reply([english ? "What would be most useful to figure out about the earlier situation?"
+                    : "Что в предыдущей ситуации вам сейчас важнее всего прояснить?"], [],
+                    previous.WithText(text) with { LastQuestionId = null }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
+
+            if (normalized is "новую" or "последнюю" or "the new one" or "the last one"
+                || normalized.StartsWith("про ", StringComparison.Ordinal) || normalized.StartsWith("about ", StringComparison.Ordinal))
+            {
+                return AskForNewTopic(StartNewTopic(previous));
+            }
+        }
         if (act == Utterance.DeclinesPractice && UtteranceClassifier.IsExplicitAdviceRequest(text))
         {
             act = Utterance.AsksForAdvice;
@@ -788,6 +840,11 @@ public sealed partial class CompanionDialogue(
 
     private CompanionReply AskForNewTopic(CompanionState next) =>
         Reply([CompanionActContent.OtherTopic(english)], [], next with { Turns = next.Turns + 1 }, CompanionEmotion.Unknown, null);
+
+    private CompanionReply AskWhichSituation(CompanionState state) =>
+        Reply([english ? "Do you want to discuss what you just mentioned, or the earlier situation?"
+            : "Хотите обсудить то, что только что упомянули, или предыдущую ситуацию?"], [],
+            state with { LastQuestionId = "choose_situation" }, ParseEmotion(state.Emotion), ParseTheme(state.Theme));
 
     private static bool TryReadTopicSwitch(string text, out string topic)
     {
@@ -1002,8 +1059,12 @@ public sealed partial class CompanionDialogue(
             Utterance.DontKnow => RespondToDontKnow(state, previous, emotion, theme),
             Utterance.RefusesToTalk => Reply(
                 [CompanionActContent.Refuses(english)],
-                [CompanionActContent.BodyPractice(english), CompanionActContent.TalkOther(english), CompanionActContent.Enough(english)],
-                HasUserContext(single) ? RememberMeaningfulContext(state, previous, text, single, emotion) : state,
+                state.PracticesDeclined || UtteranceText.Normalize(text) is "не хочу продолжать" or "я не хочу продолжать"
+                    or "dont want to continue" or "i dont want to continue" or "do not want to continue" or "i do not want to continue"
+                    ? [CompanionActContent.TalkOther(english), CompanionActContent.Enough(english)]
+                    : [CompanionActContent.BodyPractice(english), CompanionActContent.TalkOther(english), CompanionActContent.Enough(english)],
+                (HasUserContext(single) ? RememberMeaningfulContext(state, previous, text, single, emotion) : state)
+                    with { OfferedPrimary = null, OfferedAlternative = null, LastQuestionId = null, LastQuestion = null },
                 emotion,
                 theme),
             Utterance.AsksForAdvice => HasUserContext(single)
@@ -1575,6 +1636,11 @@ public sealed partial class CompanionDialogue(
 
         bool urgent = emotion == CompanionEmotion.Panic
             || (emotion == CompanionEmotion.Anxiety && analysis.IsIntense && analysis.HasBodySymptoms);
+        if (urgent && state.PracticesDeclined)
+        {
+            return Reply(messages, [], state with { OfferedPrimary = null, OfferedAlternative = null }, emotion, theme);
+        }
+
         if (urgent && analysis.IsFlashback)
         {
             // A relived memory is not answered with "it sounds like panic": first the past is named as past, then the way back.
@@ -1769,6 +1835,28 @@ public sealed partial class CompanionDialogue(
     private static bool IsCrisisWithoutAnalysis(ICrisisDetector detector, bool english, string text) =>
         detector.IsCrisis(text)
         || (!english && UtteranceClassifier.TryFixLayout(text) is { } mapped && detector.IsCrisis(mapped));
+
+    public static string? CrisisMessageFor(CompanionInput input, ICrisisDetector detector, bool english)
+    {
+        if (input is not CompanionInput.FreeText { Value: { } text } || !ReportedCrisisSpeech().IsMatch(text))
+        {
+            return null;
+        }
+
+        string outsideQuote = UtteranceText.WithoutQuotedSpeech(text);
+        if (outsideQuote == text || IsCrisisWithoutAnalysis(detector, english, outsideQuote)
+            || !IsCrisisWithoutAnalysis(detector, english, text))
+        {
+            return null;
+        }
+
+        return english
+            ? "Someone else's message can be alarming. I'll open urgent help, where you can find support for helping them."
+            : "Такое сообщение от близкого может напугать. Я открою раздел срочной помощи, где можно найти поддержку и узнать, как помочь человеку.";
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\b(?:друг|подруга|мама|папа|брат|сестра|он|она)\s+(?:мне\s+)?(?:написал\w*|сказал\w*)\s*[: ,]*[«“""]|\b(?:friend|mother|father|brother|sister|he|she|they)\s+(?:texted(?: me)?|wrote(?: to me)?|said|told me)\s*[: ,]*[«“""]", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex ReportedCrisisSpeech();
 
     public static bool IsCrisisInput(ICrisisDetector detector, bool english, CompanionInput input, CompanionState? state, DateTime nowUtc) =>
         IsCrisisInput(detector, english, input) || (state is not null && IsCrisisContinuation(detector, english, state, input, nowUtc));
@@ -2212,15 +2300,14 @@ public sealed partial class CompanionDialogue(
         bool calming,
         bool asked = false)
     {
-        // Someone who said "no practices" is not offered one unprompted; panic and an explicit request are the exceptions.
-        if (state.PracticesDeclined && !asked && !calming && emotion != CompanionEmotion.Panic)
+        if (state.PracticesDeclined && !asked)
         {
             if (messages.Count == 0)
             {
                 messages.Add(CompanionDialogueContent.Question("more", english));
             }
 
-            return Reply(messages, [], state, emotion, theme);
+            return Reply(messages, [], state with { OfferedPrimary = null, OfferedAlternative = null }, emotion, theme);
         }
 
         analysis = analysis with { AvoidsBodyFocus = analysis.AvoidsBodyFocus || state.AvoidsBodyFocus };

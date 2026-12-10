@@ -637,7 +637,8 @@ public sealed class ChatViewModel : BaseViewModel
         IsTyping = !isCrisis;
         if (isCrisis)
         {
-            immediateHelp = CreateBubble(_language.CrisisMessage, isUser: false, Now(),
+            string message = CompanionDialogue.CrisisMessageFor(input, _crisisDetector, _language.IsEnglish) ?? _language.CrisisMessage;
+            immediateHelp = CreateBubble(message, isUser: false, Now(),
                 animate: false, isCrisisHelp: true);
             Messages.Add(immediateHelp);
             OpenCrisisHelpCommand.Execute(null);

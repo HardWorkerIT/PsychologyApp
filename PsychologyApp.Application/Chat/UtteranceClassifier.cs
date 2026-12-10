@@ -95,14 +95,16 @@ public static class UtteranceClassifier
     private static readonly string[] RefuseTerms =
     [
         "не хочу об этом", "не хочу говорить", "не хочу рассказывать", "не буду об этом", "не хочется об этом", "не хочу про это", "не хочу это обсуждать", "не хочу ничего обсуждать", "не хочу ничего рассказывать", "не хочу ничего говорить", "не хочу обсуждать", "не хочу разговаривать", "не хочу ни о чем говорить", "давай не будем об этом", "не буду ничего рассказывать", "оставь меня в покое", "оставьте меня в покое", "не хочу больше говорить",
-        "dont want to talk", "do not want to talk", "dont want to talk about", "leave me alone", "rather not", "dont want to discuss", "not going to talk"
+        "dont want to talk", "do not want to talk", "dont want to talk about", "leave me alone", "rather not", "dont want to discuss", "not going to talk",
+        "не хочу продолжать", "dont want to continue", "do not want to continue"
     ];
 
     private static readonly string[] DeclinePracticeTerms =
     [
         "не хочу практик", "не хочу делать практик", "не хочу никакие практик", "не хочу упражнени", "не хочу делать упражнени", "не хочу делать никакие", "не надо практик", "не нужны практик", "без практик", "без упражнени", "не буду делать практик", "не буду делать упражнени", "не хочу ничего делать такого",
         "no practices", "do not want any practice", "do not want practices", "do not want to do any practice", "do not want exercises", "dont want any practice", "dont want to do any practice", "dont want exercises", "no exercises", "dont want to do exercises",
-        "упражнений не хочу", "практик не хочу", "не предлагай практику", "without exercises", "without practices"
+        "упражнений не хочу", "практик не хочу", "не предлагай практику", "не предлагай упражнения", "не предлагайте упражнения",
+        "dont want any exercises", "do not want any exercises", "without exercises", "without practices"
     ];
 
     internal static bool ExplicitlyDeclinesPractices(string text) =>

@@ -23,7 +23,7 @@ public sealed partial class CompanionDialogue
             decision = new(choice, previous.Turns + 1);
             decision = CompanionDecisionContent.ApplyConstraints(decision, text) ?? decision;
         }
-        else if (previous.Decision is { } ongoing && ongoing.Turn == previous.Turns
+        else if (previous.Decision is { } ongoing
             && CompanionDecisionContent.ApplyConstraints(ongoing, text, requireOnlyConstraints: true) is { } revised)
         {
             decision = revised;

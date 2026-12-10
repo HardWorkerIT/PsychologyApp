@@ -58,6 +58,7 @@ public sealed record CompanionState
     /// <summary>Distinct ids of questions already asked; retained long enough to avoid restarting the question cycle in long chats.</summary>
     public IReadOnlyList<string> AskedQuestions { get; init; } = [];
     public IReadOnlyList<string> RecentTexts { get; init; } = [];
+    internal CompanionInput.ThoughtRecord? SavedThoughtRecord { get; init; }
     internal string? PreviousCrisisFragment { get; init; }
     internal DateTime? PreviousCrisisFragmentAtUtc { get; init; }
 
@@ -448,6 +449,13 @@ public sealed record CompanionState
             w.WriteBoolean("awaitingPost", AwaitingPostPracticeRating);
             WriteArray(w, "asked", AskedQuestions);
             WriteArray(w, "recent", RecentTexts);
+            if (SavedThoughtRecord is { } record)
+            {
+                w.WriteString("journalSituation", record.Situation);
+                w.WriteString("journalConclusion", record.Conclusion);
+                WriteOptional(w, "journalLaterEvent", record.LaterEvent);
+                WriteOptional(w, "journalLaterConclusion", record.LaterConclusion);
+            }
             WriteOptional(w, "previousCrisisFragment", PreviousCrisisFragment);
             WriteOptional(w, "previousCrisisFragmentAt", PreviousCrisisFragmentAtUtc?.ToString("O"));
             WriteContextNotes(w, ContextNotes);
@@ -492,7 +500,7 @@ public sealed record CompanionState
             w.WriteBoolean("grief", GriefShared);
             w.WriteBoolean("declined", PracticesDeclined);
             CompanionUserDecision.Write(w, StandaloneUserDecision);
-            if (Decision is { } decision && decision.Turn == Turns)
+            if (Decision is { } decision && decision.Turn <= Turns)
             {
                 w.WriteString("decisionKind", decision.Kind.ToString());
                 w.WriteNumber("decisionTurn", decision.Turn);
@@ -566,6 +574,9 @@ public sealed record CompanionState
                 AwaitingPostPracticeRating = Bool(r, "awaitingPost"),
                 AskedQuestions = Array(r, "asked").Distinct(StringComparer.Ordinal).TakeLast(MaxAsked).ToArray(),
                 RecentTexts = Array(r, "recent"),
+                SavedThoughtRecord = Str(r, "journalSituation") is { } situation && Str(r, "journalConclusion") is { } conclusion
+                    ? new CompanionInput.ThoughtRecord(situation, conclusion, Str(r, "journalLaterEvent"), Str(r, "journalLaterConclusion"))
+                    : null,
                 PreviousCrisisFragment = Str(r, "previousCrisisFragment"),
                 PreviousCrisisFragmentAtUtc = ReadUtc(r, "previousCrisisFragmentAt"),
                 ContextNotes = ReadContextNotes(r, Int(r, "turns") ?? 0),
@@ -673,7 +684,7 @@ public sealed record CompanionState
     }
 
     private static CompanionDecision? ReadDecision(JsonElement state) =>
-        Int(state, "decisionTurn") is > 0 and { } turn && turn == Int(state, "turns")
+        Int(state, "decisionTurn") is > 0 and { } turn && turn <= Int(state, "turns")
         && Enum.TryParse(Str(state, "decisionKind"), out CompanionDecisionKind kind) && Enum.IsDefined(kind)
             ? new(kind, turn, Bool(state, "decisionFirstUnavailable"), Bool(state, "decisionSecondUnavailable"))
             : null;

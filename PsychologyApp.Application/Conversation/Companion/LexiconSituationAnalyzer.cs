@@ -354,6 +354,17 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
             .OrderByDescending(p => p.Value)
             .ThenBy(p => firstMention[p.Key])
             .ToList();
+        CompanionEvent detectedEvent = DetectEvent(normalized, tokens, offsets, hasLoss, sentenceStarts);
+        if (separateSpeakers && detectedEvent == CompanionEvent.JobLoss
+            && !hasLoss && !mentionsTrauma && !isFlashback && !mentionsUnsafeAction)
+        {
+            string[] clauses = SpeakerClauseBoundary().Split(outsideQuotes);
+            string ownText = string.Join(". ", clauses.Where(clause => ExplicitSelfClause().IsMatch(clause)));
+            if (ownText.Length > 0 && clauses.Any(clause => OtherPersonJobLoss().IsMatch(clause)))
+            {
+                return AnalyzeCore(ownText, separateSpeakers: false);
+            }
+        }
         if (emotionAttributedToOther && separateSpeakers && !hasLoss && !mentionsTrauma && !isFlashback && !mentionsUnsafeAction)
         {
             string ownText = string.Join(". ", SpeakerClauseBoundary().Split(outsideQuotes)
@@ -393,6 +404,9 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
 
     [GeneratedRegex(@"^\s*(?:я|мне|меня|i)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ExplicitSelfClause();
+
+    [GeneratedRegex(@"\b(?:уволили|сократили)\s+(?:моего\s+|мою\s+)?(?:мужа|жену|маму|папу|брата|сестру|друга|подругу|коллегу)\b|\bmy\s+(?:husband|wife|partner|friend|colleague|mother|father|brother|sister)\s+(?:was|got)\s+(?:fired|laid off|made redundant)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OtherPersonJobLoss();
 
     private static bool HasExplicitOtherEmotion(string normalized)
     {

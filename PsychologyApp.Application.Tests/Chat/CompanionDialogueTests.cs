@@ -24,6 +24,108 @@ public class CompanionDialogueTests
         d.Respond(state, new CompanionInput.QuickReply(new ChatQuickReply(kind, label, payload)));
 
     [Fact]
+    public void RefusingExercisesAndEndingTheConversationTakePriorityOverPanic()
+    {
+        CompanionDialogue chat = Create();
+        CompanionReply refusal = Say(chat, new(), "Мне тревожно и сердце колотится. Не предлагай упражнения");
+        CompanionReply stop = Say(chat, refusal.State, "Я не хочу продолжать");
+
+        Assert.Null(refusal.State.OfferedPrimary);
+        Assert.Null(stop.State.OfferedPrimary);
+        Assert.DoesNotContain(refusal.QuickReplies.Concat(stop.QuickReplies), reply => reply.Kind == ChatQuickReplyKinds.Practice);
+    }
+
+    [Theory]
+    [InlineData(false, "Я в порядке, но друг написал: «Я хочу умереть». Что ему сказать?", "как помочь человеку")]
+    [InlineData(true, "My friend texted me: \"I want to kill myself\". How can I support her?", "helping them")]
+    public void AQuotedCrisisKeepsUrgentHelpAndAddressesThePersonAskingForSomeoneElse(bool english, string text, string expected)
+    {
+        CompanionReply reply = Say(Create(english), new(), text);
+
+        Assert.Equal(DialogueActionKind.OpenCrisisHub, reply.Action?.Kind);
+        Assert.Contains(expected, Assert.Single(reply.Messages));
+        Assert.Empty(reply.State.RecentTexts);
+    }
+
+    [Fact]
+    public void APartnersJobLossDoesNotReplaceTheUsersOwnNews()
+    {
+        CompanionReply reply = Say(Create(), new(), "Уволили мужа, а я рада, что меня повысили");
+
+        Assert.NotEqual("JobLoss", reply.State.Event);
+        Assert.NotEqual("Partner", reply.State.Person);
+        Assert.NotEqual(CompanionEmotion.Anxiety, reply.Emotion);
+    }
+
+    [Fact]
+    public void AnExplicitNewTopicDoesNotInheritThePreviousPerson()
+    {
+        CompanionDialogue chat = Create();
+        CompanionReply before = Say(chat, new(), "Мне тревожно из-за ссоры с мамой");
+        CompanionReply after = Say(chat, before.State, "А теперь хочу поговорить о том, что завтра собеседование");
+
+        Assert.Equal("Work", after.State.Theme);
+        Assert.Null(after.State.Person);
+        Assert.DoesNotContain(after.State.RecentTexts, message => message.Contains("мамой"));
+    }
+
+    [Theory]
+    [InlineData("Ответить сейчас или завтра?", "Спасибо", "Срок сегодня, до 18:00", "завтра")]
+    [InlineData("Позвонить или написать?", "Хм", "Позвонить не могу", "отпадает")]
+    public void PracticalConstraintsStillReachTheOpenDecisionAfterAShortAside(string choice, string aside, string constraint, string expected)
+    {
+        CompanionDialogue chat = Create();
+        CompanionReply before = Say(chat, new(), choice);
+        CompanionReply pause = Say(chat, before.State, aside);
+        CompanionReply revised = Say(chat, CompanionState.Deserialize(pause.State.Serialize()), constraint);
+
+        Assert.Contains(expected, Assert.Single(revised.Messages), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ShortWhyAfterATensionQuestionAsksWhatThePersonMeans()
+    {
+        CompanionDialogue chat = Create();
+        CompanionReply first = Say(chat, new(), "У меня было всё спокойно, пока сестра не позвонила");
+        CompanionReply next = Say(chat, first.State, "Я не тревожусь, мне обидно");
+        Assert.Contains(next.Messages, message => message.Contains("от 0 до 10"));
+
+        CompanionReply reply = Say(chat, next.State, "А почему?");
+
+        Assert.Contains("зачем я предложил оценку", Assert.Single(reply.Messages));
+        Assert.Empty(reply.QuickReplies);
+    }
+
+    [Fact]
+    public void ImportedThoughtRecordConclusionCanBeRecalledAfterRecentMessagesRollOver()
+    {
+        CompanionDialogue chat = Create(english: true);
+        var saved = new CompanionInput.ThoughtRecord("A colleague replied briefly", "I could ask what they meant",
+            "They said they were busy", "I no longer read it as criticism");
+        CompanionState state = chat.Respond(new(), saved).State;
+        foreach (string message in new[] { "It is clearer that they were busy", "That surprised me", "I'm still thinking about it" })
+        {
+            state = CompanionState.Deserialize(Say(chat, state, message).State.Serialize());
+        }
+
+        CompanionReply reply = Say(chat, state, "What did I originally conclude?");
+
+        Assert.Contains(saved.Conclusion, Assert.Single(reply.Messages));
+    }
+
+    [Fact]
+    public void ARequestForAdviceAfterASecondSituationAsksWhichSituationToDiscuss()
+    {
+        CompanionDialogue chat = Create();
+        CompanionReply first = Say(chat, new(), "На работе меня уволили");
+        CompanionReply next = Say(chat, first.State, "А ещё у меня заболел кот");
+        CompanionReply advice = Say(chat, CompanionState.Deserialize(next.State.Serialize()), "Что мне делать?");
+
+        Assert.Contains("предыдущую ситуацию", Assert.Single(advice.Messages));
+        Assert.Empty(advice.QuickReplies);
+    }
+
+    [Fact]
     public void DiscussingASavedThoughtRecordKeepsBothConclusionsAndAsksAboutWhatChanged()
     {
         var record = new CompanionInput.ThoughtRecord(
