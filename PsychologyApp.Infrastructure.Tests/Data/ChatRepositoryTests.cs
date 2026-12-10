@@ -32,6 +32,24 @@ public sealed class ChatRepositoryTests
     }
 
     [Fact]
+    public async Task LatestActivityUsesMessagesRatherThanSessionEditsOrFutureDates()
+    {
+        long renamed = await _repository.CreateSessionAsync("Renamed", T0);
+        long future = await _repository.CreateSessionAsync("Future", T0);
+        await _repository.CreateSessionAsync("Empty", T0);
+        Assert.Null(await _repository.GetLatestChatActivityAsync(T0));
+
+        await _repository.AddMessageAsync(new ChatMessageDTO { SessionId = renamed, Text = "Yesterday", CreatedAt = T0.AddDays(-1) });
+        await _repository.AddMessageAsync(new ChatMessageDTO { SessionId = future, Text = "Tomorrow", CreatedAt = T0.AddDays(1) });
+        ChatSessionDTO session = (await _repository.GetSessionAsync(renamed))!;
+        session.Title = "New title";
+        session.UpdatedAt = T0;
+        await _repository.UpdateSessionAsync(session);
+
+        Assert.Equal(T0.AddDays(-1), await _repository.GetLatestChatActivityAsync(T0));
+    }
+
+    [Fact]
     public async Task Opening_returns_saved_state_and_a_bounded_first_page()
     {
         long id = await _repository.CreateSessionAsync("Chat", T0);

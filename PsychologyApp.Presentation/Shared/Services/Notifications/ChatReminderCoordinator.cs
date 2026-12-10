@@ -1,5 +1,4 @@
 using PsychologyApp.Application.Abstractions.Persistence;
-using PsychologyApp.Application.Chat;
 using PsychologyApp.Domain.Notifications;
 using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Shared.Services.Preferences;
@@ -95,12 +94,7 @@ public sealed class ChatReminderCoordinator(
     {
         try
         {
-            IReadOnlyList<ChatSessionDTO> sessions = await chatRepository.GetSessionsAsync(cancellationToken);
-            DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
-            DateTime? lastActivityUtc = sessions
-                .Select(session => session.LastMessageAt)
-                .Where(activity => activity <= nowUtc)
-                .Max();
+            DateTime? lastActivityUtc = await chatRepository.GetLatestChatActivityAsync(_time.GetUtcNow().UtcDateTime, cancellationToken);
             return (true, lastActivityUtc);
         }
         catch (Exception readError) when (readError is not OperationCanceledException)

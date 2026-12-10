@@ -11,6 +11,8 @@ public interface IChatRepository
     /// <summary>Newest activity first, each with its last message as <see cref="ChatSessionDTO.Preview"/>.</summary>
     Task<IReadOnlyList<ChatSessionDTO>> GetSessionsAsync(CancellationToken cancellationToken = default);
 
+    Task<DateTime?> GetLatestChatActivityAsync(DateTime throughUtc, CancellationToken cancellationToken = default);
+
     Task<int> CountHighTensionSessionsAsync(
         DateTime fromUtc, DateTime throughUtc, long? excludedSessionId, int minimum, CancellationToken cancellationToken = default);
 

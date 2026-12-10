@@ -78,7 +78,7 @@ public sealed class MoodReminderCoordinatorTests
     }
 
     [Fact]
-    public async Task RenamingAnInactiveChatDoesNotPostponeItsReminder()
+    public async Task AnInactiveChatSchedulesAReminderForTomorrow()
     {
         var store = new InMemoryUserPreferencesStore();
         store.Save(new UserPreferencesState
@@ -86,8 +86,8 @@ public sealed class MoodReminderCoordinatorTests
             HasCompletedOnboarding = true, Language = "ru", ChatRemindersEnabled = true, ChatReminderHour = 20
         });
         var repository = new Mock<IChatRepository>();
-        repository.Setup(repo => repo.GetSessionsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
-            [new ChatSessionDTO { UpdatedAt = DateTime.UtcNow, LastMessageAt = DateTime.UtcNow.AddDays(-7) }]);
+        repository.Setup(repo => repo.GetLatestChatActivityAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(DateTime.UtcNow.AddDays(-7));
         var scheduler = new Mock<IChatReminderScheduler>();
         DateTime tomorrow = DateTime.Today.AddDays(1).AddHours(20);
 
@@ -105,7 +105,7 @@ public sealed class MoodReminderCoordinatorTests
             HasCompletedOnboarding = true, Language = "ru", ChatRemindersEnabled = true, ChatReminderHour = 20
         });
         var repository = new Mock<IChatRepository>();
-        repository.Setup(repo => repo.GetSessionsAsync(It.IsAny<CancellationToken>()))
+        repository.Setup(repo => repo.GetLatestChatActivityAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("simulated db error"));
         var scheduler = new Mock<IChatReminderScheduler>();
 

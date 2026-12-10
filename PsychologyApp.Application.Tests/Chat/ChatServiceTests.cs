@@ -159,6 +159,9 @@ public class ChatServiceTests
             return Task.FromResult(id);
         }
 
+        public async Task<DateTime?> GetLatestChatActivityAsync(DateTime throughUtc, CancellationToken cancellationToken = default) =>
+            (await GetSessionsAsync(cancellationToken)).Select(session => session.LastMessageAt).Where(activity => activity <= throughUtc).Max();
+
         public async Task<IReadOnlyList<ChatSessionDTO>> GetSessionsAsync(CancellationToken cancellationToken = default)
         {
             IReadOnlyList<ChatSessionDTO> snapshot = _sessions.Values.OrderByDescending(s => s.UpdatedAt).ThenByDescending(s => s.Id).Select(Snapshot).ToList();

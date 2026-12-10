@@ -35,6 +35,17 @@ public sealed class ChatRepository(IDbConnectionFactory connectionFactory, IOpti
         return rows.Select(ToDto).ToList();
     }
 
+    public async Task<DateTime?> GetLatestChatActivityAsync(DateTime throughUtc, CancellationToken cancellationToken = default)
+    {
+        await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
+        string? latest = await connection.ExecuteScalarAsync<string?>(DapperCommandFactory.Create(
+            ChatSql.SelectLatestChatActivity,
+            new { ThroughUtc = ToIso(throughUtc) },
+            commandTimeout: CommandTimeoutSeconds,
+            cancellationToken: cancellationToken)).ConfigureAwait(false);
+        return latest is null ? null : FromIso(latest);
+    }
+
     public async Task<ChatExportMetrics> GetExportMetricsAsync(CancellationToken cancellationToken = default)
     {
         await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);

@@ -40,6 +40,13 @@ internal static class ChatSql
         ORDER BY s.UpdatedAt DESC, s.SessionId DESC;
         """;
 
+    internal const string SelectLatestChatActivity = $"""
+        SELECT MAX(latest.CreatedAt)
+        FROM ChatSessions s
+        {JoinLatestMessage}
+        WHERE latest.CreatedAt <= @ThroughUtc;
+        """;
+
     internal const string CountHighTensionSessions = $"""
         SELECT COUNT(*)
         FROM ChatSessions s
