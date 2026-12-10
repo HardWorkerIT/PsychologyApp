@@ -1,3 +1,4 @@
+using PsychologyApp.Application.Practice;
 using PsychologyApp.Presentation.App.DependencyInjection;
 using PsychologyApp.Presentation.App.Providers;
 using PsychologyApp.Presentation.Features.ManageJournal;
@@ -21,6 +22,7 @@ public sealed class JournalViewModelFactory(
     JournalMoodLoader journalMoodLoader,
     JournalEditorContext editorContext,
     IDialogService dialogService,
+    ITechniqueCatalogService techniqueCatalog,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IJournalViewModelFactory
 {
     public JournalViewModel Create(ContentPage page) =>
@@ -28,7 +30,8 @@ public sealed class JournalViewModelFactory(
             journalMoodLoader,
             editorContext,
             dialogService,
-            ResolveNavigation(navigationServiceFactory, page));
+            ResolveNavigation(navigationServiceFactory, page),
+            techniqueCatalog);
 }
 
 public interface IJournalOverviewViewModelFactory

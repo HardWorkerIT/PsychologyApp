@@ -311,10 +311,16 @@ public sealed class MauiNavigationService : INavigationService
     // Every way into a chat (the tab, articles, reminders) passes here: in a language the chat cannot read for crisis words
     // the chat list opens instead, and says why.
     public Task GoToChatAsync(long? sessionId = null, string? topic = null, string? opener = null) =>
+        OpenChatAsync(sessionId, topic, opener, null);
+
+    public Task GoToThoughtRecordChatAsync(PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord record) =>
+        OpenChatAsync(null, null, null, record);
+
+    private Task OpenChatAsync(long? sessionId, string? topic, string? opener, PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord? thoughtRecord) =>
         !AppLanguages.HasChat(AppStrings.Language) ? GoToChatListAsync() : NavigationCoordinator.RunPushAsync(() =>
         {
             INavigation hostNavigation = ResolveNavigation();
-            return hostNavigation.PushAsync(PrepareSecondaryPage(_pageFactory.CreateChatPage(sessionId, hostNavigation, topic, opener)), true);
+            return hostNavigation.PushAsync(PrepareSecondaryPage(_pageFactory.CreateChatPage(sessionId, hostNavigation, topic, opener, thoughtRecord)), true);
         });
 
     public Task GoToCompanionProfileAsync() =>

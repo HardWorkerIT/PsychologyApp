@@ -4773,4 +4773,13 @@
     <value>¿Tienes un código de invitación? Introdúcelo</value>
   </data>
   <data name="PracticeCompletionMore" xml:space="preserve"><value>Más opciones</value></data>
+  <data name="PracticeSaveThoughtRecord" xml:space="preserve"><value>Guardar la conclusión en el diario</value></data>
+  <data name="PracticeThoughtRecordSaved" xml:space="preserve"><value>Conclusión guardada en el diario</value></data>
+  <data name="JournalThoughtRecords" xml:space="preserve"><value>Registros de pensamientos guardados</value></data>
+  <data name="JournalMoreThoughtRecords" xml:space="preserve"><value>Ver registros anteriores</value></data>
+  <data name="ThoughtRecordAddFollowUp" xml:space="preserve"><value>Añadir seguimiento</value></data>
+  <data name="ThoughtRecordViewFollowUp" xml:space="preserve"><value>Abrir seguimiento</value></data>
+  <data name="ThoughtRecordWhatHappenedAfter" xml:space="preserve"><value>¿Qué pasó después?</value></data>
+  <data name="ThoughtRecordDidConclusionChange" xml:space="preserve"><value>¿Cambió tu conclusión?</value></data>
+  <data name="ThoughtRecordDiscussInChat" xml:space="preserve"><value>Hablar en el chat</value></data>
 </root>

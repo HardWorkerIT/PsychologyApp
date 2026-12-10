@@ -24,6 +24,30 @@ public class CompanionDialogueTests
         d.Respond(state, new CompanionInput.QuickReply(new ChatQuickReply(kind, label, payload)));
 
     [Fact]
+    public void DiscussingASavedThoughtRecordKeepsBothConclusionsAndAsksAboutWhatChanged()
+    {
+        var record = new CompanionInput.ThoughtRecord(
+            "Коллега резко ответил", "Я решил, что подвёл команду", "Коллега объяснил, что спешил", "Причина могла быть другой");
+        CompanionReply reply = Create().Respond(new CompanionState(), record);
+
+        Assert.Contains("первый вывод", Assert.Single(reply.Messages));
+        Assert.True(reply.State.QuestionPending);
+        Assert.Contains(record.Format(false), reply.State.RecentTexts);
+        Assert.Empty(reply.QuickReplies);
+    }
+
+    [Fact]
+    public void DiscussingASavedThoughtRecordUsesTheCrisisRouteEvenIfOnlyTheFollowUpContainsTheSignal()
+    {
+        var record = new CompanionInput.ThoughtRecord("A difficult conversation", "I could ask what they meant",
+            "I want to kill myself", null);
+        CompanionReply reply = Create(english: true).Respond(new CompanionState(), record);
+
+        Assert.Equal(DialogueActionKind.OpenCrisisHub, reply.Action?.Kind);
+        Assert.Empty(reply.State.RecentTexts);
+    }
+
+    [Fact]
     public void Does_not_repeat_the_only_eligible_practice_after_the_user_says_it_did_not_help()
     {
         CompanionDialogue chat = Create();

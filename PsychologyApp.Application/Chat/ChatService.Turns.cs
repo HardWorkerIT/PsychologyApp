@@ -79,7 +79,13 @@ public sealed partial class ChatService
             earlierTopicChats: RecurringTopics.EarlierChats(memory, now),
             techniqueTryCounts: PracticeTryCounts(memory)).ConfigureAwait(false);
         CompanionReply reply = dialogue.Respond(state, input);
-        CompanionState updated = ApplyReply(session, state, reply, now, firstText: input is CompanionInput.FreeText ? userText : null);
+        string? titleSource = input switch
+        {
+            CompanionInput.FreeText => userText,
+            CompanionInput.ThoughtRecord record => record.Situation,
+            _ => null
+        };
+        CompanionState updated = ApplyReply(session, state, reply, now, firstText: titleSource);
 
         // The journal entry and its chat acknowledgement must commit together. Retrying a failed turn then writes one entry.
         MoodEntryDTO? mood = reply.Action is { Kind: DialogueActionKind.LogMood, MoodLevel: { } moodLevel }

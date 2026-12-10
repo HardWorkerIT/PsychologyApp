@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Configuration;
 using PsychologyApp.Application.Models;
+using PsychologyApp.Domain.Practice;
 using PsychologyApp.Domain.UserProgress;
 using PsychologyApp.Infrastructure.Data;
 using PsychologyApp.Infrastructure.Data.Repositories.Base;
@@ -621,6 +622,38 @@ public sealed class UserProgressRepository : SqliteRepositoryBase, IUserProgress
             new { sessionResultId },
             commandTimeout: CommandTimeoutSeconds,
             cancellationToken: cancellationToken)).ConfigureAwait(false);
+    }
+
+    public async Task<bool> SaveThoughtRecordToJournalAsync(long sessionResultId, CancellationToken cancellationToken = default)
+    {
+        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteAsync(DapperCommandFactory.Create(
+            UserProgressSql.SaveThoughtRecordToJournal,
+            new { sessionResultId, itemKey = nameof(TechniqueId.ThoughtRecord) },
+            commandTimeout: CommandTimeoutSeconds,
+            cancellationToken: cancellationToken)).ConfigureAwait(false) == 1;
+    }
+
+    public async Task<IReadOnlyList<SessionResultDTO>> GetJournalThoughtRecordsAsync(int limit, int offset, CancellationToken cancellationToken = default)
+    {
+        await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
+        IEnumerable<SessionResultDTO> rows = await connection.QueryAsync<SessionResultDTO>(DapperCommandFactory.Create(
+            UserProgressSql.SelectJournalThoughtRecords,
+            new { itemKey = nameof(TechniqueId.ThoughtRecord), limit, offset },
+            commandTimeout: CommandTimeoutSeconds,
+            cancellationToken: cancellationToken)).ConfigureAwait(false);
+        return rows.AsList();
+    }
+
+    public async Task<bool> SaveThoughtRecordFollowUpAsync(long sessionResultId, string? eventNote, string? conclusion,
+        DateTime updatedAt, CancellationToken cancellationToken = default)
+    {
+        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteAsync(DapperCommandFactory.Create(
+            UserProgressSql.SaveThoughtRecordFollowUp,
+            new { sessionResultId, itemKey = nameof(TechniqueId.ThoughtRecord), eventNote, conclusion, updatedAt = SqliteTime.ToIso(updatedAt) },
+            commandTimeout: CommandTimeoutSeconds,
+            cancellationToken: cancellationToken)).ConfigureAwait(false) == 1;
     }
 
     public async Task<IReadOnlyList<SessionResultDTO>> GetRecentSessionResultsAsync(int limit, CancellationToken cancellationToken = default)

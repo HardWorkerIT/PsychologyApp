@@ -20,6 +20,15 @@ public static partial class AppStrings
     public static string RatingNotSelected => R(nameof(RatingNotSelected));
     public static string PracticeCompletionDone => R(nameof(PracticeCompletionDone));
     public static string PracticeCompletionMore => R(nameof(PracticeCompletionMore));
+    public static string PracticeSaveThoughtRecord => R(nameof(PracticeSaveThoughtRecord));
+    public static string PracticeThoughtRecordSaved => R(nameof(PracticeThoughtRecordSaved));
+    public static string JournalThoughtRecords => R(nameof(JournalThoughtRecords));
+    public static string JournalMoreThoughtRecords => R(nameof(JournalMoreThoughtRecords));
+    public static string ThoughtRecordAddFollowUp => R(nameof(ThoughtRecordAddFollowUp));
+    public static string ThoughtRecordViewFollowUp => R(nameof(ThoughtRecordViewFollowUp));
+    public static string ThoughtRecordWhatHappenedAfter => R(nameof(ThoughtRecordWhatHappenedAfter));
+    public static string ThoughtRecordDidConclusionChange => R(nameof(ThoughtRecordDidConclusionChange));
+    public static string ThoughtRecordDiscussInChat => R(nameof(ThoughtRecordDiscussInChat));
     public static string PracticeIntensitySummary => R(nameof(PracticeIntensitySummary));
     public static string PracticeReflectionSaved => R(nameof(PracticeReflectionSaved));
     public static string PracticeReflectionSaveError => R(nameof(PracticeReflectionSaveError));

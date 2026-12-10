@@ -598,6 +598,44 @@ public sealed class UserProgressRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task JournalThoughtRecords_KeepOnlyExplicitlySavedThoughtRecordsWithoutDuplicatingTheSession()
+    {
+        const string payload = """{"Fields":{"0":"Conversation","3":"Ask what they meant"}}""";
+        long savedId = await RecordAsync("ThoughtRecord");
+        long unsavedId = await RecordAsync("ThoughtRecord");
+        long anotherPracticeId = await RecordAsync("Paper");
+
+        Assert.Empty(await _repository.GetJournalThoughtRecordsAsync(10, 0));
+        Assert.True(await _repository.SaveThoughtRecordToJournalAsync(savedId));
+        Assert.True(await _repository.SaveThoughtRecordToJournalAsync(savedId));
+        Assert.False(await _repository.SaveThoughtRecordToJournalAsync(anotherPracticeId));
+
+        SessionResultDTO saved = Assert.Single(await _repository.GetJournalThoughtRecordsAsync(10, 0));
+        Assert.Equal(savedId, saved.SessionResultId);
+        Assert.Equal(payload, saved.PayloadJson);
+        Assert.True((await _repository.GetSessionResultAsync(savedId))!.SavedToJournal);
+        Assert.False((await _repository.GetSessionResultAsync(unsavedId))!.SavedToJournal);
+        Assert.Empty(await _repository.GetJournalThoughtRecordsAsync(10, 1));
+
+        DateTime updateTime = DateTime.UtcNow;
+        Assert.False(await _repository.SaveThoughtRecordFollowUpAsync(unsavedId, "A reply", null, updateTime));
+        Assert.True(await _repository.SaveThoughtRecordFollowUpAsync(savedId, "A reply", "My view changed", updateTime));
+        saved = Assert.Single(await _repository.GetJournalThoughtRecordsAsync(10, 0));
+        Assert.Equal(payload, saved.PayloadJson);
+        Assert.Equal("A reply", saved.FollowUpEvent);
+        Assert.Equal("My view changed", saved.FollowUpConclusion);
+        Assert.Equal(updateTime, saved.FollowUpUpdatedAt);
+
+        Task<long> RecordAsync(string key) => _repository.RecordSessionOutcomeAsync(new SessionOutcomeRequest
+        {
+            ItemKey = key,
+            ModuleName = "practice",
+            PageName = key,
+            PayloadJson = payload
+        });
+    }
+
+    [Fact]
     public async Task GetRecentTechniqueCompletionsAsync_ReturnsNewestFirstWithLimit()
     {
         await _repository.RecordCompletionAsync(new CompletionDTO

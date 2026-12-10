@@ -73,7 +73,7 @@ public interface IPageFactory
     PracticeCompletionPage CreatePracticeCompletionPage(int activeDays, string? completedItemKey = null, long? sessionResultId = null);
     /// <param name="hostNavigation">The stack to push onto, or null for the Chat tab, which uses its own.</param>
     ChatListPage CreateChatListPage(INavigation? hostNavigation);
-    ChatPage CreateChatPage(long? sessionId, INavigation hostNavigation, string? topic = null, string? opener = null);
+    ChatPage CreateChatPage(long? sessionId, INavigation hostNavigation, string? topic = null, string? opener = null, PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord? thoughtRecord = null);
     CompanionProfilePage CreateCompanionProfilePage(INavigation hostNavigation);
     PsychologyApp.Presentation.Pages.Chat.ChatInfo.ChatInfoPage CreateChatInfoPage(long sessionId, INavigation hostNavigation);
     CrisisHubPage CreateCrisisHubPage();

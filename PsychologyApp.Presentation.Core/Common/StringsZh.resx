@@ -4773,4 +4773,13 @@
     <value>有邀请码？输入</value>
   </data>
   <data name="PracticeCompletionMore" xml:space="preserve"><value>更多选项</value></data>
+  <data name="PracticeSaveThoughtRecord" xml:space="preserve"><value>将结论保存到日记</value></data>
+  <data name="PracticeThoughtRecordSaved" xml:space="preserve"><value>结论已保存到日记</value></data>
+  <data name="JournalThoughtRecords" xml:space="preserve"><value>已保存的想法记录</value></data>
+  <data name="JournalMoreThoughtRecords" xml:space="preserve"><value>查看更早的记录</value></data>
+  <data name="ThoughtRecordAddFollowUp" xml:space="preserve"><value>补充后续</value></data>
+  <data name="ThoughtRecordViewFollowUp" xml:space="preserve"><value>打开后续记录</value></data>
+  <data name="ThoughtRecordWhatHappenedAfter" xml:space="preserve"><value>后来发生了什么？</value></data>
+  <data name="ThoughtRecordDidConclusionChange" xml:space="preserve"><value>你的结论有变化吗？</value></data>
+  <data name="ThoughtRecordDiscussInChat" xml:space="preserve"><value>在聊天中讨论</value></data>
 </root>

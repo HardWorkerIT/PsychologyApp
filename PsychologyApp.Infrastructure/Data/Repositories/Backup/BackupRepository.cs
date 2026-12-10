@@ -277,6 +277,8 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         // A later note or rating must not turn a local result into a different session. Keep separate rows
         // when the same snapshot really contains more than one result with the same stable fields.
         List<object> importedResults = new(backup.SessionResults.Count);
+        List<object> journalResults = [];
+        DateTime importTime = DateTime.UtcNow;
         foreach (var group in backup.SessionResults.GroupBy(result => new
         {
             result.ItemKey,
@@ -288,7 +290,9 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             result.ProgramWeek
         }))
         {
-            List<SessionResultDTO> distinct = group.DistinctBy(result => (result.PostIntensity, result.Note)).ToList();
+            List<SessionResultDTO> distinct = group.OrderByDescending(result => result.SavedToJournal)
+                .ThenByDescending(result => result.FollowUpUpdatedAt)
+                .DistinctBy(result => (result.PostIntensity, result.Note)).ToList();
             if (distinct.Count > 1)
             {
                 // Match exact copies before using any remaining local rows for older revisions in the snapshot.
@@ -302,7 +306,11 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             for (int index = 0; index < distinct.Count; index++)
             {
                 SessionResultDTO result = distinct[index];
-                importedResults.Add(new
+                DateTime? followUpUpdatedAt = result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
+                    && result.FollowUpUpdatedAt is { } updatedAt && updatedAt != default && updatedAt.ToUniversalTime() <= importTime
+                    ? updatedAt
+                    : null;
+                var imported = new
                 {
                     group.Key.ItemKey,
                     group.Key.CompletedAt,
@@ -313,14 +321,26 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                     group.Key.ProgramWeek,
                     result.PostIntensity,
                     result.Note,
+                    result.SavedToJournal,
+                    FollowUpEvent = followUpUpdatedAt.HasValue ? result.FollowUpEvent : null,
+                    FollowUpConclusion = followUpUpdatedAt.HasValue ? result.FollowUpConclusion : null,
+                    FollowUpUpdatedAt = followUpUpdatedAt.HasValue ? SqliteTime.ToIso(followUpUpdatedAt.Value) : null,
                     MatchingResultIndex = index
-                });
+                };
+                importedResults.Add(imported);
+                if (result.SavedToJournal)
+                {
+                    journalResults.Add(imported);
+                }
             }
         }
 
         int sessionResults = await run(BackupSql.InsertSessionResult, importedResults).ConfigureAwait(false);
+        // An older backup has no portable session ID. Keep its saved reflection separately when matching it
+        // to an edited local row would be ambiguous. A second import can match the retained copy exactly.
+        sessionResults += await run(BackupSql.InsertAmbiguousJournalThoughtRecord, journalResults).ConfigureAwait(false);
+        await run(BackupSql.MergeJournalThoughtRecord, journalResults).ConfigureAwait(false);
 
-        DateTime importTime = DateTime.UtcNow;
         DateTime SafeSessionTime(DateTime time) =>
             time.ToUniversalTime() <= importTime ? time : DateTime.UnixEpoch;
         DateTime Revision(BackupChatSessionInfoDTO session) =>

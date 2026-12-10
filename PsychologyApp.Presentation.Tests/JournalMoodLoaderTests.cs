@@ -23,7 +23,7 @@ public sealed class JournalMoodLoaderTests
         progress.Setup(service => service.GetMoodsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), 500, It.IsAny<CancellationToken>()))
             .ReturnsAsync(recent);
         progress.Setup(service => service.GetMoodsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), int.MaxValue, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([]);
+            .ReturnsAsync(Array.Empty<MoodEntryDTO>());
         progress.Setup(service => service.GetMoodsAsync(
                 new DateTime(year, 1, 1).ToUniversalTime(), new DateTime(year + 1, 1, 1).ToUniversalTime(),
                 int.MaxValue, It.IsAny<CancellationToken>()))

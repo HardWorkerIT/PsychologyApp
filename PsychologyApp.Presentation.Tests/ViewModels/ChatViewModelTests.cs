@@ -24,7 +24,7 @@ public sealed class ChatViewModelTests
     private readonly Mock<INavigationService> _navigation = new();
     private readonly Mock<IDialogService> _dialogs = new();
 
-    private ChatViewModel Create(long? sessionId = 5, string? opener = null)
+    private ChatViewModel Create(long? sessionId = 5, string? opener = null, CompanionInput.ThoughtRecord? thoughtRecord = null)
     {
         Mock<IChatLanguageProvider> language = new();
         language.SetupGet(l => l.IsEnglish).Returns(false);
@@ -33,7 +33,7 @@ public sealed class ChatViewModelTests
         _navigation.Setup(n => n.GoToTechniqueAsync(It.IsAny<TechniqueId>())).Returns(Task.CompletedTask);
         _navigation.Setup(n => n.GoToTestsTabAsync()).Returns(Task.CompletedTask);
         return new ChatViewModel(_chat.Object, _navigation.Object, language.Object, new FixedTime(), sessionId, _dialogs.Object,
-            new KeywordCrisisDetector(), opener: opener);
+            new KeywordCrisisDetector(), opener: opener, thoughtRecord: thoughtRecord);
     }
 
     [Fact]
@@ -192,6 +192,25 @@ public sealed class ChatViewModelTests
         _chat.Verify(c => c.SendTextAsync(5, "I can't fall asleep", It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal(["hi", "I can't fall asleep", "Let's look at it"], viewModel.Messages.Select(m => m.Text));
         Assert.True(viewModel.Messages[1].IsUser);
+    }
+
+    [Fact]
+    public async Task AChatOpenedFromADiscussionSendsTheSavedBreakdownOnlyOnce()
+    {
+        var saved = new CompanionInput.ThoughtRecord("Ситуация", "Первый вывод", "Получил ответ", "Вывод изменился");
+        _chat.Setup(c => c.StartNewChatAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChatTurnResult(new ChatSessionDTO { Id = 5, Title = "New" }, [], null));
+        History(Message(ChatRole.Companion, "hi", Now));
+        _chat.Setup(c => c.SendThoughtRecordAsync(5, saved, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Turn(null, "Что стало яснее?"));
+        ChatViewModel viewModel = Create(sessionId: null, thoughtRecord: saved);
+
+        await viewModel.OnAppearedAsync();
+        await viewModel.OnAppearedAsync();
+
+        _chat.Verify(c => c.SendThoughtRecordAsync(5, saved, It.IsAny<CancellationToken>()), Times.Once);
+        _chat.Verify(c => c.SendTextAsync(5, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(["hi", saved.Format(false), "Что стало яснее?"], viewModel.Messages.Select(m => m.Text));
     }
 
     [Fact]

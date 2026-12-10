@@ -64,6 +64,8 @@ public sealed class ChatViewModel : BaseViewModel
 
     /// <summary>Words picked on the empty chat list; sent once, as the person's first message, when the new chat has loaded.</summary>
     private string? _opener;
+    private CompanionInput.ThoughtRecord? _thoughtRecord;
+    private bool _thoughtRecordOffered;
     private Task? _loading;
     private bool _isLoading = true;
     private bool _busy;
@@ -88,10 +90,12 @@ public sealed class ChatViewModel : BaseViewModel
         PsychologyApp.Presentation.Shared.Services.Dialogs.IDialogService dialogs,
         ICrisisDetector crisisDetector,
         string? topic = null,
-        string? opener = null)
+        string? opener = null,
+        CompanionInput.ThoughtRecord? thoughtRecord = null)
     {
         _topic = topic;
         _opener = string.IsNullOrWhiteSpace(opener) ? null : opener;
+        _thoughtRecord = thoughtRecord;
         ModuleName = AppStrings.ChatsTitle;
         PageName = AppStrings.ChatHeroTitle;
         _chat = chat;
@@ -471,6 +475,14 @@ public sealed class ChatViewModel : BaseViewModel
                 return;
             }
 
+            if (!_thoughtRecordOffered && _thoughtRecord is { } record && !_lifetime.IsCancellationRequested)
+            {
+                _thoughtRecordOffered = true;
+                DraftText = record.Format(_language.IsEnglish);
+                await RunGuardedAsync(SendDraftAsync);
+                return;
+            }
+
             // The same path as a typed message, so the crisis check and the engine read it as the person's own words.
             if (_opener is { } opener && !_lifetime.IsCancellationRequested)
             {
@@ -565,6 +577,11 @@ public sealed class ChatViewModel : BaseViewModel
     private Task SendDraftAsync()
     {
         string draft = DraftText;
+        if (_thoughtRecord is { } record && draft == record.Format(_language.IsEnglish))
+        {
+            return SendThoughtRecordAsync(record, draft);
+        }
+
         string text = ChatText.Capitalize(draft);
         if (text.Length == 0)
         {
@@ -573,6 +590,16 @@ public sealed class ChatViewModel : BaseViewModel
 
         return TakeTurnAsync(text, new CompanionInput.FreeText(text),
             () => _chat.SendTextAsync(_sessionId!.Value, text, CancellationToken.None), draft);
+    }
+
+    private async Task SendThoughtRecordAsync(CompanionInput.ThoughtRecord record, string draft)
+    {
+        await TakeTurnAsync(draft, record,
+            () => _chat.SendThoughtRecordAsync(_sessionId!.Value, record, CancellationToken.None), draft);
+        if (DraftText != draft)
+        {
+            _thoughtRecord = null;
+        }
     }
 
     private async Task SendQuickReplyAsync(ChatQuickReply reply)

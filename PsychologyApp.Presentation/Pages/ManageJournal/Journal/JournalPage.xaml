@@ -113,6 +113,56 @@
                 <behaviors:StaggerChildrenBehavior />
             </VerticalStackLayout.Behaviors>
 
+            <ui:RetryView IsVisible="{Binding ThoughtRecordsCheckFailed}" FailedText="{Binding EditorLoadFailedText}"
+                          RetryText="{Binding EditorRetryText}" RetryCommand="{Binding RetryThoughtRecordsCheckCommand}" />
+            <VerticalStackLayout IsVisible="{Binding HasThoughtRecords}" Spacing="{StaticResource CompactSpacing}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="44" Padding="8,4"
+                      SemanticProperties.Description="{Binding ThoughtRecordsTitle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleThoughtRecordsCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Text="{Binding ThoughtRecordsTitle}" Style="{StaticResource BodyStyle}" VerticalOptions="Center" />
+                    <ui:MaterialIconView Grid.Column="1" IconName="{Binding ThoughtRecordsGlyph}" IconSize="22" VerticalOptions="Center" />
+                </Grid>
+                <VerticalStackLayout IsVisible="{Binding ThoughtRecordsExpanded}" Spacing="{StaticResource CompactSpacing}">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding ThoughtRecords}" Spacing="{StaticResource CompactSpacing}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:JournalThoughtRecord">
+                                <Border Style="{StaticResource TestListCardStyle}" Padding="14,12">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Label Text="{Binding DateText}" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="{Binding Situation}" Style="{StaticResource SectionTitleStyle}" />
+                                        <Label Text="{Binding Conclusion}" Style="{StaticResource BodyStyle}" />
+                                        <ui:ButtonView Variant="Tonal" BodyText="{Binding OpenText}" TapCommand="{Binding OpenCommand}"
+                                                       IsVisible="{Binding IsCollapsed}" MinimumHeightRequest="44" HorizontalOptions="Start" />
+                                        <VerticalStackLayout IsVisible="{Binding IsEditing}" IsEnabled="{Binding CanEdit}" Spacing="8">
+                                            <ui:TextEditorView TitleText="{x:Static common:AppStrings.ThoughtRecordWhatHappenedAfter}"
+                                                               BodyText="{Binding FollowUpEvent, Mode=TwoWay}" />
+                                            <ui:TextEditorView TitleText="{x:Static common:AppStrings.ThoughtRecordDidConclusionChange}"
+                                                               BodyText="{Binding FollowUpConclusion, Mode=TwoWay}" />
+                                            <Label IsVisible="{Binding SaveFailed}" Text="{x:Static common:AppStrings.JournalSaveFailed}"
+                                                   Style="{StaticResource CaptionStyle}" />
+                                            <ui:ButtonView Variant="Secondary" MinimumHeightRequest="44"
+                                                           BodyText="{x:Static common:AppStrings.JournalSaveLabel}"
+                                                           TapCommand="{Binding SaveCommand}" />
+                                            <ui:ButtonView Variant="Tonal" BodyText="{x:Static common:AppStrings.Cancel}"
+                                                           TapCommand="{Binding CancelCommand}" MinimumHeightRequest="44" />
+                                        </VerticalStackLayout>
+                                        <ui:ButtonView Variant="Tonal" BodyText="{x:Static common:AppStrings.ThoughtRecordDiscussInChat}"
+                                                       TapCommand="{Binding DiscussCommand}" IsVisible="{Binding CanDiscuss}"
+                                                       MinimumHeightRequest="44" HorizontalOptions="Start" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <ui:ButtonView IsVisible="{Binding HasMoreThoughtRecords}" Variant="Secondary"
+                                   BodyText="{Binding MoreThoughtRecordsText}" TapCommand="{Binding LoadMoreThoughtRecordsCommand}" />
+                    <ui:RetryView IsVisible="{Binding ThoughtRecordsLoadFailed}" FailedText="{Binding EditorLoadFailedText}"
+                                  RetryText="{Binding EditorRetryText}" RetryCommand="{Binding LoadMoreThoughtRecordsCommand}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
             <VerticalStackLayout IsVisible="{Binding ShowEmptyState}" Spacing="16" Padding="12,8,12,0">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{Binding EmptyTitle}" Style="{StaticResource PageTitleStyle}" HorizontalTextAlignment="Center" />

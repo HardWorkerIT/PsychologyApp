@@ -26,6 +26,9 @@ public interface IPracticeProgressRepository
     Task<string?> GetLastSessionNoteAsync(string itemKey, CancellationToken cancellationToken = default);
     Task<SessionResultDTO?> GetSessionResultAsync(long sessionResultId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<SessionResultDTO>> GetRecentSessionResultsAsync(int limit, CancellationToken cancellationToken = default);
+    Task<bool> SaveThoughtRecordToJournalAsync(long sessionResultId, CancellationToken cancellationToken = default);
+    Task<bool> SaveThoughtRecordFollowUpAsync(long sessionResultId, string? eventNote, string? conclusion, DateTime updatedAt, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<SessionResultDTO>> GetJournalThoughtRecordsAsync(int limit, int offset, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<PracticeIntensitySample>> GetRecentPracticeIntensityAsync(int limit, CancellationToken cancellationToken = default);
     Task<int> CountDistinctTechniqueCompletionsForItemsBetweenAsync(
         IReadOnlyList<string> itemKeys,

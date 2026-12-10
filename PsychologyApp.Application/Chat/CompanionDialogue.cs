@@ -11,6 +11,27 @@ public abstract record CompanionInput
     public sealed record FreeText(string Value) : CompanionInput;
 
     public sealed record QuickReply(ChatQuickReply Reply) : CompanionInput;
+
+    public sealed record ThoughtRecord(string Situation, string Conclusion, string? LaterEvent, string? LaterConclusion) : CompanionInput
+    {
+        public string Format(bool english)
+        {
+            List<string> lines =
+            [
+                $"{(english ? "Situation" : "Ситуация")}: {Situation}",
+                $"{(english ? "Original conclusion" : "Первый вывод")}: {Conclusion}"
+            ];
+            if (!string.IsNullOrWhiteSpace(LaterEvent))
+            {
+                lines.Add($"{(english ? "What happened next" : "Что произошло после")}: {LaterEvent}");
+            }
+            if (!string.IsNullOrWhiteSpace(LaterConclusion))
+            {
+                lines.Add($"{(english ? "Later reflection" : "Что изменилось в выводе")}: {LaterConclusion}");
+            }
+            return string.Join("\n\n", lines);
+        }
+    }
 }
 
 /// <param name="Messages">Companion messages to append, in order. Quick replies belong to the last one.</param>
@@ -232,9 +253,26 @@ public sealed partial class CompanionDialogue(
     private CompanionReply Compute(CompanionState state, bool namePending, CompanionInput input) => WithPending(input switch
     {
         CompanionInput.FreeText text => RespondToText(state, text.Value, namePending),
+        CompanionInput.ThoughtRecord record => RespondToThoughtRecord(state, record),
         CompanionInput.QuickReply quick => RespondToQuickReply(state, quick.Reply),
         _ => CompanionReply.Empty(state)
     });
+
+    private CompanionReply RespondToThoughtRecord(CompanionState state, CompanionInput.ThoughtRecord record)
+    {
+        SituationAnalysis analysis = analyzer.Analyze(record.Situation);
+        CompanionState updated = RememberMeaningfulContext(state, state, record.Format(english), analysis, analysis.Emotion)
+            with { Turns = state.Turns + 1 };
+        string question = !string.IsNullOrWhiteSpace(record.LaterConclusion)
+            ? english ? "Looking at your first conclusion and what you wrote later, what feels clearer now?"
+                      : "Если сравнить первый вывод и то, что вы записали позже, что сейчас стало яснее?"
+            : !string.IsNullOrWhiteSpace(record.LaterEvent)
+                ? english ? "Does what happened next change how you see the situation?"
+                          : "То, что произошло после, изменило ваш взгляд на ситуацию?"
+                : english ? "What would you like to look at more closely in this situation or in your conclusion?"
+                          : "Что вам хочется подробнее обсудить в этой ситуации или в своём выводе?";
+        return Reply([question], [], updated, analysis.Emotion, ParseTheme(updated.Theme));
+    }
 
     private static string Prefix(string message) => message.Length <= RememberedPrefixLength ? message : message[..RememberedPrefixLength];
 
@@ -1718,6 +1756,11 @@ public sealed partial class CompanionDialogue(
     public static bool IsCrisisInput(ICrisisDetector detector, bool english, CompanionInput input) => input switch
     {
         CompanionInput.FreeText text => IsCrisisWithoutAnalysis(detector, english, text.Value.Trim()),
+        CompanionInput.ThoughtRecord record =>
+            IsCrisisWithoutAnalysis(detector, english, record.Situation)
+            || IsCrisisWithoutAnalysis(detector, english, record.Conclusion)
+            || (record.LaterEvent is { } laterEvent && IsCrisisWithoutAnalysis(detector, english, laterEvent))
+            || (record.LaterConclusion is { } laterConclusion && IsCrisisWithoutAnalysis(detector, english, laterConclusion)),
         CompanionInput.QuickReply { Reply.Kind: ChatQuickReplyKinds.Act, Reply.Payload: { } payload }
             when payload.StartsWith("say:", StringComparison.Ordinal) => IsCrisisWithoutAnalysis(detector, english, payload["say:".Length..]),
         _ => false

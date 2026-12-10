@@ -7,7 +7,7 @@ namespace PsychologyApp.Infrastructure.Data.Context;
 
 public static class SqliteSchema
 {
-    public const int CurrentVersion = 19;
+    public const int CurrentVersion = 21;
 
     private static readonly string[] DropTablesSql =
     [
@@ -182,6 +182,46 @@ public static class SqliteSchema
         if (version < 19)
         {
             await ApplyMigrationAsync(connection, 19, MigrateToVersion19Async, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (version < 20)
+        {
+            await ApplyMigrationAsync(connection, 20, MigrateToVersion20Async, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (version < 21)
+        {
+            await ApplyMigrationAsync(connection, 21, MigrateToVersion21Async, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task MigrateToVersion21Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)
+    {
+        int columnCount = await connection.ExecuteScalarAsync<int>(new CommandDefinition(
+            "SELECT COUNT(*) FROM pragma_table_info('SessionResults') WHERE name = 'FollowUpUpdatedAt';",
+            transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+        if (columnCount == 0)
+        {
+            await connection.ExecuteAsync(new CommandDefinition(
+                """
+                ALTER TABLE SessionResults ADD COLUMN FollowUpEvent TEXT;
+                ALTER TABLE SessionResults ADD COLUMN FollowUpConclusion TEXT;
+                ALTER TABLE SessionResults ADD COLUMN FollowUpUpdatedAt TEXT;
+                """,
+                transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task MigrateToVersion20Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)
+    {
+        int columnCount = await connection.ExecuteScalarAsync<int>(new CommandDefinition(
+            "SELECT COUNT(*) FROM pragma_table_info('SessionResults') WHERE name = 'SavedToJournal';",
+            transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+        if (columnCount == 0)
+        {
+            await connection.ExecuteAsync(new CommandDefinition(
+                "ALTER TABLE SessionResults ADD COLUMN SavedToJournal INTEGER NOT NULL DEFAULT 0;",
+                transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
         }
     }
 

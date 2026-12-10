@@ -59,6 +59,12 @@ public sealed record JournalSlotPreview(int MoodLevel, string? Note);
 
 public sealed class JournalMoodLoader(IUserProgressService userProgressService, ICrisisDetector crisisDetector)
 {
+    public Task<IReadOnlyList<SessionResultDTO>> LoadSavedThoughtRecordsAsync(int limit, int offset = 0) =>
+        userProgressService.GetJournalThoughtRecordsAsync(limit, offset);
+
+    public Task<bool> SaveThoughtRecordFollowUpAsync(long id, string? eventNote, string? conclusion) =>
+        userProgressService.SaveThoughtRecordFollowUpAsync(id, eventNote, conclusion);
+
     private const int TimelineLimit = 500;
     private const int MaxWeekLookbackDays = 84;
     private const int MaxMonthLookbackMonths = 12;

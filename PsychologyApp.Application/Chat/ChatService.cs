@@ -95,6 +95,7 @@ public interface IChatService
     }
 
     Task<ChatTurnResult> SendTextAsync(long sessionId, string text, CancellationToken cancellationToken = default);
+    Task<ChatTurnResult> SendThoughtRecordAsync(long sessionId, CompanionInput.ThoughtRecord record, CancellationToken cancellationToken = default);
 
     Task<ChatTurnResult> SendQuickReplyAsync(long sessionId, ChatQuickReply reply, CancellationToken cancellationToken = default);
 
@@ -295,6 +296,9 @@ public sealed partial class ChatService(
 
     public Task<ChatTurnResult> SendQuickReplyAsync(long sessionId, ChatQuickReply reply, CancellationToken cancellationToken = default) =>
         WithMutationResultLeaseAsync(() => TakeTurnAsync(sessionId, reply.Label, new CompanionInput.QuickReply(reply), cancellationToken));
+
+    public Task<ChatTurnResult> SendThoughtRecordAsync(long sessionId, CompanionInput.ThoughtRecord record, CancellationToken cancellationToken = default) =>
+        WithMutationResultLeaseAsync(() => TakeTurnAsync(sessionId, record.Format(language.IsEnglish), record, cancellationToken));
 
     public Task<ChatTurnResult?> CompletePracticeFollowUpAsync(long sessionId, Guid launchId, CancellationToken cancellationToken = default) =>
         WithMutationResultLeaseAsync(() => RunPracticeFollowUpAsync(sessionId, launchId, cancellationToken));

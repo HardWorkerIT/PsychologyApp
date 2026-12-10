@@ -9,9 +9,52 @@ namespace PsychologyApp.Presentation.Common;
 /// <param name="Answer">What the person answered, e.g. "They'll judge me", or "7 / 10" for a scale.</param>
 public sealed record PracticeAnswer(string Title, string Answer);
 
+public sealed record ThoughtRecordReflection(string Situation, string Conclusion);
+
 /// <summary>Small pure rules behind the practice screens: the order of chips, the answers shown after a practice, the step to resume at.</summary>
 public static class PracticeAnswers
 {
+    public static ThoughtRecordReflection? ReadThoughtRecord(string? payloadJson, IReadOnlyList<TechniqueEntrySeed> entries)
+    {
+        if (string.IsNullOrWhiteSpace(payloadJson))
+        {
+            return null;
+        }
+
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(payloadJson);
+            if (!TryGet(document.RootElement, "Fields", out JsonElement fields) || fields.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            string? situation = ReadRole(EntryFieldRole.Problem);
+            string? conclusion = ReadRole(EntryFieldRole.Reframe);
+            return string.IsNullOrEmpty(situation) || string.IsNullOrEmpty(conclusion)
+                ? null
+                : new ThoughtRecordReflection(situation, conclusion);
+
+            string? ReadRole(EntryFieldRole role)
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    if (entries[i].Role == role && fields.TryGetProperty(i.ToString(System.Globalization.CultureInfo.InvariantCulture), out JsonElement value)
+                        && value.ValueKind == JsonValueKind.String)
+                    {
+                        return value.GetString()?.Trim();
+                    }
+                }
+
+                return null;
+            }
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>
     /// Chips the person picks often come first; the rest keep their written order. Usage is counted on the device only,
     /// so someone who sits at a desk sees "Computer" before "Sky".

@@ -368,6 +368,78 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Import_UpdatesJournalBookmarkWithoutDuplicatingOrReplacingTheLocalPractice()
+    {
+        IBackupService service = _target.GetRequiredService<IBackupService>();
+        IUserProgressService progress = _target.GetRequiredService<IUserProgressService>();
+        SessionResultDTO result = new()
+        {
+            ItemKey = "ThoughtRecord",
+            CompletedAt = LongAgo,
+            PayloadJson = """{"Fields":{"0":"Conversation","3":"Ask what they meant"}}"""
+        };
+        AppBackupDTO backup = new() { SessionResults = [result] };
+        string beforeSaving = JsonSerializer.Serialize(backup, BackupJsonContext.Default.AppBackupDTO);
+        await service.ImportAsync(beforeSaving);
+        SessionResultDTO local = Assert.Single(await progress.GetRecentSessionResultsAsync());
+        await progress.UpdateSessionResultNoteAsync(local.SessionResultId, "A later reflection");
+
+        result.SavedToJournal = true;
+        result.FollowUpEvent = "They replied";
+        result.FollowUpConclusion = "The reason was different";
+        result.FollowUpUpdatedAt = DateTime.UtcNow.AddMinutes(-1);
+        string withFollowUp = JsonSerializer.Serialize(backup, BackupJsonContext.Default.AppBackupDTO);
+        await service.ImportAsync(withFollowUp);
+        await service.ImportAsync(beforeSaving);
+
+        SessionResultDTO saved = Assert.Single(await progress.GetJournalThoughtRecordsAsync(10, 0));
+        Assert.Equal(local.SessionResultId, saved.SessionResultId);
+        Assert.Equal(result.PayloadJson, saved.PayloadJson);
+        Assert.Equal("They replied", saved.FollowUpEvent);
+        Assert.Equal("The reason was different", saved.FollowUpConclusion);
+        Assert.Equal("A later reflection", (await progress.GetSessionResultAsync(local.SessionResultId))!.Note);
+        Assert.Single(await progress.GetRecentSessionResultsAsync());
+
+        Assert.True(await progress.SaveThoughtRecordFollowUpAsync(local.SessionResultId, "A new update", null));
+        await service.ImportAsync(withFollowUp);
+        AppBackupDTO exported = JsonSerializer.Deserialize(await service.ExportAsync(), BackupJsonContext.Default.AppBackupDTO)!;
+        SessionResultDTO exportedRecord = Assert.Single(exported.SessionResults);
+        Assert.Equal("A new update", exportedRecord.FollowUpEvent);
+        Assert.Null(exportedRecord.FollowUpConclusion);
+    }
+
+    [Fact]
+    public async Task Import_PreservesJournalFollowUpWhenSeveralLocalPracticesCouldMatch()
+    {
+        IBackupService service = _target.GetRequiredService<IBackupService>();
+        IUserProgressService progress = _target.GetRequiredService<IUserProgressService>();
+        SessionResultDTO MakeResult(string note) => new()
+        {
+            ItemKey = "ThoughtRecord",
+            CompletedAt = LongAgo,
+            PayloadJson = """{"Fields":{"0":"Conversation","3":"Ask what they meant"}}""",
+            Note = note
+        };
+        string Serialize(params SessionResultDTO[] results) =>
+            JsonSerializer.Serialize(new AppBackupDTO { SessionResults = [.. results] }, BackupJsonContext.Default.AppBackupDTO);
+
+        await service.ImportAsync(Serialize(MakeResult("First local edit"), MakeResult("Second local edit")));
+        SessionResultDTO fromBackup = MakeResult("Earlier note");
+        fromBackup.SavedToJournal = true;
+        fromBackup.FollowUpEvent = "They replied";
+        fromBackup.FollowUpUpdatedAt = LongAgo.AddDays(1);
+        string snapshot = Serialize(fromBackup);
+
+        await service.ImportAsync(snapshot);
+        await service.ImportAsync(snapshot);
+
+        SessionResultDTO saved = Assert.Single(await progress.GetJournalThoughtRecordsAsync(10, 0));
+        Assert.Equal("They replied", saved.FollowUpEvent);
+        Assert.Equal(new[] { "Earlier note", "First local edit", "Second local edit" },
+            (await progress.GetRecentSessionResultsAsync()).Select(result => result.Note).Order());
+    }
+
+    [Fact]
     public async Task Import_AnOlderPracticeCopy_PreservesLocalEditsWithoutHidingAnotherResult()
     {
         AppBackupDTO backup = new()

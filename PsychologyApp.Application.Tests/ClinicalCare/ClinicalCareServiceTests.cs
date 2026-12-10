@@ -357,6 +357,9 @@ public sealed class ClinicalCareServiceTests
         public Task<string?> GetLastSessionNoteAsync(string itemKey, CancellationToken cancellationToken = default) => Task.FromResult<string?>(null);
         public Task<SessionResultDTO?> GetSessionResultAsync(long sessionResultId, CancellationToken cancellationToken = default) => Task.FromResult<SessionResultDTO?>(null);
         public Task<IReadOnlyList<SessionResultDTO>> GetRecentSessionResultsAsync(int limit = 20, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<SessionResultDTO>>([]);
+        public Task<bool> SaveThoughtRecordToJournalAsync(long sessionResultId, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task<bool> SaveThoughtRecordFollowUpAsync(long sessionResultId, string? eventNote, string? conclusion, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task<IReadOnlyList<SessionResultDTO>> GetJournalThoughtRecordsAsync(int limit, int offset, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<SessionResultDTO>>([]);
         public Task<IReadOnlyList<PracticeIntensitySample>> GetRecentPracticeIntensityAsync(int limit, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<PracticeIntensitySample>>([]);
         public Task<int> CountDistinctTechniqueCompletionsForItemsBetweenAsync(IReadOnlyList<string> itemKeys, DateTime sinceUtc, DateTime beforeUtc, CancellationToken cancellationToken = default) => Task.FromResult(0);
     }

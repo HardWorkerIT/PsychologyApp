@@ -4773,4 +4773,13 @@
     <value>Haben Sie einen Einladungscode? Eingeben</value>
   </data>
   <data name="PracticeCompletionMore" xml:space="preserve"><value>Weitere Optionen</value></data>
+  <data name="PracticeSaveThoughtRecord" xml:space="preserve"><value>Schlussfolgerung im Tagebuch speichern</value></data>
+  <data name="PracticeThoughtRecordSaved" xml:space="preserve"><value>Schlussfolgerung im Tagebuch gespeichert</value></data>
+  <data name="JournalThoughtRecords" xml:space="preserve"><value>Gespeicherte Gedankenprotokolle</value></data>
+  <data name="JournalMoreThoughtRecords" xml:space="preserve"><value>Ältere Einträge anzeigen</value></data>
+  <data name="ThoughtRecordAddFollowUp" xml:space="preserve"><value>Ergänzen</value></data>
+  <data name="ThoughtRecordViewFollowUp" xml:space="preserve"><value>Ergänzung öffnen</value></data>
+  <data name="ThoughtRecordWhatHappenedAfter" xml:space="preserve"><value>Was ist danach passiert?</value></data>
+  <data name="ThoughtRecordDidConclusionChange" xml:space="preserve"><value>Hat sich deine Schlussfolgerung geändert?</value></data>
+  <data name="ThoughtRecordDiscussInChat" xml:space="preserve"><value>Im Chat besprechen</value></data>
 </root>

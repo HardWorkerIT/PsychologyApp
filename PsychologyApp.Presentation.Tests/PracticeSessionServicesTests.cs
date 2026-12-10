@@ -372,6 +372,35 @@ public sealed class PracticeCompletionViewModelSafetyTests
     }
 
     [Fact]
+    public async Task CompletionSavesTheReviewedThoughtRecordOnlyWhenAsked()
+    {
+        var catalog = new TechniqueCatalogService(new BuiltInTechniqueCatalogProvider(() => "en"));
+        await catalog.GetAsync(TechniqueId.ThoughtRecord);
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(p => p.GetSessionResultAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(new SessionResultDTO
+        {
+            SessionResultId = 42,
+            ItemKey = "ThoughtRecord",
+            PayloadJson = """{"Fields":{"0":"Conversation","3":"I can ask what they meant"}}"""
+        });
+        progress.Setup(p => p.GetRecentMoodsAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<MoodEntryDTO>());
+        progress.Setup(p => p.SaveThoughtRecordToJournalAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var resolver = new NextPracticeResolver(progress.Object, Mock.Of<IUserPreferencesStore>(),
+            Mock.Of<ITechniqueRecommendationService>(), new TechniqueCatalogGateway(catalog), Mock.Of<IClinicalCareService>());
+        var viewModel = new PracticeCompletionViewModel(Mock.Of<INavigationService>(), progress.Object, resolver,
+            Mock.Of<ICrisisDetector>(), Mock.Of<IDonationSupportService>(), 1, sessionResultId: 42, techniqueCatalog: catalog);
+
+        Assert.True(viewModel.CanSaveThoughtRecord);
+        progress.Verify(p => p.SaveThoughtRecordToJournalAsync(42, It.IsAny<CancellationToken>()), Times.Never);
+        viewModel.SaveThoughtRecordCommand.Execute(null);
+
+        Assert.True(viewModel.ShowThoughtRecordStatus);
+        Assert.False(viewModel.CanSaveThoughtRecord);
+        viewModel.SaveThoughtRecordCommand.Execute(null);
+        progress.Verify(p => p.SaveThoughtRecordToJournalAsync(42, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task CompletionWaitsForSavedAnswersAndDoesNotOfferAnotherPracticeOnCrisis()
     {
         const string answer = "Crisis in the saved answer";

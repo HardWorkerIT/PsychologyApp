@@ -37,6 +37,9 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
     private bool _reflectionSaveFailed;
     private bool _leaving;
     private bool _showSupportPrompt;
+    private bool _canSaveThoughtRecord;
+    private bool _thoughtRecordSaved;
+    private bool _thoughtRecordSaveFailed;
     private const long SupportPromptAfterCompletions = 5;
     private readonly PracticeMoodCheckIn _moodCheckIn;
     private readonly ITechniqueCatalogService? _techniqueCatalog;
@@ -82,6 +85,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         ToggleAnswersCommand = new Command(() => IsAnswersExpanded = !IsAnswersExpanded);
         ToggleCheckInCommand = new Command(() => IsCheckInExpanded = !IsCheckInExpanded);
         ToggleFollowUpCommand = new Command(ToggleFollowUp);
+        SaveThoughtRecordCommand = new AsyncCommand(SaveThoughtRecordAsync, () => CanSaveThoughtRecord);
         LoadBeforeMoodAsync().FireAndForget();
         LoadSessionOutcomeAsync(completedItemKey).FireAndForget();
         LoadLifetimeCountAsync().FireAndForget();
@@ -121,6 +125,10 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
     public string FinishText => AppStrings.PracticeCompletionDone;
     public string FinishVariant => IsCrisis ? "Secondary" : "Primary";
     public string SaveReflectionText => AppStrings.JournalSaveLabel;
+    public bool CanSaveThoughtRecord => _canSaveThoughtRecord && !_thoughtRecordSaved && !IsCrisis;
+    public bool ShowThoughtRecordStatus => !IsCrisis && (_thoughtRecordSaved || _thoughtRecordSaveFailed);
+    public string SaveThoughtRecordText => AppStrings.PracticeSaveThoughtRecord;
+    public string ThoughtRecordStatus => _thoughtRecordSaved ? AppStrings.PracticeThoughtRecordSaved : AppStrings.JournalSaveFailed;
     public string IntensitySummaryText => AppStrings.PracticeIntensitySummary;
     public string DonationPromptTitle => AppStrings.DonatePromptTitle;
     public string DonationPromptBody => AppStrings.DonateBody;
@@ -252,6 +260,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
                 OnPropertyChanged(nameof(HasNextPractice));
                 OnPropertyChanged(nameof(HasFollowUp));
                 OnPropertyChanged(nameof(FinishVariant));
+                NotifyThoughtRecord();
                 ShowSupportPrompt = false;
             }
         }
@@ -363,6 +372,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
     public ICommand ToggleAnswersCommand { get; }
     public ICommand ToggleCheckInCommand { get; }
     public ICommand ToggleFollowUpCommand { get; }
+    public ICommand SaveThoughtRecordCommand { get; }
     public ICommand SupportProjectCommand { get; }
     public ICommand DismissSupportPromptCommand { get; }
 
@@ -379,6 +389,8 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
             nameof(HasActiveDays),
             nameof(FinishText),
             nameof(SaveReflectionText),
+            nameof(SaveThoughtRecordText),
+            nameof(ThoughtRecordStatus),
             nameof(IntensitySummaryText),
             nameof(ReflectionSaveStatus),
             nameof(DonationPromptTitle),
@@ -430,6 +442,8 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
         PsychologyApp.Application.Models.Practice.BuiltInTechniqueDefinition definition = await _techniqueCatalog.GetAsync(techniqueId);
         bool answersReadable = PracticeAnswers.TryFromPayload(result.PayloadJson, definition.Entries ?? [], out IReadOnlyList<PracticeAnswer> answers);
         bool crisis = PracticeAnswers.ReadLikeCrisis(answers, _crisisDetector);
+        bool canSaveThoughtRecord = answersReadable && techniqueId == TechniqueId.ThoughtRecord
+            && PracticeAnswers.ReadThoughtRecord(result.PayloadJson, definition.Entries ?? []) is not null;
         await Dispatcher.RunAsync(() =>
         {
             foreach (PracticeAnswer answer in answers)
@@ -439,10 +453,36 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
 
             OnPropertyChanged(nameof(HasAnswers));
             IsCrisis |= crisis;
+            _canSaveThoughtRecord = canSaveThoughtRecord;
+            _thoughtRecordSaved = canSaveThoughtRecord && result.SavedToJournal;
+            NotifyThoughtRecord();
         });
 
         return answersReadable;
     }
+
+    private async Task SaveThoughtRecordAsync()
+    {
+        if (!CanSaveThoughtRecord || _sessionResultId is not long id)
+        {
+            return;
+        }
+
+        try
+        {
+            _thoughtRecordSaved = await _userProgressService.SaveThoughtRecordToJournalAsync(id);
+        }
+        catch (Exception error)
+        {
+            BestEffort.Report(error);
+        }
+
+        _thoughtRecordSaveFailed = !_thoughtRecordSaved;
+        NotifyThoughtRecord();
+    }
+
+    private void NotifyThoughtRecord() =>
+        Notify(nameof(CanSaveThoughtRecord), nameof(ShowThoughtRecordStatus), nameof(ThoughtRecordStatus));
 
     private async Task LoadSessionOutcomeAsync(string? completedItemKey)
     {

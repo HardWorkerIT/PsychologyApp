@@ -14,7 +14,7 @@ internal static class BackupSql
 
     internal const string SelectSessionResults = """
         SELECT SessionResultId, ItemKey, CompletedAt, DurationSeconds, PayloadJson, PreIntensity,
-            PostIntensity, ProgramType, ProgramWeek, Note
+            PostIntensity, ProgramType, ProgramWeek, Note, SavedToJournal, FollowUpEvent, FollowUpConclusion, FollowUpUpdatedAt
         FROM SessionResults ORDER BY CompletedAt DESC, SessionResultId DESC LIMIT @limit;
         """;
 
@@ -48,6 +48,8 @@ internal static class BackupSql
             + COALESCE((SELECT SUM(
                 COALESCE(length(CAST(ItemKey AS BLOB)), 0)
                 + COALESCE(length(CAST(PayloadJson AS BLOB)), 0)
+                + COALESCE(length(CAST(FollowUpEvent AS BLOB)), 0)
+                + COALESCE(length(CAST(FollowUpConclusion AS BLOB)), 0)
                 + COALESCE(length(CAST(ProgramType AS BLOB)), 0)
                 + COALESCE(length(CAST(Note AS BLOB)), 0)
             ) FROM SessionResults), 0)
@@ -125,15 +127,43 @@ internal static class BackupSql
         SELECT PostIntensity, Note FROM SessionResults WHERE {SessionResultIdentity};
         """;
 
-    internal const string InsertSessionResult = $"""
+    private const string InsertSessionResultValues = """
         INSERT INTO SessionResults (
-            ItemKey, CompletedAt, DurationSeconds, PayloadJson, PreIntensity, PostIntensity, ProgramType, ProgramWeek, Note)
+            ItemKey, CompletedAt, DurationSeconds, PayloadJson, PreIntensity, PostIntensity, ProgramType, ProgramWeek, Note,
+            SavedToJournal, FollowUpEvent, FollowUpConclusion, FollowUpUpdatedAt)
         SELECT
-            @ItemKey, @CompletedAt, @DurationSeconds, @PayloadJson, @PreIntensity, @PostIntensity, @ProgramType, @ProgramWeek, @Note
+            @ItemKey, @CompletedAt, @DurationSeconds, @PayloadJson, @PreIntensity, @PostIntensity, @ProgramType, @ProgramWeek, @Note,
+            @SavedToJournal, @FollowUpEvent, @FollowUpConclusion, @FollowUpUpdatedAt
+        """;
+
+    internal const string InsertSessionResult = $"""
+        {InsertSessionResultValues}
         WHERE NOT EXISTS (
             SELECT 1 FROM SessionResults
             WHERE {SessionResultIdentity}
             LIMIT 1 OFFSET @MatchingResultIndex);
+        """;
+
+    internal const string InsertAmbiguousJournalThoughtRecord = $"""
+        {InsertSessionResultValues}
+        WHERE (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) > 1
+        AND NOT EXISTS (
+            SELECT 1 FROM SessionResults WHERE {SessionResultIdentity}
+            AND PostIntensity IS @PostIntensity AND Note IS @Note);
+        """;
+
+    internal const string MergeJournalThoughtRecord = $"""
+        UPDATE SessionResults SET SavedToJournal = 1,
+            FollowUpEvent = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpEvent ELSE FollowUpEvent END,
+            FollowUpConclusion = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpConclusion ELSE FollowUpConclusion END,
+            FollowUpUpdatedAt = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpUpdatedAt ELSE FollowUpUpdatedAt END
+        WHERE SessionResultId = (
+            SELECT SessionResultId FROM SessionResults WHERE {SessionResultIdentity}
+            AND ((PostIntensity IS @PostIntensity AND Note IS @Note)
+                OR (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) = 1)
+            ORDER BY SessionResultId
+            LIMIT 1
+        );
         """;
 
     internal const string InsertChatSession = """

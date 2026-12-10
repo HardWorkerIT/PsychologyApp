@@ -12,7 +12,7 @@ namespace PsychologyApp.Presentation.Features.Chat.DependencyInjection;
 
 public interface IChatViewModelFactory
 {
-    ChatViewModel CreateConversation(long? sessionId, INavigation navigation, string? topic = null, string? opener = null);
+    ChatViewModel CreateConversation(long? sessionId, INavigation navigation, string? topic = null, string? opener = null, PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord? thoughtRecord = null);
 
     ChatListViewModel CreateList(INavigation navigation);
 
@@ -30,8 +30,8 @@ public sealed class ChatViewModelFactory(
     Func<NavigationContext, INavigationService> navigationServiceFactory,
     ITechniqueCatalogService? techniqueCatalog = null) : IChatViewModelFactory
 {
-    public ChatViewModel CreateConversation(long? sessionId, INavigation navigation, string? topic = null, string? opener = null) =>
-        new(chat, Resolve(navigation), language, time, sessionId, dialogs, crisisDetector, topic, opener);
+    public ChatViewModel CreateConversation(long? sessionId, INavigation navigation, string? topic = null, string? opener = null, PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord? thoughtRecord = null) =>
+        new(chat, Resolve(navigation), language, time, sessionId, dialogs, crisisDetector, topic, opener, thoughtRecord);
 
     public ChatListViewModel CreateList(INavigation navigation) =>
         new(chat, Resolve(navigation), language, dialogs, time);

@@ -1,6 +1,7 @@
 using Moq;
 using PsychologyApp.Application.Conversation;
 using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Practice;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Features.ManageJournal;
 using PsychologyApp.Presentation.Pages.ManageJournal.Journal;
@@ -12,6 +13,91 @@ namespace PsychologyApp.Presentation.Tests.ViewModels;
 
 public sealed class JournalViewModelTests
 {
+    [Fact]
+    public void ThoughtRecordFollowUpKeepsTheOriginalAndRetainsTextForRetry()
+    {
+        int attempts = 0;
+        var saved = new SessionResultDTO { SessionResultId = 29, CompletedAt = DateTime.UtcNow, FollowUpEvent = "An earlier reply" };
+        var record = new JournalThoughtRecord(saved, new ThoughtRecordReflection("Conversation", "I can ask"),
+            _ => { }, (id, eventNote, conclusion) =>
+            {
+                Assert.Equal(29, id);
+                Assert.Equal("A later reply", eventNote);
+                Assert.Equal("My conclusion stayed the same", conclusion);
+                return Task.FromResult(++attempts > 1);
+            }, (_, _) => Task.CompletedTask, _ => Task.CompletedTask);
+        record.OpenEditor();
+        record.FollowUpEvent = "A later reply";
+        record.FollowUpConclusion = "My conclusion stayed the same";
+
+        record.SaveCommand.Execute(null);
+        Assert.True(record.SaveFailed);
+        Assert.True(record.IsEditing);
+        Assert.Equal("A later reply", record.FollowUpEvent);
+
+        record.SaveCommand.Execute(null);
+        Assert.False(record.IsEditing);
+        record.OpenEditor();
+        Assert.Equal("Conversation", record.Situation);
+        Assert.Equal("I can ask", record.Conclusion);
+        Assert.Equal("My conclusion stayed the same", record.FollowUpConclusion);
+    }
+
+    [Fact]
+    public async Task ReopeningJournalKeepsThoughtRecordsCollapsedUntilRequested()
+    {
+        var catalog = new TechniqueCatalogService(new BuiltInTechniqueCatalogProvider(() => "en"));
+        await catalog.GetAsync(TechniqueId.ThoughtRecord);
+        var (viewModel, progress, _) = await CreateWithSavedMoodAsync(techniqueCatalog: catalog);
+        SessionResultDTO saved = new()
+        {
+            CompletedAt = DateTime.UtcNow.AddDays(-3),
+            ItemKey = "ThoughtRecord",
+            SavedToJournal = true,
+            PayloadJson = """{"Fields":{"0":"Conversation","3":"I can ask what they meant"}}"""
+        };
+        progress.Setup(p => p.GetJournalThoughtRecordsAsync(It.IsAny<int>(), 0, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { saved });
+
+        await viewModel.ReloadAsync();
+        Assert.True(viewModel.HasThoughtRecords);
+        Assert.False(viewModel.ThoughtRecordsExpanded);
+        Assert.Empty(viewModel.ThoughtRecords);
+
+        viewModel.ToggleThoughtRecordsCommand.Execute(null);
+
+        JournalThoughtRecord record = Assert.Single(viewModel.ThoughtRecords);
+        Assert.Equal("Conversation", record.Situation);
+        Assert.Equal("I can ask what they meant", record.Conclusion);
+
+        record.OpenCommand.Execute(null);
+        record.FollowUpEvent = "Draft before switching tabs";
+        await viewModel.ReloadAsync();
+
+        JournalThoughtRecord reopened = Assert.Single(viewModel.ThoughtRecords);
+        Assert.True(viewModel.ThoughtRecordsExpanded);
+        Assert.True(reopened.IsEditing);
+        Assert.Equal("Draft before switching tabs", reopened.FollowUpEvent);
+    }
+
+    [Fact]
+    public async Task JournalOffersRetryWhenItCannotCheckForSavedThoughtRecords()
+    {
+        var (viewModel, progress, _) = await CreateWithSavedMoodAsync();
+        progress.SetupSequence(p => p.GetJournalThoughtRecordsAsync(1, 0, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new IOException("Journal storage unavailable"))
+            .ReturnsAsync([new SessionResultDTO()]);
+
+        await viewModel.ReloadAsync();
+
+        Assert.True(viewModel.ThoughtRecordsCheckFailed);
+        Assert.False(viewModel.HasThoughtRecords);
+        await VmTestHelpers.RunAsync(viewModel.RetryThoughtRecordsCheckCommand);
+
+        Assert.False(viewModel.ThoughtRecordsCheckFailed);
+        Assert.True(viewModel.HasThoughtRecords);
+    }
+
     [Fact]
     public async Task OpeningATimelineEntryEditsThatEntryEvenWhenTheDayHasOtherCheckIns()
     {
@@ -124,16 +210,19 @@ public sealed class JournalViewModelTests
     }
 
     private static async Task<(JournalViewModel ViewModel, Mock<IUserProgressService> Progress, Mock<INavigationService> Navigation)>
-        CreateWithSavedMoodAsync(IDialogService? dialogs = null, JournalEditorContext? editorContext = null)
+        CreateWithSavedMoodAsync(IDialogService? dialogs = null, JournalEditorContext? editorContext = null,
+            ITechniqueCatalogService? techniqueCatalog = null)
     {
         var progress = new Mock<IUserProgressService>();
         progress.Setup(p => p.GetMoodsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MoodEntryDTO> { new() { MoodEntryId = 1, MoodLevel = 2, RecordedAt = DateTime.UtcNow } });
         progress.Setup(p => p.GetRecentTechniqueCompletionsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        progress.Setup(p => p.GetJournalThoughtRecordsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var navigation = new Mock<INavigationService>();
         navigation.Setup(n => n.GoToCrisisHubAsync()).Returns(Task.CompletedTask);
         JournalViewModel viewModel = new(new JournalMoodLoader(progress.Object, new KeywordCrisisDetector()),
-            editorContext ?? new JournalEditorContext(), dialogs ?? Mock.Of<IDialogService>(), navigation.Object);
+            editorContext ?? new JournalEditorContext(), dialogs ?? Mock.Of<IDialogService>(), navigation.Object,
+            techniqueCatalog ?? Mock.Of<ITechniqueCatalogService>());
         await viewModel.ReloadAsync();
         return (viewModel, progress, navigation);
     }

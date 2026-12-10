@@ -19,10 +19,10 @@ public partial class ChatPage : ContentPage
     private ChatBubble? _prependAnchorBubble;
     private long? _prependAnchorMessageId;
 
-    public ChatPage(IChatViewModelFactory viewModelFactory, long? sessionId, INavigation hostNavigation, string? topic = null, string? opener = null)
+    public ChatPage(IChatViewModelFactory viewModelFactory, long? sessionId, INavigation hostNavigation, string? topic = null, string? opener = null, PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord? thoughtRecord = null)
     {
         InitializeComponent();
-        _viewModel = viewModelFactory.CreateConversation(sessionId, hostNavigation, topic, opener);
+        _viewModel = viewModelFactory.CreateConversation(sessionId, hostNavigation, topic, opener, thoughtRecord);
         BindingContext = _viewModel;
         _viewModel.Messages.CollectionChanged += OnMessagesChanged;
         _viewModel.TechniqueNavigationStarting += OnTechniqueNavigationStarting;

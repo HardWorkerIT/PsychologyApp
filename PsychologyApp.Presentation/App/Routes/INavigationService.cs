@@ -50,6 +50,7 @@ public interface INavigationService
     Task GoToChatListAsync();
     /// <param name="opener">For a new chat: words the person picked to begin with, sent as their first message.</param>
     Task GoToChatAsync(long? sessionId = null, string? topic = null, string? opener = null);
+    Task GoToThoughtRecordChatAsync(PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord record);
     Task GoToCompanionProfileAsync();
 
     /// <summary>The page about one chat: what it held, renaming and deleting it.</summary>

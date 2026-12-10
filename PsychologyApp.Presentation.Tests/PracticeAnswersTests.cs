@@ -10,12 +10,24 @@ public sealed class PracticeAnswersTests
 {
     private static readonly TechniqueEntrySeed[] ThoughtRecord =
     [
-        new("Ситуация"),
+        new("Ситуация", Role: EntryFieldRole.Problem),
         new("Автоматическая мысль"),
         new("Эмоция", Kind: EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityBefore),
-        new("Альтернативная мысль"),
+        new("Альтернативная мысль", Role: EntryFieldRole.Reframe),
         new("Эмоция сейчас", Kind: EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityAfter)
     ];
+
+    [Theory]
+    [InlineData("""{"Fields":{"0":" Разговор ","1":"Автоматическая мысль","3":" Можно уточнить "}}""", true)]
+    [InlineData("""{"Fields":{"0":"Разговор","1":"Автоматическая мысль"}}""", false)]
+    [InlineData("""{"Fields":{"3":"Можно уточнить"}}""", false)]
+    [InlineData("""{"Items":[{"Text":"Запись"}]}""", false)]
+    public void SavedThoughtRecordRequiresAnOriginalSituationAndConclusion(string payload, bool canRevisit)
+    {
+        ThoughtRecordReflection? reflection = PracticeAnswers.ReadThoughtRecord(payload, ThoughtRecord);
+
+        Assert.Equal(canRevisit ? new ThoughtRecordReflection("Разговор", "Можно уточнить") : null, reflection);
+    }
 
     [Fact]
     public void Rank_puts_often_used_chips_first_and_keeps_the_rest_in_order()

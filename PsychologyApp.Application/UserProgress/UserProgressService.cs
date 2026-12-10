@@ -6,6 +6,18 @@ namespace PsychologyApp.Application.UserProgress;
 
 public sealed class UserProgressService(IUserProgressRepository repository, TimeProvider? timeProvider = null) : IUserProgressService
 {
+    public Task<bool> SaveThoughtRecordToJournalAsync(long sessionResultId, CancellationToken cancellationToken = default) =>
+        repository.SaveThoughtRecordToJournalAsync(sessionResultId, cancellationToken);
+
+    public Task<bool> SaveThoughtRecordFollowUpAsync(long sessionResultId, string? eventNote, string? conclusion, CancellationToken cancellationToken = default) =>
+        repository.SaveThoughtRecordFollowUpAsync(sessionResultId, NormalizeFollowUp(eventNote), NormalizeFollowUp(conclusion),
+            _time.GetUtcNow().UtcDateTime, cancellationToken);
+
+    private static string? NormalizeFollowUp(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    public Task<IReadOnlyList<SessionResultDTO>> GetJournalThoughtRecordsAsync(int limit, int offset, CancellationToken cancellationToken = default) =>
+        repository.GetJournalThoughtRecordsAsync(Math.Clamp(limit, 1, 100), Math.Max(offset, 0), cancellationToken);
+
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
 
     public Task SaveTestResultAsync(string testId, int? score, string summary, string? detailJson = null, CancellationToken cancellationToken = default) =>

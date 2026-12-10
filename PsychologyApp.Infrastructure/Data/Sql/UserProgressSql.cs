@@ -262,10 +262,30 @@ internal static class UserProgressSql
             PostIntensity,
             ProgramType,
             ProgramWeek,
-            Note
+            Note,
+            SavedToJournal
         FROM SessionResults
         WHERE SessionResultId = @sessionResultId
         LIMIT 1;
+        """;
+
+    internal const string SaveThoughtRecordToJournal = """
+        UPDATE SessionResults SET SavedToJournal = 1
+        WHERE SessionResultId = @sessionResultId AND ItemKey = @itemKey;
+        """;
+
+    internal const string SelectJournalThoughtRecords = """
+        SELECT SessionResultId, ItemKey, CompletedAt, PayloadJson, SavedToJournal,
+            FollowUpEvent, FollowUpConclusion, FollowUpUpdatedAt
+        FROM SessionResults WHERE ItemKey = @itemKey AND SavedToJournal = 1
+        ORDER BY CompletedAt DESC, SessionResultId DESC
+        LIMIT @limit OFFSET @offset;
+        """;
+
+    internal const string SaveThoughtRecordFollowUp = """
+        UPDATE SessionResults
+        SET FollowUpEvent = @eventNote, FollowUpConclusion = @conclusion, FollowUpUpdatedAt = @updatedAt
+        WHERE SessionResultId = @sessionResultId AND ItemKey = @itemKey AND SavedToJournal = 1;
         """;
 
     internal const string SelectRecentSessionResults = """

@@ -164,6 +164,15 @@
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
+                    <ui:ButtonView
+                        IsVisible="{Binding CanSaveThoughtRecord}"
+                        IsCompact="True"
+                        Variant="Secondary"
+                        MinimumHeightRequest="44"
+                        BodyText="{Binding SaveThoughtRecordText}"
+                        TapCommand="{Binding SaveThoughtRecordCommand}" />
+                    <Label IsVisible="{Binding ShowThoughtRecordStatus}"
+                           Text="{Binding ThoughtRecordStatus}" Style="{StaticResource CaptionStyle}" />
                     <VerticalStackLayout IsVisible="{Binding HasFollowUp}" Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"
                               MinimumHeightRequest="44" Padding="8,4"

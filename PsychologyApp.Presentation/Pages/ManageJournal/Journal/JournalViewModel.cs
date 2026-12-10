@@ -1,4 +1,8 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using PsychologyApp.Application.Chat;
+using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Practice;
 using PsychologyApp.Domain.Practice;
 using PsychologyApp.Domain.UserProgress;
 using PsychologyApp.Presentation.Core.Charts;
@@ -14,10 +18,19 @@ namespace PsychologyApp.Presentation.Pages.ManageJournal.Journal;
 
 public sealed class JournalViewModel : BaseViewModel
 {
+    private const int ThoughtRecordPageSize = 10;
     private readonly JournalMoodLoader _journalMoodLoader;
     private readonly JournalEditorContext _editorContext;
     private readonly IDialogService _dialogService;
     private readonly INavigationService _navigationService;
+    private readonly ITechniqueCatalogService _techniqueCatalog;
+    private int _thoughtRecordOffset;
+    private int _thoughtRecordGeneration;
+    private bool _hasThoughtRecords;
+    private bool _thoughtRecordsExpanded;
+    private bool _hasMoreThoughtRecords;
+    private bool _thoughtRecordsLoadFailed;
+    private bool _thoughtRecordsCheckFailed;
     private readonly SemaphoreSlim _moodSaveGate = new(1, 1);
     private int _loadGeneration;
     private long _noteRevision;
@@ -52,12 +65,17 @@ public sealed class JournalViewModel : BaseViewModel
         JournalMoodLoader journalMoodLoader,
         JournalEditorContext editorContext,
         IDialogService dialogService,
-        INavigationService navigationService)
+        INavigationService navigationService,
+        ITechniqueCatalogService techniqueCatalog)
     {
         _journalMoodLoader = journalMoodLoader;
         _editorContext = editorContext;
         _dialogService = dialogService;
         _navigationService = navigationService;
+        _techniqueCatalog = techniqueCatalog;
+        ToggleThoughtRecordsCommand = new AsyncCommand(ToggleThoughtRecordsAsync);
+        LoadMoreThoughtRecordsCommand = new AsyncCommand(LoadThoughtRecordsAsync);
+        RetryThoughtRecordsCheckCommand = new AsyncCommand(RefreshThoughtRecordsAsync);
         BindNavigation(navigationService);
         ModuleName = AppStrings.JournalTitle;
         PageName = AppStrings.JournalTitle;
@@ -294,6 +312,18 @@ public sealed class JournalViewModel : BaseViewModel
     public ObservableCollection<JournalActivityChip> ActivityChips { get; }
 
     public ICommand OpenOverviewCommand { get; }
+    public ICommand ToggleThoughtRecordsCommand { get; }
+    public ICommand LoadMoreThoughtRecordsCommand { get; }
+    public ICommand RetryThoughtRecordsCheckCommand { get; }
+    public ObservableCollection<JournalThoughtRecord> ThoughtRecords { get; } = [];
+    public string ThoughtRecordsTitle => AppStrings.JournalThoughtRecords;
+    public string MoreThoughtRecordsText => AppStrings.JournalMoreThoughtRecords;
+    public string ThoughtRecordsGlyph => ThoughtRecordsExpanded ? "ExpandLess" : "ExpandMore";
+    public bool HasThoughtRecords => _hasThoughtRecords;
+    public bool ThoughtRecordsExpanded => _thoughtRecordsExpanded;
+    public bool HasMoreThoughtRecords => _hasMoreThoughtRecords;
+    public bool ThoughtRecordsLoadFailed => _thoughtRecordsLoadFailed;
+    public bool ThoughtRecordsCheckFailed => _thoughtRecordsCheckFailed;
     public ICommand OpenTimelineCommand { get; }
 
     public ICommand SelectSlotCommand { get; }
@@ -366,6 +396,8 @@ public sealed class JournalViewModel : BaseViewModel
     {
         Notify(
             nameof(PageTitle),
+            nameof(ThoughtRecordsTitle),
+            nameof(MoreThoughtRecordsText),
             nameof(NotePlaceholder),
             nameof(LowMoodTitle),
             nameof(LowMoodBody),
@@ -421,8 +453,108 @@ public sealed class JournalViewModel : BaseViewModel
         // The week ends today unless the day asked for lies before it; then it ends on that day.
         _weekStripEnd = day >= today.AddDays(-6) ? today : day;
         MoveEditor(day, slot, target?.EntryId);
-        await LoadAsync();
+        await Task.WhenAll(LoadAsync(), RefreshThoughtRecordsAsync());
     }
+
+    private async Task RefreshThoughtRecordsAsync()
+    {
+        // Keep the editor instance alive when the user briefly leaves the journal with an open draft.
+        if (ThoughtRecords.Any(record => record.IsEditing || record.HasDraft))
+        {
+            return;
+        }
+
+        int generation = ++_thoughtRecordGeneration;
+        _thoughtRecordOffset = 0;
+        _thoughtRecordsExpanded = false;
+        _hasMoreThoughtRecords = false;
+        _thoughtRecordsLoadFailed = false;
+        ThoughtRecords.Clear();
+        Notify(nameof(ThoughtRecordsExpanded), nameof(ThoughtRecordsGlyph), nameof(HasMoreThoughtRecords), nameof(ThoughtRecordsLoadFailed));
+        try
+        {
+            var saved = await _journalMoodLoader.LoadSavedThoughtRecordsAsync(1);
+            if (generation == _thoughtRecordGeneration)
+            {
+                SetProperty(ref _hasThoughtRecords, saved.Count > 0, nameof(HasThoughtRecords));
+                SetProperty(ref _thoughtRecordsCheckFailed, false, nameof(ThoughtRecordsCheckFailed));
+            }
+        }
+        catch (Exception error)
+        {
+            BestEffort.Report(error);
+            if (generation == _thoughtRecordGeneration)
+            {
+                SetProperty(ref _thoughtRecordsCheckFailed, true, nameof(ThoughtRecordsCheckFailed));
+            }
+        }
+    }
+
+    private async Task ToggleThoughtRecordsAsync()
+    {
+        SetProperty(ref _thoughtRecordsExpanded, !ThoughtRecordsExpanded, nameof(ThoughtRecordsExpanded));
+        OnPropertyChanged(nameof(ThoughtRecordsGlyph));
+        if (ThoughtRecordsExpanded && _thoughtRecordOffset == 0)
+        {
+            await LoadThoughtRecordsAsync();
+        }
+    }
+
+    private async Task LoadThoughtRecordsAsync()
+    {
+        int generation = _thoughtRecordGeneration;
+        int offset = _thoughtRecordOffset;
+        try
+        {
+            var saved = await _journalMoodLoader.LoadSavedThoughtRecordsAsync(ThoughtRecordPageSize + 1, offset);
+            var definition = await _techniqueCatalog.GetAsync(TechniqueId.ThoughtRecord);
+            if (generation != _thoughtRecordGeneration || offset != _thoughtRecordOffset)
+            {
+                return;
+            }
+
+            foreach (var result in saved.Take(ThoughtRecordPageSize))
+            {
+                if (PracticeAnswers.ReadThoughtRecord(result.PayloadJson, definition.Entries ?? []) is { } reflection)
+                {
+                    ThoughtRecords.Add(new JournalThoughtRecord(result, reflection, OpenThoughtRecordFollowUp,
+                        _journalMoodLoader.SaveThoughtRecordFollowUpAsync, CheckThoughtRecordFollowUpForCrisisAsync,
+                        _navigationService.GoToThoughtRecordChatAsync));
+                }
+            }
+
+            _thoughtRecordOffset += Math.Min(saved.Count, ThoughtRecordPageSize);
+            SetProperty(ref _hasMoreThoughtRecords, saved.Count > ThoughtRecordPageSize, nameof(HasMoreThoughtRecords));
+            SetProperty(ref _thoughtRecordsLoadFailed, false, nameof(ThoughtRecordsLoadFailed));
+        }
+        catch (Exception error)
+        {
+            BestEffort.Report(error);
+            if (generation == _thoughtRecordGeneration && offset == _thoughtRecordOffset)
+            {
+                SetProperty(ref _hasMoreThoughtRecords, false, nameof(HasMoreThoughtRecords));
+                SetProperty(ref _thoughtRecordsLoadFailed, true, nameof(ThoughtRecordsLoadFailed));
+            }
+        }
+    }
+
+    private void OpenThoughtRecordFollowUp(JournalThoughtRecord record)
+    {
+        foreach (JournalThoughtRecord other in ThoughtRecords)
+        {
+            if (!ReferenceEquals(other, record))
+            {
+                other.CloseEditor();
+            }
+        }
+
+        record.OpenEditor();
+    }
+
+    private Task CheckThoughtRecordFollowUpForCrisisAsync(string? eventNote, string? conclusion) =>
+        _journalMoodLoader.NoteLooksLikeCrisis(eventNote) || _journalMoodLoader.NoteLooksLikeCrisis(conclusion)
+            ? OfferCrisisHelpAsync()
+            : Task.CompletedTask;
 
     private static JournalCheckInSlot CurrentSlot() =>
         MoodCheckInSlotPolicy.IsMorningLocalHour(DateTime.Now.Hour) ? JournalCheckInSlot.Morning : JournalCheckInSlot.Evening;
@@ -781,6 +913,130 @@ public sealed class JournalViewModel : BaseViewModel
         if (open)
         {
             await _navigationService.GoToCrisisHubAsync();
+        }
+    }
+}
+
+public sealed class JournalThoughtRecord : INotifyPropertyChanged
+{
+    private readonly long _id;
+    private readonly Func<long, string?, string?, Task<bool>> _save;
+    private readonly Func<string?, string?, Task> _offerCrisisHelp;
+    private string? _savedEvent;
+    private string? _savedConclusion;
+    private bool _isEditing;
+    private bool _isSaving;
+    private bool _saveFailed;
+
+    public JournalThoughtRecord(SessionResultDTO result, ThoughtRecordReflection reflection, Action<JournalThoughtRecord> open,
+        Func<long, string?, string?, Task<bool>> save, Func<string?, string?, Task> offerCrisisHelp,
+        Func<CompanionInput.ThoughtRecord, Task> discuss)
+    {
+        _id = result.SessionResultId;
+        _save = save;
+        _offerCrisisHelp = offerCrisisHelp;
+        _savedEvent = FollowUpEvent = result.FollowUpEvent;
+        _savedConclusion = FollowUpConclusion = result.FollowUpConclusion;
+        DateText = result.CompletedAt.ToLocalTime().ToString("d");
+        Situation = reflection.Situation;
+        Conclusion = reflection.Conclusion;
+        OpenCommand = new Command(() => open(this));
+        SaveCommand = new AsyncCommand(SaveAsync);
+        CancelCommand = new Command(Cancel);
+        DiscussCommand = new AsyncCommand(() => CanDiscuss
+            ? discuss(new CompanionInput.ThoughtRecord(Situation, Conclusion, _savedEvent, _savedConclusion))
+            : Task.CompletedTask);
+    }
+
+    public string DateText { get; }
+    public string Situation { get; }
+    public string Conclusion { get; }
+    public string? FollowUpEvent { get; set; }
+    public string? FollowUpConclusion { get; set; }
+    public bool IsEditing => _isEditing;
+    public bool IsCollapsed => !IsEditing;
+    public bool CanDiscuss => IsCollapsed && !_isSaving && AppLanguages.HasChat(AppStrings.Language);
+    public bool CanEdit => !_isSaving;
+    internal bool HasDraft => FollowUpEvent != _savedEvent || FollowUpConclusion != _savedConclusion;
+    public bool SaveFailed => _saveFailed;
+    public string OpenText => _savedEvent is null && _savedConclusion is null
+        ? AppStrings.ThoughtRecordAddFollowUp
+        : AppStrings.ThoughtRecordViewFollowUp;
+    public ICommand OpenCommand { get; }
+    public ICommand SaveCommand { get; }
+    public ICommand CancelCommand { get; }
+    public ICommand DiscussCommand { get; }
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    internal void OpenEditor() => SetEditing(true);
+    internal void CloseEditor() => SetEditing(false);
+
+    private void SetEditing(bool editing)
+    {
+        if (_isEditing != editing)
+        {
+            _isEditing = editing;
+            Notify(nameof(IsEditing), nameof(IsCollapsed), nameof(CanDiscuss));
+        }
+    }
+
+    private void Cancel()
+    {
+        FollowUpEvent = _savedEvent;
+        FollowUpConclusion = _savedConclusion;
+        SetSaveFailed(false);
+        Notify(nameof(FollowUpEvent), nameof(FollowUpConclusion));
+        CloseEditor();
+    }
+
+    private async Task SaveAsync()
+    {
+        string? eventNote = string.IsNullOrWhiteSpace(FollowUpEvent) ? null : FollowUpEvent.Trim();
+        string? conclusion = string.IsNullOrWhiteSpace(FollowUpConclusion) ? null : FollowUpConclusion.Trim();
+        if (eventNote == _savedEvent && conclusion == _savedConclusion)
+        {
+            Cancel();
+            return;
+        }
+
+        _isSaving = true;
+        Notify(nameof(CanEdit));
+        try
+        {
+            bool saved = await _save(_id, eventNote, conclusion);
+            SetSaveFailed(!saved);
+            if (saved)
+            {
+                _savedEvent = eventNote;
+                _savedConclusion = conclusion;
+                Notify(nameof(OpenText));
+                Cancel();
+            }
+        }
+        catch (Exception error)
+        {
+            BestEffort.Report(error);
+            SetSaveFailed(true);
+        }
+        finally
+        {
+            _isSaving = false;
+            Notify(nameof(CanEdit), nameof(CanDiscuss));
+            await _offerCrisisHelp(eventNote, conclusion);
+        }
+    }
+
+    private void SetSaveFailed(bool failed)
+    {
+        _saveFailed = failed;
+        Notify(nameof(SaveFailed));
+    }
+
+    private void Notify(params string[] properties)
+    {
+        foreach (string property in properties)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
         }
     }
 }

@@ -4773,4 +4773,13 @@
     <value>Есть код приглашения? Ввести</value>
   </data>
   <data name="PracticeCompletionMore" xml:space="preserve"><value>Дополнительно</value></data>
+  <data name="PracticeSaveThoughtRecord" xml:space="preserve"><value>Сохранить вывод в дневнике</value></data>
+  <data name="PracticeThoughtRecordSaved" xml:space="preserve"><value>Вывод сохранён в дневнике</value></data>
+  <data name="JournalThoughtRecords" xml:space="preserve"><value>Сохранённые разборы</value></data>
+  <data name="JournalMoreThoughtRecords" xml:space="preserve"><value>Показать более ранние</value></data>
+  <data name="ThoughtRecordAddFollowUp" xml:space="preserve"><value>Дополнить</value></data>
+  <data name="ThoughtRecordViewFollowUp" xml:space="preserve"><value>Открыть продолжение</value></data>
+  <data name="ThoughtRecordWhatHappenedAfter" xml:space="preserve"><value>Что произошло после?</value></data>
+  <data name="ThoughtRecordDidConclusionChange" xml:space="preserve"><value>Изменился ли вывод?</value></data>
+  <data name="ThoughtRecordDiscussInChat" xml:space="preserve"><value>Обсудить в чате</value></data>
 </root>
