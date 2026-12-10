@@ -2743,6 +2743,9 @@
   <data name="DataBackupKeptLocalExposure" xml:space="preserve">
     <value>A hierarquia de medos deste dispositivo foi mantida. A hierarquia da cópia de segurança não foi importada.</value>
   </data>
+  <data name="DataBackupUpdatedThoughtRecords" xml:space="preserve">
+    <value>Registros de pensamentos atualizados: {0}</value>
+  </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
     <value>O progresso de leitura e dos cursos deste dispositivo foi mantido. A seção correspondente da cópia de segurança não foi importada.</value>
   </data>

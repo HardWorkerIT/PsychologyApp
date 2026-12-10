@@ -417,6 +417,11 @@ public sealed class DataBackupViewModel : BaseViewModel
         string summary = AppStrings.DataBackupImportedToast(
             result.MoodEntries, result.TestResults, result.Completions + result.SessionResults,
             result.ChatSessions, result.SkippedDuplicates);
+        if (result.UpdatedThoughtRecords > 0)
+        {
+            summary += "\n" + AppStrings.DataBackupUpdatedThoughtRecords(result.UpdatedThoughtRecords);
+        }
+
         if (!result.ExposurePlanKeptLocal && !result.ReadingKeptLocal)
         {
             _toastService.LongToast(summary);

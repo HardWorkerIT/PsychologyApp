@@ -99,4 +99,5 @@ public sealed record BackupImportResult(
 {
     public bool ExposurePlanKeptLocal { get; init; }
     public bool ReadingKeptLocal { get; init; }
+    public int UpdatedThoughtRecords { get; init; }
 }

@@ -2743,6 +2743,9 @@
   <data name="DataBackupKeptLocalExposure" xml:space="preserve">
     <value>已保留此设备上的恐惧阶梯，跳过了备份中的恐惧阶梯。</value>
   </data>
+  <data name="DataBackupUpdatedThoughtRecords" xml:space="preserve">
+    <value>已更新的思维记录：{0}</value>
+  </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
     <value>已保留此设备上的阅读记录和课程进度，跳过了备份中的对应部分。</value>
   </data>

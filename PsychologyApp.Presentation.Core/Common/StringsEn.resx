@@ -2743,6 +2743,9 @@
   <data name="DataBackupKeptLocalExposure" xml:space="preserve">
     <value>The fear ladder on this device was kept. The ladder from the backup was skipped.</value>
   </data>
+  <data name="DataBackupUpdatedThoughtRecords" xml:space="preserve">
+    <value>Updated thought records: {0}</value>
+  </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
     <value>The reading and course progress on this device was kept. The corresponding section of the backup was skipped.</value>
   </data>

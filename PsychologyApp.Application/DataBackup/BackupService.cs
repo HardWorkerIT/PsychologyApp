@@ -156,7 +156,7 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
             + result.ChatSessions + result.Techniques + result.ChatMessages;
         return result with
         {
-            SkippedDuplicates = Math.Max(0, sourceRows - added)
+            SkippedDuplicates = Math.Max(0, sourceRows - added - result.UpdatedThoughtRecords)
         };
     }
 

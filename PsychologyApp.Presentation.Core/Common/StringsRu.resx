@@ -2743,6 +2743,9 @@
   <data name="DataBackupKeptLocalExposure" xml:space="preserve">
     <value>Лестница страхов на этом устройстве сохранена. Лестница из копии пропущена.</value>
   </data>
+  <data name="DataBackupUpdatedThoughtRecords" xml:space="preserve">
+    <value>Обновлено записей мыслей: {0}</value>
+  </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
     <value>История чтения и прогресс курсов на этом устройстве сохранены. Этот раздел копии пропущен.</value>
   </data>

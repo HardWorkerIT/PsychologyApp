@@ -2743,6 +2743,9 @@
   <data name="DataBackupKeptLocalExposure" xml:space="preserve">
     <value>Die vorhandene Angsthierarchie auf diesem Gerät wurde beibehalten. Die Angsthierarchie aus der Sicherung wurde übersprungen.</value>
   </data>
+  <data name="DataBackupUpdatedThoughtRecords" xml:space="preserve">
+    <value>Aktualisierte Gedankenprotokolle: {0}</value>
+  </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
     <value>Der vorhandene Lese- und Kursfortschritt auf diesem Gerät wurde beibehalten. Der entsprechende Abschnitt der Sicherung wurde übersprungen.</value>
   </data>

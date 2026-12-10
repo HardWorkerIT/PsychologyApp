@@ -389,7 +389,13 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         result.FollowUpConclusion = "The reason was different";
         result.FollowUpUpdatedAt = DateTime.UtcNow.AddMinutes(-1);
         string withFollowUp = JsonSerializer.Serialize(backup, BackupJsonContext.Default.AppBackupDTO);
-        await service.ImportAsync(withFollowUp);
+        BackupImportResult updated = await service.ImportAsync(withFollowUp);
+        Assert.Equal(0, updated.SessionResults);
+        Assert.Equal(1, updated.UpdatedThoughtRecords);
+        Assert.Equal(0, updated.SkippedDuplicates);
+        BackupImportResult duplicate = await service.ImportAsync(withFollowUp);
+        Assert.Equal(0, duplicate.UpdatedThoughtRecords);
+        Assert.Equal(1, duplicate.SkippedDuplicates);
         await service.ImportAsync(beforeSaving);
 
         SessionResultDTO saved = Assert.Single(await progress.GetJournalThoughtRecordsAsync(10, 0));
@@ -441,6 +447,15 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         Assert.Equal("They replied", saved.FollowUpEvent);
         Assert.Equal(new[] { "Earlier note", "First local edit", "Second local edit" },
             (await progress.GetRecentSessionResultsAsync()).Select(result => result.Note).Order());
+
+        IBackupService otherDevice = _source.GetRequiredService<IBackupService>();
+        await otherDevice.ImportAsync(await service.ExportAsync());
+        await otherDevice.ImportAsync(snapshot);
+
+        IUserProgressService importedProgress = _source.GetRequiredService<IUserProgressService>();
+        SessionResultDTO transferred = Assert.Single(await importedProgress.GetJournalThoughtRecordsAsync(10, 0));
+        Assert.Equal(7, (await importedProgress.GetSessionResultAsync(transferred.SessionResultId))!.PostIntensity);
+        Assert.Equal("They replied", transferred.FollowUpEvent);
     }
 
     [Fact]

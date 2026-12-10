@@ -328,7 +328,7 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                     FollowUpConclusion = followUpUpdatedAt.HasValue ? result.FollowUpConclusion : null,
                     FollowUpUpdatedAt = followUpUpdatedAt.HasValue ? SqliteTime.ToIso(followUpUpdatedAt.Value) : null,
                     RestoreKey = result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
-                        ? ThoughtRecordRestoreKey(result, group.Key.CompletedAt)
+                        ? ReadThoughtRecordRestoreKey(result) ?? ThoughtRecordRestoreKey(result, group.Key.CompletedAt)
                         : null,
                     MatchingResultIndex = index
                 };
@@ -343,7 +343,8 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         int sessionResults = await run(BackupSql.InsertSessionResult, importedResults).ConfigureAwait(false);
         // Keep ambiguous reflections separately and retain the original snapshot key even after local edits.
         sessionResults += await run(BackupSql.InsertAmbiguousJournalThoughtRecord, journalResults).ConfigureAwait(false);
-        await run(BackupSql.MergeJournalThoughtRecord, journalResults).ConfigureAwait(false);
+        int updatedThoughtRecords = await run(BackupSql.MergeJournalThoughtRecord, journalResults).ConfigureAwait(false);
+        await run(BackupSql.BindJournalThoughtRecordRestoreKey, journalResults).ConfigureAwait(false);
 
         DateTime SafeSessionTime(DateTime time) =>
             time.ToUniversalTime() <= importTime ? time : DateTime.UnixEpoch;
@@ -677,9 +678,13 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             ChatMessages: chatMessages)
         {
             ExposurePlanKeptLocal = exposurePlanKeptLocal,
-            ReadingKeptLocal = readingKeptLocal
+            ReadingKeptLocal = readingKeptLocal,
+            UpdatedThoughtRecords = updatedThoughtRecords
         };
     }
+
+    private static string? ReadThoughtRecordRestoreKey(SessionResultDTO result) =>
+        result.RestoreKey is { Length: 64 } key && key.All(char.IsAsciiHexDigit) ? key.ToUpperInvariant() : null;
 
     private static string ThoughtRecordRestoreKey(SessionResultDTO result, string completedAt)
     {

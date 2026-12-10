@@ -865,6 +865,7 @@ public static partial class AppStrings
         : F("DataBackupImportedToast.2", moods, tests, completions, chats);
     public static string DataBackupKeptLocalExposure => R(nameof(DataBackupKeptLocalExposure));
     public static string DataBackupKeptLocalReading => R(nameof(DataBackupKeptLocalReading));
+    public static string DataBackupUpdatedThoughtRecords(int count) => F(nameof(DataBackupUpdatedThoughtRecords), count);
     public static string ErrorLogTitle => R(nameof(ErrorLogTitle));
     public static string ErrorLogSubtitle(string email) => F(nameof(ErrorLogSubtitle), email);
     public static string ErrorLogEmailBody => R(nameof(ErrorLogEmailBody));

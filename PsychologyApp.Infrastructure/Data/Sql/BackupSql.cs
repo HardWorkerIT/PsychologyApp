@@ -14,7 +14,7 @@ internal static class BackupSql
 
     internal const string SelectSessionResults = """
         SELECT SessionResultId, ItemKey, CompletedAt, DurationSeconds, PayloadJson, PreIntensity,
-            PostIntensity, ProgramType, ProgramWeek, Note, SavedToJournal, FollowUpEvent, FollowUpConclusion, FollowUpUpdatedAt
+            PostIntensity, ProgramType, ProgramWeek, Note, SavedToJournal, FollowUpEvent, FollowUpConclusion, FollowUpUpdatedAt, RestoreKey
         FROM SessionResults ORDER BY CompletedAt DESC, SessionResultId DESC LIMIT @limit;
         """;
 
@@ -50,6 +50,7 @@ internal static class BackupSql
                 + COALESCE(length(CAST(PayloadJson AS BLOB)), 0)
                 + COALESCE(length(CAST(FollowUpEvent AS BLOB)), 0)
                 + COALESCE(length(CAST(FollowUpConclusion AS BLOB)), 0)
+                + COALESCE(length(CAST(RestoreKey AS BLOB)), 0)
                 + COALESCE(length(CAST(ProgramType AS BLOB)), 0)
                 + COALESCE(length(CAST(Note AS BLOB)), 0)
             ) FROM SessionResults), 0)
@@ -154,20 +155,27 @@ internal static class BackupSql
             AND PostIntensity IS @PostIntensity AND Note IS @Note);
         """;
 
+    private const string MatchJournalThoughtRecord = $"""
+        SELECT SessionResultId FROM SessionResults
+        WHERE {SessionResultIdentity}
+            AND (RestoreKey = @RestoreKey OR (PostIntensity IS @PostIntensity AND Note IS @Note)
+                OR (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) = 1)
+        ORDER BY CASE WHEN RestoreKey = @RestoreKey THEN 0 ELSE 1 END, SessionResultId
+        LIMIT 1
+        """;
+
     internal const string MergeJournalThoughtRecord = $"""
         UPDATE SessionResults SET SavedToJournal = 1, RestoreKey = COALESCE(RestoreKey, @RestoreKey),
             FollowUpEvent = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpEvent ELSE FollowUpEvent END,
             FollowUpConclusion = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpConclusion ELSE FollowUpConclusion END,
             FollowUpUpdatedAt = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpUpdatedAt ELSE FollowUpUpdatedAt END
-        WHERE SessionResultId = (
-            SELECT SessionResultId FROM SessionResults
-            WHERE RestoreKey = @RestoreKey
-                OR ({SessionResultIdentity}
-                    AND ((PostIntensity IS @PostIntensity AND Note IS @Note)
-                        OR (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) = 1))
-            ORDER BY CASE WHEN RestoreKey = @RestoreKey THEN 0 ELSE 1 END, SessionResultId
-            LIMIT 1
-        );
+        WHERE SessionResultId = ({MatchJournalThoughtRecord})
+            AND (SavedToJournal = 0 OR @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, ''));
+        """;
+
+    internal const string BindJournalThoughtRecordRestoreKey = $"""
+        UPDATE SessionResults SET RestoreKey = @RestoreKey
+        WHERE SessionResultId = ({MatchJournalThoughtRecord}) AND RestoreKey IS NULL;
         """;
 
     internal const string InsertChatSession = """

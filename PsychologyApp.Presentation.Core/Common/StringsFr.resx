@@ -2743,6 +2743,9 @@
   <data name="DataBackupKeptLocalExposure" xml:space="preserve">
     <value>La hiérarchie des peurs de cet appareil a été conservée. Celle de la sauvegarde a été ignorée.</value>
   </data>
+  <data name="DataBackupUpdatedThoughtRecords" xml:space="preserve">
+    <value>Fiches de pensées mises à jour : {0}</value>
+  </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
     <value>La progression de lecture et des cours de cet appareil a été conservée. La section correspondante de la sauvegarde a été ignorée.</value>
   </data>

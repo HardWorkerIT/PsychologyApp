@@ -2743,6 +2743,9 @@
   <data name="DataBackupKeptLocalExposure" xml:space="preserve">
     <value>Se conservó la jerarquía de miedos de este dispositivo. Se omitió la de la copia de seguridad.</value>
   </data>
+  <data name="DataBackupUpdatedThoughtRecords" xml:space="preserve">
+    <value>Registros de pensamientos actualizados: {0}</value>
+  </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
     <value>Se conservó el progreso de lectura y de los cursos de este dispositivo. Se omitió esa sección de la copia de seguridad.</value>
   </data>
