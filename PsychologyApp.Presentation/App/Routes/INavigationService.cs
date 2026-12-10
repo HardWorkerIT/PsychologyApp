@@ -37,6 +37,7 @@ public interface INavigationService
     Task GoToTestsTabAsync();
     Task GoToPracticeTabAsync();
     Task GoToQuotesAsync();
+    Task GoToReminderQuotesAsync();
     Task GoToQuotesFavoritesAsync();
     Task GoToPrayersAsync();
     Task GoToForYouAsync();
@@ -50,6 +51,7 @@ public interface INavigationService
     Task GoToChatListAsync();
     /// <param name="opener">For a new chat: words the person picked to begin with, sent as their first message.</param>
     Task GoToChatAsync(long? sessionId = null, string? topic = null, string? opener = null);
+    Task GoToReminderChatAsync();
     Task GoToThoughtRecordChatAsync(PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord record);
     Task GoToCompanionProfileAsync();
 

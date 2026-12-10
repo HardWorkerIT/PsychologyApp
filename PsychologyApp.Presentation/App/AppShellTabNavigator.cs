@@ -29,18 +29,9 @@ public sealed class AppShellTabNavigator(Func<AppShell> appShellFactory, Func<IN
 
     public void OpenJournal() => Run(appShell => appShell.ShowTab(appShell.JournalShellTab));
 
-    public void OpenQuotes() => Run(_ =>
-    {
-        // The quotes open over whatever is on screen; a second reminder tap must not stack another copy on the first.
-        if (Microsoft.Maui.Controls.Shell.Current?.CurrentPage is PsychologyApp.Presentation.Pages.ManageQuotes.QuoteFeed.QuotePage)
-        {
-            return;
-        }
+    public void OpenQuotes() => Run(_ => navigationServiceFactory().GoToReminderQuotesAsync().FireAndForget());
 
-        navigationServiceFactory().GoToQuotesAsync().FireAndForget();
-    });
-
-    public void OpenChat() => Run(_ => navigationServiceFactory().GoToChatAsync().FireAndForget());
+    public void OpenChat() => Run(_ => navigationServiceFactory().GoToReminderChatAsync().FireAndForget());
 
     private void Run(Action<AppShell> navigate) => RunAsync(navigate).FireAndForget();
 

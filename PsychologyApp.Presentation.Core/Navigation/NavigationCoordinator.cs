@@ -62,6 +62,19 @@ public static class NavigationCoordinator
             destination,
             () => RunCoreAsync(navigate, waitForGate: true, gateWait: PushGateWait));
 
+    public static Task<NavigationRunStatus> RunPushAsync(
+        Func<Task> navigate, Func<bool> canNavigate, [CallerMemberName] string? destination = null) =>
+        RunGuardedAsync(destination, () => RunCoreAsync(async () =>
+        {
+            if (!canNavigate())
+            {
+                return NavigationRunStatus.DroppedInactiveSource;
+            }
+
+            await navigate();
+            return NavigationRunStatus.Completed;
+        }, waitForGate: true, gateWait: PushGateWait));
+
     /// <summary>
     /// Single-shot push for test completion: longer gate wait, same double-tap guard.
     /// </summary>

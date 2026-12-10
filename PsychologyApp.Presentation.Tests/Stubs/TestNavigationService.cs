@@ -73,6 +73,7 @@ public class TestNavigationService(INavigation navigation) : INavigationService
         Task.FromResult(NavigationRunStatus.Completed);
 
     public Task GoToQuotesAsync() => Task.CompletedTask;
+    public Task GoToReminderQuotesAsync() => Task.CompletedTask;
 
     public Task GoToQuotesFavoritesAsync() => Task.CompletedTask;
 
@@ -90,6 +91,7 @@ public class TestNavigationService(INavigation navigation) : INavigationService
     public Task GoToChatListAsync() => Task.CompletedTask;
     public Task GoToThoughtRecordChatAsync(PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord record) => Task.CompletedTask;
     public Task GoToChatAsync(long? sessionId = null, string? topic = null, string? opener = null) => Task.CompletedTask;
+    public Task GoToReminderChatAsync() => Task.CompletedTask;
     public Task GoToCompanionProfileAsync() => Task.CompletedTask;
     public Task GoToChatInfoAsync(long sessionId) => Task.CompletedTask;
     public Task GoToCrisisHubAsync() => Task.CompletedTask;

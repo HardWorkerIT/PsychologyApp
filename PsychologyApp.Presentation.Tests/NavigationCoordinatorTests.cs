@@ -57,6 +57,30 @@ public sealed class NavigationCoordinatorTests : IDisposable
     }
 
     [Fact]
+    public async Task QueuedReminderDoesNotCoverUrgentHelp()
+    {
+        var finishHelp = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool helpVisible = false;
+        bool reminderOpened = false;
+        Task help = NavigationRetry.TryOpenPageAsync(() => helpVisible, async () =>
+        {
+            await finishHelp.Task;
+            helpVisible = true;
+        });
+        Task<NavigationRunStatus> reminder = NavigationCoordinator.RunPushAsync(() =>
+        {
+            reminderOpened = true;
+            return Task.CompletedTask;
+        }, () => !helpVisible);
+
+        finishHelp.SetResult();
+        await help;
+
+        Assert.Equal(NavigationRunStatus.DroppedInactiveSource, await reminder);
+        Assert.False(reminderOpened);
+    }
+
+    [Fact]
     public async Task RunPushAsync_ExecutesNavigationDelegate()
     {
         bool executed = false;

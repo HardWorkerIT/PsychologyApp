@@ -262,7 +262,14 @@ public sealed class MauiNavigationService : INavigationService
 
     // The menu's sections open over the current tab and keep the tab bar: they are places of their own, not steps of a task.
     public Task GoToQuotesAsync() =>
-        NavigationCoordinator.RunPushAsync(() => ResolveNavigation().PushAsync(_pageFactory.CreateQuotePage(), true));
+        NavigationCoordinator.RunPushAsync(PushQuotesAsync);
+
+    public Task GoToReminderQuotesAsync() =>
+        NavigationCoordinator.RunPushAsync(PushQuotesAsync,
+            () => !AppShell.IsSafetyPageShown && Shell.Current?.CurrentPage is not Pages.ManageQuotes.QuoteFeed.QuotePage,
+            nameof(GoToQuotesAsync));
+
+    private Task PushQuotesAsync() => ResolveNavigation().PushAsync(_pageFactory.CreateQuotePage(), true);
 
     public Task GoToPrayersAsync() =>
         NavigationCoordinator.RunPushAsync(() => ResolveNavigation().PushAsync(_pageFactory.CreateMusicPlayerPage(), true));
@@ -297,31 +304,41 @@ public sealed class MauiNavigationService : INavigationService
             CompleteOnboardingWithTechniqueAsync));
 
 
-    public Task GoToChatListAsync() =>
-        NavigationCoordinator.RunAsync(() =>
-        {
-            if (Shell.Current is AppShell appShell)
-            {
-                appShell.ShowTab(appShell.ChatShellTab);
-            }
+    public Task GoToChatListAsync() => NavigationCoordinator.RunAsync(ShowChatListAsync);
 
-            return Task.CompletedTask;
-        });
+    private static Task ShowChatListAsync()
+    {
+        if (Shell.Current is AppShell appShell)
+        {
+            appShell.ShowTab(appShell.ChatShellTab);
+        }
+
+        return Task.CompletedTask;
+    }
 
     // Every way into a chat (the tab, articles, reminders) passes here: in a language the chat cannot read for crisis words
     // the chat list opens instead, and says why.
     public Task GoToChatAsync(long? sessionId = null, string? topic = null, string? opener = null) =>
         OpenChatAsync(sessionId, topic, opener, null);
 
+    public Task GoToReminderChatAsync() =>
+        NavigationCoordinator.RunPushAsync(
+            () => AppLanguages.HasChat(AppStrings.Language) ? PushChatAsync(null, null, null, null) : ShowChatListAsync(),
+            () => !AppShell.IsSafetyPageShown, nameof(OpenChatAsync));
+
     public Task GoToThoughtRecordChatAsync(PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord record) =>
         OpenChatAsync(null, null, null, record);
 
     private Task OpenChatAsync(long? sessionId, string? topic, string? opener, PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord? thoughtRecord) =>
-        !AppLanguages.HasChat(AppStrings.Language) ? GoToChatListAsync() : NavigationCoordinator.RunPushAsync(() =>
-        {
-            INavigation hostNavigation = ResolveNavigation();
-            return hostNavigation.PushAsync(PrepareSecondaryPage(_pageFactory.CreateChatPage(sessionId, hostNavigation, topic, opener, thoughtRecord)), true);
-        });
+        !AppLanguages.HasChat(AppStrings.Language)
+            ? GoToChatListAsync()
+            : NavigationCoordinator.RunPushAsync(() => PushChatAsync(sessionId, topic, opener, thoughtRecord));
+
+    private Task PushChatAsync(long? sessionId, string? topic, string? opener, PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord? thoughtRecord)
+    {
+        INavigation hostNavigation = ResolveNavigation();
+        return hostNavigation.PushAsync(PrepareSecondaryPage(_pageFactory.CreateChatPage(sessionId, hostNavigation, topic, opener, thoughtRecord)), true);
+    }
 
     public Task GoToCompanionProfileAsync() =>
         NavigationCoordinator.RunPushAsync(() =>
