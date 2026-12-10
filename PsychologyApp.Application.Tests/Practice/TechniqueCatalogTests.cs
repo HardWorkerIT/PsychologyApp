@@ -1,3 +1,5 @@
+using Moq;
+using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.Models.Practice;
 using PsychologyApp.Application.Practice;
 using PsychologyApp.Domain.Practice;
@@ -9,6 +11,27 @@ public class TechniqueCatalogTests
 {
     private static ITechniqueCatalogService CreateCatalog() =>
         new TechniqueCatalogService(new BuiltInTechniqueCatalogProvider(() => "ru"));
+
+    [Fact]
+    public async Task InvalidatingDuringLoadDoesNotPublishTheOldLanguageIndex()
+    {
+        var oldLoad = new TaskCompletionSource<IReadOnlyList<BuiltInTechniqueDefinition>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var inner = new Mock<ITechniqueCatalogProvider>();
+        inner.SetupSequence(provider => provider.LoadAllAsync(It.IsAny<CancellationToken>()))
+            .Returns(oldLoad.Task)
+            .Returns(new BuiltInTechniqueCatalogProvider(() => "en").LoadAllAsync());
+        string language = "ru";
+        var catalog = new TechniqueCatalogService(new CachedTechniqueCatalogProvider(inner.Object, () => language));
+
+        Task<BuiltInTechniqueDefinition> first = catalog.GetAsync(TechniqueId.ThoughtRecord);
+        language = "en";
+        catalog.Invalidate();
+        Task<BuiltInTechniqueDefinition> second = catalog.GetAsync(TechniqueId.ThoughtRecord);
+        oldLoad.SetResult(await new BuiltInTechniqueCatalogProvider(() => "ru").LoadAllAsync());
+
+        Assert.Equal("Запись мысли", (await first).ListTitle);
+        Assert.Equal("Thought record", (await second).ListTitle);
+    }
 
     [Theory]
     [InlineData(TechniqueId.Spin, TechniqueUiKind.Entry, "Назвать переживание")]

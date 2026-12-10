@@ -25,7 +25,9 @@ public sealed class TechniqueCatalogService(ITechniqueCatalogProvider provider) 
     ];
 
     private readonly SemaphoreSlim _indexGate = new(1, 1);
+    private readonly Lock _indexSync = new();
     private IReadOnlyDictionary<TechniqueId, BuiltInTechniqueDefinition>? _byId;
+    private int _indexGeneration;
 
     public async Task<IReadOnlyList<BuiltInTechniqueDefinition>> GetAllAsync(CancellationToken cancellationToken = default) =>
         (await EnsureIndexAsync(cancellationToken).ConfigureAwait(false)).Values.ToList();
@@ -41,27 +43,41 @@ public sealed class TechniqueCatalogService(ITechniqueCatalogProvider provider) 
 
     public void Invalidate()
     {
-        _byId = null;
-        if (provider is CachedTechniqueCatalogProvider cached)
+        lock (_indexSync)
         {
-            cached.Invalidate();
+            if (provider is CachedTechniqueCatalogProvider cached)
+            {
+                cached.Invalidate();
+            }
+
+            _indexGeneration++;
+            _byId = null;
         }
     }
 
     private async Task<IReadOnlyDictionary<TechniqueId, BuiltInTechniqueDefinition>> EnsureIndexAsync(
         CancellationToken cancellationToken)
     {
-        if (_byId is not null)
+        lock (_indexSync)
         {
-            return _byId;
+            if (_byId is not null)
+            {
+                return _byId;
+            }
         }
 
         await _indexGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (_byId is not null)
+            int generation;
+            lock (_indexSync)
             {
-                return _byId;
+                if (_byId is not null)
+                {
+                    return _byId;
+                }
+
+                generation = _indexGeneration;
             }
 
             IReadOnlyList<BuiltInTechniqueDefinition> loaded =
@@ -73,10 +89,18 @@ public sealed class TechniqueCatalogService(ITechniqueCatalogProvider provider) 
                     $"The technique catalog provider returned {loaded.Count} definitions; expected {techniqueIds.Length}.");
             }
 
-            _byId = techniqueIds
+            var byId = techniqueIds
                 .Zip(loaded)
                 .ToDictionary(pair => pair.First, pair => pair.Second);
-            return _byId;
+            lock (_indexSync)
+            {
+                if (generation == _indexGeneration)
+                {
+                    _byId = byId;
+                }
+            }
+
+            return byId;
         }
         finally
         {
