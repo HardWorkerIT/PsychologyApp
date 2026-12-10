@@ -398,6 +398,9 @@ public static partial class ArticleContent
                 P("When a situation depends on other people or circumstances, trying to control every part can be exhausting. Separating what you can do from what you cannot does not make the situation fair or remove real constraints. It helps you decide where to place your effort."),
                 H("Find your circle of action"),
                 P("Ask: what can I say, prepare, request, or decide? Choose one specific step. For what is outside your influence, consider a boundary, support, or a time to check again. Sometimes the available action is to say no, ask for help, or report a problem."),
+                H("Separate your action from someone else’s decision"),
+                P("Suppose you need a quiet desk in a shared office. You can describe the problem and suggest an option: “There are calls next to me in the afternoon. Could I use a free meeting room for an hour when I write the report?” The team decides whether the room is available. While you wait, you can ask when to expect a reply and plan work that is easier to do with background noise."),
+                P("If the meeting room is unavailable, ask about another space or time. If the problem keeps coming up, discuss working conditions with someone who can change them. Asking for support is also within your reach."),
                 H("Do not take responsibility for someone else"),
                 P("You can make a clear request, but you cannot guarantee the response. Notice where your part ends, and do not turn another person’s decision into a measure of your worth. If the issue involves actual danger or a rights violation, seek practical support instead of relying only on a change in perspective.")
             ]),
@@ -475,6 +478,9 @@ public static partial class ArticleContent
                 P("Switching between messages, tabs, and tasks can feel busy while making it harder to notice when anything is done. You do not need to focus all day. Try one short block with a visible result: check three lines, answer one email, or read a few pages."),
                 H("Make it easier to return"),
                 P("Before starting, silence only the alerts and close only the windows that tend to pull you away, when that is practical. Keep a “later” note nearby: write down new tasks rather than acting on each immediately. If interruptions are unavoidable, leave yourself a quick marker: where you stopped and what comes next."),
+                H("Leave yourself a cue if you are interrupted"),
+                P("Suppose you are checking a spreadsheet with the work chat open beside it. Pick one result for the next ten minutes: check the first five rows against the source document. If an urgent call comes in, leave a short note before switching: “First two rows checked. Start at row three and check the date.” It tells you exactly where to resume."),
+                P("If interruptions keep coming, shorten the period to one row or try a different window when possible. If you need to be reachable, keep the urgent channel open. At the end, note what is done and where to start next time."),
                 H("End the block deliberately"),
                 P("When the timer ends or you reach your chosen result, pause and decide whether to continue, switch tasks, or rest. If focus did not come, make the step smaller or check whether fatigue, hunger, or an uncomfortable setting is getting in the way. This is not a productivity contest; it is a way to reduce mental clutter and choose your next action more clearly.")
             ]),
@@ -553,6 +559,9 @@ public static partial class ArticleContent
                 P("When starting feels hard, “just get organized” may not explain what is in the way. The task may be unclear, the file hard to find, materials unavailable, or the first step too large. Pick one specific barrier you can check instead of redesigning your whole day."),
                 H("Make the entry point easier"),
                 P("If the task is unclear, write down a question or ask what outcome is expected. If setup is the problem, open the document or put materials where you can see them. If your phone pulls you away, set it aside for one short block when practical. Avoid turning preparation into another large task."),
+                H("Find the point where you stop"),
+                P("You want to sew on a button. Last time you took out the shirt and set it aside because you could not find matching thread. Try putting a spool next to the shirt in advance and keeping the needle somewhere safe. See whether it is easier to start next time. If you still get stuck, find the new sticking point. It might be threading the needle."),
+                P("You could use a needle threader or ask someone to help with that part. If you find you are missing the button itself, make finding a replacement a separate step. Change one thing at a time so you can see what helps."),
                 H("See whether it helped"),
                 P("Try starting after changing just one condition and notice whether it feels easier. If not, undo what did not help and check another possible cause. The barrier may depend on someone else—for example, you may need access, a decision, or assistance. Then the next step is a clear request, not trying to overcome everything alone.")
             ]),
@@ -622,6 +631,9 @@ public static partial class ArticleContent
                 P("A plan can provide direction when it reflects your actual energy and allows for surprises. A long list rarely shows how much time travel, transitions, and rest take. Start by asking: what truly matters today, and what can move without serious consequences?"),
                 H("Keep the plan short"),
                 P("Write down one main task, one small everyday step, and a pause for food or recovery. Leave an open block between them. If a task is vague, define a visible result: not “deal with paperwork,” but “find the form I need.” Keep remaining tasks on a separate list."),
+                H("Decide what to do if the buffer runs out"),
+                P("Suppose you plan to submit an application in the morning, collect a parcel at midday and leave time free after lunch. The application asks for a document you did not expect. Check the deadline and find out whether you can get the document today. If you can, use the spare time to get it and move the parcel pickup after checking how long it will be held."),
+                P("If the document will only be ready tomorrow, note when to collect it and save the application draft. Then see what still makes sense to do today. At the end of the day, leave one line for tomorrow: “Collect document after ten, then submit application.” That gives you a place to pick up in the morning."),
                 H("Revise as the day unfolds"),
                 P("If circumstances change or your energy drops, adjust the plan: shrink a step, move an item, or ask for help. At the end of the day, consider whether the plan helped you find your way—not how many boxes you checked. A plan is a working support you can change, not a promise to do everything.")
             ]),
@@ -904,6 +916,9 @@ public static partial class ArticleContent
                 P("In a tense conversation, it is easy to prepare your reply while the other person is still speaking. Briefly reflecting what you heard can check your understanding and give them a chance to correct it. This is not a way to win an argument; it helps you avoid responding to something they did not say."),
                 H("Summarize one main point"),
                 P("Choose one idea: “If I understood, you were upset that the plans changed without warning?” Then pause and let the person clarify. Do not immediately add a defense, diagnosis, or solution. If you are unsure, ask what you missed."),
+                H("Give the other person room to correct you"),
+                P("A colleague says, “I’m finding this schedule hard.” You ask, “Have I got it right that the early starts are difficult?” They reply, “The start time is fine. I get my shifts too late.” You can say, “I see. You need to know sooner which days you’re working.” You now have a clearer problem to discuss: how much notice they get."),
+                P("If you make the schedule, ask how many days’ notice they need before promising a change. If someone else decides the schedule, you can offer to help them put their request into words."),
                 H("Ask what would help now"),
                 P("You might ask: “Would you like me to listen, or should we think through what to do?” Reflecting a point does not mean agreeing with every judgment or giving up your boundaries. If the conversation becomes unsafe or too intense, pause and return only under suitable conditions.")
             ]),
@@ -987,6 +1002,9 @@ public static partial class ArticleContent
                 P("A comment about one result can sound like a judgment of your whole self, especially when it is unexpected or delivered sharply. Pause and separate three things: the exact words, an observable fact, and the conclusion you drew about yourself. “The report needs an example” describes the work; “I cannot do anything right” is a global judgment."),
                 H("Clarify the feedback"),
                 P("If the comment is vague, ask for one example and what change would be noticeable. Choose one realistic point to try in your next piece of work. Not every delivery is useful: insults and humiliation do not become constructive just because they are called feedback."),
+                H("Turn vague feedback into a change you can check"),
+                P("Suppose someone says, “The report looks unfinished.” Ask, “Which section do you mean? What should the finished version include?” If it turns out the table is missing its date range, add it and check whether a reader can tell which month the figures cover. Sometimes one question is enough to give you a clear task."),
+                P("If two people ask for opposite edits, ask whoever approves the work which criterion takes priority. If you get another personal remark in place of an example, you can end the conversation and ask for comments on the work in writing. You can consider both whether the feedback is useful and how you are being spoken to."),
                 H("Decide what to do next"),
                 P("You do not have to respond immediately. You can note the useful part, think it over later, or ask someone who knows the context. If the feedback conflicts with facts or an agreement, clarify that calmly. One task and one evaluation do not define all of your abilities.")
             ]),

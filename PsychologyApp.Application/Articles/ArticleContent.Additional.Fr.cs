@@ -398,6 +398,9 @@ public static partial class ArticleContent
                 P("Quand une situation dépend aussi d’autres personnes ou des circonstances, essayer de tout contrôler peut épuiser. Distinguer votre marge d’action du reste ne rend pas la situation juste et n’efface pas les contraintes réelles. Cela aide à placer votre énergie au bon endroit."),
                 H("Trouvez votre marge de manœuvre"),
                 P("Demandez-vous : que puis-je dire, préparer, demander ou décider ? Choisissez une étape concrète. Pour ce qui vous échappe, pensez à une limite, à un soutien ou à un moment pour vérifier à nouveau. Parfois, l’action possible consiste à refuser, demander de l’aide ou signaler un problème."),
+                H("Distinguez votre action de la décision des autres"),
+                P("Imaginez que vous ayez besoin d’un poste calme dans un bureau partagé. Vous pouvez décrire la difficulté et proposer une option : « L’après-midi, il y a des appels à côté de moi. Puis-je utiliser une salle libre pendant une heure pour rédiger le rapport ? » L’équipe décide si la salle est disponible. En attendant, vous pouvez demander quand vous aurez une réponse et prévoir des tâches pour lesquelles le bruit vous gêne moins."),
+                P("Si la salle est indisponible, renseignez-vous sur un autre endroit ou horaire. Si le problème se répète, parlez des conditions de travail à une personne qui peut les modifier. Demander du soutien fait aussi partie de ce que vous pouvez faire."),
                 H("Ne prenez pas la responsabilité d’autrui"),
                 P("Vous pouvez formuler une demande clairement, sans garantir la réponse. Repérez où votre rôle s’arrête et ne faites pas de la décision d’une autre personne une mesure de votre valeur. En cas de danger réel ou d’atteinte à vos droits, cherchez un soutien concret plutôt que de compter uniquement sur un changement de perspective.")
             ]),
@@ -475,6 +478,9 @@ public static partial class ArticleContent
                 P("Passer des messages aux onglets puis aux tâches peut donner une impression d’activité, tout en rendant les achèvements moins visibles. Il n’est pas nécessaire de rester concentré toute la journée. Essayez un bloc court avec un résultat observable : vérifier trois lignes, répondre à un courriel ou lire quelques pages."),
                 H("Facilitez la reprise"),
                 P("Avant de commencer, désactivez seulement les alertes et fermez seulement les fenêtres qui vous détournent souvent de votre tâche, si c’est possible. Gardez une note « plus tard » : écrivez-y les nouvelles tâches plutôt que de changer aussitôt d’activité. Si les interruptions sont inévitables, notez brièvement où vous en étiez et la prochaine action."),
+                H("Laissez-vous un repère en cas d’interruption"),
+                P("Imaginez que vous vérifiiez un tableau avec la messagerie du travail ouverte à côté. Fixez un résultat pour les dix prochaines minutes : comparer les cinq premières lignes au document d’origine. Si un appel urgent arrive, notez avant de changer de tâche : « Deux premières lignes vérifiées. Reprendre à la troisième et vérifier la date. » Vous saurez où reprendre."),
+                P("Si les interruptions s’enchaînent, visez une seule ligne ou choisissez un autre créneau si possible. Si vous devez rester joignable, gardez ouvert le canal prévu pour les urgences. À la fin, notez ce qui a été fait et le point de reprise."),
                 H("Terminez le bloc consciemment"),
                 P("À la fin du minuteur ou une fois le résultat atteint, faites une pause et choisissez de continuer, de changer de tâche ou de vous reposer. Si la concentration n’est pas venue, réduisez l’étape ou vérifiez si la fatigue, la faim ou le cadre vous gênent. Il ne s’agit pas d’une course à la productivité, mais de réduire le bruit mental et de choisir plus clairement la suite.")
             ]),
@@ -553,6 +559,9 @@ public static partial class ArticleContent
                 P("Quand commencer est difficile, « mieux s’organiser » n’explique pas toujours ce qui bloque. La tâche est peut-être floue, le fichier introuvable, le matériel absent ou la première étape trop grande. Choisissez un obstacle précis à vérifier plutôt que de réorganiser toute votre journée."),
                 H("Facilitez le premier pas"),
                 P("Si l’objectif n’est pas clair, notez une question ou demandez une précision. Si la préparation manque, ouvrez le document ou placez le matériel en vue. Si le téléphone vous détourne, éloignez-le pendant un court moment si c’est possible. Évitez de transformer la préparation en une nouvelle grande tâche."),
+                H("Repérez le moment où vous vous arrêtez"),
+                P("Vous voulez recoudre un bouton. La dernière fois, vous avez sorti la chemise puis l’avez mise de côté faute de fil assorti. Essayez de poser la bobine près de la chemise à l’avance et de ranger l’aiguille en lieu sûr. Voyez si vous commencez plus facilement la prochaine fois. Si vous bloquez encore, cherchez à quel moment. Peut-être est-ce difficile d’enfiler l’aiguille."),
+                P("Vous pouvez utiliser un enfile-aiguille ou demander de l’aide pour ce geste précis. Si le bouton lui-même manque, faites de la recherche d’un bouton de rechange une étape à part. Changez une chose à la fois pour repérer ce qui vous aide."),
                 H("Vérifiez si cela aide"),
                 P("Essayez de commencer après avoir modifié une seule condition et observez si c’est plus facile. Sinon, revenez sur ce qui n’a pas aidé et examinez une autre cause. L’obstacle peut dépendre d’autrui : il vous faut peut-être un accès, une décision ou de l’aide. La prochaine étape est alors une demande claire, pas de tout surmonter seul.")
             ]),
@@ -622,6 +631,9 @@ public static partial class ArticleContent
                 P("Un programme peut orienter la journée s’il tient compte de votre énergie réelle et des imprévus. Une longue liste montre rarement le temps pris par les trajets, les transitions et le repos. Commencez par demander : qu’est-ce qui compte vraiment aujourd’hui, et que peut-on reporter sans conséquence grave ?"),
                 H("Gardez un plan court"),
                 P("Notez une tâche principale, un petit geste du quotidien et une pause pour manger ou récupérer. Laissez un créneau libre entre eux. Si une tâche est vague, définissez un résultat visible : non pas « m’occuper des papiers », mais « trouver le formulaire nécessaire ». Gardez le reste sur une autre liste."),
+                H("Décidez quoi faire si votre marge est épuisée"),
+                P("Vous prévoyez de déposer un dossier le matin, de récupérer un colis à midi et de garder du temps libre après le déjeuner. Le dossier exige une attestation imprévue. Vérifiez la date limite et demandez si vous pouvez obtenir le document aujourd’hui. Si oui, utilisez le créneau libre et décalez le retrait du colis après avoir vérifié jusqu’à quand il est gardé."),
+                P("Si l’attestation ne sera prête que demain, notez quand la retirer et sauvegardez le brouillon. Voyez ensuite ce qu’il est encore utile de faire aujourd’hui. Le soir, laissez une ligne pour le lendemain : « Récupérer l’attestation après 10 h, puis envoyer le dossier. » Vous saurez par où reprendre le matin."),
                 H("Révisez le programme au fil de la journée"),
                 P("Si les circonstances changent ou si votre énergie baisse, adaptez-le : réduisez une étape, reportez une tâche ou demandez de l’aide. Le soir, demandez-vous si le programme vous a guidé, pas combien de cases vous avez cochées. C’est un soutien modifiable, pas une promesse de tout faire.")
             ]),
@@ -904,6 +916,9 @@ public static partial class ArticleContent
                 P("Dans un échange tendu, il est facile de préparer sa réponse pendant que l’autre parle encore. Reformuler brièvement ce que vous avez entendu permet de vérifier votre compréhension et lui donne la possibilité de corriger. Ce n’est pas une manière de gagner une dispute, mais d’éviter de répondre à des propos qui n’ont pas été tenus."),
                 H("Résumez une idée principale"),
                 P("Choisissez une idée : « Si j’ai bien compris, tu as été contrarié par le changement de programme sans prévenir ? » Puis arrêtez-vous et laissez l’autre préciser. N’ajoutez pas immédiatement une défense, un diagnostic ou une solution. Si vous hésitez, demandez ce qui vous a échappé."),
+                H("Laissez l’autre personne préciser ce que vous avez compris"),
+                P("Au travail, quelqu’un vous dit : « J’ai du mal avec ce planning. » Vous demandez : « Si je comprends bien, c’est difficile de commencer tôt ? » La personne répond : « L’heure me va. Je suis prévenue trop tard de mes jours de travail. » Vous pouvez dire : « Je vois. Tu as besoin de savoir plus tôt quels jours tu travailles. » La question à discuter devient plus précise : le délai de prévenance."),
+                P("Si vous préparez le planning, demandez combien de jours de préavis il faudrait avant de promettre une modification. Si quelqu’un d’autre s’en charge, vous pouvez proposer d’aider à formuler une demande."),
                 H("Demandez ce qui aiderait maintenant"),
                 P("Vous pouvez demander : « Tu préfères que je t’écoute ou qu’on réfléchisse ensemble à la suite ? » Reformuler ne signifie pas accepter toutes les conclusions ni abandonner vos limites. Si l’échange devient dangereux ou trop intense, faites une pause et ne le reprenez que dans des conditions adaptées.")
             ]),
@@ -987,6 +1002,9 @@ public static partial class ArticleContent
                 P("Une remarque sur un résultat peut sembler juger toute votre personne, surtout si elle est inattendue ou formulée durement. Faites une pause et distinguez trois éléments : les mots exacts, un fait vérifiable et la conclusion que vous en tirez sur vous. « Il manque un exemple au rapport » décrit le travail ; « je suis incapable » est une généralisation."),
                 H("Demandez une précision"),
                 P("Si le retour est vague, demandez un exemple et quel changement serait observable. Choisissez un seul point réaliste à essayer dans le prochain travail. La manière de s’exprimer n’est pas toujours utile : les insultes et l’humiliation ne deviennent pas constructives parce qu’on les appelle des retours."),
+                H("Transformez un avis vague en modification vérifiable"),
+                P("On vous dit : « Le rapport paraît inachevé. » Demandez : « De quelle partie parlez-vous ? Que faudrait-il dans la version finale ? » Si le tableau ne précise pas la période, ajoutez-la et vérifiez que le lecteur pourra identifier le mois concerné. Une seule question suffit parfois à faire apparaître une tâche précise."),
+                P("Si deux personnes demandent des corrections opposées, demandez à la personne qui valide le rapport quel critère prime. Si l’on vous attaque de nouveau personnellement au lieu de donner un exemple, vous pouvez arrêter l’échange et demander des remarques écrites sur le travail. Vous pouvez juger à la fois l’utilité de l’avis et la façon dont on vous parle."),
                 H("Choisissez la suite"),
                 P("Vous n’avez pas à répondre immédiatement. Notez l’élément utile, réfléchissez-y plus tard ou demandez l’avis d’une personne qui connaît le contexte. Si le retour contredit des faits ou un accord, clarifiez-le calmement. Un travail et une évaluation ne définissent pas toutes vos capacités.")
             ]),

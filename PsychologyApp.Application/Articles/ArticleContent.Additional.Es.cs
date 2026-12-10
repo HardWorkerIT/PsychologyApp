@@ -398,6 +398,9 @@ public static partial class ArticleContent
                 P("Cuando una situación también depende de otras personas o de las circunstancias, intentar controlarlo todo puede agotarte. Separar lo que está en tu mano no vuelve justa la situación ni elimina las limitaciones reales, pero ayuda a decidir dónde poner energía."),
                 H("Encuentra tu margen de acción"),
                 P("Pregúntate: ¿qué puedo decir, preparar, pedir o decidir? Elige un paso concreto. Para lo que queda fuera, piensa en un límite, apoyo o momento para volver a comprobar. A veces, el paso posible es negarte, pedir ayuda o comunicar un problema."),
+                H("Separa tu acción de la decisión de otras personas"),
+                P("Imagina que necesitas un sitio tranquilo en una oficina compartida. Puedes describir el problema y proponer algo: «Por la tarde hay llamadas a mi lado. ¿Puedo usar una sala libre durante una hora para redactar el informe?». Que puedas usarla depende del equipo. Mientras esperas, puedes preguntar cuándo habrá respuesta y planificar tareas para las que el ruido importe menos."),
+                P("Si la sala no está disponible, pregunta por otro sitio u horario. Si el problema se repite, habla de las condiciones de trabajo con alguien que pueda cambiarlas. Pedir apoyo también está a tu alcance."),
                 H("No cargues con la responsabilidad ajena"),
                 P("Puedes formular una petición clara, pero no garantizar la respuesta. Observa dónde termina tu parte y no conviertas la decisión de otra persona en una medida de tu valor. Si hay un peligro real o una vulneración de derechos, busca apoyo práctico; no basta con cambiar de perspectiva.")
             ]),
@@ -475,6 +478,9 @@ public static partial class ArticleContent
                 P("Cambiar entre mensajes, pestañas y tareas puede dar sensación de actividad y, a la vez, dificultar que notes cuándo terminas algo. No hace falta concentrarse todo el día. Prueba un bloque corto con un resultado visible: revisar tres líneas, responder un correo o leer unas páginas."),
                 H("Facilita la vuelta"),
                 P("Antes de empezar, silencia solo los avisos y cierra solo las ventanas que suelen distraerte, si es posible. Ten cerca una nota de «después»: apunta las tareas nuevas en vez de cambiar enseguida. Si las interrupciones son inevitables, deja una indicación breve de dónde paraste y qué toca hacer después."),
+                H("Déjate una nota para volver tras una interrupción"),
+                P("Imagina que revisas una hoja de cálculo con el chat de trabajo abierto al lado. Elige un resultado para los próximos diez minutos: comprobar las primeras cinco filas con el documento original. Si entra una llamada urgente, anota antes de cambiar de tarea: «Dos primeras filas comprobadas. Seguir por la tercera y revisar la fecha». Así sabrás por dónde retomar."),
+                P("Si las interrupciones se suceden, proponte revisar una sola fila o busca otro rato cuando sea posible. Si tienes que estar localizable, mantén abierto el canal urgente. Al terminar, apunta qué has hecho y por dónde continuarás."),
                 H("Cierra el bloque con intención"),
                 P("Cuando suene el temporizador o alcances el resultado elegido, para un momento y decide si sigues, cambias de tarea o descansas. Si no lograste concentrarte, reduce el paso o comprueba si influyen el cansancio, el hambre o el entorno. No es una competición de productividad: es una forma de reducir el ruido mental y elegir con más claridad.")
             ]),
@@ -553,6 +559,9 @@ public static partial class ArticleContent
                 P("Cuando cuesta empezar, «organízate mejor» no siempre aclara qué lo impide. Quizá la tarea no está clara, cuesta encontrar el archivo, faltan materiales o el primer paso es demasiado grande. Elige un obstáculo concreto que puedas comprobar en vez de reorganizar todo el día."),
                 H("Facilita la entrada"),
                 P("Si no está claro el objetivo, anota una pregunta o pide que lo aclaren. Si falta preparación, abre el documento o deja el material a la vista. Si te distrae el móvil, apártalo durante un bloque corto cuando sea posible. No conviertas la preparación en otra tarea enorme."),
+                H("Localiza el punto en el que te detienes"),
+                P("Quieres coser un botón. La última vez sacaste la camisa y la dejaste a un lado porque no encontrabas hilo del color adecuado. Prueba a dejar un carrete junto a la camisa y guardar la aguja en un lugar seguro. Mira si la próxima vez te cuesta menos empezar. Si vuelves a atascarte, fíjate en qué punto. Quizá cueste enhebrar la aguja."),
+                P("Puedes usar un enhebrador o pedir ayuda solo para esa parte. Si descubres que falta el botón, buscar uno de repuesto puede ser un paso aparte. Cambia una cosa cada vez para saber qué te ayuda."),
                 H("Comprueba si ayudó"),
                 P("Prueba a empezar después de cambiar una sola condición y observa si resulta más fácil. Si no, deshaz lo que no sirvió y comprueba otra causa posible. El obstáculo quizá dependa de otra persona: puede que necesites acceso, una decisión o ayuda. Entonces el siguiente paso es hacer una petición clara, no intentar resolverlo todo a solas.")
             ]),
@@ -622,6 +631,9 @@ public static partial class ArticleContent
                 P("Un plan orienta cuando tiene en cuenta tu energía real y deja sitio a los imprevistos. Una lista larga no suele mostrar cuánto tiempo ocupan los desplazamientos, las transiciones y el descanso. Empieza por preguntar: ¿qué es realmente importante hoy y qué puede esperar sin consecuencias graves?"),
                 H("Haz un plan breve"),
                 P("Anota una tarea principal, un pequeño paso cotidiano y una pausa para comer o recuperarte. Deja un intervalo libre entre ellos. Si una tarea es vaga, define un resultado visible: no «ocuparme de los papeles», sino «encontrar el formulario que necesito». Guarda lo demás en otra lista."),
+                H("Decide qué harás si se agota el tiempo de reserva"),
+                P("Imagina que quieres presentar una solicitud por la mañana, recoger un paquete al mediodía y dejar un rato libre después de comer. En la solicitud te piden un documento que no esperabas. Comprueba el plazo y averigua si puedes conseguirlo hoy. Si puedes, usa el rato libre para eso y aplaza la recogida del paquete después de comprobar hasta cuándo lo guardan."),
+                P("Si el documento solo estará listo mañana, anota cuándo puedes recogerlo y guarda el borrador de la solicitud. Luego mira qué sigue teniendo sentido hacer hoy. Al final del día, deja una línea para mañana: «Recoger el documento después de las diez y enviar la solicitud». Así sabrás por dónde continuar."),
                 H("Revisa el plan durante el día"),
                 P("Si cambian las circunstancias o baja tu energía, ajusta el plan: reduce un paso, aplaza una tarea o pide ayuda. Al final, pregúntate si el plan te orientó, no cuántas casillas marcaste. Es un apoyo que puedes cambiar, no una promesa de hacerlo todo.")
             ]),
@@ -904,6 +916,9 @@ public static partial class ArticleContent
                 P("En una conversación tensa es fácil preparar la respuesta mientras la otra persona sigue hablando. Reflejar brevemente lo que has oído ayuda a comprobar si entendiste y permite que te corrijan. No es una técnica para ganar una discusión, sino una forma de no responder a algo que la persona no dijo."),
                 H("Resume una idea principal"),
                 P("Elige una idea: «Si te he entendido bien, te molestó que los planes cambiaran sin avisarte». Luego para y deja que la otra persona aclare. No añadas enseguida una defensa, un diagnóstico o una solución. Si no estás seguro, pregunta qué se te ha escapado."),
+                H("Deja que la otra persona corrija tu interpretación"),
+                P("Alguien del equipo dice: «Me cuesta este horario». Preguntas: «¿He entendido bien que te cuesta empezar tan temprano?». Te responde: «La hora de entrada me va bien. Me avisan de los turnos demasiado tarde». Puedes decir: «Entiendo. Necesitas saber antes qué días trabajas». Ahora es más fácil concretar qué hacer con el plazo de aviso."),
+                P("Si haces el horario, pregunta con cuántos días de antelación necesita saberlo antes de prometer cambios. Si lo prepara otra persona, puedes ofrecerte a ayudar a redactar una petición."),
                 H("Pregunta qué ayudaría ahora"),
                 P("Puedes preguntar: «¿Quieres que te escuche o pensamos juntos qué hacer?». Reflejar una idea no significa aceptar todas las valoraciones ni renunciar a tus límites. Si la conversación se vuelve insegura o demasiado intensa, haz una pausa y retómala solo en condiciones adecuadas.")
             ]),
@@ -987,6 +1002,9 @@ public static partial class ArticleContent
                 P("Un comentario sobre un resultado puede sonar como un juicio sobre toda tu persona, sobre todo si es inesperado o se expresa con dureza. Para y separa tres cosas: las palabras exactas, un hecho comprobable y la conclusión que sacaste sobre ti. «Al informe le falta un ejemplo» describe el trabajo; «no hago nada bien» es una generalización."),
                 H("Aclara el comentario"),
                 P("Si es vago, pide un ejemplo y pregunta qué cambio se podría observar. Elige un punto realista para probar en el próximo trabajo. No todas las formas de comunicar sirven: los insultos y la humillación no se vuelven constructivos por llamarlos comentarios."),
+                H("Convierte un comentario impreciso en un cambio comprobable"),
+                P("Imagina que te dicen: «El informe parece sin terminar». Puedes preguntar: «¿A qué sección te refieres? ¿Qué debería incluir la versión final?». Si falta el periodo en la tabla, añádelo y comprueba si quien la lea puede saber a qué mes corresponden las cifras. A veces basta una pregunta para que haya una tarea concreta."),
+                P("Si dos personas piden cambios opuestos, pregunta a quien aprueba el trabajo qué criterio tiene prioridad. Si vuelves a recibir un ataque personal en lugar de un ejemplo, puedes terminar la conversación y pedir comentarios sobre el trabajo por escrito. Puedes valorar tanto la utilidad del comentario como el trato que recibes."),
                 H("Decide qué hacer después"),
                 P("No tienes que responder de inmediato. Puedes anotar la parte útil, pensarla más tarde o consultar con alguien que conozca el contexto. Si el comentario contradice los hechos o un acuerdo, acláralo con calma. Un trabajo y una valoración no definen todas tus capacidades.")
             ]),
