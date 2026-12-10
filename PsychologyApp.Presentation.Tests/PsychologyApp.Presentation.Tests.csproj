@@ -35,8 +35,9 @@
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <Compile Include="Architecture\**\*.cs" />
-    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
-    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+    <!-- Visual Studio hosts MSBuild outside the .NET SDK selected for this project. -->
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(NetCoreSdkRoot)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(NetCoreSdkRoot)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
     <Compile Include="Charts\**\*.cs" />
     <Compile Include="Body\**\*.cs" />
     <Compile Include="Serialization\**\*.cs" />
