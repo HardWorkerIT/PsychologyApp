@@ -7,7 +7,7 @@ namespace PsychologyApp.Infrastructure.Data.Context;
 
 public static class SqliteSchema
 {
-    public const int CurrentVersion = 21;
+    public const int CurrentVersion = 22;
 
     private static readonly string[] DropTablesSql =
     [
@@ -193,6 +193,31 @@ public static class SqliteSchema
         {
             await ApplyMigrationAsync(connection, 21, MigrateToVersion21Async, cancellationToken).ConfigureAwait(false);
         }
+
+        if (version < 22)
+        {
+            await ApplyMigrationAsync(connection, 22, MigrateToVersion22Async, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task MigrateToVersion22Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)
+    {
+        int columnCount = await connection.ExecuteScalarAsync<int>(new CommandDefinition(
+            "SELECT COUNT(*) FROM pragma_table_info('SessionResults') WHERE name = 'RestoreKey';",
+            transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+        if (columnCount == 0)
+        {
+            await connection.ExecuteAsync(new CommandDefinition(
+                "ALTER TABLE SessionResults ADD COLUMN RestoreKey TEXT;",
+                transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+        }
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_SessionResults_RestoreKey ON SessionResults (RestoreKey)
+            WHERE RestoreKey IS NOT NULL;
+            """,
+            transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
     private static async Task MigrateToVersion21Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)

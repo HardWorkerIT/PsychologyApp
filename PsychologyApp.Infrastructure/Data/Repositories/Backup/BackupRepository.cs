@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Dapper;
@@ -325,10 +327,13 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                     FollowUpEvent = followUpUpdatedAt.HasValue ? result.FollowUpEvent : null,
                     FollowUpConclusion = followUpUpdatedAt.HasValue ? result.FollowUpConclusion : null,
                     FollowUpUpdatedAt = followUpUpdatedAt.HasValue ? SqliteTime.ToIso(followUpUpdatedAt.Value) : null,
+                    RestoreKey = result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
+                        ? ThoughtRecordRestoreKey(result, group.Key.CompletedAt)
+                        : null,
                     MatchingResultIndex = index
                 };
                 importedResults.Add(imported);
-                if (result.SavedToJournal)
+                if (imported.RestoreKey is not null)
                 {
                     journalResults.Add(imported);
                 }
@@ -336,8 +341,7 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         }
 
         int sessionResults = await run(BackupSql.InsertSessionResult, importedResults).ConfigureAwait(false);
-        // An older backup has no portable session ID. Keep its saved reflection separately when matching it
-        // to an edited local row would be ambiguous. A second import can match the retained copy exactly.
+        // Keep ambiguous reflections separately and retain the original snapshot key even after local edits.
         sessionResults += await run(BackupSql.InsertAmbiguousJournalThoughtRecord, journalResults).ConfigureAwait(false);
         await run(BackupSql.MergeJournalThoughtRecord, journalResults).ConfigureAwait(false);
 
@@ -675,6 +679,19 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             ExposurePlanKeptLocal = exposurePlanKeptLocal,
             ReadingKeptLocal = readingKeptLocal
         };
+    }
+
+    private static string ThoughtRecordRestoreKey(SessionResultDTO result, string completedAt)
+    {
+        static string Field(string? value) =>
+            value is null ? "-" : string.Create(CultureInfo.InvariantCulture, $"{value.Length}:{value}");
+
+        string snapshot = string.Concat(Field(result.ItemKey), Field(completedAt),
+            Field(result.DurationSeconds.ToString(CultureInfo.InvariantCulture)), Field(result.PayloadJson),
+            Field(result.PreIntensity?.ToString(CultureInfo.InvariantCulture)), Field(result.ProgramType),
+            Field(result.ProgramWeek?.ToString(CultureInfo.InvariantCulture)),
+            Field(result.PostIntensity?.ToString(CultureInfo.InvariantCulture)), Field(result.Note));
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(snapshot)));
     }
 
     private static string GetBackupKey(BackupChatSessionInfoDTO session)

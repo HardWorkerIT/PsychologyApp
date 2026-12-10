@@ -431,9 +431,13 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         string snapshot = Serialize(fromBackup);
 
         await service.ImportAsync(snapshot);
+        SessionResultDTO firstImport = Assert.Single(await progress.GetJournalThoughtRecordsAsync(10, 0));
+        await progress.UpdateSessionResultPostIntensityAsync(firstImport.SessionResultId, 7);
         await service.ImportAsync(snapshot);
 
         SessionResultDTO saved = Assert.Single(await progress.GetJournalThoughtRecordsAsync(10, 0));
+        Assert.Equal(firstImport.SessionResultId, saved.SessionResultId);
+        Assert.Equal(7, (await progress.GetSessionResultAsync(saved.SessionResultId))!.PostIntensity);
         Assert.Equal("They replied", saved.FollowUpEvent);
         Assert.Equal(new[] { "Earlier note", "First local edit", "Second local edit" },
             (await progress.GetRecentSessionResultsAsync()).Select(result => result.Note).Order());

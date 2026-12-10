@@ -130,10 +130,10 @@ internal static class BackupSql
     private const string InsertSessionResultValues = """
         INSERT INTO SessionResults (
             ItemKey, CompletedAt, DurationSeconds, PayloadJson, PreIntensity, PostIntensity, ProgramType, ProgramWeek, Note,
-            SavedToJournal, FollowUpEvent, FollowUpConclusion, FollowUpUpdatedAt)
+            SavedToJournal, FollowUpEvent, FollowUpConclusion, FollowUpUpdatedAt, RestoreKey)
         SELECT
             @ItemKey, @CompletedAt, @DurationSeconds, @PayloadJson, @PreIntensity, @PostIntensity, @ProgramType, @ProgramWeek, @Note,
-            @SavedToJournal, @FollowUpEvent, @FollowUpConclusion, @FollowUpUpdatedAt
+            @SavedToJournal, @FollowUpEvent, @FollowUpConclusion, @FollowUpUpdatedAt, @RestoreKey
         """;
 
     internal const string InsertSessionResult = $"""
@@ -141,27 +141,31 @@ internal static class BackupSql
         WHERE NOT EXISTS (
             SELECT 1 FROM SessionResults
             WHERE {SessionResultIdentity}
-            LIMIT 1 OFFSET @MatchingResultIndex);
+            LIMIT 1 OFFSET @MatchingResultIndex)
+        AND NOT EXISTS (SELECT 1 FROM SessionResults WHERE RestoreKey = @RestoreKey);
         """;
 
     internal const string InsertAmbiguousJournalThoughtRecord = $"""
         {InsertSessionResultValues}
         WHERE (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) > 1
+        AND NOT EXISTS (SELECT 1 FROM SessionResults WHERE RestoreKey = @RestoreKey)
         AND NOT EXISTS (
             SELECT 1 FROM SessionResults WHERE {SessionResultIdentity}
             AND PostIntensity IS @PostIntensity AND Note IS @Note);
         """;
 
     internal const string MergeJournalThoughtRecord = $"""
-        UPDATE SessionResults SET SavedToJournal = 1,
+        UPDATE SessionResults SET SavedToJournal = 1, RestoreKey = COALESCE(RestoreKey, @RestoreKey),
             FollowUpEvent = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpEvent ELSE FollowUpEvent END,
             FollowUpConclusion = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpConclusion ELSE FollowUpConclusion END,
             FollowUpUpdatedAt = CASE WHEN @FollowUpUpdatedAt > COALESCE(FollowUpUpdatedAt, '') THEN @FollowUpUpdatedAt ELSE FollowUpUpdatedAt END
         WHERE SessionResultId = (
-            SELECT SessionResultId FROM SessionResults WHERE {SessionResultIdentity}
-            AND ((PostIntensity IS @PostIntensity AND Note IS @Note)
-                OR (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) = 1)
-            ORDER BY SessionResultId
+            SELECT SessionResultId FROM SessionResults
+            WHERE RestoreKey = @RestoreKey
+                OR ({SessionResultIdentity}
+                    AND ((PostIntensity IS @PostIntensity AND Note IS @Note)
+                        OR (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) = 1))
+            ORDER BY CASE WHEN RestoreKey = @RestoreKey THEN 0 ELSE 1 END, SessionResultId
             LIMIT 1
         );
         """;
