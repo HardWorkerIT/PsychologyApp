@@ -2,7 +2,6 @@
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        x:Class="PsychologyApp.Presentation.App.AppShell"
-       xmlns:mct="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
        xmlns:common="clr-namespace:PsychologyApp.Presentation.Common;assembly=PsychologyApp.Presentation.Core"
        xmlns:app="clr-namespace:PsychologyApp.Presentation.App"
        xmlns:ui="clr-namespace:PsychologyApp.Presentation.Shared.UI.Components"
@@ -16,13 +15,6 @@
        Shell.TabBarTitleColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}"
        Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}"
        Shell.NavBarIsVisible="False">
-
-    <Shell.Behaviors>
-        <mct:StatusBarBehavior
-            x:Name="StatusBar"
-            StatusBarColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}"
-            StatusBarStyle="{AppThemeBinding Light=DarkContent, Dark=LightContent}" />
-    </Shell.Behaviors>
 
     <!-- The menu behind the burger: the profile on top, my path, support, reading, then help (tinted) and the app's own pages. All of it
          fits on one screen: help and the settings sat below the edge, and the privacy line under the gesture bar. -->

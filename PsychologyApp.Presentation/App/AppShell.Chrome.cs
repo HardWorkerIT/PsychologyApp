@@ -1,6 +1,8 @@
+#if ANDROID || (IOS && !MACCATALYST)
 using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Core;
 using Microsoft.Extensions.Logging;
+#endif
 using PsychologyApp.Presentation.Pages.RunTechniqueSession.Techniques;
 using PsychologyApp.Presentation.Pages.RunTests.TestsList;
 
@@ -88,6 +90,13 @@ public partial class AppShell
 
     private void ApplyStatusBarChrome(bool isDark)
     {
+#if ANDROID || (IOS && !MACCATALYST)
+#if IOS
+        if (!OperatingSystem.IsIOSVersionAtLeast(15))
+        {
+            return;
+        }
+#endif
         if (Handler is null)
         {
             return;
@@ -95,22 +104,34 @@ public partial class AppShell
 
         try
         {
-            StatusBarBehavior? statusBar = Behaviors.OfType<StatusBarBehavior>().FirstOrDefault();
-            if (statusBar is null)
-            {
-                return;
-            }
-
             ResourceDictionary? resources = Microsoft.Maui.Controls.Application.Current?.Resources;
-            statusBar.StatusBarColor = isDark
+            Color color = isDark
                 ? ResolveColor(resources, "Gray950", Color.FromArgb("#141414"))
                 : ResolveColor(resources, "White", Colors.White);
-            statusBar.StatusBarStyle = isDark ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent;
+            StatusBarStyle style = isDark ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent;
+#if IOS
+            // This branch is compiled only for iOS and the guard above enforces the toolkit's iOS 15 minimum.
+            // The toolkit's Mac Catalyst exclusion still triggers CA1416 in the iOS build.
+#pragma warning disable CA1416
+#endif
+            if (Behaviors.OfType<StatusBarBehavior>().FirstOrDefault() is { } statusBar)
+            {
+                statusBar.StatusBarColor = color;
+                statusBar.StatusBarStyle = style;
+            }
+            else
+            {
+                Behaviors.Add(new StatusBarBehavior { StatusBarColor = color, StatusBarStyle = style });
+            }
+#if IOS
+#pragma warning restore CA1416
+#endif
         }
         catch (Exception ex)
         {
             _logger.LogDebug(ex, "Status bar chrome update skipped.");
         }
+#endif
     }
 
     private static bool IsDarkRequestedTheme() =>
