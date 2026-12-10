@@ -94,6 +94,10 @@ public class CompanionDialogueTests
 
         Assert.Contains("зачем я предложил оценку", Assert.Single(reply.Messages));
         Assert.Empty(reply.QuickReplies);
+
+        CompanionReply explained = Say(chat, CompanionState.Deserialize(reply.State.Serialize()), "Зачем нужна оценка?");
+        Assert.Contains(explained.QuickReplies, chip => chip.Kind == ChatQuickReplyKinds.Rating);
+        Assert.Equal(6, Say(chat, explained.State, "6").State.LastIntensity);
     }
 
     [Fact]
@@ -111,6 +115,13 @@ public class CompanionDialogueTests
         CompanionReply reply = Say(chat, state, "What did I originally conclude?");
 
         Assert.Contains(saved.Conclusion, Assert.Single(reply.Messages));
+
+        CompanionReply later = Say(chat, reply.State, "What happened afterwards?");
+        Assert.Contains(saved.LaterEvent!, Assert.Single(later.Messages));
+        CompanionReply updated = Say(chat, later.State, "What did my conclusion change to?");
+        Assert.Contains(saved.LaterConclusion!, Assert.Single(updated.Messages));
+        CompanionReply switched = Say(chat, updated.State, "Let's talk about something else. I have an exam tomorrow.");
+        Assert.DoesNotContain(saved.Conclusion, string.Join(" ", Say(chat, switched.State, "What did I originally conclude?").Messages));
     }
 
     [Fact]
@@ -733,6 +744,21 @@ public class CompanionDialogueTests
 
         Assert.Equal(opened.Messages[^1], repeated.Messages[^1]);
         Assert.Equal(0, repeated.State.ProtocolStep);
+        Assert.Equal(1, answered.State.ProtocolStep);
+    }
+
+    [Theory]
+    [InlineData("Можно пропустить этот вопрос?")]
+    [InlineData("Что значит этот вопрос?")]
+    public void AQuestionAboutTheExerciseKeepsThePromptOpen(string question)
+    {
+        CompanionDialogue chat = Create();
+        CompanionReply opened = Tap(chat, new CompanionState { Emotion = "Anxiety" }, ChatQuickReplyKinds.Act, "Проверить мысль", "protocol:think");
+
+        CompanionReply clarified = Say(chat, CompanionState.Deserialize(opened.State.Serialize()), question);
+        CompanionReply answered = Say(chat, clarified.State, "Моя мысль: я всё испорчу.");
+
+        Assert.Contains(clarified.QuickReplies, chip => chip.Payload == "protocol:stop");
         Assert.Equal(1, answered.State.ProtocolStep);
     }
 

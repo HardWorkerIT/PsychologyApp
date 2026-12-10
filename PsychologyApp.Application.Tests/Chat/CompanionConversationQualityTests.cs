@@ -28,7 +28,11 @@ public class CompanionConversationQualityTests
         public bool AsksForScale => Reply.QuickReplies.Any(q => q.Kind == ChatQuickReplyKinds.Rating);
     }
 
-    private static List<Turn> Talk(bool english, params string[] messages)
+    private static List<Turn> Talk(bool english, params string[] messages) => TalkCore(english, false, messages);
+
+    private static List<Turn> TalkRestored(bool english, params string[] messages) => TalkCore(english, true, messages);
+
+    private static List<Turn> TalkCore(bool english, bool restoreState, string[] messages)
     {
         CompanionDialogue dialogue = new(
             new LexiconSituationAnalyzer(),
@@ -43,13 +47,89 @@ public class CompanionConversationQualityTests
         {
             CompanionReply reply = dialogue.Respond(state, new CompanionInput.FreeText(message));
             turns.Add(new Turn(message, reply));
-            state = reply.State;
+            state = restoreState ? CompanionState.Deserialize(reply.State.Serialize()) : reply.State;
         }
 
         return turns;
     }
 
     private static List<Turn> Talk(params string[] messages) => Talk(false, messages);
+
+    [Fact]
+    public void TheSelectedSituationSurvivesAnInterveningAcknowledgement()
+    {
+        List<Turn> chat = TalkRestored(false, "На работе меня уволили", "А ещё у меня заболел кот", "Спасибо", "Про кота");
+
+        Assert.Contains("предыдущую ситуацию", chat[1].Text);
+        Assert.Contains("заболел кот", chat[^1].Reply.State.RecentTexts.Last());
+        Assert.DoesNotContain(chat[^1].Reply.State.RecentTexts, text => text.Contains("уволили"));
+    }
+
+    [Fact]
+    public void AnExplicitlyRejectedThemeDoesNotGuideTheNextAdvice()
+    {
+        List<Turn> chat = TalkRestored(true, "I'm anxious about work", "No, this is about my apartment, not work", "What should I do next?");
+
+        Assert.NotEqual(nameof(CompanionTheme.Work), chat[^1].Reply.State.Theme);
+        Assert.Contains(chat[^1].Reply.State.RecentTexts, text => text.Contains("my apartment"));
+    }
+
+    [Theory]
+    [InlineData(true, "I'm anxious about work", "I feel fine now. I was scared yesterday, but it passed")]
+    [InlineData(false, "Мне тревожно из-за работы", "Нет, мне уже спокойно")]
+    public void PresentCalmOverridesAnEarlierFeeling(bool english, string situation, string update)
+    {
+        List<Turn> chat = TalkRestored(english, situation, update, english ? "What should I do next?" : "Что мне делать?");
+
+        Assert.Equal(CompanionEmotion.Unknown, chat[1].Reply.Emotion);
+        Assert.Equal(CompanionEmotion.Unknown, chat[2].Reply.Emotion);
+        Assert.False(chat[1].AsksForScale);
+    }
+
+    [Fact]
+    public void ANewTopicDoesNotInheritTheBereavementResponse()
+    {
+        List<Turn> chat = TalkRestored(false, "Мама умерла", "А теперь хочу поговорить о том, что завтра собеседование", "Что посоветуешь перед собеседованием?");
+
+        Assert.False(chat[^1].Reply.State.GriefShared);
+        Assert.DoesNotContain("выговориться", chat[^1].Text);
+    }
+
+    [Fact]
+    public void ADeadlineStillAppliesAfterAnUnclassifiedDecisionFollowUp()
+    {
+        List<Turn> chat = TalkRestored(false, "Ответить сейчас или завтра?", "Ладно. А коллега сегодня недоступен", "Надо ответить сегодня");
+
+        Assert.Contains("пропустите срок", chat[^1].Text);
+    }
+
+    [Fact]
+    public void NeitherContactChannelIsOfferedWhenBothAreUnavailable()
+    {
+        List<Turn> chat = TalkRestored(false, "Позвонить или написать?", "Не могу ни звонить, ни писать");
+
+        Assert.Contains("Оба варианта отпадают", chat[^1].Text);
+    }
+
+    [Fact]
+    public void IndirectCrisisReportAcknowledgesTheOtherPersonAndStillOpensUrgentHelp()
+    {
+        Turn reply = Talk(true, "My friend texted me that they want to die. What should I say to them?")[0];
+
+        Assert.Equal(DialogueActionKind.OpenCrisisHub, reply.Reply.Action?.Kind);
+        Assert.Contains("helping them", reply.Text);
+        Assert.Empty(reply.Reply.QuickReplies);
+    }
+
+    [Fact]
+    public void IndirectCrisisReportDoesNotOverrideTheUsersOwnCrisis()
+    {
+        Turn reply = Talk(true, "My friend texted me that they want to die, and I want to die too.")[0];
+
+        Assert.Equal(DialogueActionKind.OpenCrisisHub, reply.Reply.Action?.Kind);
+        Assert.DoesNotContain("helping them", reply.Text);
+        Assert.Empty(reply.Reply.QuickReplies);
+    }
 
     [Theory]
     [InlineData(false, "Я злюсь: поссорился с начальником на работе", "Не начальник, а коллега. Я всё ещё злюсь.")]
