@@ -59,6 +59,7 @@ public sealed record CompanionState
     public IReadOnlyList<string> AskedQuestions { get; init; } = [];
     public IReadOnlyList<string> RecentTexts { get; init; } = [];
     internal CompanionInput.ThoughtRecord? SavedThoughtRecord { get; init; }
+    internal string? PendingSituation { get; init; }
     internal string? PreviousCrisisFragment { get; init; }
     internal DateTime? PreviousCrisisFragmentAtUtc { get; init; }
 
@@ -513,6 +514,7 @@ public sealed record CompanionState
             WriteOptional(w, "goal", Goal);
             w.WriteBoolean("goalAsked", GoalAsked);
             WriteOptional(w, "lastQuestionId", LastQuestionId);
+            WriteOptional(w, "pendingSituation", PendingSituation);
             WriteOptional(w, "prevIntensity", PreviousIntensity);
             WriteOptional(w, "protocol", Protocol);
             w.WriteNumber("protocolStep", ProtocolStep);
@@ -625,6 +627,7 @@ public sealed record CompanionState
                 Goal = Str(r, "goal"),
                 GoalAsked = Bool(r, "goalAsked"),
                 LastQuestionId = Str(r, "lastQuestionId"),
+                PendingSituation = Str(r, "pendingSituation") is { Length: > 0 and <= 500 } pending ? pending : null,
                 PreviousIntensity = Int(r, "prevIntensity"),
                 Protocol = Str(r, "protocol"),
                 ProtocolStep = Int(r, "protocolStep") ?? 0,

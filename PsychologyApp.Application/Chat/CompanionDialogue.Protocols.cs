@@ -41,6 +41,34 @@ public sealed partial class CompanionDialogue
             || StopCommandPhrases.Any(command => normalized == command || normalized.StartsWith(command + " ", StringComparison.Ordinal));
     }
 
+    private static bool? ReadProtocolQuestion(string text) => UtteranceText.Normalize(text) switch
+    {
+        "можно пропустить этот вопрос" or "можно пропустить вопрос" or "пропустить этот вопрос" or "пропустить вопрос"
+            or "can i skip this question" or "can i skip the question" or "skip this question" or "skip the question" => true,
+        "что значит этот вопрос" or "что означает этот вопрос" or "поясни этот вопрос" or "зачем этот вопрос"
+            or "what does this question mean" or "what do you mean by this question" or "why this question" => false,
+        _ => null
+    };
+
+    private CompanionReply ExplainProtocolQuestion(CompanionState state, CompanionEmotion emotion, CompanionTheme? theme, bool skip)
+    {
+        string explanation = skip
+            ? english
+                ? "You can leave this unanswered. We'll stay on this step until you want to answer or end the exercise."
+                : "Можно оставить вопрос без ответа. Этот шаг останется открытым, пока вы не захотите ответить или завершить упражнение."
+            : (state.Protocol, state.ProtocolStep) switch
+            {
+                (CompanionProtocolContent.Think, 0) => english
+                    ? "Write the thought as it came to you, in one short sentence."
+                    : "Запишите саму мысль так, как она прозвучала у вас в голове. Достаточно одного предложения.",
+                _ => english
+                    ? "A brief answer in your own words is enough. Here is the current step again."
+                    : "Достаточно короткого ответа своими словами. Вот текущий шаг."
+            };
+        CompanionReply prompt = AskProtocol(state, emotion, theme);
+        return prompt with { Messages = [explanation, .. prompt.Messages] };
+    }
+
     /// <summary>Checking a thought fits feelings driven by a thought; problem solving fits a situation that can be acted on.</summary>
     private string? FittingProtocol(CompanionState state, SituationAnalysis analysis, CompanionEmotion emotion)
     {

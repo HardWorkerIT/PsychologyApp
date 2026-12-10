@@ -63,6 +63,14 @@ internal static partial class CompanionDecisionContent
 
     internal static CompanionDecision? ApplyConstraints(CompanionDecision decision, string text, bool requireOnlyConstraints = false)
     {
+        string normalized = UtteranceText.Normalize(UtteranceText.WithoutQuotedSpeech(text));
+        if (decision.Kind == CompanionDecisionKind.ContactChannel
+            && normalized is "не могу ни звонить ни писать" or "я не могу ни звонить ни писать" or "не могу ни позвонить ни написать"
+                or "i cant call or text" or "i cannot call or text" or "neither calling nor texting is possible")
+        {
+            return decision with { FirstUnavailable = true, SecondUnavailable = true };
+        }
+
         if (decision.Kind == CompanionDecisionKind.ReplyTiming && TodayDeadlineWithTime().IsMatch(text.Trim()))
         {
             return decision with { SecondUnavailable = true };

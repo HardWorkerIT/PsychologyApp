@@ -37,8 +37,8 @@
 		<ApplicationId>com.subconscious.psychologyapp</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>2.018</ApplicationDisplayVersion>
-		<ApplicationVersion>2018</ApplicationVersion>
+		<ApplicationDisplayVersion>2.019</ApplicationDisplayVersion>
+		<ApplicationVersion>2019</ApplicationVersion>
 		<!-- Keep NuGet's project metadata stable across MAUI target frameworks in Visual Studio, and in step with the app version. -->
 		<PackageVersion>$(ApplicationDisplayVersion)</PackageVersion>
 

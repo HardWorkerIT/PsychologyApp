@@ -24,6 +24,7 @@ public sealed partial class CompanionDialogue
             decision = CompanionDecisionContent.ApplyConstraints(decision, text) ?? decision;
         }
         else if (previous.Decision is { } ongoing
+            && previous.Turns - ongoing.Turn <= 4
             && CompanionDecisionContent.ApplyConstraints(ongoing, text, requireOnlyConstraints: true) is { } revised)
         {
             decision = revised;

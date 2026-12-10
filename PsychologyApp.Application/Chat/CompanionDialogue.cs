@@ -425,13 +425,10 @@ public sealed partial class CompanionDialogue(
 
         text = FixWrongLayout(text);
 
-        if (previous.SavedThoughtRecord is { } saved
-            && UtteranceText.Normalize(text) is "what did i originally conclude" or "what was my original conclusion"
-                or "какой у меня был первый вывод" or "что я решил изначально" or "что я решила изначально"
-                or "какой был исходный вывод" or "какой был первый вывод")
+        if (previous.SavedThoughtRecord is { } saved && ReadSavedThoughtRecord(text, saved) is { } savedAnswer)
         {
-            string original = english ? $"Your original conclusion was: “{saved.Conclusion}”." : $"Первый вывод был таким: «{saved.Conclusion}».";
-            return Reply([original], [], previous.WithText(text), ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            return Reply([savedAnswer], [], previous with { Turns = previous.Turns + 1 },
+                ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
         }
 
         if (allowTopicSwitch && TryReadTopicSwitch(text, out string nextTopic))
@@ -468,6 +465,11 @@ public sealed partial class CompanionDialogue(
 
             CompanionEmotion protocolEmotion = ParseEmotion(previous.Emotion);
             CompanionTheme? protocolTheme = ParseTheme(previous.Theme);
+            if (ReadProtocolQuestion(text) is { } skip)
+            {
+                return ExplainProtocolQuestion(previous, protocolEmotion, protocolTheme, skip);
+            }
+
             if (IsProtocolStopRequest(text))
             {
                 return StopProtocol(previous, protocolEmotion, protocolTheme);
@@ -485,9 +487,14 @@ public sealed partial class CompanionDialogue(
                     rephrase: protocolRequest == Utterance.AsksToRephrase);
             }
 
-            if (protocolRequest is Utterance.Goodbye or Utterance.RefusesToTalk or Utterance.DeclinesPractice or Utterance.SkipsQuestion)
+            if (protocolRequest is Utterance.Goodbye or Utterance.RefusesToTalk or Utterance.DeclinesPractice)
             {
                 return StopProtocol(previous, protocolEmotion, protocolTheme);
+            }
+
+            if (protocolRequest == Utterance.SkipsQuestion)
+            {
+                return ExplainProtocolQuestion(previous, protocolEmotion, protocolTheme, skip: true);
             }
 
             if (protocolRequest is Utterance.DontKnow or Utterance.Acknowledge or Utterance.Yes or Utterance.No or Utterance.Noise or Utterance.Reaction or Utterance.Exclaims)
@@ -513,6 +520,27 @@ public sealed partial class CompanionDialogue(
 
         previous = previous with { LastIntensityAtUtc = null };
         SituationAnalysis single = analyzer.Analyze(text);
+        string normalized = UtteranceText.Normalize(text);
+        if (TryReadThemeCorrection(previous, text, out string replacement))
+        {
+            return RespondToStatement(StartNewTopic(previous), replacement, analyzer.Analyze(replacement));
+        }
+
+        if (ExplicitlyFeelsCalmNow(text))
+        {
+            CompanionState calmer = previous.WithText(text) with
+            {
+                Emotion = nameof(CompanionEmotion.Unknown),
+                Secondary = nameof(CompanionEmotion.Unknown),
+                EmotionExplicitlyCleared = true,
+                AwaitingPostPracticeRating = false,
+                LastQuestionId = null,
+                OfferedPrimary = null,
+                OfferedAlternative = null
+            };
+            string acknowledged = english ? "I hear that you feel calmer now." : "Понимаю, сейчас вам спокойнее.";
+            return Reply([acknowledged], [], calmer, CompanionEmotion.Unknown, ParseTheme(calmer.Theme));
+        }
         if (single.AllowsBodyFocus)
         {
             previous = previous with { AvoidsBodyFocus = false };
@@ -524,12 +552,24 @@ public sealed partial class CompanionDialogue(
 
         single = single with { AvoidsBodyFocus = previous.AvoidsBodyFocus };
 
-        if (previous.QuestionPending && IsScaleQuestion(previous) && UtteranceText.Normalize(text) is "а почему" or "почему" or "why" or "but why")
+        if (previous.QuestionPending && IsScaleQuestion(previous) && normalized is "а почему" or "почему" or "why" or "but why")
         {
             string clarify = english ? "Are you asking why I suggested the rating, or why you feel this way?"
                 : "Вы спрашиваете, зачем я предложил оценку, или почему вам сейчас так?";
-            return Reply([clarify], [], previous with { LastQuestionId = null, AwaitingPostPracticeRating = false },
+            return Reply([clarify], [], previous with { LastQuestionId = "scale_clarification" },
                 ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+        }
+
+        if (previous.LastQuestionId == "scale_clarification"
+            && normalized is "зачем нужна оценка" or "зачем оценивать" or "про оценку" or "зачем вы предложили оценку"
+                or "why the rating" or "why rate it" or "what is the rating for" or "why did you suggest the rating"
+                or "why do i need to rate it" or "the rating")
+        {
+            string reason = english
+                ? "A rating gives us a reference point if you want to notice a change. You can skip it."
+                : "Оценка помогает заметить, как меняется напряжение. Этот вопрос можно пропустить.";
+            return Reply([reason, CompanionDialogueContent.ScaleQuestion(english)], RatingReplies(),
+                previous with { LastQuestionId = null }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
         }
 
         if ((previous.AwaitingPostPracticeRating || previous.LastQuestionId == PracticeFeedbackQuestionId)
@@ -631,37 +671,39 @@ public sealed partial class CompanionDialogue(
         }
 
         Utterance act = UtteranceClassifier.Classify(text, single.Emotion != CompanionEmotion.Unknown);
-        if (previous.Decision is not null && act is not (Utterance.Thanks or Utterance.Acknowledge or Utterance.Reaction or Utterance.Noise))
+        if (previous.Decision is { } currentDecision && previous.Turns - currentDecision.Turn > 4)
         {
             previous = previous with { Decision = null };
         }
 
-        string normalized = UtteranceText.Normalize(text);
         if (HasRememberedSituation(previous) && !HasCurrentSituationContext(single) && single.Emotion == CompanionEmotion.Unknown
             && (normalized.StartsWith("а еще ", StringComparison.Ordinal) || normalized.StartsWith("and also ", StringComparison.Ordinal)
                 || normalized.StartsWith("also ", StringComparison.Ordinal)))
         {
-            return AskWhichSituation(previous.WithText(text));
+            return AskWhichSituation(previous with { PendingSituation = text[..Math.Min(text.Length, 500)], Turns = previous.Turns + 1 });
         }
 
-        if (previous.LastQuestionId == "choose_situation" && act == Utterance.AsksForAdvice && !HasUserContext(single))
+        if (previous.PendingSituation is { } pending)
         {
-            return AskWhichSituation(previous.WithText(text));
-        }
-
-        if (previous.LastQuestionId == "choose_situation")
-        {
-            if (normalized is "предыдущую" or "про предыдущую" or "the earlier one")
+            bool namesNew = NamesPendingSituation(normalized, pending);
+            bool namesEarlier = previous.RecentTexts.Any(disclosure => NamesPendingSituation(normalized, disclosure));
+            if (normalized is "предыдущую" or "про предыдущую" or "the earlier one" || (namesEarlier && !namesNew))
             {
                 return Reply([english ? "What would be most useful to figure out about the earlier situation?"
                     : "Что в предыдущей ситуации вам сейчас важнее всего прояснить?"], [],
-                    previous.WithText(text) with { LastQuestionId = null }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+                    previous with { PendingSituation = null, LastQuestionId = null }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
             }
 
             if (normalized is "новую" or "последнюю" or "the new one" or "the last one"
+                || (namesNew && !namesEarlier))
+            {
+                return RespondToTextCore(StartNewTopic(previous), pending, namePending: false, allowTopicSwitch: false);
+            }
+
+            if (act == Utterance.AsksForAdvice && !HasUserContext(single)
                 || normalized.StartsWith("про ", StringComparison.Ordinal) || normalized.StartsWith("about ", StringComparison.Ordinal))
             {
-                return AskForNewTopic(StartNewTopic(previous));
+                return AskWhichSituation(previous);
             }
         }
         if (act == Utterance.DeclinesPractice && UtteranceClassifier.IsExplicitAdviceRequest(text))
@@ -813,6 +855,8 @@ public sealed partial class CompanionDialogue(
         Person = null,
         Event = null,
         RecentTexts = [],
+        PendingSituation = null,
+        SavedThoughtRecord = null,
         ActiveEpisodeTurn = null,
         Decision = null,
         StandaloneUserDecision = null,
@@ -831,6 +875,10 @@ public sealed partial class CompanionDialogue(
         HasSwitchedTopic = true,
         TopicFirstIntensity = null,
         ScaleAsked = false,
+        GriefShared = false,
+        TraumaAcknowledged = false,
+        Goal = null,
+        GoalAsked = false,
         OfferedPrimary = null,
         OfferedAlternative = null,
         TurnsSinceOffer = 0,
@@ -845,6 +893,67 @@ public sealed partial class CompanionDialogue(
         Reply([english ? "Do you want to discuss what you just mentioned, or the earlier situation?"
             : "Хотите обсудить то, что только что упомянули, или предыдущую ситуацию?"], [],
             state with { LastQuestionId = "choose_situation" }, ParseEmotion(state.Emotion), ParseTheme(state.Theme));
+
+    private static bool NamesPendingSituation(string selection, string pending)
+    {
+        int prefix = selection.StartsWith("про ", StringComparison.Ordinal) ? 4
+            : selection.StartsWith("about ", StringComparison.Ordinal) ? 6 : 0;
+        if (prefix == 0)
+        {
+            return false;
+        }
+
+        string reference = selection[prefix..];
+        string[] words = UtteranceText.Normalize(pending).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return words.Contains(reference, StringComparer.Ordinal)
+            || (reference.Length >= 4 && words.Contains(reference[..^1], StringComparer.Ordinal));
+    }
+
+    private string? ReadSavedThoughtRecord(string text, CompanionInput.ThoughtRecord record) =>
+        UtteranceText.Normalize(text) switch
+        {
+            "what did i originally conclude" or "what was my original conclusion"
+                or "какой у меня был первый вывод" or "что я решил изначально" or "что я решила изначально"
+                or "какой был исходный вывод" or "какой был первый вывод" =>
+                english ? $"Your original conclusion was: “{record.Conclusion}”." : $"Первый вывод был таким: «{record.Conclusion}».",
+            "what happened afterwards" or "what happened next" or "what happened after that"
+                or "что произошло после" or "что было потом" or "что случилось потом" =>
+                string.IsNullOrWhiteSpace(record.LaterEvent)
+                    ? english ? "The record has no note about what happened next." : "В разборе нет записи о том, что произошло после."
+                    : english ? $"You wrote that this happened next: “{record.LaterEvent}”." : $"О том, что произошло после, вы записали: «{record.LaterEvent}».",
+            "what did my conclusion change to" or "how did my conclusion change" or "what was my updated conclusion"
+                or "как изменился вывод" or "как изменился мой вывод" or "каким стал вывод" or "какой был новый вывод" =>
+                string.IsNullOrWhiteSpace(record.LaterConclusion)
+                    ? english ? "The record has no updated conclusion." : "В разборе нет обновлённого вывода."
+                    : english ? $"Your updated conclusion was: “{record.LaterConclusion}”." : $"Позже вы записали такой вывод: «{record.LaterConclusion}».",
+            _ => null
+        };
+
+    private bool TryReadThemeCorrection(CompanionState state, string text, out string replacement)
+    {
+        replacement = string.Empty;
+        if (ParseTheme(state.Theme) is not { } current)
+        {
+            return false;
+        }
+
+        var correction = ThemeCorrection().Match(UtteranceText.WithoutQuotedSpeech(text));
+        if (!correction.Success || !analyzer.Analyze(correction.Groups["rejected"].Value).Themes.Contains(current))
+        {
+            return false;
+        }
+
+        replacement = correction.Groups["replacement"].Value.Trim();
+        return replacement.Length > 0;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(?:(?:no|нет)\s*,\s*)?(?:(?:this is about|речь о|это про)\s+(?<replacement>[^.!?\r\n]+?)[,;]\s*(?:not|не про|не о)\s+(?<rejected>[^.!?,;\r\n]+)|(?:not about|не про|не о)\s+(?<rejected>[^.!?,;\r\n]+)[,;]\s*(?:but(?: about)?|а(?: про| о)?)\s+(?<replacement>[^.!?\r\n]+))[.!?]?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex ThemeCorrection();
+
+    private static bool ExplicitlyFeelsCalmNow(string text) => CalmNow().IsMatch(UtteranceText.WithoutQuotedSpeech(text));
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(?:(?:нет|no)\s*,\s*)?(?:мне (?:уже|сейчас|теперь) спокойно|(?:сейчас|теперь) мне спокойно|я (?:уже|сейчас|теперь) (?:спокоен|спокойна)|(?:i feel (?:fine|calm|better)|i(?:['’]m| am) (?:fine|calm|better)) now)(?:[.!]|[.!]\s+(?:i was [^.!?\r\n]+\b(?:yesterday|earlier)\b[^.!?\r\n]*|(?:вчера|раньше) [^.!?\r\n]+)[.!]?)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex CalmNow();
 
     private static bool TryReadTopicSwitch(string text, out string topic)
     {
@@ -1838,13 +1947,15 @@ public sealed partial class CompanionDialogue(
 
     public static string? CrisisMessageFor(CompanionInput input, ICrisisDetector detector, bool english)
     {
-        if (input is not CompanionInput.FreeText { Value: { } text } || !ReportedCrisisSpeech().IsMatch(text))
+        if (input is not CompanionInput.FreeText { Value: { } text })
         {
             return null;
         }
 
-        string outsideQuote = UtteranceText.WithoutQuotedSpeech(text);
-        if (outsideQuote == text || IsCrisisWithoutAnalysis(detector, english, outsideQuote)
+        string otherSpeech = ReportedCrisisSpeech().IsMatch(text)
+            ? UtteranceText.WithoutQuotedSpeech(text)
+            : IndirectCrisisSpeech().Replace(text, string.Empty);
+        if (otherSpeech == text || IsCrisisWithoutAnalysis(detector, english, otherSpeech)
             || !IsCrisisWithoutAnalysis(detector, english, text))
         {
             return null;
@@ -1857,6 +1968,14 @@ public sealed partial class CompanionDialogue(
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\b(?:друг|подруга|мама|папа|брат|сестра|он|она)\s+(?:мне\s+)?(?:написал\w*|сказал\w*)\s*[: ,]*[«“""]|\b(?:friend|mother|father|brother|sister|he|she|they)\s+(?:texted(?: me)?|wrote(?: to me)?|said|told me)\s*[: ,]*[«“""]", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
     private static partial System.Text.RegularExpressions.Regex ReportedCrisisSpeech();
+
+    // Keep independently stated first-person danger visible to the crisis detector.
+    private const string ReportedClauseEnd = @"(?=[.!?;\r\n]|\s*(?:,\s*)?(?:and|but|а|и|но)\s+(?:i|я|мне)\b|$)";
+    [System.Text.RegularExpressions.GeneratedRegex(
+        @"\b(?:друг|подруга|мама|папа|брат|сестра|он|она)\s+(?:мне\s+)?(?:написал\w*|сказал\w*)\s*,\s*что\s+(?:(?:он|она)\s+)?(?:хочет|собирается|не хочет)\b[^.!?;\r\n]*?" + ReportedClauseEnd
+        + @"|\b(?:friend|mother|father|brother|sister|he|she|they)\s+(?:texted(?: me)?|wrote(?: to me)?|said|told me)\s+that\s+(?:he|she|they)\s+[^.!?;\r\n]*?" + ReportedClauseEnd,
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex IndirectCrisisSpeech();
 
     public static bool IsCrisisInput(ICrisisDetector detector, bool english, CompanionInput input, CompanionState? state, DateTime nowUtc) =>
         IsCrisisInput(detector, english, input) || (state is not null && IsCrisisContinuation(detector, english, state, input, nowUtc));
@@ -2499,6 +2618,7 @@ public sealed partial class CompanionDialogue(
         {
             NamePending = false,
             Decision = null,
+            PendingSituation = null,
             PreviousCrisisFragment = null,
             PreviousCrisisFragmentAtUtc = null,
             UnclearStreak = 0,
