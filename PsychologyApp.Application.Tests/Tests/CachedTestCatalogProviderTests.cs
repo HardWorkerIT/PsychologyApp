@@ -30,6 +30,27 @@ public sealed class CachedTestCatalogProviderTests
     }
 
     [Fact]
+    public async Task ChangingLanguageDuringLoadDoesNotReturnThePreviousCatalog()
+    {
+        var oldLoad = new TaskCompletionSource<IReadOnlyList<TestDefinition>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var inner = new Mock<ITestCatalogProvider>();
+        inner.SetupSequence(p => p.LoadAllAsync(It.IsAny<CancellationToken>()))
+            .Returns(oldLoad.Task)
+            .ReturnsAsync([CreateDefinition("English")]);
+        string language = "ru";
+        var cache = new CachedTestCatalogProvider(inner.Object, () => language);
+
+        Task<IReadOnlyList<TestDefinition>> first = cache.LoadAllAsync();
+        language = "en";
+        cache.Invalidate();
+        Task<IReadOnlyList<TestDefinition>> second = cache.LoadAllAsync();
+        oldLoad.SetResult([CreateDefinition("Russian")]);
+
+        Assert.Equal("Russian", Assert.Single(await first).TestId);
+        Assert.Equal("English", Assert.Single(await second).TestId);
+    }
+
+    [Fact]
     public async Task Invalidate_ForcesReload()
     {
         var inner = new Mock<ITestCatalogProvider>();
