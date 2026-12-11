@@ -170,7 +170,7 @@ internal static class TechniqueCatalogContentMoneyWorryPlan
         [
             new TechniqueEntrySeed(copy.WorryTitle, copy.WorryHint, Suggestions: copy.WorrySuggestions, Kind: EntryFieldKind.Text),
             new TechniqueEntrySeed(copy.FactsTitle, copy.FactsHint, Suggestions: copy.FactsSuggestions, Kind: EntryFieldKind.Text),
-            new TechniqueEntrySeed(copy.StepTitle, copy.StepHint, Suggestions: copy.StepSuggestions, Kind: EntryFieldKind.Text)
+            new TechniqueEntrySeed(copy.StepTitle, copy.StepHint, Suggestions: copy.StepSuggestions, Role: EntryFieldRole.NextStep)
         ],
         [
             new TheorySection(copy.WhatHeading, copy.Summary),

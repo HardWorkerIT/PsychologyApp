@@ -370,7 +370,7 @@ public class TechniqueCatalogTests
             Assert.Equal(title, definition.PageName);
             Assert.Equal(TechniqueUiKind.Entry, definition.UiKind);
             Assert.Equal(4, definition.Algorithm.Count);
-            Assert.Equal(3, definition.Entries?.Count);
+            Assert.Equal(id == TechniqueId.CheckTheFacts ? 4 : 3, definition.Entries?.Count);
             Assert.Equal(1, definition.ListDurationMinutes);
         }
 
@@ -395,6 +395,9 @@ public class TechniqueCatalogTests
         Assert.Contains("не заставляйте себя думать позитивно", checkFacts.Algorithm[2], StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Если вопрос срочный", worryTime.Algorithm[1], StringComparison.OrdinalIgnoreCase);
         Assert.Contains("10–15 минут", worryTime.Algorithm[2], StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(EntryFieldRole.NextStep, checkFacts.Entries![^1].Role);
+        Assert.Equal(EntryFieldRole.NextStep, worryTime.Entries![^1].Role);
+        Assert.DoesNotContain("Выбрать точное время", worryTime.Entries[^1].Suggestions!);
         Assert.Contains("Если [сигнал]", implementationIntention.Algorithm[2], StringComparison.OrdinalIgnoreCase);
         Assert.Contains("небезопасно", implementationIntention.Algorithm[3], StringComparison.OrdinalIgnoreCase);
         Assert.Equal(1, briefAttentionShift.ListDurationMinutes);

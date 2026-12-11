@@ -405,6 +405,12 @@ public sealed class PracticeCompletionViewModelSafetyTests
     [InlineData(TechniqueId.SmallStep, 1, false)]
     [InlineData(TechniqueId.FeedbackReview, 2, false)]
     [InlineData(TechniqueId.ConnectionStepPlan, 2, false)]
+    [InlineData(TechniqueId.CheckTheFacts, 3, false)]
+    [InlineData(TechniqueId.WorryTime, 2, false)]
+    [InlineData(TechniqueId.ProblemSolving, 2, false)]
+    [InlineData(TechniqueId.HabitRestartPlan, 2, false)]
+    [InlineData(TechniqueId.NewsCheckPlan, 2, false)]
+    [InlineData(TechniqueId.MoneyWorryPlan, 2, false)]
     [InlineData(TechniqueId.SmallStep, 0, false)]
     [InlineData(TechniqueId.ImplementationIntention, 2, true)]
     public async Task CompletionPreviewsOnlyTheWrittenNextStepWhenItIsAppropriate(
@@ -416,6 +422,10 @@ public sealed class PracticeCompletionViewModelSafetyTests
         if (techniqueId == TechniqueId.SmallStep)
         {
             fields[2] = time;
+        }
+        else if (techniqueId is TechniqueId.HabitRestartPlan or TechniqueId.NewsCheckPlan)
+        {
+            fields[1] = time;
         }
         var catalog = new TechniqueCatalogService(new BuiltInTechniqueCatalogProvider(() => "en"));
         await catalog.GetAsync(techniqueId);
@@ -439,7 +449,7 @@ public sealed class PracticeCompletionViewModelSafetyTests
         bool expected = field != 0 && !crisis;
         Assert.Equal(expected, viewModel.ShowNextStepPreview);
         Assert.Equal(expected ? answer : null, viewModel.NextStepPreview?.Answer);
-        Assert.Equal(expected && techniqueId == TechniqueId.SmallStep ? time : null, viewModel.NextStepTimePreview?.Answer);
+        Assert.Equal(expected && fields.Count > 1 ? time : null, viewModel.NextStepTimePreview?.Answer);
 
         viewModel.ToggleAnswersCommand.Execute(null);
 

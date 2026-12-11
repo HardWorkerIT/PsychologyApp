@@ -521,8 +521,8 @@ internal static class TechniqueCatalogContentAdditional
             2, copy.Icon,
             [
                 new TechniqueEntrySeed(copy.Fields[0].Title, copy.Fields[0].Hint, Suggestions: questionSuggestions),
-                new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: sourceSuggestions),
-                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: nextStepSuggestions)
+                new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: sourceSuggestions, Role: EntryFieldRole.NextStepTime),
+                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: nextStepSuggestions, Role: EntryFieldRole.NextStep)
             ],
             [
                 new TheorySection(localized.WhatHeading, copy.Summary),
@@ -672,8 +672,8 @@ internal static class TechniqueCatalogContentAdditional
             2, copy.Icon,
             [
                 new TechniqueEntrySeed(copy.Fields[0].Title, copy.Fields[0].Hint, Suggestions: habitSuggestions),
-                new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: cueSuggestions),
-                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: easyStepSuggestions)
+                new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: cueSuggestions, Role: EntryFieldRole.NextStepTime),
+                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: easyStepSuggestions, Role: EntryFieldRole.NextStep)
             ],
             [
                 new TheorySection(localized.WhatHeading, copy.Summary),
@@ -950,7 +950,7 @@ internal static class TechniqueCatalogContentAdditional
         {
             [TechniqueId.PauseBeforeReaction] = Create(language, language.Pause, EntryFieldRole.Problem, EntryFieldRole.Emotion, null),
             [TechniqueId.OppositeAction] = Create(language, language.OppositeAction, EntryFieldRole.Emotion, EntryFieldRole.Problem, language.SafetyCheckSuggestions),
-            [TechniqueId.ProblemSolving] = Create(language, language.ProblemSolving, EntryFieldRole.Problem, EntryFieldRole.None, language.OptionSuggestions)
+            [TechniqueId.ProblemSolving] = Create(language, language.ProblemSolving, EntryFieldRole.Problem, EntryFieldRole.None, language.OptionSuggestions, EntryFieldRole.NextStep)
         };
 
     private static BuiltInTechniqueDefinition Create(
@@ -958,7 +958,8 @@ internal static class TechniqueCatalogContentAdditional
         TechniqueCopy copy,
         EntryFieldRole firstRole,
         EntryFieldRole secondRole,
-        IReadOnlyList<string>? secondSuggestions) => new(
+        IReadOnlyList<string>? secondSuggestions,
+        EntryFieldRole thirdRole = EntryFieldRole.None) => new(
         language.ModuleName,
         copy.Title,
         copy.Steps,
@@ -975,7 +976,7 @@ internal static class TechniqueCatalogContentAdditional
         [
             new TechniqueEntrySeed(copy.Fields[0].Title, copy.Fields[0].Hint, Role: firstRole),
             new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: secondSuggestions, Role: secondRole),
-            new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: language.NextStepSuggestions)
+            new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: language.NextStepSuggestions, Role: thirdRole)
         ],
         [
             new TheorySection(language.WhatHeading, copy.Summary),

@@ -29,6 +29,6 @@ public enum EntryFieldRole
     /// <summary>The action or plan the person can take away from the completed practice.</summary>
     NextStep,
 
-    /// <summary>The moment the person chose for the next step.</summary>
+    /// <summary>The chosen time or cue for the plan, with its source when the practice asks for one.</summary>
     NextStepTime
 }
