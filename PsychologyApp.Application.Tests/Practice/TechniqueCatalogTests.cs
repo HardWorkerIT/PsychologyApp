@@ -398,8 +398,8 @@ public class TechniqueCatalogTests
         Assert.Contains("Если [сигнал]", implementationIntention.Algorithm[2], StringComparison.OrdinalIgnoreCase);
         Assert.Contains("небезопасно", implementationIntention.Algorithm[3], StringComparison.OrdinalIgnoreCase);
         Assert.Equal(1, briefAttentionShift.ListDurationMinutes);
-        Assert.Contains("30–60 секунд", briefAttentionShift.Algorithm[1], StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("остановитесь", briefAttentionShift.Algorithm[3], StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("30–60 секунд", briefAttentionShift.Algorithm[0], StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("остановитесь", briefAttentionShift.Algorithm[^1], StringComparison.OrdinalIgnoreCase);
     }
 
     private sealed class IncompleteCatalogProvider : PsychologyApp.Application.Abstractions.Integration.ITechniqueCatalogProvider

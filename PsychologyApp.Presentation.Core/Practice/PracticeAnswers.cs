@@ -7,7 +7,11 @@ namespace PsychologyApp.Presentation.Common;
 
 /// <param name="Title">The question, e.g. "Automatic thought".</param>
 /// <param name="Answer">What the person answered, e.g. "They'll judge me", or "7 / 10" for a scale.</param>
-public sealed record PracticeAnswer(string Title, string Answer);
+public sealed record PracticeAnswer(string Title, string Answer)
+{
+    public bool IsNextStep { get; init; }
+    public bool IsNextStepTime { get; init; }
+}
 
 public sealed record ThoughtRecordReflection(string Situation, string Conclusion);
 
@@ -266,7 +270,11 @@ public static class PracticeAnswers
                 answer = $"{answer} / 10";
             }
 
-            answers.Add(new PracticeAnswer(entry.Title, answer));
+            answers.Add(new PracticeAnswer(entry.Title, answer)
+            {
+                IsNextStep = entry.Role == EntryFieldRole.NextStep,
+                IsNextStepTime = entry.Role == EntryFieldRole.NextStepTime
+            });
         }
 
         return answers;

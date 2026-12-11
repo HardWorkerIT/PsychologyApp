@@ -55,6 +55,22 @@ public sealed class CalmingPracticesTests
         Assert.Equal(1, MuscleRelaxation.At(-3).GroupNumber);
     }
 
+    [Theory]
+    [InlineData(1, MuscleGroup.Shoulders, false)]
+    [InlineData(4, MuscleGroup.Legs, false)]
+    [InlineData(5, MuscleGroup.Legs, true)]
+    public void Skipping_a_muscle_group_moves_to_the_next_group_or_finishes(int currentGroup, MuscleGroup nextGroup, bool finished)
+    {
+        MusclePosition position = MuscleRelaxation.At(MuscleRelaxation.NextGroupStart(currentGroup));
+
+        Assert.Equal(nextGroup, position.Group);
+        Assert.Equal(finished, position.Finished);
+        if (!finished)
+        {
+            Assert.Equal(MuscleRelaxation.TenseSeconds, position.SecondsLeft);
+        }
+    }
+
     // The round is bounded so the practice hands the person back to the rating; a task seen once is not shown again in it.
     [Fact]
     public void A_round_of_tasks_ends_after_its_length_without_repeating_a_task()

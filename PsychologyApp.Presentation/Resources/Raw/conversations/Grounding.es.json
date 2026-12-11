@@ -1,9 +1,29 @@
 {
   "id": "Grounding",
   "title": "Anclaje 5-4-3-2-1",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askChoice",
+      "text": [
+        "Mira a tu alrededor y nota en silencio 5 cosas que ves, 4 sensaciones de tacto, 3 sonidos, hasta 2 olores y 1 sabor o sensación agradable. Omite lo que no puedas percibir o te incomode."
+      ],
+      "choices": [
+        {
+          "label": "Terminar",
+          "next": "short_end"
+        }
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Puedes dejarlo aquí con lo que hayas notado."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

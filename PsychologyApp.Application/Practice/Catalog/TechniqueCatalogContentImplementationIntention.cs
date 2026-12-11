@@ -205,7 +205,7 @@ internal static class TechniqueCatalogContentImplementationIntention
         [
             new TechniqueEntrySeed(copy.Fields[0].Title, copy.Fields[0].Hint, Role: EntryFieldRole.Problem),
             new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: copy.CueSuggestions),
-            new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: copy.PlanSuggestions)
+            new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: copy.PlanSuggestions, Role: EntryFieldRole.NextStep)
         ],
         [
             new TheorySection(copy.WhatHeading, copy.Summary),

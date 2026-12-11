@@ -1,9 +1,29 @@
 {
   "id": "Grounding",
   "title": "着陆练习 5-4-3-2-1",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askChoice",
+      "text": [
+        "看看四周，在心里留意五样看见的东西、四种触觉、三种声音、最多两种气味，以及一种味道或舒服的感觉。找不到或不舒服的部分可以跳过。"
+      ],
+      "choices": [
+        {
+          "label": "完成",
+          "next": "short_end"
+        }
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "留意到多少都可以，现在可以结束。"
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

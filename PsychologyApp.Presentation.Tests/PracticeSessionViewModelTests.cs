@@ -115,6 +115,54 @@ public sealed class PracticeSessionViewModelTests
         }
     }
 
+    [Theory]
+    [InlineData(TechniqueId.Breathing)]
+    [InlineData(TechniqueId.Balloons)]
+    [InlineData(TechniqueId.BusyMind)]
+    [InlineData(TechniqueId.CyclicSigh)]
+    [InlineData(TechniqueId.MuscleRelax)]
+    public async Task ShortPracticeStartsWithTheExerciseAndOffersTheRatingAfterward(TechniqueId techniqueId)
+    {
+        TechniqueSessionViewModel session = await OpenPracticeAsync(techniqueId, savedDraft: null);
+
+        Assert.False(session.AsksPreIntensity);
+        Assert.False(session.CanGoToPreviousStep);
+        Assert.Equal(0.5d, session.StepProgress);
+        Assert.Equal(AppStrings.TechniqueContinueBadge, session.NextStepText);
+        Assert.Same(session.Entries[1], session.CurrentEntry);
+
+        session.NextStepCommand.Execute(null);
+
+        Assert.Same(session.Entries[2], session.CurrentEntry);
+        Assert.True(session.CanFinish);
+        Assert.True(string.IsNullOrEmpty(session.Entries[0].Text));
+    }
+
+    [Fact]
+    public async Task AnExistingBreathingDraftKeepsItsBaselineAndItsPlace()
+    {
+        TechniqueSessionViewModel session = await OpenPracticeAsync(
+            TechniqueId.Breathing, """{"Fields":{"0":"7"},"StepIndex":1}""");
+
+        Assert.Equal("7", session.Entries[0].Text);
+        Assert.Same(session.Entries[1], session.CurrentEntry);
+        Assert.True(session.CanGoToPreviousStep);
+    }
+
+    private static async Task<TechniqueSessionViewModel> OpenPracticeAsync(TechniqueId techniqueId, string? savedDraft)
+    {
+        Mock<IUserProgressService> progress = new();
+        progress.Setup(p => p.GetSessionDraftAsync(techniqueId.ToString(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(savedDraft);
+        EntryDraftCoordinator coordinator = new(NullLogger<EntryDraftCoordinator>.Instance);
+        TechniqueSessionViewModel session = new(
+            techniqueId, CreateNavigationService(), progress.Object, CreateSessionHelper(progress.Object),
+            coordinator, Catalog(), Mock.Of<IUiHaptics>());
+        await session.InitializeTechniqueAsync(techniqueId);
+        await session.WaitForDraftLoadAsync();
+        return session;
+    }
+
     [Fact]
     public async Task TechniqueSessionViewModel_MarkSessionCompleted_StopsDraftSave()
     {

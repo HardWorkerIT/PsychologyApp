@@ -319,11 +319,10 @@ internal static class TechniqueCatalogContentPt
     internal static readonly BuiltInTechniqueDefinition Breathing = new(
         "Prática", "Respiração guiada suave",
         [
-            "1. Avalie a tensão antes de começar",
-            "2. Sente-se confortavelmente. Respire com suavidade, sem inspirar mais profundamente que o habitual",
-            "3. Se for confortável, acompanhe o círculo: inspire por cerca de 4 tempos e expire por cerca de 6. Não prenda a respiração",
-            "4. Se o ritmo não funcionar para você, pare de contar ou encerre a prática. Se sentir tontura ou falta de ar, volte à respiração natural",
-            "5. Avalie a tensão novamente ao terminar. Ela pode não mudar; isso também é uma informação útil"
+            "1. Sente-se confortavelmente. Respire com suavidade, sem inspirar mais profundamente que o habitual",
+            "2. Se for confortável, acompanhe o círculo: inspire por cerca de 4 tempos e expire por cerca de 6. Não prenda a respiração",
+            "3. Se o ritmo não funcionar para você, pare de contar ou encerre a prática. Se sentir tontura ou falta de ar, volte à respiração natural",
+            "4. Se quiser, avalie a tensão depois do exercício. Pode continuar igual."
         ],
         "Quando sentir tensão, você pode experimentar um ritmo breve e suave, sem pausas. Ele não é adequado para todas as pessoas: contar ou focar na respiração pode aumentar o desconforto.",
         TechniqueUiKind.Entry, "Técnica nº 15", "04.07.2026", "Respiração guiada suave", "Experimente um ritmo confortável com a expiração um pouco mais longa", "Momento difícil", "Psique", 3, "Air",
@@ -352,8 +351,8 @@ internal static class TechniqueCatalogContentPt
         TechniqueUiKind.Entry, "Técnica nº 16", "04.07.2026", "Um pequeno passo", "Escolha uma atividade e torne o começo viável", "Momento difícil", "TCC", 5, "DirectionsWalk",
         [
             new TechniqueEntrySeed("O que dificulta começar?", "Cansaço, ansiedade, solidão, coisa demais para fazer?", Suggestions: ["Cansaço", "Ansiedade", "Solidão", "Coisa demais para fazer", "Tédio", "Não sei por onde começar", "Preciso descansar", "As condições não estão boas agora"], Role: EntryFieldRole.Problem),
-            new TechniqueEntrySeed("Uma pequena atividade para mim", "Autocuidado, interesse, conexão ou uma tarefa pequena", Suggestions: ["Beber água ou comer algo", "Me lavar ou me vestir", "Tomar um ar por 2 minutos", "Ouvir uma música de que gosto", "Mandar uma mensagem para alguém próximo", "Dedicar 2 minutos a algo importante", "Guardar uma coisa", "Pedir para alguém ficar comigo"]),
-            new TechniqueEntrySeed("Quando você vai tentar?", "Um horário concreto nas próximas 24 horas", Suggestions: ["Agora por 2 minutos", "Depois do café da manhã", "Depois do almoço", "Depois do trabalho ou estudo", "Em um horário que eu escolher hoje", "Pedir para alguém próximo me lembrar"]),
+            new TechniqueEntrySeed("Uma pequena atividade para mim", "Autocuidado, interesse, conexão ou uma tarefa pequena", Suggestions: ["Beber água ou comer algo", "Me lavar ou me vestir", "Tomar um ar por 2 minutos", "Ouvir uma música de que gosto", "Mandar uma mensagem para alguém próximo", "Dedicar 2 minutos a algo importante", "Guardar uma coisa", "Pedir para alguém ficar comigo"], Role: EntryFieldRole.NextStep),
+            new TechniqueEntrySeed("Quando você vai tentar?", "Um horário concreto nas próximas 24 horas", Suggestions: ["Agora por 2 minutos", "Depois do café da manhã", "Depois do almoço", "Depois do trabalho ou estudo", "Em um horário que eu escolher hoje", "Pedir para alguém próximo me lembrar"], Role: EntryFieldRole.NextStepTime),
             new TechniqueEntrySeed("Quão possível parece?", "0 — nenhuma confiança, 10 — total confiança", EntryFieldKind.Rating0To10)
         ],
         Theory(
@@ -492,11 +491,10 @@ internal static class TechniqueCatalogContentPt
     internal static readonly BuiltInTechniqueDefinition Balloons = new(
         "Prática", "Estoure os balões",
         [
-            "1. Avalie sua tensão antes do jogo",
-            "2. Comece a rodada e toque no seu ritmo; não é preciso estourar todos os balões",
-            "3. Respire como de costume. Não é necessário sincronizar a expiração com cada estouro",
-            "4. A rodada termina sozinha. Se o jogo frustrar ou você se sentir pior, volte",
-            "5. Avalie a tensão depois e anote o que percebeu. Não mudar também é um resultado"
+            "1. Comece a rodada e toque no seu ritmo; não é preciso estourar todos os balões",
+            "2. Respire como de costume. Não é necessário sincronizar a expiração com cada estouro",
+            "3. A rodada termina sozinha. Se o jogo frustrar ou você se sentir pior, volte",
+            "4. Se quiser, avalie a tensão depois do jogo. Pode continuar igual."
         ],
         "Um jogo curto para ocupar as mãos e a atenção. Pode distrair por um momento, mas não precisa mudar como você se sente nem substitui ação ou apoio.",
         TechniqueUiKind.Entry, "Técnica nº 22", "26.10.2026", "Estoure os balões", "Uma pausa breve com jogo, se você quiser", "Momento difícil", "Psique", 3, "BubbleChart",
@@ -508,18 +506,17 @@ internal static class TechniqueCatalogContentPt
         Theory(
             "Um jogo curto pode ocupar as mãos e a atenção por um momento; o efeito varia. Ele não garante reduzir a ansiedade nem é um tratamento.",
             "Quando uma breve pausa com jogo parecer adequada. Não adie ações urgentes de saúde ou segurança para jogar.",
-            "Toque no seu ritmo; não é preciso acertar todos os balões. Respire normalmente e não sincronize a respiração com cada estouro. Depois, compare sua avaliação sem esperar um resultado específico. Se houver um problema prático a resolver, retome o próximo passo quando estiver pronto.",
+            "Toque no seu ritmo; não é preciso acertar todos os balões. Respire normalmente e não sincronize a respiração com cada estouro. Depois, pode anotar como se sente. Se houver um problema prático a resolver, retome o próximo passo quando estiver pronto.",
             "Depois de uma discussão, minha tensão estava em 7/10 e continuou em 7/10 após a rodada. Percebi que ainda estava irritado e decidi esperar antes de responder."),
         null, null);
 
     internal static readonly BuiltInTechniqueDefinition CyclicSigh = new(
         "Prática", "Suspiro cíclico",
         [
-            "1. Avalie sua tensão",
-            "2. Inspire pelo nariz e, no final, faça mais uma inspiração curta",
-            "3. Expire devagar pela boca, por mais tempo do que inspirou",
-            "4. Respire no ritmo do círculo por cerca de três minutos",
-            "5. Avalie sua tensão depois"
+            "1. Inspire pelo nariz e, no final, faça mais uma inspiração curta",
+            "2. Expire devagar pela boca, por mais tempo do que inspirou",
+            "3. Respire no ritmo do círculo por cerca de três minutos",
+            "4. Se quiser, avalie a tensão depois do exercício."
         ],
         "Duas inspirações suaves seguidas de uma expiração mais longa criam um ritmo respiratório. Não é preciso prender a respiração nem inspirar mais fundo do que o habitual.",
         TechniqueUiKind.Entry, "Técnica nº 23", "26.10.2026", "Suspiro cíclico", "Uma inspiração dupla e uma expiração longa para acalmar o corpo", "Momento difícil", "Psique", 3, "Air",
@@ -538,11 +535,10 @@ internal static class TechniqueCatalogContentPt
     internal static readonly BuiltInTechniqueDefinition MuscleRelax = new(
         "Prática", "Contrair e soltar",
         [
-            "1. Avalie sua tensão",
-            "2. Contraia um grupo de músculos por cinco segundos, com metade da força",
-            "3. Solte e perceba o relaxamento por quinze segundos",
-            "4. Passe por cinco grupos: mãos, ombros, rosto, barriga, pernas",
-            "5. Avalie sua tensão depois"
+            "1. Contraia um grupo de músculos por cinco segundos, com metade da força",
+            "2. Solte e perceba o relaxamento por quinze segundos",
+            "3. Passe pelas mãos, ombros, rosto, barriga e pernas. Pode saltar qualquer grupo.",
+            "4. Se quiser, avalie a tensão depois do exercício."
         ],
         "Contrair os músculos primeiro e depois soltar ajuda o corpo a sentir o que é relaxar.",
         TechniqueUiKind.Entry, "Técnica nº 24", "26.10.2026", "Contrair e soltar", "Um relaxamento muscular curto para um corpo tenso", "Momento difícil", "Psique", 4, "SelfImprovement",
@@ -561,10 +557,9 @@ internal static class TechniqueCatalogContentPt
     internal static readonly BuiltInTechniqueDefinition BusyMind = new(
         "Prática", "Pausa breve da atenção",
         [
-            "1. Avalie sua tensão apenas se isso for útil agora",
-            "2. Escolha uma tarefa neutra por cerca de 30–60 segundos",
-            "3. Se a atenção voltar à preocupação, não se critique; você pode retornar com calma à tarefa uma vez",
-            "4. Pare e veja se precisa de um próximo passo prático ou apoio"
+            "1. Escolha uma tarefa neutra por cerca de 30–60 segundos",
+            "2. Se a atenção voltar à preocupação, não se critique; você pode retornar com calma à tarefa uma vez",
+            "3. Pare e veja se precisa de um próximo passo prático ou apoio"
         ],
         "Uma tarefa neutra e breve pode mudar a atenção por um momento quando os pensamentos parecem presos. Ela não elimina pensamentos nem resolve o problema.",
         TechniqueUiKind.Entry, "Técnica nº 25", "26.10.2026", "Pausa breve da atenção", "Uma pausa temporária quando os pensamentos se repetem", "Momento difícil", "Psique", 1, "Extension",

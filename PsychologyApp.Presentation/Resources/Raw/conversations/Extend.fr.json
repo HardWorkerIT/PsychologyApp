@@ -1,9 +1,48 @@
 {
   "id": "Extend",
   "title": "Plan B",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "Si votre plan principal échoue, pour quelle situation voulez-vous une solution de repli ?"
+      ],
+      "capture": "f0",
+      "next": "short_backup",
+      "hint": "Par ex. je n'aurai pas le poste",
+      "suggestions": [
+        "Une dispute avec un proche",
+        "Quelque chose au travail",
+        "Un conflit avec mon chef",
+        "Les études ou un examen"
+      ]
+    },
+    {
+      "id": "short_backup",
+      "kind": "askText",
+      "text": [
+        "Quelle solution de repli pourrait vous convenir ?"
+      ],
+      "capture": "f1",
+      "next": "short_end",
+      "hint": "Par ex. prendre une mission en freelance",
+      "suggestions": [
+        "Demander de l'aide",
+        "Attendre et réessayer",
+        "Trouver un autre moyen",
+        "Être moins exigeant·e envers moi"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Votre solution de repli : « {f1} ». Si nécessaire, commencez par le geste le plus simple."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

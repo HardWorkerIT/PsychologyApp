@@ -1,5 +1,6 @@
 using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.UI.Components;
+using PsychologyApp.Domain.Practice;
 using System.Windows.Input;
 
 namespace PsychologyApp.Presentation.Pages.RunTechniqueSession.TechniqueSession;
@@ -7,6 +8,12 @@ namespace PsychologyApp.Presentation.Pages.RunTechniqueSession.TechniqueSession;
 public partial class TechniqueSessionViewModel
 {
     private int _currentStepIndex;
+    private int _firstStepIndex;
+
+    private int DefaultFirstStepIndex =>
+        _techniqueId is TechniqueId.Breathing or TechniqueId.Balloons or TechniqueId.BusyMind
+            or TechniqueId.CyclicSigh or TechniqueId.MuscleRelax
+        && Entries.Count >= 3 && Entries[0].Role == EntryFieldRole.IntensityBefore ? 1 : 0;
 
     public int CurrentStepIndex
     {
@@ -27,14 +34,14 @@ public partial class TechniqueSessionViewModel
         ? null
         : Entries[Math.Clamp(CurrentStepIndex, 0, Entries.Count - 1)];
 
-    public bool CanGoToPreviousStep => CurrentStepIndex > 0;
+    public bool CanGoToPreviousStep => CurrentStepIndex > _firstStepIndex;
 
     public bool CanGoToNextStep => IsWizardMode && CurrentStepIndex < Entries.Count - 1;
 
-    public double StepProgress => IsWizardMode ? (CurrentStepIndex + 1d) / Entries.Count : 0;
+    public double StepProgress => IsWizardMode ? (CurrentStepIndex - _firstStepIndex + 1d) / (Entries.Count - _firstStepIndex) : 0;
 
     public string StepProgressText => IsWizardMode
-        ? AppStrings.TechniqueStepProgress(CurrentStepIndex + 1, Entries.Count)
+        ? AppStrings.TechniqueStepProgress(CurrentStepIndex - _firstStepIndex + 1, Entries.Count - _firstStepIndex)
         : string.Empty;
 
     /// <summary>
@@ -46,7 +53,7 @@ public partial class TechniqueSessionViewModel
     public string PreviousStepText => AppStrings.TechniqueStepBack;
 
     /// <summary>"Skip" while the current step is empty, so moving on without an answer is an obvious, allowed choice.</summary>
-    public string NextStepText => _techniqueId == TechniqueId.Breathing && CurrentStepIndex == 1
+    public string NextStepText => DefaultFirstStepIndex == 1 && CurrentStepIndex == 1
         ? AppStrings.TechniqueContinueBadge
         : string.IsNullOrWhiteSpace(CurrentEntry?.Text) ? AppStrings.TechniqueStepSkip : AppStrings.TechniqueStepNext;
 
@@ -85,7 +92,9 @@ public partial class TechniqueSessionViewModel
 
     private void ResetWizardStep()
     {
-        _currentStepIndex = 0;
+        // Keep canonical answer indexes so old drafts and completed sessions remain readable.
+        _firstStepIndex = DefaultFirstStepIndex;
+        _currentStepIndex = _firstStepIndex;
         OnPropertyChanged(nameof(CurrentStepIndex));
         NotifyStepChanged();
     }

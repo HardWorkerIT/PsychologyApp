@@ -24,5 +24,11 @@ public enum EntryFieldRole
     IntensityBefore,
 
     /// <summary>The same rating at the end: it is the practice's "after", so the result page shows it instead of asking again.</summary>
-    IntensityAfter
+    IntensityAfter,
+
+    /// <summary>The action or plan the person can take away from the completed practice.</summary>
+    NextStep,
+
+    /// <summary>The moment the person chose for the next step.</summary>
+    NextStepTime
 }

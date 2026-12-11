@@ -11,6 +11,7 @@
             <Label x:Name="InstructionLabel" Style="{StaticResource EmphasisBodyStyle}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" MinimumHeightRequest="84" />
             <Label x:Name="StepLabel" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
             <ui:ButtonView x:Name="ToggleButton" />
+            <ui:ButtonView x:Name="SkipGroupButton" Variant="Secondary" IsVisible="False" />
         </VerticalStackLayout>
     </Border>
 </ContentView>

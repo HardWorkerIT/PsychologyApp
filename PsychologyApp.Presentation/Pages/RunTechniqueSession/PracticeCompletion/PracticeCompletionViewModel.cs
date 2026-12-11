@@ -224,6 +224,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
             if (SetProperty(ref _isAnswersExpanded, value))
             {
                 OnPropertyChanged(nameof(AnswersToggleGlyph));
+                OnPropertyChanged(nameof(ShowNextStepPreview));
             }
         }
     }
@@ -260,6 +261,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
                 OnPropertyChanged(nameof(HasNextPractice));
                 OnPropertyChanged(nameof(HasFollowUp));
                 OnPropertyChanged(nameof(FinishVariant));
+                OnPropertyChanged(nameof(ShowNextStepPreview));
                 NotifyThoughtRecord();
                 ShowSupportPrompt = false;
             }
@@ -432,6 +434,14 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
 
     public string AnswersTitle => AppStrings.PracticeAnswersTitle;
 
+    public PracticeAnswer? NextStepPreview { get; private set; }
+
+    public PracticeAnswer? NextStepTimePreview { get; private set; }
+
+    public bool ShowNextStepPreview => !IsCrisis && !IsAnswersExpanded && NextStepPreview is not null;
+
+    public bool HasNextStepTimePreview => NextStepTimePreview is not null;
+
     private async Task<bool> ShowAnswersAsync(SessionResultDTO? result)
     {
         if (result is null || _techniqueCatalog is null || !Enum.TryParse(result.ItemKey, out TechniqueId techniqueId))
@@ -453,6 +463,9 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
 
             OnPropertyChanged(nameof(HasAnswers));
             IsCrisis |= crisis;
+            NextStepPreview = answersReadable && !IsCrisis ? answers.FirstOrDefault(answer => answer.IsNextStep) : null;
+            NextStepTimePreview = NextStepPreview is null ? null : answers.FirstOrDefault(answer => answer.IsNextStepTime);
+            Notify(nameof(NextStepPreview), nameof(ShowNextStepPreview), nameof(NextStepTimePreview), nameof(HasNextStepTimePreview));
             _canSaveThoughtRecord = canSaveThoughtRecord;
             _thoughtRecordSaved = canSaveThoughtRecord && result.SavedToJournal;
             NotifyThoughtRecord();

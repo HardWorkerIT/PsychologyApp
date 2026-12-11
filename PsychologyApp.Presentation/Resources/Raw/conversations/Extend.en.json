@@ -1,9 +1,48 @@
 {
   "id": "Extend",
   "title": "Backup plan",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "If your main plan falls through, what situation do you want a backup for?"
+      ],
+      "capture": "f0",
+      "next": "short_backup",
+      "hint": "E.g. I won't get the job",
+      "suggestions": [
+        "A fight with someone close",
+        "Something at work",
+        "Conflict with my boss",
+        "Studies or an exam"
+      ]
+    },
+    {
+      "id": "short_backup",
+      "kind": "askText",
+      "text": [
+        "What is one backup option that could work for you?"
+      ],
+      "capture": "f1",
+      "next": "short_end",
+      "hint": "E.g. take a freelance project",
+      "suggestions": [
+        "Ask for help",
+        "Wait and try again",
+        "Find another way",
+        "Lower my demands on myself"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Your backup option: “{f1}”. If you need it, start with the simplest step."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

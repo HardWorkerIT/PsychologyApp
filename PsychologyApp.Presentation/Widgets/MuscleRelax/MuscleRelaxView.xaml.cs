@@ -18,6 +18,8 @@ public partial class MuscleRelaxView : ContentView
     {
         InitializeComponent();
         ToggleButton.TapCommand = new Command(Toggle);
+        SkipGroupButton.BodyText = AppStrings.TechniqueStepSkip;
+        SkipGroupButton.TapCommand = new Command(SkipGroup);
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(IsVisible) && !IsVisible)
@@ -45,6 +47,7 @@ public partial class MuscleRelaxView : ContentView
         PhaseLabel.IsVisible = true;
         CountLabel.IsVisible = true;
         ToggleButton.BodyText = AppStrings.MuscleStop;
+        SkipGroupButton.IsVisible = true;
         _timer ??= Dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(250);
         _timer.Tick -= OnTick;
@@ -54,6 +57,17 @@ public partial class MuscleRelaxView : ContentView
     }
 
     private void OnTick(object? sender, EventArgs e) => Render();
+
+    private void SkipGroup()
+    {
+        if (!IsRunning || _lastStep is not { } current)
+        {
+            return;
+        }
+
+        _startedAt = DateTime.UtcNow.AddSeconds(-MuscleRelaxation.NextGroupStart(current.Group));
+        Render();
+    }
 
     private void Render()
     {
@@ -85,6 +99,7 @@ public partial class MuscleRelaxView : ContentView
     {
         PhaseLabel.IsVisible = false;
         CountLabel.IsVisible = false;
+        SkipGroupButton.IsVisible = false;
         InstructionLabel.Text = text;
         StepLabel.Text = string.Empty;
         ToggleButton.BodyText = button;

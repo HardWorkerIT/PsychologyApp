@@ -804,7 +804,7 @@ internal static class TechniqueCatalogContentAdditional
             [
                 new TechniqueEntrySeed(copy.Fields[0].Title, copy.Fields[0].Hint, Suggestions: suggestions.Quote),
                 new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: suggestions.Clarification),
-                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: suggestions.NextStep)
+                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: suggestions.NextStep, Role: EntryFieldRole.NextStep)
             ],
             [
                 new TheorySection(localized.WhatHeading, copy.Summary),
@@ -935,7 +935,7 @@ internal static class TechniqueCatalogContentAdditional
             [
                 new TechniqueEntrySeed(copy.Fields[0].Title, copy.Fields[0].Hint, Suggestions: suggestions.Need),
                 new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: suggestions.Format),
-                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: suggestions.FirstStep)
+                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: suggestions.FirstStep, Role: EntryFieldRole.NextStep)
             ],
             [
                 new TheorySection(localized.WhatHeading, copy.Summary),

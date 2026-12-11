@@ -1,9 +1,29 @@
 {
   "id": "Grounding",
   "title": "Erdung 5-4-3-2-1",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askChoice",
+      "text": [
+        "Schauen Sie sich um und nehmen Sie still für sich 5 sichtbare Dinge, 4 Berührungsempfindungen, 3 Geräusche, bis zu 2 Gerüche und 1 Geschmack oder angenehme Empfindung wahr. Überspringen Sie Unangenehmes oder gerade nicht Wahrnehmbares."
+      ],
+      "choices": [
+        {
+          "label": "Beenden",
+          "next": "short_end"
+        }
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Sie können bei dem aufhören, was Sie bemerkt haben."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

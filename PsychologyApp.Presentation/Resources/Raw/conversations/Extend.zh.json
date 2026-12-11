@@ -1,9 +1,48 @@
 {
   "id": "Extend",
   "title": "备用计划",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "如果原计划行不通，你想为哪件事准备一个备选方案？"
+      ],
+      "capture": "f0",
+      "next": "short_backup",
+      "hint": "例如：我拿不到这份工作",
+      "suggestions": [
+        "和亲近的人吵架",
+        "工作上的事",
+        "和上司的冲突",
+        "学习或考试"
+      ]
+    },
+    {
+      "id": "short_backup",
+      "kind": "askText",
+      "text": [
+        "有哪个备选方案是你现在能做到的？"
+      ],
+      "capture": "f1",
+      "next": "short_end",
+      "hint": "例如：接一个自由职业项目",
+      "suggestions": [
+        "寻求帮助",
+        "等一等再试",
+        "另找办法",
+        "降低对自己的要求"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "你的备选方案是「{f1}」。如果需要，可以从最简单的一步开始。"
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

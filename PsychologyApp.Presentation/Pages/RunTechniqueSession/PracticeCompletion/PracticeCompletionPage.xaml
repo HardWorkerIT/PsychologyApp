@@ -142,6 +142,16 @@
                                     IconSize="22"
                                     VerticalOptions="Center" />
                             </Grid>
+                            <VerticalStackLayout IsVisible="{Binding ShowNextStepPreview}" Spacing="2">
+                                <Label Text="{Binding NextStepPreview.Title}" Style="{StaticResource CaptionStyle}" />
+                                <Label Text="{Binding NextStepPreview.Answer}" Style="{StaticResource BodyStyle}"
+                                       MaxLines="3" LineBreakMode="TailTruncation" />
+                                <VerticalStackLayout IsVisible="{Binding HasNextStepTimePreview}" Spacing="2">
+                                    <Label Text="{Binding NextStepTimePreview.Title}" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="{Binding NextStepTimePreview.Answer}" Style="{StaticResource BodyStyle}"
+                                           MaxLines="2" LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
                             <VerticalStackLayout
                                 IsVisible="{Binding IsAnswersExpanded}"
                                 Spacing="12"

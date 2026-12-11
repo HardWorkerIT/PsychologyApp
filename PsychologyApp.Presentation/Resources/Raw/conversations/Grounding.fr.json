@@ -1,9 +1,29 @@
 {
   "id": "Grounding",
   "title": "Ancrage 5-4-3-2-1",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askChoice",
+      "text": [
+        "Regardez autour de vous et remarquez en silence 5 choses que vous voyez, 4 sensations au toucher, 3 sons, jusqu’à 2 odeurs et 1 goût ou sensation agréable. Passez ce qui manque ou vous gêne."
+      ],
+      "choices": [
+        {
+          "label": "Terminer",
+          "next": "short_end"
+        }
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Vous pouvez vous arrêter à ce que vous avez remarqué."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

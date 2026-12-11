@@ -1,9 +1,29 @@
 {
   "id": "Grounding",
   "title": "5-4-3-2-1 grounding",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askChoice",
+      "text": [
+        "Look around and silently notice 5 things you see, 4 things you can feel by touch, 3 sounds, up to 2 smells, and 1 taste or pleasant sensation. Skip anything unavailable or uncomfortable."
+      ],
+      "choices": [
+        {
+          "label": "Finish",
+          "next": "short_end"
+        }
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "It's fine to stop with whatever you noticed."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

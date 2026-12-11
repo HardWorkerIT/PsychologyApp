@@ -27,6 +27,8 @@ public static class MuscleRelaxation
 
     public static int TotalSeconds => GroupSeconds * Groups.Count;
 
+    public static int NextGroupStart(int groupNumber) => groupNumber * GroupSeconds;
+
     /// <summary>The position after <paramref name="elapsedSeconds"/> from the start (negative counts as zero).</summary>
     public static MusclePosition At(double elapsedSeconds)
     {

@@ -1,9 +1,48 @@
 {
   "id": "Observer",
   "title": "Posición de observador",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "Nombra una situación cotidiana que quieras ver desde otra perspectiva. Bastan unas palabras."
+      ],
+      "capture": "situation",
+      "next": "short_advice",
+      "hint": "Por ejemplo: la conversación de ayer con mi jefe",
+      "suggestions": [
+        "Una pelea con alguien cercano",
+        "Algo en el trabajo",
+        "Un conflicto con mi jefe",
+        "Los estudios o un examen"
+      ]
+    },
+    {
+      "id": "short_advice",
+      "kind": "askText",
+      "text": [
+        "Háblate por tu nombre o de tú. ¿Qué frase breve de apoyo te dirías?"
+      ],
+      "capture": "advice",
+      "next": "short_end",
+      "hint": "Por ejemplo: lo estás haciendo mejor de lo que crees",
+      "suggestions": [
+        "Lo estás haciendo mejor de lo que crees",
+        "Esto pasará",
+        "Tienes derecho a sentirte así",
+        "Haz una pausa y exhala"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Tu frase: «{advice}». Si quieres, elige un pequeño paso que esté a tu alcance."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

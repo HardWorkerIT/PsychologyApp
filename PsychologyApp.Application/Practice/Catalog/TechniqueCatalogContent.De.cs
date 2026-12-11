@@ -319,11 +319,10 @@ internal static class TechniqueCatalogContentDe
     internal static readonly BuiltInTechniqueDefinition Breathing = new(
         "Übung", "Sanftes Atemtempo",
         [
-            "1. Bewerte deine Anspannung vor der Übung",
-            "2. Setz dich bequem hin. Atme sanft und nicht tiefer als sonst",
-            "3. Wenn es angenehm ist, folge dem Kreis: etwa 4 Zählzeiten ein- und 6 ausatmen. Halte den Atem nicht an",
-            "4. Wenn das Tempo nicht passt, lass das Zählen weg oder beende die Übung. Bei Schwindel oder Atemnot kehre zu deinem natürlichen Atem zurück",
-            "5. Bewerte deine Anspannung danach erneut. Sie muss sich nicht verändert haben; auch das ist eine hilfreiche Beobachtung"
+            "1. Setz dich bequem hin. Atme sanft und nicht tiefer als sonst",
+            "2. Wenn es angenehm ist, folge dem Kreis: etwa 4 Zählzeiten ein- und 6 ausatmen. Halte den Atem nicht an",
+            "3. Wenn das Tempo nicht passt, lass das Zählen weg oder beende die Übung. Bei Schwindel oder Atemnot kehre zu deinem natürlichen Atem zurück",
+            "4. Wenn Sie möchten, bewerten Sie die Anspannung nach der Übung. Sie kann gleich bleiben."
         ],
         "Bei Anspannung kannst du einen kurzen, sanften Rhythmus ohne Atempausen ausprobieren. Er passt nicht für alle: Zählen oder die Konzentration auf den Atem kann Unbehagen verstärken.",
         TechniqueUiKind.Entry, "Technik Nr. 15", "04.07.2026", "Sanftes Atemtempo", "Einen angenehmen Rhythmus mit etwas längerem Ausatmen probieren", "Schwerer Moment", "Psyche", 3, "Air",
@@ -352,8 +351,8 @@ internal static class TechniqueCatalogContentDe
         TechniqueUiKind.Entry, "Technik Nr. 16", "04.07.2026", "Ein kleiner Schritt", "Wähle eine Aktivität und mache den Anfang machbar", "Schwerer Moment", "KVT", 5, "DirectionsWalk",
         [
             new TechniqueEntrySeed("Was macht den Anfang schwer?", "Müdigkeit, Angst, Einsamkeit, zu viel zu tun?", Suggestions: ["Müdigkeit", "Angst", "Einsamkeit", "Zu viel zu tun", "Langeweile", "Ich weiß nicht, wo ich anfangen soll", "Ich brauche Ruhe", "Die Umstände passen gerade nicht"], Role: EntryFieldRole.Problem),
-            new TechniqueEntrySeed("Eine kleine Aktivität für mich", "Selbstfürsorge, Interesse, Kontakt oder eine kleine Aufgabe", Suggestions: ["Ein Glas Wasser trinken oder etwas essen", "Mich waschen oder anziehen", "Zwei Minuten an die frische Luft gehen", "Ein Lieblingslied hören", "Einer nahestehenden Person schreiben", "Zwei Minuten an etwas Wichtigem arbeiten", "Eine Sache wegräumen", "Jemanden bitten, bei mir zu bleiben"]),
-            new TechniqueEntrySeed("Wann möchtest du es versuchen?", "Ein konkreter Zeitpunkt in den nächsten 24 Stunden", Suggestions: ["Jetzt für zwei Minuten", "Nach dem Frühstück", "Nach dem Mittagessen", "Nach Arbeit oder Lernen", "Heute zu einer gewählten Uhrzeit", "Eine nahestehende Person um Erinnerung bitten"]),
+            new TechniqueEntrySeed("Eine kleine Aktivität für mich", "Selbstfürsorge, Interesse, Kontakt oder eine kleine Aufgabe", Suggestions: ["Ein Glas Wasser trinken oder etwas essen", "Mich waschen oder anziehen", "Zwei Minuten an die frische Luft gehen", "Ein Lieblingslied hören", "Einer nahestehenden Person schreiben", "Zwei Minuten an etwas Wichtigem arbeiten", "Eine Sache wegräumen", "Jemanden bitten, bei mir zu bleiben"], Role: EntryFieldRole.NextStep),
+            new TechniqueEntrySeed("Wann möchtest du es versuchen?", "Ein konkreter Zeitpunkt in den nächsten 24 Stunden", Suggestions: ["Jetzt für zwei Minuten", "Nach dem Frühstück", "Nach dem Mittagessen", "Nach Arbeit oder Lernen", "Heute zu einer gewählten Uhrzeit", "Eine nahestehende Person um Erinnerung bitten"], Role: EntryFieldRole.NextStepTime),
             new TechniqueEntrySeed("Wie machbar wirkt es?", "0 — gar nicht zuversichtlich, 10 — ganz sicher", EntryFieldKind.Rating0To10)
         ],
         Theory(
@@ -492,11 +491,10 @@ internal static class TechniqueCatalogContentDe
     internal static readonly BuiltInTechniqueDefinition Balloons = new(
         "Übung", "Ballons platzen lassen",
         [
-            "1. Bewerte deine Anspannung vor dem Spiel",
-            "2. Starte die Runde und tippe in deinem Tempo; du musst nicht jeden Ballon treffen",
-            "3. Atme wie gewohnt. Du musst das Ausatmen nicht auf jeden Knall abstimmen",
-            "4. Die Runde endet von selbst. Wenn dich das Spiel frustriert oder es dir schlechter geht, geh zurück",
-            "5. Bewerte danach deine Anspannung und notiere, was du bemerkt hast. Keine Veränderung ist auch ein Ergebnis"
+            "1. Starte die Runde und tippe in deinem Tempo; du musst nicht jeden Ballon treffen",
+            "2. Atme wie gewohnt. Du musst das Ausatmen nicht auf jeden Knall abstimmen",
+            "3. Die Runde endet von selbst. Wenn dich das Spiel frustriert oder es dir schlechter geht, geh zurück",
+            "4. Wenn Sie möchten, bewerten Sie die Anspannung nach dem Spiel. Sie kann gleich bleiben."
         ],
         "Ein kurzes Spiel für Hände und Aufmerksamkeit. Es kann kurz ablenken, muss dein Befinden aber nicht verändern und ersetzt weder Problemlösung noch Unterstützung.",
         TechniqueUiKind.Entry, "Technik Nr. 22", "26.10.2026", "Ballons platzen lassen", "Eine kurze Spielpause nach Wunsch", "Schwerer Moment", "Psyche", 3, "BubbleChart",
@@ -508,18 +506,17 @@ internal static class TechniqueCatalogContentDe
         Theory(
             "Ein kurzes Spiel kann Hände und Aufmerksamkeit vorübergehend beschäftigen; die Wirkung ist individuell. Es senkt Angst nicht garantiert und ist keine Behandlung.",
             "Wenn sich eine kurze Spielpause gerade gut anfühlt. Dringende Schritte für Gesundheit oder Sicherheit sollten dadurch nicht aufgeschoben werden.",
-            "Tippe in deinem Tempo; du musst nicht alle Ballons treffen. Atme normal und stimme den Atem nicht auf jeden Knall ab. Vergleiche danach deine Einschätzung, ohne ein bestimmtes Ergebnis zu erwarten. Wenn ein praktisches Problem einen Schritt braucht, kehre dazu zurück, sobald du bereit bist.",
+            "Tippe in deinem Tempo; du musst nicht alle Ballons treffen. Atme normal und stimme den Atem nicht auf jeden Knall ab. Danach kannst du festhalten, wie du dich fühlst. Wenn ein praktisches Problem einen Schritt braucht, kehre dazu zurück, sobald du bereit bist.",
             "Nach einem Streit lag meine Anspannung bei 7/10 und blieb nach der Runde bei 7/10. Ich bemerkte, dass ich noch wütend war, und wartete mit meiner Antwort."),
         null, null);
 
     internal static readonly BuiltInTechniqueDefinition CyclicSigh = new(
         "Übung", "Zyklisches Seufzen",
         [
-            "1. Bewerte deine Anspannung",
-            "2. Atme durch die Nase ein und hänge am Ende noch einen kurzen Atemzug an",
-            "3. Atme langsam durch den Mund aus, länger als du eingeatmet hast",
-            "4. Atme etwa drei Minuten im Rhythmus des Kreises",
-            "5. Bewerte deine Anspannung danach"
+            "1. Atme durch die Nase ein und hänge am Ende noch einen kurzen Atemzug an",
+            "2. Atme langsam durch den Mund aus, länger als du eingeatmet hast",
+            "3. Atme etwa drei Minuten im Rhythmus des Kreises",
+            "4. Wenn du möchtest, bewerte deine Anspannung nach der Übung."
         ],
         "Zwei sanfte Atemzüge hintereinander und ein längeres Ausatmen geben dem Atem einen Rhythmus. Den Atem anzuhalten oder tiefer als sonst einzuatmen ist nicht nötig.",
         TechniqueUiKind.Entry, "Technik Nr. 23", "26.10.2026", "Zyklisches Seufzen", "Doppelt einatmen und lange ausatmen, um den Körper zu beruhigen", "Schwerer Moment", "Psyche", 3, "Air",
@@ -538,11 +535,10 @@ internal static class TechniqueCatalogContentDe
     internal static readonly BuiltInTechniqueDefinition MuscleRelax = new(
         "Übung", "Anspannen und loslassen",
         [
-            "1. Bewerte deine Anspannung",
-            "2. Spanne eine Muskelgruppe fünf Sekunden an, etwa mit halber Kraft",
-            "3. Lass los und spür fünfzehn Sekunden der Entspannung nach",
-            "4. Geh fünf Gruppen durch: Hände, Schultern, Gesicht, Bauch, Beine",
-            "5. Bewerte deine Anspannung danach"
+            "1. Spanne eine Muskelgruppe fünf Sekunden an, etwa mit halber Kraft",
+            "2. Lass los und spür fünfzehn Sekunden der Entspannung nach",
+            "3. Gehe nacheinander Hände, Schultern, Gesicht, Bauch und Beine durch. Du kannst jede Gruppe überspringen.",
+            "4. Wenn du möchtest, bewerte deine Anspannung nach der Übung."
         ],
         "Erst anspannen, dann loslassen: So spürt der Körper leichter, was Entspannung ist.",
         TechniqueUiKind.Entry, "Technik Nr. 24", "26.10.2026", "Anspannen und loslassen", "Eine kurze Muskelentspannung für einen verspannten Körper", "Schwerer Moment", "Psyche", 4, "SelfImprovement",
@@ -561,10 +557,9 @@ internal static class TechniqueCatalogContentDe
     internal static readonly BuiltInTechniqueDefinition BusyMind = new(
         "Übung", "Kurze Aufmerksamkeitslenkung",
         [
-            "1. Bewerte deine Anspannung nur, wenn es dir gerade hilft",
-            "2. Wähle eine neutrale Aufgabe für etwa 30–60 Sekunden",
-            "3. Kehrt die Aufmerksamkeit zur Sorge zurück, mach dir keine Vorwürfe; du kannst einmal sanft zur Aufgabe zurückkehren",
-            "4. Beende die Aufgabe und prüfe, ob ein konkreter Schritt oder Unterstützung nötig ist"
+            "1. Wähle eine neutrale Aufgabe für etwa 30–60 Sekunden",
+            "2. Kehrt die Aufmerksamkeit zur Sorge zurück, mach dir keine Vorwürfe; du kannst einmal sanft zur Aufgabe zurückkehren",
+            "3. Beende die Aufgabe und prüfe, ob ein konkreter Schritt oder Unterstützung nötig ist"
         ],
         "Eine kurze neutrale Aufgabe kann die Aufmerksamkeit einen Moment lang umlenken, wenn Gedanken festzustecken scheinen. Sie beseitigt keine Gedanken und löst das Problem nicht.",
         TechniqueUiKind.Entry, "Technik Nr. 25", "26.10.2026", "Kurze Aufmerksamkeitslenkung", "Eine kurze Pause bei wiederkehrenden Gedanken", "Schwerer Moment", "Psyche", 1, "Extension",

@@ -12,7 +12,7 @@ public class ConversationSessionTests
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "conversations", language == "ru" ? "Observer.json" : $"Observer.{language}.json")));
         Assert.True(parsed.IsSuccess, parsed.Error);
 
-        ConversationSession session = new(parsed.Value!, new KeywordCrisisDetector(), new Random(seed));
+        ConversationSession session = new(parsed.Value! with { Start = "intro" }, new KeywordCrisisDetector(), new Random(seed));
         first = session.Start();
         return session;
     }
@@ -178,7 +178,7 @@ public class ConversationSessionTests
         ParseResult<ConversationScenario> parsed = ConversationScenarioParser.Parse(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "conversations", fileName)));
         Assert.True(parsed.IsSuccess, parsed.Error);
-        ConversationSession session = new(parsed.Value!, new KeywordCrisisDetector(), new Random(1));
+        ConversationSession session = new(parsed.Value! with { Start = "intro" }, new KeywordCrisisDetector(), new Random(1));
         session.Start();
 
         session.SubmitRating(8);
@@ -201,7 +201,7 @@ public class ConversationSessionTests
     {
         ParseResult<ConversationScenario> parsed = ConversationScenarioParser.Parse(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "conversations", "Grounding.json")));
-        ConversationSession session = new(parsed.Value!, new KeywordCrisisDetector(), new Random(1));
+        ConversationSession session = new(parsed.Value! with { Start = "intro" }, new KeywordCrisisDetector(), new Random(1));
         session.Start();
 
         ConversationTurn turn = session.SubmitRating(10);

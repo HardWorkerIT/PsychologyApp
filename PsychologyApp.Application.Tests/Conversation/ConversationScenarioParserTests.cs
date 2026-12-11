@@ -89,6 +89,48 @@ public class ConversationScenarioParserTests
             string.Join(",", node.Choices?.Select(choice => choice.Next) ?? []),
             node.Routes?.Count));
 
+    [Theory]
+    [InlineData("Extend.json", "f1")]
+    [InlineData("Extend.en.json", "f1")]
+    [InlineData("Observer.json", "advice")]
+    [InlineData("Observer.en.json", "advice")]
+    public void Short_dialogue_completes_after_the_situation_and_one_useful_answer(string file, string resultKey)
+    {
+        ConversationSession session = LoadShippedSession(file);
+        Assert.Equal(ConversationInputKind.Text, session.Start().Prompt!.Kind);
+        Assert.Equal(ConversationInputKind.Text, session.SubmitText("Рабочий звонок").Prompt!.Kind);
+
+        const string answer = "Попросить время на ответ";
+        ConversationTurn finished = session.SubmitText(answer);
+
+        Assert.Equal(ConversationStatus.Completed, finished.Status);
+        Assert.Equal(answer, session.Captured[resultKey]);
+        Assert.Contains(answer, Assert.Single(finished.BotMessages));
+        Assert.Null(session.GetRating("rating_before"));
+    }
+
+    [Theory]
+    [InlineData("Grounding.json")]
+    [InlineData("Grounding.en.json")]
+    public void Grounding_shows_the_exercise_immediately_and_can_finish_without_typing(string file)
+    {
+        ConversationSession session = LoadShippedSession(file);
+        ConversationTurn turn = session.Start();
+        Assert.Equal(ConversationInputKind.Choice, turn.Prompt!.Kind);
+        Assert.Contains("5", Assert.Single(turn.BotMessages));
+
+        Assert.Equal(ConversationStatus.Completed, session.SubmitChoice(0).Status);
+        Assert.Empty(session.Captured);
+    }
+
+    private static ConversationSession LoadShippedSession(string file)
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "conversations", file);
+        ParseResult<ConversationScenario> parsed = ConversationScenarioParser.Parse(File.ReadAllText(path));
+        Assert.True(parsed.IsSuccess, parsed.Error);
+        return new ConversationSession(parsed.Value!, new KeywordCrisisDetector(), new Random(1));
+    }
+
     [Fact]
     public void Valid_scenario_parses()
     {

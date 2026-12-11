@@ -319,11 +319,10 @@ internal static class TechniqueCatalogContentEn
     internal static readonly BuiltInTechniqueDefinition Breathing = new(
         "Practice", "Gentle paced breathing",
         [
-            "1. Rate your tension.",
-            "2. Sit comfortably. Breathe gently, no deeper than usual.",
-            "3. If it feels comfortable, breathe in for 4 counts and out for 6, without holding your breath.",
-            "4. Drop the count or stop if the pace feels uncomfortable. If you feel dizzy or short of breath, return to your usual breathing.",
-            "5. Rate your tension again. It may be the same."
+            "1. Sit comfortably. Breathe gently, no deeper than usual.",
+            "2. If it feels comfortable, breathe in for 4 counts and out for 6, without holding your breath.",
+            "3. Drop the count or stop if the pace feels uncomfortable. If you feel dizzy or short of breath, return to your usual breathing.",
+            "4. If you like, rate your tension after the exercise. It may be unchanged."
         ],
         "A brief, gentle rhythm without breath holds can be tried when tense. It does not suit everyone: counting or focusing on the breath may increase discomfort.",
         TechniqueUiKind.Entry, "Technique #15", "04.07.2026", "Gentle paced breathing", "Gently lengthen your exhale", "Hard moment", "Psyche", 3, "Air",
@@ -352,8 +351,8 @@ internal static class TechniqueCatalogContentEn
         TechniqueUiKind.Entry, "Technique #16", "04.07.2026", "One small step", "Choose one activity and start small", "Hard moment", "CBT", 5, "DirectionsWalk",
         [
             new TechniqueEntrySeed("What makes starting hard?", "Tiredness, anxiety, loneliness, too much to do?", Suggestions: ["Tiredness", "Anxiety", "Loneliness", "Too much to do", "Boredom", "I don't know where to start", "I need rest", "The conditions aren't right"], Role: EntryFieldRole.Problem),
-            new TechniqueEntrySeed("A small activity for me", "Self-care, interest, connection, or a small task", Suggestions: ["Drink water or have a snack", "Wash or get dressed", "Get fresh air for 2 minutes", "Play a favorite song", "Send someone close one message", "Spend 2 minutes on something important", "Put one thing away", "Ask someone to stay with me"]),
-            new TechniqueEntrySeed("When will you try it?", "A specific time in the next 24 hours", Suggestions: ["For 2 minutes now", "After breakfast", "After lunch", "After work or study", "At a time I choose today", "Ask someone close to remind me"]),
+            new TechniqueEntrySeed("A small activity for me", "Self-care, interest, connection, or a small task", Suggestions: ["Drink water or have a snack", "Wash or get dressed", "Get fresh air for 2 minutes", "Play a favorite song", "Send someone close one message", "Spend 2 minutes on something important", "Put one thing away", "Ask someone to stay with me"], Role: EntryFieldRole.NextStep),
+            new TechniqueEntrySeed("When will you try it?", "A specific time in the next 24 hours", Suggestions: ["For 2 minutes now", "After breakfast", "After lunch", "After work or study", "At a time I choose today", "Ask someone close to remind me"], Role: EntryFieldRole.NextStepTime),
             new TechniqueEntrySeed("How doable does it feel?", "0 — not confident at all, 10 — completely confident", EntryFieldKind.Rating0To10)
         ],
         Theory(
@@ -492,11 +491,10 @@ internal static class TechniqueCatalogContentEn
     internal static readonly BuiltInTechniqueDefinition Balloons = new(
         "Practice", "Pop the balloons",
         [
-            "1. Rate your tension before the game.",
-            "2. Start the round and tap at your own pace. You do not need to pop every balloon.",
-            "3. Breathe as usual; do not match your exhale to the pops.",
-            "4. The round ends on its own. If it frustrates you or you feel worse, stop.",
-            "5. Rate your tension again. No change is a valid result."
+            "1. Start the round and tap at your own pace. You do not need to pop every balloon.",
+            "2. Breathe as usual; do not match your exhale to the pops.",
+            "3. The round ends on its own. If it frustrates you or you feel worse, stop.",
+            "4. If you like, rate your tension after the game. It may be unchanged."
         ],
         "A short game for your hands and attention. It may briefly shift your focus, but it need not change how you feel and does not replace action or support.",
         TechniqueUiKind.Entry, "Technique #22", "26.10.2026", "Pop the balloons", "An optional short game break", "Hard moment", "Psyche", 3, "BubbleChart",
@@ -508,18 +506,17 @@ internal static class TechniqueCatalogContentEn
         Theory(
             "A short game may briefly occupy your hands and attention; its effect varies. It is not a guaranteed way to reduce anxiety or a treatment.",
             "When a short game break feels welcome. Do not delay urgent steps for health or safety because of the game.",
-            "Tap at a comfortable pace; you do not have to pop every balloon. Breathe normally; do not sync your breathing with each pop. After the round, compare your rating without expecting a particular result. If there is a practical problem to address, return to the next step when ready.",
+            "Tap at a comfortable pace; you do not have to pop every balloon. Breathe normally; do not sync your breathing with each pop. After the round, you can note how you feel. If there is a practical problem to address, return to the next step when ready.",
             "After an argument, my tension was 7/10 and stayed at 7/10 after the round. I noticed I was still angry and chose to wait before replying."),
         null, null);
 
     internal static readonly BuiltInTechniqueDefinition CyclicSigh = new(
         "Practice", "Cyclic sigh",
         [
-            "1. Rate your tension.",
-            "2. Breathe in through your nose, then add one short breath in at the top.",
-            "3. Breathe out slowly through your mouth, longer than you breathed in.",
-            "4. Follow the circle's rhythm for about 3 minutes.",
-            "5. Rate your tension again."
+            "1. Breathe in through your nose, then add one short breath in at the top.",
+            "2. Breathe out slowly through your mouth, longer than you breathed in.",
+            "3. Follow the circle's rhythm for about 3 minutes.",
+            "4. If you like, rate your tension after the exercise."
         ],
         "Two gentle breaths in followed by a longer breath out create a breathing rhythm. You do not need to hold your breath or inhale more deeply than usual.",
         TechniqueUiKind.Entry, "Technique #23", "26.10.2026", "Cyclic sigh", "Double inhale, long exhale", "Hard moment", "Psyche", 3, "Air",
@@ -538,11 +535,10 @@ internal static class TechniqueCatalogContentEn
     internal static readonly BuiltInTechniqueDefinition MuscleRelax = new(
         "Practice", "Tense and let go",
         [
-            "1. Rate your tension.",
-            "2. Tense a muscle group for 5 seconds, at about half strength.",
-            "3. Release it and notice the relaxation for 15 seconds.",
-            "4. Repeat with your hands, shoulders, face, belly, and legs.",
-            "5. Rate your tension again."
+            "1. Tense a muscle group for 5 seconds, at about half strength.",
+            "2. Release it and notice the relaxation for 15 seconds.",
+            "3. Go through hands, shoulders, face, belly, and legs in turn. You can skip any group.",
+            "4. If you like, rate your tension after the exercise."
         ],
         "Tensing muscles first and then letting go makes it easier for the body to feel what relaxing is.",
         TechniqueUiKind.Entry, "Technique #24", "26.10.2026", "Tense and let go", "Tense muscles, then let go", "Hard moment", "Psyche", 4, "SelfImprovement",
@@ -561,10 +557,9 @@ internal static class TechniqueCatalogContentEn
     internal static readonly BuiltInTechniqueDefinition BusyMind = new(
         "Practice", "Brief Attention Shift",
         [
-            "1. Rate your tension only if that feels useful.",
-            "2. Choose one neutral task for 30–60 seconds.",
-            "3. Distracted? Gently return to the task once; do not criticize yourself.",
-            "4. Stop and decide whether a practical step or support is needed."
+            "1. Choose one neutral task for 30–60 seconds.",
+            "2. Distracted? Gently return to the task once; do not criticize yourself.",
+            "3. Stop and decide whether a practical step or support is needed."
         ],
         "A brief neutral task may shift attention for a moment when thoughts feel stuck in a loop. It does not remove thoughts or solve the problem.",
         TechniqueUiKind.Entry, "Technique #25", "26.10.2026", "Brief Attention Shift", "Pause repetitive thoughts", "Hard moment", "Psyche", 1, "Extension",

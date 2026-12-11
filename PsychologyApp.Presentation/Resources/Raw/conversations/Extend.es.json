@@ -1,9 +1,48 @@
 {
   "id": "Extend",
   "title": "Plan B",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "Si el plan principal no sale bien, ¿para qué situación te gustaría tener una alternativa?"
+      ],
+      "capture": "f0",
+      "next": "short_backup",
+      "hint": "P. ej., no me darán el puesto",
+      "suggestions": [
+        "Una pelea con alguien cercano",
+        "Algo en el trabajo",
+        "Un conflicto con mi jefe",
+        "Los estudios o un examen"
+      ]
+    },
+    {
+      "id": "short_backup",
+      "kind": "askText",
+      "text": [
+        "¿Qué alternativa podría servirte?"
+      ],
+      "capture": "f1",
+      "next": "short_end",
+      "hint": "P. ej., aceptar un proyecto como autónomo",
+      "suggestions": [
+        "Pedir ayuda",
+        "Esperar y volver a intentarlo",
+        "Buscar otro camino",
+        "Exigirme menos"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Tu alternativa: «{f1}». Si la necesitas, empieza por el paso más sencillo."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

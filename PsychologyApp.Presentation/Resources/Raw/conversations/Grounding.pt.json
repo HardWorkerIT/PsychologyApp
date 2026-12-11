@@ -1,9 +1,29 @@
 {
   "id": "Grounding",
   "title": "Ancoragem 5-4-3-2-1",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askChoice",
+      "text": [
+        "Olhe à sua volta e repare em silêncio em 5 coisas que vê, 4 sensações de toque, 3 sons, até 2 cheiros e 1 sabor ou sensação agradável. Salte o que não estiver disponível ou causar desconforto."
+      ],
+      "choices": [
+        {
+          "label": "Terminar",
+          "next": "short_end"
+        }
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Pode ficar por aqui com o que conseguiu notar."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

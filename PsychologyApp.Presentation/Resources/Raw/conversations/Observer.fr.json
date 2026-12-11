@@ -1,9 +1,48 @@
 {
   "id": "Observer",
   "title": "Position d'observateur",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "Nommez une situation du quotidien que vous souhaitez voir avec du recul. Quelques mots suffisent."
+      ],
+      "capture": "situation",
+      "next": "short_advice",
+      "hint": "Par exemple : la discussion d'hier avec mon chef",
+      "suggestions": [
+        "Une dispute avec un proche",
+        "Quelque chose au travail",
+        "Un conflit avec mon chef",
+        "Les études ou un examen"
+      ]
+    },
+    {
+      "id": "short_advice",
+      "kind": "askText",
+      "text": [
+        "Adressez-vous à vous-même par votre prénom ou en disant « tu ». Quelle courte phrase de soutien vous diriez-vous ?"
+      ],
+      "capture": "advice",
+      "next": "short_end",
+      "hint": "Par exemple : tu t'en sors mieux que tu ne le crois",
+      "suggestions": [
+        "Tu t'en sors mieux que tu ne le crois",
+        "Ça va passer",
+        "Tu as le droit de ressentir ça",
+        "Fais une pause et expire"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Votre phrase : « {advice} ». Si vous le souhaitez, choisissez un petit pas à votre portée."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

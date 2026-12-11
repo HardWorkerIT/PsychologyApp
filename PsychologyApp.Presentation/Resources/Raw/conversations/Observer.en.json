@@ -1,9 +1,48 @@
 {
   "id": "Observer",
   "title": "Observer position",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "Name an everyday situation you'd like to look at from another perspective. A few words are enough."
+      ],
+      "capture": "situation",
+      "next": "short_advice",
+      "hint": "For example: yesterday's talk with my manager",
+      "suggestions": [
+        "A fight with someone close",
+        "Something at work",
+        "Conflict with my boss",
+        "Studies or an exam"
+      ]
+    },
+    {
+      "id": "short_advice",
+      "kind": "askText",
+      "text": [
+        "Address yourself by name or as “you”. What short, supportive sentence would you say to yourself?"
+      ],
+      "capture": "advice",
+      "next": "short_end",
+      "hint": "For example: you're doing better than you think",
+      "suggestions": [
+        "You are doing better than you think",
+        "This will pass",
+        "You have a right to feel this way",
+        "Pause and breathe out"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Your words: “{advice}”. If you like, choose one manageable next step."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

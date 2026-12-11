@@ -319,11 +319,10 @@ internal static class TechniqueCatalogContentFr
     internal static readonly BuiltInTechniqueDefinition Breathing = new(
         "Pratique", "Respiration guidée en douceur",
         [
-            "1. Évaluez votre tension avant de commencer",
-            "2. Installez-vous confortablement. Respirez doucement, sans inspirer plus profondément que d'habitude",
-            "3. Si cela vous convient, suivez le cercle : inspirez environ 4 temps et expirez environ 6. Ne retenez pas votre souffle",
-            "4. Si le rythme ne vous convient pas, cessez de compter ou arrêtez. En cas de vertige ou d'essoufflement, reprenez votre respiration naturelle",
-            "5. Évaluez de nouveau votre tension après. Elle peut rester la même ; c'est aussi une information utile"
+            "1. Installez-vous confortablement. Respirez doucement, sans inspirer plus profondément que d'habitude",
+            "2. Si cela vous convient, suivez le cercle : inspirez environ 4 temps et expirez environ 6. Ne retenez pas votre souffle",
+            "3. Si le rythme ne vous convient pas, cessez de compter ou arrêtez. En cas de vertige ou d'essoufflement, reprenez votre respiration naturelle",
+            "4. Si vous le souhaitez, évaluez votre tension après l’exercice. Elle peut rester la même."
         ],
         "En cas de tension, vous pouvez essayer un rythme bref et doux, sans pause respiratoire. Cela ne convient pas à tout le monde : compter ou se concentrer sur le souffle peut accentuer l'inconfort.",
         TechniqueUiKind.Entry, "Technique n° 15", "04.07.2026", "Respiration guidée en douceur", "Essayer un rythme confortable avec une expiration un peu plus longue", "Moment difficile", "Psyché", 3, "Air",
@@ -352,8 +351,8 @@ internal static class TechniqueCatalogContentFr
         TechniqueUiKind.Entry, "Technique n° 16", "04.07.2026", "Un petit pas", "Choisissez une activité et rendez le début faisable", "Moment difficile", "TCC", 5, "DirectionsWalk",
         [
             new TechniqueEntrySeed("Qu’est-ce qui rend le début difficile ?", "Fatigue, anxiété, solitude, trop de choses à faire ?", Suggestions: ["Fatigue", "Anxiété", "Solitude", "Trop de choses à faire", "Ennui", "Je ne sais pas par où commencer", "J’ai besoin de repos", "Les conditions ne sont pas réunies"], Role: EntryFieldRole.Problem),
-            new TechniqueEntrySeed("Une petite activité pour moi", "Prendre soin de soi, intérêt, lien social ou petite tâche", Suggestions: ["Boire de l’eau ou manger un peu", "Me laver ou m’habiller", "Prendre l’air deux minutes", "Écouter une chanson que j’aime", "Envoyer un message à un proche", "Consacrer deux minutes à quelque chose d’important", "Ranger un objet", "Demander à quelqu’un de rester avec moi"]),
-            new TechniqueEntrySeed("Quand allez-vous essayer ?", "Un moment précis dans les prochaines 24 heures", Suggestions: ["Maintenant, deux minutes", "Après le petit-déjeuner", "Après le déjeuner", "Après le travail ou les études", "À l’heure que je choisis aujourd’hui", "Demander à un proche de me le rappeler"]),
+            new TechniqueEntrySeed("Une petite activité pour moi", "Prendre soin de soi, intérêt, lien social ou petite tâche", Suggestions: ["Boire de l’eau ou manger un peu", "Me laver ou m’habiller", "Prendre l’air deux minutes", "Écouter une chanson que j’aime", "Envoyer un message à un proche", "Consacrer deux minutes à quelque chose d’important", "Ranger un objet", "Demander à quelqu’un de rester avec moi"], Role: EntryFieldRole.NextStep),
+            new TechniqueEntrySeed("Quand allez-vous essayer ?", "Un moment précis dans les prochaines 24 heures", Suggestions: ["Maintenant, deux minutes", "Après le petit-déjeuner", "Après le déjeuner", "Après le travail ou les études", "À l’heure que je choisis aujourd’hui", "Demander à un proche de me le rappeler"], Role: EntryFieldRole.NextStepTime),
             new TechniqueEntrySeed("Cela semble-t-il faisable ?", "0 — pas du tout confiant, 10 — tout à fait confiant", EntryFieldKind.Rating0To10)
         ],
         Theory(
@@ -492,11 +491,10 @@ internal static class TechniqueCatalogContentFr
     internal static readonly BuiltInTechniqueDefinition Balloons = new(
         "Pratique", "Éclate les ballons",
         [
-            "1. Évaluez votre tension avant le jeu",
-            "2. Commencez la manche et touchez les ballons à votre rythme ; inutile de tous les éclater",
-            "3. Respirez comme d’habitude. Vous n’avez pas à synchroniser votre expiration avec chaque éclatement",
-            "4. La manche se termine d’elle-même. Si le jeu vous agace ou aggrave votre état, revenez en arrière",
-            "5. Réévaluez votre tension et notez ce que vous avez remarqué. L’absence de changement est aussi un résultat"
+            "1. Commencez la manche et touchez les ballons à votre rythme ; inutile de tous les éclater",
+            "2. Respirez comme d’habitude. Vous n’avez pas à synchroniser votre expiration avec chaque éclatement",
+            "3. La manche se termine d’elle-même. Si le jeu vous agace ou aggrave votre état, revenez en arrière",
+            "4. Si vous le souhaitez, évaluez votre tension après le jeu. Elle peut rester la même."
         ],
         "Un jeu bref pour occuper les mains et l’attention. Il peut détourner l’attention un instant, sans devoir changer votre état ni remplacer une action ou du soutien.",
         TechniqueUiKind.Entry, "Technique n° 22", "26.10.2026", "Éclate les ballons", "Une courte pause ludique, si vous le souhaitez", "Moment difficile", "Psyché", 3, "BubbleChart",
@@ -508,18 +506,17 @@ internal static class TechniqueCatalogContentFr
         Theory(
             "Un petit jeu peut occuper brièvement les mains et l’attention ; son effet varie. Il ne garantit pas une baisse de l’anxiété et ne constitue pas un traitement.",
             "Quand une courte pause ludique vous convient. Ne retardez pas une action urgente liée à la santé ou à la sécurité pour jouer.",
-            "Touchez les ballons à votre rythme ; inutile de tous les éclater. Respirez normalement, sans synchroniser votre souffle avec chaque éclatement. Après la manche, comparez votre évaluation sans attendre un résultat précis. Si un problème concret demande une action, reprenez l’étape suivante lorsque vous serez prêt.",
+            "Touchez les ballons à votre rythme ; inutile de tous les éclater. Respirez normalement, sans synchroniser votre souffle avec chaque éclatement. Après la manche, vous pouvez noter comment vous vous sentez. Si un problème concret demande une action, reprenez l’étape suivante lorsque vous serez prêt.",
             "Après une dispute, ma tension était à 7/10 et est restée à 7/10 après la manche. J’ai remarqué que j’étais encore en colère et j’ai choisi d’attendre avant de répondre."),
         null, null);
 
     internal static readonly BuiltInTechniqueDefinition CyclicSigh = new(
         "Pratique", "Soupir cyclique",
         [
-            "1. Évaluez votre tension",
-            "2. Inspirez par le nez, puis ajoutez une petite inspiration à la fin",
-            "3. Expirez lentement par la bouche, plus longtemps que l'inspiration",
-            "4. Respirez au rythme du cercle pendant environ trois minutes",
-            "5. Évaluez votre tension après"
+            "1. Inspirez par le nez, puis ajoutez une petite inspiration à la fin",
+            "2. Expirez lentement par la bouche, plus longtemps que l'inspiration",
+            "3. Respirez au rythme du cercle pendant environ trois minutes",
+            "4. Si vous le souhaitez, évaluez votre tension après l’exercice."
         ],
         "Deux inspirations douces de suite, suivies d’une expiration plus longue, donnent un rythme au souffle. Il n’est pas nécessaire de retenir son souffle ni d’inspirer plus profondément que d’habitude.",
         TechniqueUiKind.Entry, "Technique n° 23", "26.10.2026", "Soupir cyclique", "Une double inspiration et une longue expiration pour apaiser le corps", "Moment difficile", "Psyché", 3, "Air",
@@ -538,11 +535,10 @@ internal static class TechniqueCatalogContentFr
     internal static readonly BuiltInTechniqueDefinition MuscleRelax = new(
         "Pratique", "Contracter et relâcher",
         [
-            "1. Évaluez votre tension",
-            "2. Contractez un groupe de muscles pendant cinq secondes, à moitié de votre force",
-            "3. Relâchez et observez la détente pendant quinze secondes",
-            "4. Passez par cinq groupes : mains, épaules, visage, ventre, jambes",
-            "5. Évaluez votre tension après"
+            "1. Contractez un groupe de muscles pendant cinq secondes, à moitié de votre force",
+            "2. Relâchez et observez la détente pendant quinze secondes",
+            "3. Passez des mains aux épaules, au visage, au ventre puis aux jambes. Vous pouvez sauter un groupe.",
+            "4. Si vous le souhaitez, évaluez votre tension après l’exercice."
         ],
         "Contracter d'abord les muscles puis les relâcher aide le corps à sentir ce qu'est la détente.",
         TechniqueUiKind.Entry, "Technique n° 24", "26.10.2026", "Contracter et relâcher", "Une courte relaxation musculaire pour un corps crispé", "Moment difficile", "Psyché", 4, "SelfImprovement",
@@ -561,10 +557,9 @@ internal static class TechniqueCatalogContentFr
     internal static readonly BuiltInTechniqueDefinition BusyMind = new(
         "Pratique", "Brève pause de l’attention",
         [
-            "1. Évaluez votre tension seulement si cela vous est utile maintenant",
-            "2. Choisissez une tâche neutre pour environ 30 à 60 secondes",
-            "3. Si votre attention revient à l’inquiétude, ne vous critiquez pas ; vous pouvez revenir doucement à la tâche une fois",
-            "4. Arrêtez-vous et vérifiez si une action concrète ou du soutien est nécessaire"
+            "1. Choisissez une tâche neutre pour environ 30 à 60 secondes",
+            "2. Si votre attention revient à l’inquiétude, ne vous critiquez pas ; vous pouvez revenir doucement à la tâche une fois",
+            "3. Arrêtez-vous et vérifiez si une action concrète ou du soutien est nécessaire"
         ],
         "Une courte tâche neutre peut déplacer l’attention un instant quand les pensées semblent bloquées. Elle ne supprime pas les pensées et ne résout pas le problème.",
         TechniqueUiKind.Entry, "Technique n° 25", "26.10.2026", "Brève pause de l’attention", "Une pause temporaire quand les pensées se répètent", "Moment difficile", "Psyché", 1, "Extension",

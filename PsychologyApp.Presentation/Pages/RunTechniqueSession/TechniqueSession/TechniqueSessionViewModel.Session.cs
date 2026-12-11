@@ -75,8 +75,20 @@ public partial class TechniqueSessionViewModel
             return;
         }
 
+        int firstStep = savedStepIndex == 0 || !string.IsNullOrWhiteSpace(Entries[0].Text)
+            ? 0
+            : DefaultFirstStepIndex;
         // Drafts from before step tracking can only be restored from their answers.
-        CurrentStepIndex = savedStepIndex ?? PracticeAnswers.ResumeStep(Entries.Select(e => (string?)e.Text).ToList());
+        int resumedStep = savedStepIndex ?? PracticeAnswers.ResumeStep(Entries.Select(e => (string?)e.Text).ToList());
+        bool firstStepChanged = _firstStepIndex != firstStep;
+        _firstStepIndex = firstStep;
+        resumedStep = Math.Max(firstStep, resumedStep);
+        if (firstStepChanged && resumedStep == CurrentStepIndex)
+        {
+            NotifyStepChanged();
+        }
+
+        CurrentStepIndex = resumedStep;
     }
 
     private async Task CompleteSessionAsync()

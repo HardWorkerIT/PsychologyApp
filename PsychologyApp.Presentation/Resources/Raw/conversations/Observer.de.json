@@ -1,9 +1,48 @@
 {
   "id": "Observer",
   "title": "Beobachterposition",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "Nennen Sie eine Alltagssituation, die Sie aus etwas Abstand betrachten möchten. Ein paar Worte genügen."
+      ],
+      "capture": "situation",
+      "next": "short_advice",
+      "hint": "Zum Beispiel: das Gespräch gestern mit meinem Chef",
+      "suggestions": [
+        "Streit mit einem nahen Menschen",
+        "Etwas auf der Arbeit",
+        "Konflikt mit meinem Chef",
+        "Studium oder eine Prüfung"
+      ]
+    },
+    {
+      "id": "short_advice",
+      "kind": "askText",
+      "text": [
+        "Sprechen Sie sich mit Ihrem Namen oder mit „du“ an. Welchen kurzen, unterstützenden Satz würden Sie sich sagen?"
+      ],
+      "capture": "advice",
+      "next": "short_end",
+      "hint": "Zum Beispiel: Du machst das besser, als du denkst",
+      "suggestions": [
+        "Du machst das besser, als du denkst",
+        "Das geht vorbei",
+        "Du darfst so fühlen",
+        "Halt kurz inne und atme aus"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "Ihr Satz: „{advice}“. Wenn Sie möchten, wählen Sie einen kleinen, machbaren nächsten Schritt."
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

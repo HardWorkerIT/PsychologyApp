@@ -1,9 +1,48 @@
 {
   "id": "Observer",
   "title": "观察者视角",
-  "start": "intro",
+  "start": "short_start",
   "crisis": "crisis",
   "nodes": [
+    {
+      "id": "short_start",
+      "kind": "askText",
+      "text": [
+        "说出一件你想换个角度看待的日常小事。几个词就够了。"
+      ],
+      "capture": "situation",
+      "next": "short_advice",
+      "hint": "例如：昨天和上司的谈话",
+      "suggestions": [
+        "和亲近的人吵架",
+        "工作上的事",
+        "和上司的冲突",
+        "学习或考试"
+      ]
+    },
+    {
+      "id": "short_advice",
+      "kind": "askText",
+      "text": [
+        "用自己的名字或「你」来称呼自己。你会对自己说哪一句简短的支持话语？"
+      ],
+      "capture": "advice",
+      "next": "short_end",
+      "hint": "例如：你做得比你想象的好",
+      "suggestions": [
+        "你做得比你想象的好",
+        "这会过去的",
+        "你有权这样感受",
+        "停一停，呼口气"
+      ]
+    },
+    {
+      "id": "short_end",
+      "kind": "end",
+      "text": [
+        "你对自己说：「{advice}」。如果愿意，可以选一个力所能及的小步骤。"
+      ]
+    },
     {
       "id": "intro",
       "kind": "say",

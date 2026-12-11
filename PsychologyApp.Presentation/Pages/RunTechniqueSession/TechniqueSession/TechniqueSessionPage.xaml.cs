@@ -254,8 +254,7 @@ public partial class TechniqueSessionPage : ContentPage
     }
 
     /// <summary>
-    /// The exercise belongs to the step of the practice itself, between the ratings: shown over "tension before" it came first on the
-    /// screen, and people started breathing before rating how they felt, which left nothing to compare the "after" with.
+    /// Keep the exercise on its own step, separate from any ratings.
     /// </summary>
     private void TrackActiveStep(View? exercise, EntryFormBody? form)
     {

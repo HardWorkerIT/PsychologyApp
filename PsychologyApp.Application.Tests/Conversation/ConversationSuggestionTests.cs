@@ -112,7 +112,7 @@ public class ConversationSuggestionTests
     [InlineData("Extend.en.json")]
     public void Extend_collects_three_backups_with_chips_and_compares_the_anxiety(string file)
     {
-        ConversationSession session = new(Load(file), new KeywordCrisisDetector(), new Random(1));
+        ConversationSession session = new(Load(file) with { Start = "intro" }, new KeywordCrisisDetector(), new Random(1));
 
         session.Start();
         session.SubmitText("Не возьмут на работу");

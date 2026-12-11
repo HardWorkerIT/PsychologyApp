@@ -400,6 +400,55 @@ public sealed class PracticeCompletionViewModelSafetyTests
         progress.Verify(p => p.SaveThoughtRecordToJournalAsync(42, It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Theory]
+    [InlineData(TechniqueId.ImplementationIntention, 2, false)]
+    [InlineData(TechniqueId.SmallStep, 1, false)]
+    [InlineData(TechniqueId.FeedbackReview, 2, false)]
+    [InlineData(TechniqueId.ConnectionStepPlan, 2, false)]
+    [InlineData(TechniqueId.SmallStep, 0, false)]
+    [InlineData(TechniqueId.ImplementationIntention, 2, true)]
+    public async Task CompletionPreviewsOnlyTheWrittenNextStepWhenItIsAppropriate(
+        TechniqueId techniqueId, int field, bool crisis)
+    {
+        const string answer = "Open the document after lunch";
+        const string time = "After lunch";
+        var fields = new Dictionary<int, string> { [field] = answer };
+        if (techniqueId == TechniqueId.SmallStep)
+        {
+            fields[2] = time;
+        }
+        var catalog = new TechniqueCatalogService(new BuiltInTechniqueCatalogProvider(() => "en"));
+        await catalog.GetAsync(techniqueId);
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(p => p.GetSessionResultAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(new SessionResultDTO
+        {
+            SessionResultId = 42,
+            ItemKey = techniqueId.ToString(),
+            PayloadJson = JsonSerializer.Serialize(new { Fields = fields })
+        });
+        progress.Setup(p => p.GetRecentMoodsAsync(3, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<MoodEntryDTO>());
+        var detector = new Mock<ICrisisDetector>();
+        detector.Setup(d => d.IsCrisis(answer)).Returns(crisis);
+        var resolver = new NextPracticeResolver(progress.Object, Mock.Of<IUserPreferencesStore>(),
+            Mock.Of<ITechniqueRecommendationService>(), new TechniqueCatalogGateway(catalog), Mock.Of<IClinicalCareService>());
+        var viewModel = new PracticeCompletionViewModel(Mock.Of<INavigationService>(), progress.Object, resolver,
+            detector.Object, Mock.Of<IDonationSupportService>(), 1, sessionResultId: 42, techniqueCatalog: catalog);
+
+        Assert.Equal(crisis, viewModel.IsCrisis);
+        bool expected = field != 0 && !crisis;
+        Assert.Equal(expected, viewModel.ShowNextStepPreview);
+        Assert.Equal(expected ? answer : null, viewModel.NextStepPreview?.Answer);
+        Assert.Equal(expected && techniqueId == TechniqueId.SmallStep ? time : null, viewModel.NextStepTimePreview?.Answer);
+
+        viewModel.ToggleAnswersCommand.Execute(null);
+
+        Assert.False(viewModel.ShowNextStepPreview);
+        Assert.Contains(viewModel.Answers, item => item.Answer == answer);
+        viewModel.ToggleAnswersCommand.Execute(null);
+        Assert.Equal(expected, viewModel.ShowNextStepPreview);
+    }
+
     [Fact]
     public async Task CompletionWaitsForSavedAnswersAndDoesNotOfferAnotherPracticeOnCrisis()
     {
