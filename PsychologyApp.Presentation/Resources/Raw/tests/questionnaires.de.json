@@ -766,5 +766,198 @@
       "Schwierigkeiten beim Ein- oder Durchschlafen"
     ],
     "singleAnswer": true
+  },
+  {
+    "title": "Aufmerksamkeit für Gefühle",
+    "subtitle": "Barchard (2001) · IPIP Attending to Emotions",
+    "description": "Ein höherer Wert bedeutet, dass du nach eigener Einschätzung deine Gefühle häufiger wahrnimmst und über sie nachdenkst.",
+    "algorithm": [
+      "Gib an, wie gut jede Aussage im Allgemeinen zu dir passt.",
+      "Die Skala reicht von 10 bis 50. Es werden keine Bevölkerungsnormen angewendet."
+    ],
+    "comment": "Barchard (2001) · IPIP Attending to Emotions · Übersetzung für die App.",
+    "analyzerId": "ipip_attention",
+    "answers": [
+      "Trifft gar nicht zu",
+      "Trifft eher nicht zu",
+      "Teils, teils",
+      "Trifft eher zu",
+      "Trifft voll zu"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Ich denke über die Ursachen meiner Gefühle nach.",
+      "Ich achte sehr auf meine Gefühle.",
+      "Normalerweise ist mir bewusst, wie ich mich fühle.",
+      "Ich nehme meine Gefühle wahr.",
+      "Ich halte oft inne, um meine Gefühle zu analysieren.",
+      "Ich denke selten darüber nach, wie ich mich fühle.",
+      "Ich analysiere meine Gefühle selten.",
+      "Ich habe wenig Zugang zu meinen Gefühlen.",
+      "Ich ignoriere meine Gefühle oft.",
+      "Ich bemerke meine emotionalen Reaktionen selten."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Aufmerksamkeit für Gefühle",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Suche nach Abwechslung",
+    "subtitle": "IPIP NS1 · Variety-Seeking (TCI)",
+    "description": "Ein höherer Wert bedeutet, dass dich Veränderungen und neue Aktivitäten nach eigener Einschätzung stärker ansprechen.",
+    "algorithm": [
+      "Gib an, wie gut jede Aussage im Allgemeinen zu dir passt.",
+      "Die Skala reicht von 10 bis 50. Es werden keine Bevölkerungsnormen angewendet."
+    ],
+    "comment": "IPIP NS1 · Variety-Seeking (TCI) · Übersetzung für die App.",
+    "analyzerId": "ipip_variety",
+    "answers": [
+      "Trifft gar nicht zu",
+      "Trifft eher nicht zu",
+      "Teils, teils",
+      "Trifft eher zu",
+      "Trifft voll zu"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Ich ziehe Abwechslung der Routine vor.",
+      "Ich denke mir gern neue Wege aus, Dinge zu tun.",
+      "Ich bin offen für Veränderungen.",
+      "Ich höre gern neue Ideen.",
+      "Ich suche das Abenteuer.",
+      "Ich beginne gern etwas Neues.",
+      "Ich besuche gern neue Orte.",
+      "Schon die Vorstellung von Veränderungen gefällt mir nicht.",
+      "Ich mag Veränderungen nicht.",
+      "Ich bleibe lieber bei dem, was ich kenne."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Suche nach Abwechslung",
+    "reverseKeyedItems": [
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Selbstwirksamkeit",
+    "subtitle": "IPIP · C1 Self-Efficacy",
+    "description": "Ein höherer Wert bedeutet, dass du dir nach eigener Einschätzung eher zutraust, Aufgaben zu bewältigen und Lösungen zu finden.",
+    "algorithm": [
+      "Gib an, wie gut jede Aussage im Allgemeinen zu dir passt.",
+      "Die Skala reicht von 10 bis 50. Es werden keine Bevölkerungsnormen angewendet."
+    ],
+    "comment": "IPIP · C1 Self-Efficacy · Übersetzung für die App.",
+    "analyzerId": "ipip_self_efficacy",
+    "answers": [
+      "Trifft gar nicht zu",
+      "Trifft eher nicht zu",
+      "Teils, teils",
+      "Trifft eher zu",
+      "Trifft voll zu"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Ich erledige Aufgaben erfolgreich.",
+      "Ich bin sehr gut in dem, was ich tue.",
+      "Ich bewältige Aufgaben ohne Schwierigkeiten.",
+      "Ich bin mir meiner Sache sicher.",
+      "Ich finde gute Lösungen.",
+      "Ich weiß, wie man Dinge erledigt.",
+      "Ich schätze Situationen falsch ein.",
+      "Ich verstehe Dinge nicht.",
+      "Ich kann wenig beitragen.",
+      "Ich erkenne die Folgen von Dingen nicht."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Selbstwirksamkeit",
+    "reverseKeyedItems": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Durchsetzungsfähigkeit",
+    "subtitle": "IPIP · E3 Assertiveness",
+    "description": "Ein höherer Wert bedeutet, dass du nach eigener Einschätzung eher die Führung übernimmst, Einfluss nimmst und deine Meinung äußerst.",
+    "algorithm": [
+      "Gib an, wie gut jede Aussage im Allgemeinen zu dir passt.",
+      "Die Skala reicht von 10 bis 50. Es werden keine Bevölkerungsnormen angewendet."
+    ],
+    "comment": "IPIP · E3 Assertiveness · Übersetzung für die App.",
+    "analyzerId": "ipip_assertiveness",
+    "answers": [
+      "Trifft gar nicht zu",
+      "Trifft eher nicht zu",
+      "Teils, teils",
+      "Trifft eher zu",
+      "Trifft voll zu"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Ich übernehme die Führung.",
+      "Ich versuche, andere anzuleiten.",
+      "Ich kann andere dazu bewegen, etwas zu tun.",
+      "Ich versuche, andere zu beeinflussen.",
+      "Ich nehme die Dinge in die Hand.",
+      "Ich warte, bis andere die Führung übernehmen.",
+      "Ich halte mich im Hintergrund.",
+      "Ich habe wenig zu sagen.",
+      "Ich lenke ungern Aufmerksamkeit auf mich.",
+      "Ich behalte meine Meinung für mich."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Durchsetzungsfähigkeit",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
   }
 ]

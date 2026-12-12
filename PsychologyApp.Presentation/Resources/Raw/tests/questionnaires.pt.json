@@ -766,5 +766,198 @@
       "Dificuldade para pegar no sono ou continuar dormindo"
     ],
     "singleAnswer": true
+  },
+  {
+    "title": "Atenção às emoções",
+    "subtitle": "Barchard (2001) · IPIP Attending to Emotions",
+    "description": "Uma pontuação maior indica que, segundo suas respostas, você presta mais atenção ao que sente e reflete mais sobre isso.",
+    "algorithm": [
+      "Indique quanto cada frase descreve você em geral.",
+      "O escore vai de 10 a 50. Não há comparação com normas populacionais."
+    ],
+    "comment": "Barchard (2001) · IPIP Attending to Emotions · Tradução para o aplicativo.",
+    "analyzerId": "ipip_attention",
+    "answers": [
+      "Não me descreve nada",
+      "Me descreve pouco",
+      "Me descreve em parte",
+      "Me descreve bem",
+      "Me descreve muito bem"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Penso nas causas das minhas emoções.",
+      "Presto muita atenção aos meus sentimentos.",
+      "Geralmente tenho consciência do que estou sentindo.",
+      "Percebo minhas emoções.",
+      "Muitas vezes paro para analisar como estou me sentindo.",
+      "Raramente penso em como me sinto.",
+      "Raramente analiso minhas emoções.",
+      "Tenho pouco contato com meus sentimentos.",
+      "Muitas vezes ignoro meus sentimentos.",
+      "Raramente noto minhas reações emocionais."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Atenção às emoções",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Busca por variedade",
+    "subtitle": "IPIP NS1 · Variety-Seeking (TCI)",
+    "description": "Uma pontuação maior indica que, segundo suas respostas, mudanças e atividades novas atraem mais você.",
+    "algorithm": [
+      "Indique quanto cada frase descreve você em geral.",
+      "O escore vai de 10 a 50. Não há comparação com normas populacionais."
+    ],
+    "comment": "IPIP NS1 · Variety-Seeking (TCI) · Tradução para o aplicativo.",
+    "analyzerId": "ipip_variety",
+    "answers": [
+      "Não me descreve nada",
+      "Me descreve pouco",
+      "Me descreve em parte",
+      "Me descreve bem",
+      "Me descreve muito bem"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Prefiro variedade à rotina.",
+      "Adoro pensar em novas maneiras de fazer as coisas.",
+      "Tenho abertura para mudanças.",
+      "Gosto de ouvir ideias novas.",
+      "Busco aventuras.",
+      "Gosto de começar coisas novas.",
+      "Gosto de visitar lugares novos.",
+      "Não gosto da ideia de mudar.",
+      "Não gosto de mudanças.",
+      "Prefiro ficar com o que já conheço."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Busca por variedade",
+    "reverseKeyedItems": [
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Autoeficácia",
+    "subtitle": "IPIP · C1 Self-Efficacy",
+    "description": "Uma pontuação maior indica que, segundo suas respostas, você confia mais na própria capacidade de concluir tarefas e encontrar soluções.",
+    "algorithm": [
+      "Indique quanto cada frase descreve você em geral.",
+      "O escore vai de 10 a 50. Não há comparação com normas populacionais."
+    ],
+    "comment": "IPIP · C1 Self-Efficacy · Tradução para o aplicativo.",
+    "analyzerId": "ipip_self_efficacy",
+    "answers": [
+      "Não me descreve nada",
+      "Me descreve pouco",
+      "Me descreve em parte",
+      "Me descreve bem",
+      "Me descreve muito bem"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Concluo tarefas com sucesso.",
+      "Destaco-me no que faço.",
+      "Lido com as tarefas com facilidade.",
+      "Tenho segurança no que faço.",
+      "Encontro boas soluções.",
+      "Sei como fazer as coisas acontecerem.",
+      "Avalio mal as situações.",
+      "Não entendo as coisas.",
+      "Tenho pouco a contribuir.",
+      "Não percebo as consequências das coisas."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Autoeficácia",
+    "reverseKeyedItems": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Assertividade",
+    "subtitle": "IPIP · E3 Assertiveness",
+    "description": "Uma pontuação maior indica que, segundo suas respostas, você tende mais a tomar a iniciativa, influenciar outras pessoas e expressar suas opiniões.",
+    "algorithm": [
+      "Indique quanto cada frase descreve você em geral.",
+      "O escore vai de 10 a 50. Não há comparação com normas populacionais."
+    ],
+    "comment": "IPIP · E3 Assertiveness · Tradução para o aplicativo.",
+    "analyzerId": "ipip_assertiveness",
+    "answers": [
+      "Não me descreve nada",
+      "Me descreve pouco",
+      "Me descreve em parte",
+      "Me descreve bem",
+      "Me descreve muito bem"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Assumo a liderança.",
+      "Tento liderar outras pessoas.",
+      "Consigo convencer outras pessoas a fazer algo.",
+      "Procuro influenciar outras pessoas.",
+      "Assumo o controle das coisas.",
+      "Espero que outras pessoas tomem a iniciativa.",
+      "Fico em segundo plano.",
+      "Tenho pouco a dizer.",
+      "Não gosto de chamar atenção para mim.",
+      "Guardo minhas opiniões para mim."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Assertividade",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
   }
 ]

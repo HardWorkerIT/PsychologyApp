@@ -766,5 +766,198 @@
       "入睡困难或睡不安稳"
     ],
     "singleAnswer": true
+  },
+  {
+    "title": "对情绪的关注",
+    "subtitle": "Barchard (2001) · IPIP Attending to Emotions",
+    "description": "得分较高表示，根据你的回答，你更常留意自己的感受，也更常思考这些感受。",
+    "algorithm": [
+      "请选择每项陈述在多大程度上符合平时的你。",
+      "得分范围为 10 至 50，不与人群常模比较。"
+    ],
+    "comment": "Barchard (2001) · IPIP Attending to Emotions · 应用内译本。",
+    "analyzerId": "ipip_attention",
+    "answers": [
+      "完全不像我",
+      "不太像我",
+      "说不上像或不像",
+      "比较像我",
+      "非常像我"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "我会想自己的情绪是由什么引起的。",
+      "我很关注自己的感受。",
+      "我通常清楚自己在感受什么。",
+      "我会留意自己的情绪。",
+      "我经常停下来分析自己的感受。",
+      "我很少思考自己的感受。",
+      "我很少分析自己的情绪。",
+      "我不太能体察自己的感受。",
+      "我经常忽略自己的感受。",
+      "我很少注意到自己的情绪反应。"
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "对情绪的关注",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "对多样性的偏好",
+    "subtitle": "IPIP NS1 · Variety-Seeking (TCI)",
+    "description": "得分较高表示，根据你的回答，你更容易被变化和新活动吸引。",
+    "algorithm": [
+      "请选择每项陈述在多大程度上符合平时的你。",
+      "得分范围为 10 至 50，不与人群常模比较。"
+    ],
+    "comment": "IPIP NS1 · Variety-Seeking (TCI) · 应用内译本。",
+    "analyzerId": "ipip_variety",
+    "answers": [
+      "完全不像我",
+      "不太像我",
+      "说不上像或不像",
+      "比较像我",
+      "非常像我"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "比起一成不变，我更喜欢多样性。",
+      "我喜欢想出做事的新方法。",
+      "我乐于接受变化。",
+      "我喜欢听到新想法。",
+      "我喜欢寻求冒险。",
+      "我喜欢开始做新的事情。",
+      "我喜欢去没去过的地方。",
+      "我不喜欢改变这件事。",
+      "我不喜欢变化。",
+      "我更愿意坚持自己熟悉的事物。"
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "对多样性的偏好",
+    "reverseKeyedItems": [
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "自我效能感",
+    "subtitle": "IPIP · C1 Self-Efficacy",
+    "description": "得分较高表示，根据你的回答，你对完成任务和找到解决办法更有信心。",
+    "algorithm": [
+      "请选择每项陈述在多大程度上符合平时的你。",
+      "得分范围为 10 至 50，不与人群常模比较。"
+    ],
+    "comment": "IPIP · C1 Self-Efficacy · 应用内译本。",
+    "analyzerId": "ipip_self_efficacy",
+    "answers": [
+      "完全不像我",
+      "不太像我",
+      "说不上像或不像",
+      "比较像我",
+      "非常像我"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "我能成功完成任务。",
+      "我擅长自己做的事。",
+      "我能顺利处理任务。",
+      "我对自己做的事有把握。",
+      "我能想出好的解决办法。",
+      "我知道怎样把事情办成。",
+      "我会误判形势。",
+      "我搞不懂事情。",
+      "我能作出的贡献很少。",
+      "我看不出事情会有什么后果。"
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "自我效能感",
+    "reverseKeyedItems": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "主动表达与带头倾向",
+    "subtitle": "IPIP · E3 Assertiveness",
+    "description": "得分较高表示，根据你的回答，你更倾向于带头、影响他人和表达自己的看法。",
+    "algorithm": [
+      "请选择每项陈述在多大程度上符合平时的你。",
+      "得分范围为 10 至 50，不与人群常模比较。"
+    ],
+    "comment": "IPIP · E3 Assertiveness · 应用内译本。",
+    "analyzerId": "ipip_assertiveness",
+    "answers": [
+      "完全不像我",
+      "不太像我",
+      "说不上像或不像",
+      "比较像我",
+      "非常像我"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "我会主动带头。",
+      "我会尝试带领他人。",
+      "我能说服别人去做某件事。",
+      "我会设法影响他人。",
+      "我会掌控局面。",
+      "我会等别人先带头。",
+      "我习惯待在幕后。",
+      "我没什么话可说。",
+      "我不喜欢引人注意。",
+      "我会把自己的意见留在心里。"
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "主动表达与带头倾向",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
   }
 ]

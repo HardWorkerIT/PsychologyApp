@@ -22,6 +22,9 @@
     <Content Include="..\PsychologyApp.Presentation\Resources\Raw\conversations\*.json"
              Link="conversations\%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\PsychologyApp.Presentation\Resources\Raw\tests\questionnaires*.json"
+             Link="tests\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

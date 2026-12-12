@@ -153,6 +153,10 @@ public static partial class AppStrings
     public static string TestsCoLabel => R(nameof(TestsCoLabel));
     public static string TestsBkLabel => R(nameof(TestsBkLabel));
     public static string ReflectiveQuestionnaireScoreSummary => R(nameof(ReflectiveQuestionnaireScoreSummary));
+    public static string IpipAttentionScoreDetail => R(nameof(IpipAttentionScoreDetail));
+    public static string IpipVarietyScoreDetail => R(nameof(IpipVarietyScoreDetail));
+    public static string IpipSelfEfficacyScoreDetail => R(nameof(IpipSelfEfficacyScoreDetail));
+    public static string IpipAssertivenessScoreDetail => R(nameof(IpipAssertivenessScoreDetail));
     public static string ReflectiveQuestionnaireScoreDetail => R(nameof(ReflectiveQuestionnaireScoreDetail));
     public static string LuscherSelfReflectionNote => R(nameof(LuscherSelfReflectionNote));
     public static string TestsScoreOutOf(int value, string total) => F(nameof(TestsScoreOutOf), value, total);

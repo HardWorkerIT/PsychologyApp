@@ -155,18 +155,27 @@ public static class TestCatalogParser
                 continue;
             }
 
+            // Published keys number items from 1. Reverse the points while keeping answer labels in their original order.
+            List<int> reverseKeyedItems = definition.ReverseKeyedItems ?? [];
+            if (reverseKeyedItems.Count > 0 && (!definition.SingleAnswer || definition.Balls.Count < 2
+                || reverseKeyedItems.Any(item => item < 1 || item > definition.Questions.Count)))
+            {
+                continue;
+            }
+
             List<Question> questions = [];
 
             for (int contextIndex = 0; contextIndex < definition.Questions.Count; contextIndex++)
             {
                 List<Answer> answers = [];
+                bool reverseKeyed = reverseKeyedItems.Contains(contextIndex + 1);
 
                 for (int answerIndex = 0; answerIndex < definition.Answers.Count; answerIndex++)
                 {
                     answers.Add(new Answer
                     {
                         Number = contextIndex + 1,
-                        Ball = definition.Balls[answerIndex],
+                        Ball = definition.Balls[reverseKeyed ? definition.Balls.Count - 1 - answerIndex : answerIndex],
                         Text = definition.Answers[answerIndex],
                         Selected = false
                     });

@@ -1,5 +1,6 @@
 using PsychologyApp.Domain.Practice;
 using PsychologyApp.Domain.Tests;
+using PsychologyApp.Application.Models.Tests;
 
 namespace PsychologyApp.Application.Tests;
 
@@ -18,6 +19,7 @@ public static class TestScoreRecommendation
         SelfReflectionProfile.Support => TechniqueId.ConnectionStepPlan,
         SelfReflectionProfile.Strengths => TechniqueId.SelfCompassion,
         SelfReflectionProfile.Focus => TechniqueId.ImplementationIntention,
+        TestIds.IpipAttention or TestIds.IpipVariety or TestIds.IpipSelfEfficacy or TestIds.IpipAssertiveness => null,
         "beck" when score >= 10 => TechniqueId.ThoughtDefusion,
         "beck" => TechniqueId.ThoughtRecord,
         "pochebut" when score >= 25 => TechniqueId.Grounding,

@@ -766,5 +766,198 @@
       "Dificultad para dormirte o mantener el sueño"
     ],
     "singleAnswer": true
+  },
+  {
+    "title": "Atención a las emociones",
+    "subtitle": "Barchard (2001) · IPIP Attending to Emotions",
+    "description": "Una puntuación más alta indica que, según tus respuestas, prestas más atención a tus emociones y reflexionas más sobre ellas.",
+    "algorithm": [
+      "Indica hasta qué punto te describe cada frase en general.",
+      "La escala va de 10 a 50. No se aplican baremos poblacionales."
+    ],
+    "comment": "Barchard (2001) · IPIP Attending to Emotions · Traducción para la aplicación.",
+    "analyzerId": "ipip_attention",
+    "answers": [
+      "Nada parecido a mí",
+      "Poco parecido a mí",
+      "Ni parecido ni distinto",
+      "Bastante parecido a mí",
+      "Muy parecido a mí"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Pienso en las causas de mis emociones.",
+      "Presto mucha atención a mis sentimientos.",
+      "Por lo general, soy consciente de cómo me siento.",
+      "Me doy cuenta de mis emociones.",
+      "A menudo me detengo a analizar cómo me siento.",
+      "Rara vez pienso en cómo me siento.",
+      "Rara vez analizo mis emociones.",
+      "Me cuesta conectar con mis sentimientos.",
+      "A menudo ignoro mis sentimientos.",
+      "Rara vez noto mis reacciones emocionales."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Atención a las emociones",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Búsqueda de variedad",
+    "subtitle": "IPIP NS1 · Variety-Seeking (TCI)",
+    "description": "Una puntuación más alta indica que, según tus respuestas, te atraen más los cambios y las actividades nuevas.",
+    "algorithm": [
+      "Indica hasta qué punto te describe cada frase en general.",
+      "La escala va de 10 a 50. No se aplican baremos poblacionales."
+    ],
+    "comment": "IPIP NS1 · Variety-Seeking (TCI) · Traducción para la aplicación.",
+    "analyzerId": "ipip_variety",
+    "answers": [
+      "Nada parecido a mí",
+      "Poco parecido a mí",
+      "Ni parecido ni distinto",
+      "Bastante parecido a mí",
+      "Muy parecido a mí"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Prefiero la variedad a la rutina.",
+      "Me encanta idear nuevas maneras de hacer las cosas.",
+      "Estoy abierto a los cambios.",
+      "Me gusta escuchar ideas nuevas.",
+      "Busco aventuras.",
+      "Me gusta empezar cosas nuevas.",
+      "Me gusta visitar lugares nuevos.",
+      "No me gusta la idea de cambiar.",
+      "No me gustan los cambios.",
+      "Prefiero seguir con lo que ya conozco."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Búsqueda de variedad",
+    "reverseKeyedItems": [
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Autoeficacia",
+    "subtitle": "IPIP · C1 Self-Efficacy",
+    "description": "Una puntuación más alta indica que, según tus respuestas, confías más en tu capacidad para resolver tareas y encontrar soluciones.",
+    "algorithm": [
+      "Indica hasta qué punto te describe cada frase en general.",
+      "La escala va de 10 a 50. No se aplican baremos poblacionales."
+    ],
+    "comment": "IPIP · C1 Self-Efficacy · Traducción para la aplicación.",
+    "analyzerId": "ipip_self_efficacy",
+    "answers": [
+      "Nada parecido a mí",
+      "Poco parecido a mí",
+      "Ni parecido ni distinto",
+      "Bastante parecido a mí",
+      "Muy parecido a mí"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Completo las tareas con éxito.",
+      "Destaco en lo que hago.",
+      "Me desenvuelvo con soltura en mis tareas.",
+      "Me siento seguro de lo que hago.",
+      "Encuentro buenas soluciones.",
+      "Sé cómo sacar las cosas adelante.",
+      "Juzgo mal las situaciones.",
+      "No entiendo las cosas.",
+      "Tengo poco que aportar.",
+      "No veo las consecuencias de las cosas."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Autoeficacia",
+    "reverseKeyedItems": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Asertividad",
+    "subtitle": "IPIP · E3 Assertiveness",
+    "description": "Una puntuación más alta indica que, según tus respuestas, tiendes más a tomar la iniciativa, influir en otras personas y expresar tus opiniones.",
+    "algorithm": [
+      "Indica hasta qué punto te describe cada frase en general.",
+      "La escala va de 10 a 50. No se aplican baremos poblacionales."
+    ],
+    "comment": "IPIP · E3 Assertiveness · Traducción para la aplicación.",
+    "analyzerId": "ipip_assertiveness",
+    "answers": [
+      "Nada parecido a mí",
+      "Poco parecido a mí",
+      "Ni parecido ni distinto",
+      "Bastante parecido a mí",
+      "Muy parecido a mí"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Tomo el mando.",
+      "Intento liderar a otras personas.",
+      "Puedo convencer a otras personas de que hagan algo.",
+      "Busco influir en otras personas.",
+      "Tomo el control de las cosas.",
+      "Espero a que otras personas tomen la iniciativa.",
+      "Me mantengo en un segundo plano.",
+      "Tengo poco que decir.",
+      "No me gusta llamar la atención.",
+      "Me guardo mis opiniones."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Asertividad",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
   }
 ]

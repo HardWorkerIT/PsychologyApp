@@ -1,4 +1,5 @@
 using PsychologyApp.Domain.Tests;
+using PsychologyApp.Application.Models.Tests;
 
 namespace PsychologyApp.Application.Tests;
 
@@ -32,6 +33,7 @@ public static class TestScoreInterpreter
         PreferenceProfile16.AnalyzerId => new ScoreRange(0, PreferenceProfile16.MaximumScore),
         BigFiveProfile.AnalyzerId => new ScoreRange(0, BigFiveProfile.MaximumScore),
         Asrs6Screening.AnalyzerId => new ScoreRange(0, Asrs6Screening.MaximumScore),
+        TestIds.IpipAttention or TestIds.IpipVariety or TestIds.IpipSelfEfficacy or TestIds.IpipAssertiveness => new ScoreRange(10, 50),
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => new ScoreRange(0, SelfReflectionProfile.MaximumScore),
         _ => null
     };
@@ -40,7 +42,8 @@ public static class TestScoreInterpreter
         "heck_hess" or "haer" or "pochebut" or "beck" or "gad7" or "k10" or "who5"
             or "phq9" or "isi" or "ess" or "phq15" or "scoff" or "swls"
             or "pss10" or "phq2" or "gad2" or "hads_a" or "hads_d" or "rses" or "pcptsd5" or "pcl5"
-            or PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId or Asrs6Screening.AnalyzerId => true,
+            or PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId or Asrs6Screening.AnalyzerId
+            or TestIds.IpipAttention or TestIds.IpipVariety or TestIds.IpipSelfEfficacy or TestIds.IpipAssertiveness => true,
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => true,
         _ => false
     };

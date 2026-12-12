@@ -1,4 +1,5 @@
 using System.Linq;
+using PsychologyApp.Application.Models.Tests;
 using PsychologyApp.Domain.Tests;
 using PsychologyApp.Presentation.Common;
 
@@ -17,6 +18,8 @@ public static class TestScoreLabelMapper
         Asrs6Screening.AnalyzerId => Asrs6Summary(score),
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => SelfReflectionSummary(score),
         "heck_hess" or "haer" => AppStrings.ReflectiveQuestionnaireScoreSummary,
+        TestIds.IpipAttention or TestIds.IpipVariety or TestIds.IpipSelfEfficacy or TestIds.IpipAssertiveness =>
+            AppStrings.ReflectiveQuestionnaireScoreSummary,
         "pochebut" => AppStrings.PochebutScore(TestScoreBandClassifier.ClassifyPochebut(score)),
         "beck" => AppStrings.BeckScore(TestScoreBandClassifier.ClassifyBeck(score)),
         "gad7" => AppStrings.Gad7Score(TestScoreBandClassifier.ClassifyGad7(score)),
@@ -46,6 +49,10 @@ public static class TestScoreLabelMapper
         Asrs6Screening.AnalyzerId => Asrs6Detail(score),
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => SelfReflectionDetail(score),
         "heck_hess" or "haer" => AppStrings.ReflectiveQuestionnaireScoreDetail,
+        TestIds.IpipAttention => AppStrings.IpipAttentionScoreDetail,
+        TestIds.IpipVariety => AppStrings.IpipVarietyScoreDetail,
+        TestIds.IpipSelfEfficacy => AppStrings.IpipSelfEfficacyScoreDetail,
+        TestIds.IpipAssertiveness => AppStrings.IpipAssertivenessScoreDetail,
         "pochebut" => AppStrings.PochebutScoreDetail(TestScoreBandClassifier.ClassifyPochebut(score)),
         "beck" => AppStrings.BeckScoreDetail(TestScoreBandClassifier.ClassifyBeck(score)),
         "gad7" => AppStrings.Gad7ScoreDetail(TestScoreBandClassifier.ClassifyGad7(score)),

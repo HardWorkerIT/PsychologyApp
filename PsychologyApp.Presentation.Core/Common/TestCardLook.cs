@@ -1,3 +1,4 @@
+using PsychologyApp.Application.Models.Tests;
 using PsychologyApp.Presentation.Features.RunTechniqueSession;
 
 namespace PsychologyApp.Presentation.Shared.Common;
@@ -36,6 +37,10 @@ public static class TestCardLook
         "reflection_values" or "reflection_strengths" => ("SelfImprovement", TechniqueFlavor.Heart),
         "reflection_recovery" => ("Spa", TechniqueFlavor.Body),
         "reflection_support" => ("SelfImprovement", TechniqueFlavor.Heart),
+        TestIds.IpipAttention => ("Psychology", TechniqueFlavor.Heart),
+        TestIds.IpipVariety => ("Route", TechniqueFlavor.Action),
+        TestIds.IpipSelfEfficacy => ("Checklist", TechniqueFlavor.Action),
+        TestIds.IpipAssertiveness => ("SelfImprovement", TechniqueFlavor.Action),
         "luscher_brief" or "luscher_standard" => ("Palette", TechniqueFlavor.Action),
         _ => (DefaultIcon, TechniqueFlavor.None)
     };

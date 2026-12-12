@@ -766,5 +766,198 @@
       "Avoir du mal à vous endormir ou à rester endormi·e"
     ],
     "singleAnswer": true
+  },
+  {
+    "title": "Attention aux émotions",
+    "subtitle": "Barchard (2001) · IPIP Attending to Emotions",
+    "description": "Un score plus élevé indique que, d’après vos réponses, vous prêtez plus souvent attention à vos émotions et y réfléchissez davantage.",
+    "algorithm": [
+      "Indiquez à quel point chaque affirmation vous décrit en général.",
+      "Le score va de 10 à 50. Il n’est pas comparé à des normes de population."
+    ],
+    "comment": "Barchard (2001) · IPIP Attending to Emotions · Traduction pour l’application.",
+    "analyzerId": "ipip_attention",
+    "answers": [
+      "Ne me décrit pas du tout",
+      "Me décrit assez mal",
+      "Me décrit ni bien ni mal",
+      "Me décrit assez bien",
+      "Me décrit très bien"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Je réfléchis aux causes de mes émotions.",
+      "Je prête beaucoup d’attention à mes sentiments.",
+      "En général, j’ai conscience de ce que je ressens.",
+      "Je remarque mes émotions.",
+      "Je m’arrête souvent pour analyser ce que je ressens.",
+      "Je pense rarement à ce que je ressens.",
+      "J’analyse rarement mes émotions.",
+      "Je suis peu en contact avec mes sentiments.",
+      "J’ignore souvent mes sentiments.",
+      "Je remarque rarement mes réactions émotionnelles."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Attention aux émotions",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Recherche de variété",
+    "subtitle": "IPIP NS1 · Variety-Seeking (TCI)",
+    "description": "Un score plus élevé indique que, d’après vos réponses, les changements et les nouvelles activités vous attirent davantage.",
+    "algorithm": [
+      "Indiquez à quel point chaque affirmation vous décrit en général.",
+      "Le score va de 10 à 50. Il n’est pas comparé à des normes de population."
+    ],
+    "comment": "IPIP NS1 · Variety-Seeking (TCI) · Traduction pour l’application.",
+    "analyzerId": "ipip_variety",
+    "answers": [
+      "Ne me décrit pas du tout",
+      "Me décrit assez mal",
+      "Me décrit ni bien ni mal",
+      "Me décrit assez bien",
+      "Me décrit très bien"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Je préfère la variété à la routine.",
+      "J’aime imaginer de nouvelles façons de faire les choses.",
+      "J’accueille volontiers le changement.",
+      "J’aime entendre de nouvelles idées.",
+      "Je recherche l’aventure.",
+      "J’aime commencer de nouvelles choses.",
+      "J’aime visiter de nouveaux endroits.",
+      "L’idée du changement ne me plaît pas.",
+      "Je n’aime pas les changements.",
+      "Je préfère m’en tenir à ce que je connais."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Recherche de variété",
+    "reverseKeyedItems": [
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Sentiment d’efficacité personnelle",
+    "subtitle": "IPIP · C1 Self-Efficacy",
+    "description": "Un score plus élevé indique que, d’après vos réponses, vous vous sentez plus à même de mener des tâches à bien et de trouver des solutions.",
+    "algorithm": [
+      "Indiquez à quel point chaque affirmation vous décrit en général.",
+      "Le score va de 10 à 50. Il n’est pas comparé à des normes de population."
+    ],
+    "comment": "IPIP · C1 Self-Efficacy · Traduction pour l’application.",
+    "analyzerId": "ipip_self_efficacy",
+    "answers": [
+      "Ne me décrit pas du tout",
+      "Me décrit assez mal",
+      "Me décrit ni bien ni mal",
+      "Me décrit assez bien",
+      "Me décrit très bien"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Je mène mes tâches à bien.",
+      "J’excelle dans ce que je fais.",
+      "Je m’acquitte de mes tâches avec aisance.",
+      "Je suis sûr de ce que je fais.",
+      "Je trouve de bonnes solutions.",
+      "Je sais comment venir à bout des tâches.",
+      "J’évalue mal les situations.",
+      "Je ne comprends pas les choses.",
+      "J’ai peu à apporter.",
+      "Je ne vois pas les conséquences des choses."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Sentiment d’efficacité personnelle",
+    "reverseKeyedItems": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Assertivité",
+    "subtitle": "IPIP · E3 Assertiveness",
+    "description": "Un score plus élevé indique que, d’après vos réponses, vous avez davantage tendance à prendre les devants, à influencer les autres et à exprimer votre avis.",
+    "algorithm": [
+      "Indiquez à quel point chaque affirmation vous décrit en général.",
+      "Le score va de 10 à 50. Il n’est pas comparé à des normes de population."
+    ],
+    "comment": "IPIP · E3 Assertiveness · Traduction pour l’application.",
+    "analyzerId": "ipip_assertiveness",
+    "answers": [
+      "Ne me décrit pas du tout",
+      "Me décrit assez mal",
+      "Me décrit ni bien ni mal",
+      "Me décrit assez bien",
+      "Me décrit très bien"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Je prends les commandes.",
+      "J’essaie de mener les autres.",
+      "Je peux convaincre les autres de faire quelque chose.",
+      "Je cherche à influencer les autres.",
+      "Je prends les choses en main.",
+      "J’attends que les autres prennent les devants.",
+      "Je reste en retrait.",
+      "J’ai peu de choses à dire.",
+      "Je n’aime pas attirer l’attention sur moi.",
+      "Je garde mes opinions pour moi."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Assertivité",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
   }
 ]

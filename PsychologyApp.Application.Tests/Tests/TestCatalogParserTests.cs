@@ -6,6 +6,61 @@ namespace PsychologyApp.Application.Tests.Tests;
 
 public sealed class TestCatalogParserTests
 {
+    [Theory]
+    [InlineData("questionnaires.json")]
+    [InlineData("questionnaires.en.json")]
+    [InlineData("questionnaires.de.json")]
+    [InlineData("questionnaires.es.json")]
+    [InlineData("questionnaires.fr.json")]
+    [InlineData("questionnaires.pt.json")]
+    [InlineData("questionnaires.zh.json")]
+    public async Task Published_Ipip_scales_use_their_scoring_keys_in_each_language(string asset)
+    {
+        await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "tests", asset));
+        var parsed = await TestCatalogParser.DeserializeSimpleQuestionnairesAsync(stream);
+        Assert.True(parsed.IsSuccess, parsed.Error);
+        var catalog = TestCatalogParser.ParseSimpleQuestionnaires(parsed.Value!);
+
+        AssertResult(TestIds.IpipAttention, firstReverseItem: 6);
+        AssertResult(TestIds.IpipVariety, firstReverseItem: 8);
+        AssertResult(TestIds.IpipSelfEfficacy, firstReverseItem: 7);
+        AssertResult(TestIds.IpipAssertiveness, firstReverseItem: 6);
+
+        void AssertResult(string id, int firstReverseItem)
+        {
+            TestDefinition definition = Assert.Single(catalog, test => test.TestId == id);
+            Assert.Equal(10, definition.QuestionCount);
+            var questions = definition.Questions!;
+            Assert.Equal(10, questions.Count);
+            var scoring = new QuestionnaireScoringService();
+            Assert.False(scoring.TryValidateAllAnswered(questions));
+
+            foreach (Question question in questions)
+            {
+                bool reverse = question.Number >= firstReverseItem;
+                Assert.Equal(reverse ? new[] { 5, 4, 3, 2, 1 } : new[] { 1, 2, 3, 4, 5 },
+                    question.Answers.Select(answer => answer.Ball));
+                Assert.Equal(questions[0].Answers.Select(answer => answer.Text), question.Answers.Select(answer => answer.Text));
+                question.Answers[reverse ? 0 : 4].Selected = true;
+            }
+
+            Assert.True(scoring.TryValidateAllAnswered(questions));
+            var result = scoring.Calculate(questions, definition.AnalyzerId);
+            Assert.Equal(50, result.Score);
+            Assert.Equal(-1, result.BandIndex);
+            Assert.Null(result.RecommendedTechnique);
+
+            foreach (Question question in questions)
+            {
+                bool reverse = question.Number >= firstReverseItem;
+                question.Answers[reverse ? 0 : 4].Selected = false;
+                question.Answers[reverse ? 4 : 0].Selected = true;
+            }
+
+            Assert.Equal(10, scoring.Calculate(questions, definition.AnalyzerId).Score);
+        }
+    }
+
     [Fact]
     public async Task DeserializeAsync_ValidJson_ReturnsValue()
     {

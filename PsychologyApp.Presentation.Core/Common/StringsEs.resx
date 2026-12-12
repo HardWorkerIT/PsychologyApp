@@ -4714,6 +4714,10 @@
   </data>
   <data name="SettingsPickerDone" xml:space="preserve"><value>Listo</value></data>
   <data name="ReflectiveQuestionnaireScoreSummary" xml:space="preserve"><value>Para la auto-reflexión</value></data>
+  <data name="IpipAttentionScoreDetail" xml:space="preserve"><value>Una puntuación más alta indica que, según tus respuestas, te atraen más los cambios y las actividades nuevas. La escala va de 10 a 50. No se aplican baremos poblacionales.</value></data>
+  <data name="IpipVarietyScoreDetail" xml:space="preserve"><value>Pienso en las causas de mis emociones.,Presto mucha atención a mis sentimientos.,Por lo general, soy consciente de cómo me siento.,Me doy cuenta de mis emociones.,A menudo me detengo a analizar cómo me siento.,Rara vez pienso en cómo me siento.,Rara vez analizo mis emociones.,Me cuesta conectar con mis sentimientos.,A menudo ignoro mis sentimientos.,Rara vez noto mis reacciones emocionales. La escala va de 10 a 50. No se aplican baremos poblacionales.</value></data>
+  <data name="IpipSelfEfficacyScoreDetail" xml:space="preserve"><value>Una puntuación más alta indica que, según tus respuestas, confías más en tu capacidad para resolver tareas y encontrar soluciones. La escala va de 10 a 50. No se aplican baremos poblacionales.</value></data>
+  <data name="IpipAssertivenessScoreDetail" xml:space="preserve"><value>Una puntuación más alta indica que, según tus respuestas, tiendes más a tomar la iniciativa, influir en otras personas y expresar tus opiniones. La escala va de 10 a 50. No se aplican baremos poblacionales.</value></data>
   <data name="ReflectiveQuestionnaireScoreDetail" xml:space="preserve"><value>Esta puntuación no es un diagnóstico ni confirma un rasgo o una condición. Usa tus respuestas como invitación a reflexionar sobre tu experiencia. Si te preocupan, puedes comentarlas con un profesional cualificado.</value></data>
   <data name="LuscherSelfReflectionNote" xml:space="preserve"><value>La elección de colores es un ejercicio de autoobservación. No evalúa el estado de ánimo ni la personalidad.</value></data>
   <data name="TechniqueInstructions" xml:space="preserve"><value>Cómo hacerlo</value></data>

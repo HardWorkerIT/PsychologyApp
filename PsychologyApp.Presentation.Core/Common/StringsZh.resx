@@ -4714,6 +4714,10 @@
   </data>
   <data name="SettingsPickerDone" xml:space="preserve"><value>完成</value></data>
   <data name="ReflectiveQuestionnaireScoreSummary" xml:space="preserve"><value>用于自我反思</value></data>
+  <data name="IpipAttentionScoreDetail" xml:space="preserve"><value>得分较高表示，根据你的回答，你更容易被变化和新活动吸引。 得分范围为 10 至 50，不与人群常模比较。</value></data>
+  <data name="IpipVarietyScoreDetail" xml:space="preserve"><value>我会想自己的情绪是由什么引起的。,我很关注自己的感受。,我通常清楚自己在感受什么。,我会留意自己的情绪。,我经常停下来分析自己的感受。,我很少思考自己的感受。,我很少分析自己的情绪。,我不太能体察自己的感受。,我经常忽略自己的感受。,我很少注意到自己的情绪反应。 得分范围为 10 至 50，不与人群常模比较。</value></data>
+  <data name="IpipSelfEfficacyScoreDetail" xml:space="preserve"><value>得分较高表示，根据你的回答，你对完成任务和找到解决办法更有信心。 得分范围为 10 至 50，不与人群常模比较。</value></data>
+  <data name="IpipAssertivenessScoreDetail" xml:space="preserve"><value>得分较高表示，根据你的回答，你更倾向于带头、影响他人和表达自己的看法。 得分范围为 10 至 50，不与人群常模比较。</value></data>
   <data name="ReflectiveQuestionnaireScoreDetail" xml:space="preserve"><value>这个分数不是诊断，也不能证明你具有某种特质或状况。请把回答当作反思自身经历的提示。如有担忧，可以和合格的专业人士讨论。</value></data>
   <data name="LuscherSelfReflectionNote" xml:space="preserve"><value>选色只是自我观察练习，不用于评估情绪状态或人格特征。</value></data>
   <data name="TechniqueInstructions" xml:space="preserve"><value>练习方法</value></data>

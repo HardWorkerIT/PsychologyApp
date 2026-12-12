@@ -26,7 +26,8 @@ public sealed record JsonSimpleQuestionnaireDefinition(
     string? BetterWhen = null,
     int? EstimatedMinutes = null,
     int? QuestionCount = null,
-    string? Construct = null);
+    string? Construct = null,
+    List<int>? ReverseKeyedItems = null);
 
 public sealed record JsonAnswerDefinition(int Ball, string Text);
 

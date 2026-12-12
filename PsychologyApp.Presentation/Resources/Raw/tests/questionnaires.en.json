@@ -670,5 +670,198 @@
       "Trouble falling or staying asleep"
     ],
     "singleAnswer": true
+  },
+  {
+    "title": "Attending to Emotions",
+    "subtitle": "Barchard (2001) · IPIP Attending to Emotions",
+    "description": "A higher score means you describe yourself as paying more attention to your feelings and reflecting on them more often.",
+    "algorithm": [
+      "Rate how accurately each statement describes you in general.",
+      "The scale runs from 10 to 50. No population norms are applied."
+    ],
+    "comment": "Barchard (2001) · IPIP Attending to Emotions",
+    "analyzerId": "ipip_attention",
+    "answers": [
+      "Very inaccurate",
+      "Moderately inaccurate",
+      "Neither accurate nor inaccurate",
+      "Moderately accurate",
+      "Very accurate"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Think about the causes of my emotions.",
+      "Pay a lot of attention to my feelings.",
+      "Am usually aware of the way that I'm feeling.",
+      "Notice my emotions.",
+      "Often stop to analyze how I'm feeling.",
+      "Rarely think about how I feel.",
+      "Rarely analyze my emotions.",
+      "Am not in touch with my feelings.",
+      "Often ignore my feelings.",
+      "Rarely notice my emotional reactions."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Attending to Emotions",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Variety-Seeking",
+    "subtitle": "IPIP NS1 · Variety-Seeking (TCI)",
+    "description": "A higher score means you describe yourself as more drawn to change and new activities.",
+    "algorithm": [
+      "Rate how accurately each statement describes you in general.",
+      "The scale runs from 10 to 50. No population norms are applied."
+    ],
+    "comment": "IPIP NS1 · Variety-Seeking (TCI)",
+    "analyzerId": "ipip_variety",
+    "answers": [
+      "Very inaccurate",
+      "Moderately inaccurate",
+      "Neither accurate nor inaccurate",
+      "Moderately accurate",
+      "Very accurate"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Prefer variety to routine.",
+      "Love to think up new ways of doing things.",
+      "Am open to change.",
+      "Enjoy hearing new ideas.",
+      "Seek adventure.",
+      "Like to begin new things.",
+      "Like to visit new places.",
+      "Don't like the idea of change.",
+      "Dislike changes.",
+      "Prefer to stick with things that I know."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Variety-Seeking",
+    "reverseKeyedItems": [
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Self-Efficacy",
+    "subtitle": "IPIP · C1 Self-Efficacy",
+    "description": "A higher score means you describe yourself as more confident in getting things done and finding solutions.",
+    "algorithm": [
+      "Rate how accurately each statement describes you in general.",
+      "The scale runs from 10 to 50. No population norms are applied."
+    ],
+    "comment": "IPIP · C1 Self-Efficacy",
+    "analyzerId": "ipip_self_efficacy",
+    "answers": [
+      "Very inaccurate",
+      "Moderately inaccurate",
+      "Neither accurate nor inaccurate",
+      "Moderately accurate",
+      "Very accurate"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Complete tasks successfully.",
+      "Excel in what I do.",
+      "Handle tasks smoothly.",
+      "Am sure of my ground.",
+      "Come up with good solutions.",
+      "Know how to get things done.",
+      "Misjudge situations.",
+      "Don't understand things.",
+      "Have little to contribute.",
+      "Don't see the consequences of things."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Self-Efficacy",
+    "reverseKeyedItems": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "title": "Assertiveness",
+    "subtitle": "IPIP · E3 Assertiveness",
+    "description": "A higher score means you describe yourself as more likely to take the lead, influence others, and voice your opinions.",
+    "algorithm": [
+      "Rate how accurately each statement describes you in general.",
+      "The scale runs from 10 to 50. No population norms are applied."
+    ],
+    "comment": "IPIP · E3 Assertiveness",
+    "analyzerId": "ipip_assertiveness",
+    "answers": [
+      "Very inaccurate",
+      "Moderately inaccurate",
+      "Neither accurate nor inaccurate",
+      "Moderately accurate",
+      "Very accurate"
+    ],
+    "balls": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questions": [
+      "Take charge.",
+      "Try to lead others.",
+      "Can talk others into doing things.",
+      "Seek to influence others.",
+      "Take control of things.",
+      "Wait for others to lead the way.",
+      "Keep in the background.",
+      "Have little to say.",
+      "Don't like to draw attention to myself.",
+      "Hold back my opinions."
+    ],
+    "singleAnswer": true,
+    "betterWhen": "none",
+    "estimatedMinutes": 3,
+    "questionCount": 10,
+    "construct": "Assertiveness",
+    "reverseKeyedItems": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
   }
 ]
