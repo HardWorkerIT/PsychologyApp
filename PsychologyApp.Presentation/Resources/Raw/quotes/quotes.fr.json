@@ -10,17 +10,17 @@
     "theme": "wisdom"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (Lettres à Lucilius, 13.4)",
     "text": "Nous souffrons plus souvent en imagination que dans la réalité.",
     "theme": "wisdom"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (De la brièveté de la vie, 1.3)",
     "text": "Ce n'est pas que nous ayons peu de temps, c'est que nous en perdons beaucoup.",
     "theme": "wisdom"
   },
   {
-    "author": "Lao Tseu",
+    "author": "Lao Tseu (Tao Tö King, chap. 33)",
     "text": "Celui qui connaît les autres est sage ; celui qui se connaît lui-même est éclairé.",
     "theme": "wisdom"
   },
@@ -50,7 +50,7 @@
     "theme": "wisdom"
   },
   {
-    "author": "Lao Tseu",
+    "author": "Lao Tseu (Tao Tö King, 64)",
     "text": "Un voyage de mille lieues commence toujours par un premier pas.",
     "theme": "motivation"
   },
@@ -60,7 +60,7 @@
     "theme": "motivation"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (Lettres à Lucilius, 1.2)",
     "text": "Pendant qu'on remet à plus tard, la vie passe.",
     "theme": "motivation"
   },
@@ -95,7 +95,7 @@
     "theme": "resilience"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (Lettres à Lucilius, 78.2)",
     "text": "Parfois, même vivre est un acte de courage.",
     "theme": "resilience"
   },
@@ -145,7 +145,7 @@
     "theme": "calm"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (De la colère, II.29)",
     "text": "Le meilleur remède à la colère, c'est le délai.",
     "theme": "calm"
   },
@@ -250,7 +250,7 @@
     "theme": "mindfulness"
   },
   {
-    "author": "Fiodor Dostoïevski",
+    "author": "Fiodor Dostoïevski (L’Idiot, partie III, chap. V, d’après une réplique d’Hippolyte)",
     "text": "La beauté sauvera le monde.",
     "theme": "hope"
   },
@@ -295,7 +295,7 @@
     "theme": "self-awareness"
   },
   {
-    "author": "Socrate",
+    "author": "Socrate (Platon, Apologie de Socrate, 38a)",
     "text": "Une vie sans examen ne vaut pas la peine d'être vécue.",
     "theme": "self-awareness"
   },
@@ -320,12 +320,12 @@
     "theme": "self-awareness"
   },
   {
-    "author": "Lao Tseu",
+    "author": "Lao Tseu (Tao Tö King, chap. 33)",
     "text": "Celui qui vainc les autres est fort ; celui qui se vainc lui-même est puissant.",
     "theme": "self-awareness"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (Lettres à Lucilius, 7.8)",
     "text": "Fréquente ceux qui peuvent te rendre meilleur.",
     "theme": "relationships"
   },
@@ -340,12 +340,12 @@
     "theme": "relationships"
   },
   {
-    "author": "Antoine de Saint-Exupéry",
+    "author": "Antoine de Saint-Exupéry (Le Petit Prince, chap. XXI, le renard)",
     "text": "C'est le temps que tu as perdu pour ta rose qui fait ta rose si importante.",
     "theme": "relationships"
   },
   {
-    "author": "Antoine de Saint-Exupéry",
+    "author": "Antoine de Saint-Exupéry (Le Petit Prince, chap. XXI, le renard)",
     "text": "On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.",
     "theme": "relationships"
   },
@@ -760,17 +760,17 @@
     "theme": "wisdom"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (Lettres à Lucilius, 2.6)",
     "text": "Ce n'est pas celui qui a trop peu, mais celui qui désire davantage, qui est pauvre.",
     "theme": "wisdom"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (Lettres à Lucilius, 71.3)",
     "text": "Il n'y a pas de vent favorable pour celui qui ne sait pas vers quel port il navigue.",
     "theme": "wisdom"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (Lettres à Lucilius, 76.6)",
     "text": "Personne n'est jamais devenu sage par hasard.",
     "theme": "wisdom"
   },
@@ -780,7 +780,7 @@
     "theme": "resilience"
   },
   {
-    "author": "Sénèque",
+    "author": "Sénèque (De la vie heureuse, 24.3)",
     "text": "Partout où il y a un être humain, il y a une occasion de faire le bien.",
     "theme": "wisdom"
   },

@@ -10,17 +10,17 @@
     "theme": "wisdom"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Briefe an Lucilius, 13.4)",
     "text": "Wir leiden öfter in der Vorstellung als in der Wirklichkeit.",
     "theme": "wisdom"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Von der Kürze des Lebens, 1.3)",
     "text": "Wir haben nicht zu wenig Zeit, sondern wir verschwenden zu viel davon.",
     "theme": "wisdom"
   },
   {
-    "author": "Laozi",
+    "author": "Laozi (Daodejing, Kap. 33)",
     "text": "Wer andere kennt, ist klug; wer sich selbst kennt, ist erleuchtet.",
     "theme": "wisdom"
   },
@@ -50,7 +50,7 @@
     "theme": "wisdom"
   },
   {
-    "author": "Laozi",
+    "author": "Laozi (Daodejing, 64)",
     "text": "Auch eine Reise von tausend Meilen beginnt mit einem ersten Schritt.",
     "theme": "motivation"
   },
@@ -60,7 +60,7 @@
     "theme": "motivation"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Briefe an Lucilius, 1.2)",
     "text": "Während wir aufschieben, eilt das Leben vorbei.",
     "theme": "motivation"
   },
@@ -95,7 +95,7 @@
     "theme": "resilience"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Briefe an Lucilius, 78.2)",
     "text": "Manchmal ist schon das Leben selbst ein Akt des Mutes.",
     "theme": "resilience"
   },
@@ -145,7 +145,7 @@
     "theme": "calm"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Über den Zorn, II.29)",
     "text": "Das beste Heilmittel gegen den Zorn ist der Aufschub.",
     "theme": "calm"
   },
@@ -250,7 +250,7 @@
     "theme": "mindfulness"
   },
   {
-    "author": "Fjodor Dostojewski",
+    "author": "Fjodor Dostojewski (Der Idiot, Teil III, Kap. V, nach Ippolits Äußerung)",
     "text": "Die Schönheit wird die Welt retten.",
     "theme": "hope"
   },
@@ -295,7 +295,7 @@
     "theme": "self-awareness"
   },
   {
-    "author": "Sokrates",
+    "author": "Sokrates (Platon, Apologie des Sokrates, 38a)",
     "text": "Ein ungeprüftes Leben ist nicht lebenswert.",
     "theme": "self-awareness"
   },
@@ -320,12 +320,12 @@
     "theme": "self-awareness"
   },
   {
-    "author": "Laozi",
+    "author": "Laozi (Daodejing, Kap. 33)",
     "text": "Wer andere besiegt, ist stark; wer sich selbst besiegt, ist mächtig.",
     "theme": "self-awareness"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Briefe an Lucilius, 7.8)",
     "text": "Umgib dich mit Menschen, die dich besser machen.",
     "theme": "relationships"
   },
@@ -340,12 +340,12 @@
     "theme": "relationships"
   },
   {
-    "author": "Antoine de Saint-Exupéry",
+    "author": "Antoine de Saint-Exupéry (Der kleine Prinz, Kap. XXI, der Fuchs)",
     "text": "Die Zeit, die du für deine Rose verloren hast, macht deine Rose so wichtig.",
     "theme": "relationships"
   },
   {
-    "author": "Antoine de Saint-Exupéry",
+    "author": "Antoine de Saint-Exupéry (Der kleine Prinz, Kap. XXI, der Fuchs)",
     "text": "Man sieht nur mit dem Herzen gut. Das Wesentliche ist für die Augen unsichtbar.",
     "theme": "relationships"
   },
@@ -760,17 +760,17 @@
     "theme": "wisdom"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Briefe an Lucilius, 2.6)",
     "text": "Nicht wer zu wenig hat, sondern wer mehr begehrt, ist arm.",
     "theme": "wisdom"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Briefe an Lucilius, 71.3)",
     "text": "Wer nicht weiß, welchen Hafen er ansteuert, für den ist kein Wind der richtige.",
     "theme": "wisdom"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Briefe an Lucilius, 76.6)",
     "text": "Niemand ist je durch Zufall weise geworden.",
     "theme": "wisdom"
   },
@@ -780,7 +780,7 @@
     "theme": "resilience"
   },
   {
-    "author": "Seneca",
+    "author": "Seneca (Vom glücklichen Leben, 24.3)",
     "text": "Wo immer ein Mensch ist, ist Gelegenheit zu einer Wohltat.",
     "theme": "wisdom"
   },

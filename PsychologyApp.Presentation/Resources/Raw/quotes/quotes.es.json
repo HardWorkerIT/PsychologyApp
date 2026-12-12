@@ -10,17 +10,17 @@
     "theme": "wisdom"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Cartas a Lucilio, 13.4)",
     "text": "Sufrimos más a menudo en la imaginación que en la realidad.",
     "theme": "wisdom"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Sobre la brevedad de la vida, 1.3)",
     "text": "No es que tengamos poco tiempo, sino que perdemos mucho.",
     "theme": "wisdom"
   },
   {
-    "author": "Lao Tse",
+    "author": "Lao Tse (Tao Te Ching, cap. 33)",
     "text": "Conocer a los demás es inteligencia; conocerse a uno mismo es verdadera sabiduría.",
     "theme": "wisdom"
   },
@@ -50,7 +50,7 @@
     "theme": "wisdom"
   },
   {
-    "author": "Lao Tse",
+    "author": "Lao Tse (Tao Te Ching, 64)",
     "text": "Un viaje de mil millas comienza con un solo paso.",
     "theme": "motivation"
   },
@@ -60,7 +60,7 @@
     "theme": "motivation"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Cartas a Lucilio, 1.2)",
     "text": "Mientras aplazamos, la vida pasa deprisa.",
     "theme": "motivation"
   },
@@ -95,7 +95,7 @@
     "theme": "resilience"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Cartas a Lucilio, 78.2)",
     "text": "A veces, incluso vivir es un acto de valentía.",
     "theme": "resilience"
   },
@@ -145,7 +145,7 @@
     "theme": "calm"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Sobre la ira, II.29)",
     "text": "El mejor remedio para la ira es la demora.",
     "theme": "calm"
   },
@@ -250,7 +250,7 @@
     "theme": "mindfulness"
   },
   {
-    "author": "Fiódor Dostoyevski",
+    "author": "Fiódor Dostoyevski (El idiota, parte III, cap. V, a partir de una réplica de Hipólito)",
     "text": "La belleza salvará el mundo.",
     "theme": "hope"
   },
@@ -295,7 +295,7 @@
     "theme": "self-awareness"
   },
   {
-    "author": "Sócrates",
+    "author": "Sócrates (Platón, Apología de Sócrates, 38a)",
     "text": "Una vida sin examen no merece ser vivida.",
     "theme": "self-awareness"
   },
@@ -320,12 +320,12 @@
     "theme": "self-awareness"
   },
   {
-    "author": "Lao Tse",
+    "author": "Lao Tse (Tao Te Ching, cap. 33)",
     "text": "Quien vence a otros es fuerte; quien se vence a sí mismo es poderoso.",
     "theme": "self-awareness"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Cartas a Lucilio, 7.8)",
     "text": "Rodéate de personas que puedan mejorarte.",
     "theme": "relationships"
   },
@@ -340,12 +340,12 @@
     "theme": "relationships"
   },
   {
-    "author": "Antoine de Saint-Exupéry",
+    "author": "Antoine de Saint-Exupéry (El principito, cap. XXI, el zorro)",
     "text": "Es el tiempo que has perdido con tu rosa lo que hace a tu rosa tan importante.",
     "theme": "relationships"
   },
   {
-    "author": "Antoine de Saint-Exupéry",
+    "author": "Antoine de Saint-Exupéry (El principito, cap. XXI, el zorro)",
     "text": "Solo se ve bien con el corazón. Lo esencial es invisible a los ojos.",
     "theme": "relationships"
   },
@@ -760,17 +760,17 @@
     "theme": "wisdom"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Cartas a Lucilio, 2.6)",
     "text": "No es pobre el que tiene poco, sino el que desea más.",
     "theme": "wisdom"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Cartas a Lucilio, 71.3)",
     "text": "Ningún viento es favorable para quien no sabe a qué puerto se dirige.",
     "theme": "wisdom"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Cartas a Lucilio, 76.6)",
     "text": "Nadie se ha vuelto sabio por casualidad.",
     "theme": "wisdom"
   },
@@ -780,7 +780,7 @@
     "theme": "resilience"
   },
   {
-    "author": "Séneca",
+    "author": "Séneca (Sobre la vida feliz, 24.3)",
     "text": "Dondequiera que haya un ser humano, hay una oportunidad para la bondad.",
     "theme": "wisdom"
   },

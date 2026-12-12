@@ -110,6 +110,8 @@ public static partial class ArticleContent
                 P("Before an important task, anxiety may tell you to wait until you feel completely sure or have a perfect plan. Readiness does not always come before starting. First identify what makes the task difficult: an unclear outcome, too much work, missing information, the possibility of a mistake, or a conversation with someone."),
                 H("Choose the first piece"),
                 P("Pick a 5–15 minute step that is safe to do: open the document, gather materials, read the instructions, or ask one clarifying question. Decide in advance where you will stop. If you need permission, expertise, or someone’s agreement, do not guess—write down who can clarify it."),
+                H("Check the condition that determines your next step"),
+                P("You keep putting off signing up for a course because the schedule might not work and you could lose money. Give the first step ten minutes. Open the description, note the class times and find the payment and cancellation terms. If they are unclear, send the organiser one question and stop there. When the reply comes, check it against your schedule and decide whether to apply. The first step counts as complete while the final decision is still open."),
                 H("Review the plan, not yourself"),
                 P("After the first step, check what is clearer and what is still unknown. You can continue, pause, or change the plan. Stopping at the point you chose is part of keeping your agreement with yourself. If the task still feels too large, break it down further or ask for support instead of treating the difficulty as a lack of willpower.")
             ]),
@@ -300,6 +302,8 @@ public static partial class ArticleContent
                 P("When someone is quiet or replies briefly, the mind may quickly supply an explanation: “They are angry” or “I ruined it.” Those are possibilities, but not the only ones. It helps to separate what you actually saw or heard from the meaning you gave it."),
                 H("Check when it is appropriate"),
                 P("If the relationship and question matter, ask calmly and specifically: “Have I understood correctly that…?” or “When would be a good time to talk?” Do not demand an immediate answer from someone who is busy. If clarification is not useful now, acknowledge the uncertainty and wait for more information."),
+                H("Look at a short reply without guessing its tone"),
+                P("You send a colleague a draft and get “OK.” The fact: they replied with one word. The guess: they disliked the work. Decide what you need for your next step. If you agreed to get explicit approval, ask, “Can I send this version, or are we waiting for edits?” If all you needed was confirmation that it arrived, carry on while leaving their mood open."),
                 H("Do not turn a guess into a verdict"),
                 P("Hold more than one explanation in mind: the person may be busy, tired, or may not have seen the message. None has to be correct. The aim is not to replace one certainty with another, but to avoid treating an assumption as proof. Then decide whether a real next step is needed or whether you can return to your own plans.")
             ]),
@@ -495,6 +499,8 @@ public static partial class ArticleContent
                 P("When energy is low, even ordinary movement can feel like another task. You do not have to convince yourself that a short walk will improve your mood. You can simply check what action feels possible and how it feels. The aim is not a workout, but a considerate check-in with your body."),
                 H("Choose what feels manageable"),
                 P("You might stretch while seated, walk to a window, change position, or spend a few minutes outside. Choose the duration and leave yourself room to stop. If you have health limitations, follow your clinician’s advice; movement should not cause pain or require pushing through discomfort."),
+                H("Try it during an ordinary transition"),
+                P("After reading for a while, you might want to change position. You could adjust the support behind your back, move your fingers or move to another seat if that is comfortable. Notice what changed: are you more comfortable, is it much the same or do you need to rest? If you want to stop after the first movement, that is enough."),
                 H("Notice without grading yourself"),
                 P("Afterward, ask: is anything more comfortable, unchanged, or more tiring? Any answer is useful and does not mean you did something wrong. If rest is what you need, choose rest. If low energy is persistent or sudden, consider discussing it with a health professional.")
             ]),
@@ -508,6 +514,8 @@ public static partial class ArticleContent
                 P("Some activities feel pleasant in the moment; others bring a sense of completion or connection to what matters. These are different experiences, and none has to follow every task. When you are tired, it may help to notice an activity’s actual effect instead of expecting instant enjoyment."),
                 H("Plan without overloading yourself"),
                 P("Choose one small option from any category that fits: enjoyment—listen to one song or make tea; completion—clear one surface or answer one email; connection—send a brief message to someone you trust. You can choose just one. Consider time, energy, access, and whether you actually want to do it."),
+                H("Notice what the activity gave you"),
+                P("You sorted one pile of post. It was dull, but the bill you need is now easy to find and deal with. That is a sense of completion. Another day, you might enjoy a favourite song without getting any chores done. If you want to compare, write one line that evening: “Post — clearer what to do next” or “Song — a couple of pleasant minutes.” Use the notes to decide what you might want tomorrow."),
                 H("Review the experience gently"),
                 P("Afterward, note separately whether it felt pleasant and whether you felt “I finished something.” If neither changed, that is not failure and not a reason to force a repeat. You may need rest, a different format, or a smaller step. These observations can make future plans more realistic, not become a score of your worth.")
             ]),
@@ -620,6 +628,8 @@ public static partial class ArticleContent
                 P("Waking at night does not mean the rest of the night is lost. Repeated clock-checking and counting the hours can add pressure. If you can, avoid looking at the time and do not demand that you fall asleep immediately. Make the setting as calm and safe as you reasonably can."),
                 H("Choose a quiet activity"),
                 P("If lying in bed becomes uncomfortable and sleep is not returning, you might get up briefly and do something quiet in dim light. Return to bed when you feel sleepy again. You do not have to follow advice that feels uncomfortable; consider your safety, how you feel, and your clinician’s guidance."),
+                H("Have a simple option ready for waking up"),
+                P("If tomorrow’s meeting starts going round in your head, leave a brief reminder: “Check the address in the morning.” One line is enough. If getting up is comfortable and safe, read a few pages of a familiar book in dim light and go back to bed when sleepy. If getting up is difficult, you can stay comfortable and rest. There is no need to time yourself or make sleep happen on a schedule."),
                 H("Set tomorrow’s worries aside"),
                 P("If thoughts about tasks keep repeating, write down one task or question and leave it for the morning. In the morning, keep your usual routine as much as possible without demanding too much to compensate for the night. If sleep problems persistently affect your wellbeing or daily life, discuss them with a health professional.")
             ]),
@@ -664,6 +674,8 @@ public static partial class ArticleContent
                 P("When energy is low, the point of a larger task can disappear. Instead of asking, “What should I get done?”, try, “What matters to me in this situation?” It might be care, connection, curiosity, reliability, or rest. A value is not a checklist item or a measure of productivity; it is a direction that can help you choose an action."),
                 H("Make the value concrete"),
                 P("Choose a five- or ten-minute action in that direction: send someone a kind message, open the document you need, water a plant, or go to bed earlier. Make the step small enough to begin without waiting to feel motivated. If recovery matters most right now, rest can be a meaningful action too."),
+                H("Find a small way to do something you care about"),
+                P("Suppose you want to preserve family stories and have no energy for a whole album. Pick one photo and note who is in it and what you remember about that day. If writing feels tiring, make a brief voice note for yourself. You can stop at one photo. Even if your mood stays the same, you have kept one story and found a way to continue when you want to."),
                 H("Notice the experience, not just the outcome"),
                 P("Afterward, notice what was there: interest, tiredness, relief, or nothing in particular. You do not have to force a sense of satisfaction. If the action was unsuitable or unavailable, adjust it or leave it for later. Meaning does not require a big result, and it does not erase real limits.")
             ]),
@@ -677,6 +689,8 @@ public static partial class ArticleContent
                 P("Plans are often made under one set of conditions and carried out under another. If a plan has become unmanageable, that is a reason to review it, not to blame yourself. Separate three things: the direction you care about, the specific goal, and the method for reaching it. Sometimes the meaning can stay while the deadline or workload changes."),
                 H("Choose a workable level"),
                 P("You can set three versions in advance: a minimum for a hard day, a usual step, and an extra amount if you have capacity. For exam preparation, that might mean opening your notes and reading one page, reviewing one topic, or studying the whole section. Choose a minimum that still helps you move forward rather than becoming a punishment."),
+                H("Keep what matters when you have less time"),
+                P("You planned to attend a weekly drawing class, but a change in shifts means it clashes with work. Ask what mattered most: learning a technique, drawing more often or meeting the group. A short recorded lesson might suit the first, a sketch at the weekend the second, and another group the third. Try one option for two weeks and then see whether it still offers what you started for."),
                 H("Review deadlines and agreements"),
                 P("If other people depend on the goal, tell them about a delay early and suggest a realistic new estimate. Look for barriers that keep returning: an unclear next step, too little time, fatigue, or missing resources. Revising a plan is a way to manage conditions; sometimes it is also reasonable to change the goal or ask for help.")
             ]),
@@ -690,6 +704,8 @@ public static partial class ArticleContent
                 P("After finishing something, attention often jumps straight to what remains. The day can then feel like an uninterrupted chain of unfinished tasks. Pause briefly and name a fact without exaggerating it: “I sent the email,” “I asked for help,” or “I rested when I was tired.” This is not a required gratitude ritual or a way to pretend everything is wonderful."),
                 H("Notice what helped"),
                 P("If useful, add one observation: which step worked, what took effort, or what support made a difference. That turns acknowledgment into information for next time instead of a judgment about your worth. Do not compare your pace with someone else’s or dismiss what you did because more remains."),
+                H("Mark a stage even if the work continues"),
+                P("You unpacked one moving box. There are others in the room, but the books from this one are on the shelf. Name the result: “Books put away, empty box cleared.” If sorting one box at a time helped, you can use that again. Decide whether to carry on today. If you need rest, you can stop at this stage and save the next box for another day."),
                 H("Choose the next transition"),
                 P("After the pause, decide what fits now: continue, switch tasks, ask for support, or stop for today. Finishing does not always mean doing everything perfectly; sometimes it means stopping at an agreed and safe point. On a hard day, you can recognize the effort without needing to feel happy about it.")
             ]),
@@ -869,6 +885,8 @@ public static partial class ArticleContent
                 P("When someone close is struggling, it is easy to feel responsible for finding a solution or removing their distress. Support does not require taking responsibility for another person’s feelings or choices. Your care can be warm and still have limits."),
                 H("Ask what kind of help would be useful"),
                 P("Try: “Would it help if I listened, helped with one specific thing, or thought through options with you?” Offer only what you can genuinely do, such as a ten-minute conversation or help with one task. Do not promise constant availability if you cannot provide it."),
+                H("Agree on what you can offer today"),
+                P("Someone close calls in the evening and wants to go over a work conflict again. You can listen, and you have an early start. Try: “I can talk until nine. Would you like me to listen now and call again tomorrow if we need to?” Offer tomorrow only if you have time. As the call ends, remind them: “I need to go now. Thanks for telling me.” If they are disappointed, you can acknowledge it and end the call at the agreed time."),
                 H("State your boundary clearly"),
                 P("You might say: “I care and can talk now, but I cannot solve this for you.” If you cannot help, suggest another resource only when appropriate. If there is immediate danger, do not rely on personal support alone; involve a trusted person, professional, or emergency service.")
             ]),
@@ -942,6 +960,8 @@ public static partial class ArticleContent
                 P("A boundary is not a way to make someone behave differently. It is a clear statement of what is acceptable to you and what you will do if a situation continues. Choose one specific event instead of explaining the whole relationship. If speaking directly could lead to threats or violence, do not rehearse it alone; consider safety and support first."),
                 H("Keep it brief and use “I”"),
                 P("Try this structure: “When X happens, Y is difficult for me. I am asking for Z; if it continues, I will do W.” For example: “I can discuss this without insults. If they continue, I will end the call.” Promise only an action you can take yourself. You do not have to prove that your boundary is valid or get the other person to agree."),
+                H("Try a boundary in an everyday situation"),
+                P("Someone you know often calls without warning while you are working. You can say, “I can’t talk during the day. Please text and I’ll reply after work.” If they call again straight away, you can let it ring and return to the message at the time you said. If you have urgent responsibilities in common, agree in advance how to reach each other about them. This tells the person when they can expect a reply."),
                 H("Repeat once, then follow through"),
                 P("If you are drawn into an argument about whether you are allowed to set a boundary, calmly repeat it without adding new defenses. Then do what you said, if it is safe. Someone may be upset by a boundary, and it can still matter. If circumstances change, you may revise it or ask for help maintaining it.")
             ]),
@@ -1031,6 +1051,8 @@ public static partial class ArticleContent
                 P("When the refusal is clear, do not turn clarification into pressure. The other person may decline or choose not to explain. You can feel disappointed, take a pause, and decide what to do next. Accepting the answer does not mean you must agree that it is fair in every way; it means not trying to obtain agreement through pressure."),
                 H("Find another route"),
                 P("If the need remains, separate the need from this particular source of help. You might ask once about a different time or option if the person seems open to that. Otherwise, consider whom else to ask, which part you can handle yourself, or whether the task can wait."),
+                H("Take a moment if the refusal stings"),
+                P("You asked someone to help move a table and they said they could not. You can say, “I understand, thanks for letting me know,” and take a moment even if you are upset. When ready, state the task again: the table needs moving by Saturday. You could look for a delivery service or ask someone else. If their tone bothered you, that is a separate conversation you can have later while respecting their answer."),
                 H("Make room for disappointment"),
                 P("Name the feeling plainly: “I’m disappointed; I was counting on help.” You do not have to convince yourself the refusal does not matter or that you should feel calm immediately. When the first reaction settles, review your options and choose one next step. One declined request does not define your worth."),
             ]),
@@ -1148,6 +1170,8 @@ public static partial class ArticleContent
                 P("Loneliness can make the first step feel unusually hard. You do not have to become sociable overnight or find a close friend right away. Choose a low-pressure contact: send an acquaintance one line, greet a neighbor, spend time near people in a familiar place, or join a conversation about a neutral topic. A small step is an experiment, not a test."),
                 H("Match the contact to your capacity"),
                 P("Think about what usually feels manageable: a message, a short call, a group activity, or simply being in a familiar public place. You can set a time limit and plan how to leave if you get tired. Choose a person and setting with less pressure. If there is no reply, do not use one moment to judge your worth; try another time or format."),
+                H("Pick a familiar place and a short exchange"),
+                P("If you often visit a library, start with an ordinary question: “Where can I find books about local history?” The conversation can end there. If you feel like another exchange, you can say hello a few days later or ask whether the library holds open events. If it was noisy or the conversation tired you, try a quieter time or message someone you know. Notice which format suits you better."),
                 H("Notice what suits you"),
                 P("Afterward, note what felt comfortable, what took energy, and how long you needed to recover. The goal is not to count conversations or endure an unpleasant setting. If loneliness keeps interfering with daily life or your wellbeing is getting worse, consider reaching out to a trusted person or professional.")
             ]),

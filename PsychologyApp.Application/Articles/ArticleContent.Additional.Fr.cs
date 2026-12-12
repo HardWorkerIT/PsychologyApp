@@ -110,6 +110,8 @@ public static partial class ArticleContent
                 P("Avant une tâche importante, l’anxiété peut vous dire d’attendre une confiance totale ou un plan parfait. Pourtant, on ne se sent pas toujours prêt avant de commencer. Repérez d’abord ce qui rend la tâche difficile : résultat incertain, trop grande ampleur, information manquante, risque d’erreur ou conversation à mener."),
                 H("Choisissez la première partie"),
                 P("Prenez une étape sûre de 5 à 15 minutes : ouvrir un document, rassembler le matériel, lire les consignes ou poser une question précise. Décidez à l’avance où vous arrêterez. Si une autorisation, un savoir-faire ou l’accord de quelqu’un est nécessaire, ne devinez pas : notez à qui demander."),
+                H("Vérifiez ce qui détermine la prochaine étape"),
+                P("Vous repoussez l’inscription à un cours par peur de choisir des horaires qui ne vous conviennent pas et de perdre de l’argent. Prenez dix minutes pour commencer. Ouvrez la description, notez les horaires et cherchez les conditions de paiement et d’annulation. Si quelque chose reste flou, posez une question à l’organisateur et arrêtez-vous là. À la réponse, comparez les horaires avec votre agenda et décidez si vous vous inscrivez. La première étape est terminée même si la décision reste ouverte."),
                 H("Examinez le plan, pas votre valeur"),
                 P("Après cette étape, vérifiez ce qui est plus clair et ce qui reste inconnu. Vous pouvez poursuivre, faire une pause ou ajuster le plan. S’arrêter au point prévu fait aussi partie de l’engagement pris avec vous-même. Si la tâche reste trop lourde, découpez-la davantage ou demandez du soutien plutôt que d’y voir un manque de volonté.")
             ]),
@@ -300,6 +302,8 @@ public static partial class ArticleContent
                 P("Quand quelqu’un se tait ou répond brièvement, l’esprit peut inventer une explication : « Cette personne est fâchée » ou « J’ai tout gâché ». Ce sont des possibilités, mais pas les seules. Séparez ce que vous avez réellement vu ou entendu du sens que vous lui avez donné."),
                 H("Demandez une précision si c’est utile"),
                 P("Si la relation et la question comptent, posez calmement une question concrète : « Ai-je bien compris que… ? » ou « Quand serait-il possible d’en parler ? ». N’exigez pas une réponse immédiate si la personne est occupée. Si la clarification n’est pas utile maintenant, reconnaissez l’incertitude et attendez d’autres éléments."),
+                H("Examinez la réponse brève sans deviner le ton"),
+                P("Vous envoyez un brouillon et recevez « OK ». Le fait est qu’on vous a répondu en un mot. Votre hypothèse est que le travail a déplu. Voyez ce qui vous manque pour avancer. Si vous attendiez une validation explicite, demandez : « Je peux envoyer cette version ou on attend encore des corrections ? » Si vous aviez seulement besoin d’un accusé de réception, vous pouvez poursuivre sans conclure quoi que ce soit sur l’humeur de l’autre."),
                 H("Ne transformez pas une supposition en verdict"),
                 P("Gardez plusieurs explications en tête : la personne est peut-être occupée, fatiguée ou n’a pas vu le message. Aucune n’est forcément vraie. Le but n’est pas de remplacer une certitude par une autre, mais de ne pas prendre une supposition pour une preuve. Décidez ensuite si une action est nécessaire ou si vous pouvez reprendre vos activités.")
             ]),
@@ -495,6 +499,8 @@ public static partial class ArticleContent
                 P("Quand l’énergie manque, même un mouvement ordinaire peut sembler être une tâche de plus. Vous n’avez pas à vous convaincre qu’une courte promenade améliorera votre humeur. Vous pouvez simplement voir ce qui vous paraît possible et comment vous le vivez. Le but n’est pas de vous entraîner, mais de prendre soin des besoins de votre corps."),
                 H("Choisissez une option accessible"),
                 P("Vous pouvez vous étirer assis, aller jusqu’à une fenêtre, changer de position ou sortir quelques minutes. Choisissez vous-même la durée et gardez la possibilité de vous arrêter. En cas de problème de santé, suivez les conseils médicaux ; le mouvement ne doit pas provoquer de douleur ni vous obliger à forcer."),
+                H("Essayez à un moment ordinaire de la journée"),
+                P("Après avoir lu un moment, vous pourriez avoir envie de changer de position. Ajustez le soutien de votre dos, bougez les doigts ou changez de siège si cela vous convient. Voyez si vous êtes mieux installé, si rien ne change ou si vous avez besoin de repos. Vous pouvez vous arrêter après le premier mouvement."),
                 H("Observez sans vous noter"),
                 P("Demandez-vous ensuite si quelque chose est plus confortable, inchangé ou plus fatigant. Toute réponse est utile et ne signifie pas que vous avez mal fait. Si le repos vous convient mieux, choisissez-le. Si le manque d’énergie persiste ou survient brutalement, vous pouvez en parler à un professionnel de santé.")
             ]),
@@ -508,6 +514,8 @@ public static partial class ArticleContent
                 P("Certaines activités sont agréables sur le moment ; d’autres donnent une impression d’achèvement ou de lien avec ce qui compte. Ce sont des expériences différentes, et aucune n’a à suivre chaque tâche. Quand vous êtes fatigué, observez plutôt l’effet réel d’une activité que d’attendre une joie immédiate."),
                 H("Prévoyez sans vous surcharger"),
                 P("Choisissez une petite option adaptée : pour le plaisir, écouter une chanson ou boire un thé ; pour achever, ranger une surface ou répondre à un courriel ; pour le lien, écrire brièvement à une personne de confiance. Un seul choix suffit. Tenez compte du temps, de l’énergie, de l’accès et de votre envie réelle."),
+                H("Remarquez ce que l’activité vous a apporté"),
+                P("Vous avez trié une pile de courrier. C’était ennuyeux, mais la facture dont vous avez besoin est maintenant à portée de main. C’est une forme d’accomplissement. Un autre jour, une chanson que vous aimez peut vous faire plaisir sans faire avancer vos tâches. Si vous voulez comparer, notez une ligne le soir : « Courrier : je vois mieux la suite » ou « Chanson : quelques minutes agréables ». Ces notes peuvent guider votre choix du lendemain."),
                 H("Faites le point avec douceur"),
                 P("Notez séparément si l’activité était agréable et si vous avez ressenti « j’ai terminé quelque chose ». Si rien n’a changé, ce n’est pas un échec et vous n’avez pas à vous forcer à recommencer. Il vous faut peut-être du repos, un autre format ou une étape plus petite. Ces observations servent à rendre vos plans réalistes, pas à mesurer votre valeur.")
             ]),
@@ -620,6 +628,8 @@ public static partial class ArticleContent
                 P("Un réveil nocturne ne signifie pas que le reste de la nuit est perdu. Vérifier souvent l’heure et compter les heures peut ajouter de la pression. Si vous le pouvez, évitez l’horloge et ne vous exigez pas de vous rendormir immédiatement. Rendez l’environnement aussi calme et sûr que possible."),
                 H("Choisissez une activité calme"),
                 P("Si rester au lit devient désagréable et que le sommeil ne revient pas, vous pouvez vous lever un moment et faire quelque chose de tranquille sous une lumière douce. Retournez au lit lorsque vous somnolez. Ne suivez pas une recommandation qui vous met mal à l’aise ; tenez compte de votre sécurité, de votre état et des conseils médicaux."),
+                H("Prévoyez une option simple en cas de réveil"),
+                P("Si la réunion du lendemain vous tourne dans la tête, notez un rappel : « Vérifier l’adresse demain matin. » Une ligne suffit. Si vous pouvez vous lever facilement et sans risque, lisez quelques pages d’un livre familier sous une lumière douce, puis retournez au lit quand la somnolence revient. Si vous lever est difficile, vous pouvez rester dans une position confortable et vous reposer. Inutile de vous chronométrer ou d’exiger de dormir à une heure précise."),
                 H("Mettez les soucis de demain de côté"),
                 P("Si les tâches reviennent en boucle, notez-en une ou écrivez une question, puis reprenez-la le matin. Le lendemain, gardez autant que possible votre rythme habituel sans vous imposer trop pour compenser la nuit. Si les troubles du sommeil affectent durablement votre bien-être ou votre quotidien, parlez-en à un professionnel de santé.")
             ]),
@@ -664,6 +674,8 @@ public static partial class ArticleContent
                 P("Quand l’énergie manque, le sens d’une tâche importante peut disparaître. Au lieu de vous demander seulement « Qu’est-ce que je devrais finir ? », essayez : « Qu’est-ce qui compte pour moi dans cette situation ? » Cela peut être le soin, le lien, la curiosité, la fiabilité ou le repos. Une valeur n’est ni une case à cocher ni une mesure de productivité; c’est une direction pour choisir une action."),
                 H("Rendez cette valeur concrète"),
                 P("Choisissez une action de cinq à dix minutes dans cette direction : envoyer un message chaleureux, ouvrir le document nécessaire, arroser une plante ou vous coucher plus tôt. Réduisez le geste pour pouvoir commencer sans attendre la motivation. Si le repos est prioritaire aujourd’hui, il peut lui aussi être une action qui a du sens."),
+                H("Trouvez un geste simple pour ce qui compte"),
+                P("Vous aimeriez garder des souvenirs de famille et n’avez pas l’énergie de créer tout un album. Choisissez une photo et notez qui y figure et ce dont vous vous souvenez. Si écrire vous fatigue, faites une courte note vocale pour vous-même. Une seule photo suffit. Même si votre humeur ne change pas, vous aurez conservé un souvenir et saurez comment reprendre quand vous en aurez envie."),
                 H("Observez l’expérience, pas seulement le résultat"),
                 P("Ensuite, remarquez ce qui était présent : intérêt, fatigue, soulagement ou rien de particulier. Vous n’avez pas à forcer un sentiment de satisfaction. Si l’action ne convenait pas ou était inaccessible, adaptez-la ou reportez-la. Le sens n’exige pas un grand résultat et n’efface pas les contraintes réelles.")
             ]),
@@ -677,6 +689,8 @@ public static partial class ArticleContent
                 P("On prépare souvent un plan dans certaines conditions, puis on doit l’appliquer dans d’autres. S’il est devenu impossible à tenir, c’est une raison de le revoir, pas de vous blâmer. Distinguez la direction qui vous importe, l’objectif précis et la manière de l’atteindre. Le sens peut rester le même même si le délai ou le volume de travail change."),
                 H("Choisissez un niveau réaliste"),
                 P("Vous pouvez prévoir trois versions : un minimum pour les jours difficiles, l’étape habituelle et un complément si vous avez de l’énergie. Pour préparer un examen, cela peut être ouvrir vos notes et lire une page, revoir un sujet ou travailler toute la partie. Choisissez un minimum qui aide à avancer sans devenir une punition."),
+                H("Gardez l’essentiel quand vous avez moins de temps"),
+                P("Vous vouliez suivre un cours de dessin chaque semaine, mais vos nouveaux horaires de travail coïncident avec ceux du cours. Qu’est-ce qui comptait le plus : apprendre une technique, dessiner plus souvent ou retrouver le groupe ? Selon votre réponse, essayez une courte vidéo, un croquis le week-end ou un autre groupe. Testez une option pendant deux semaines et voyez si elle vous apporte ce que vous recherchiez au départ."),
                 H("Réexaminez les délais et les accords"),
                 P("Si d’autres personnes dépendent de l’objectif, prévenez-les tôt du retard et proposez une nouvelle échéance réaliste. Repérez les obstacles récurrents : prochaine étape floue, manque de temps, fatigue ou ressources indisponibles. Adapter le plan permet de tenir compte des conditions; il peut aussi être raisonnable de modifier l’objectif ou de demander de l’aide.")
             ]),
@@ -690,6 +704,8 @@ public static partial class ArticleContent
                 P("Après avoir terminé quelque chose, l’attention passe souvent aussitôt à ce qui reste. La journée peut alors sembler n’être qu’une suite de tâches inachevées. Faites une brève pause et nommez un fait sans l’exagérer : « J’ai envoyé le message », « J’ai demandé de l’aide » ou « Je me suis reposé quand j’étais épuisé ». Ce n’est ni un rituel obligatoire de gratitude ni une façon de prétendre que tout va bien."),
                 H("Repérez ce qui vous a aidé"),
                 P("Si cela vous est utile, ajoutez une observation : quelle étape a fonctionné, qu’est-ce qui a demandé un effort et quel soutien a compté ? Reconnaître l’action devient ainsi une information pour la prochaine fois, pas un jugement sur votre valeur. Ne comparez pas votre rythme à celui des autres et ne minimisez pas ce que vous avez fait parce qu’il reste du travail."),
+                H("Marquez une étape même si le travail continue"),
+                P("Vous avez déballé un carton du déménagement. Il en reste dans la pièce, mais les livres de celui-ci sont sur l’étagère. Nommez le résultat : « Livres rangés, carton vide retiré. » Si avancer carton par carton vous a aidé, gardez cette idée pour la suite. Décidez si vous souhaitez continuer aujourd’hui. Si vous avez besoin de repos, vous pouvez vous arrêter là et garder le prochain carton pour un autre jour."),
                 H("Choisissez la transition suivante"),
                 P("Après la pause, décidez de ce qui convient : continuer, changer de tâche, demander du soutien ou vous arrêter pour aujourd’hui. Terminer ne signifie pas toujours tout faire parfaitement; il peut suffire de s’arrêter à une étape prévue et sûre. Une journée difficile permet de reconnaître l’effort sans devoir ressentir de la joie.")
             ]),
@@ -869,6 +885,8 @@ public static partial class ArticleContent
                 P("Quand un proche va mal, on peut se sentir obligé de trouver une solution ou de faire disparaître sa détresse. Soutenir ne signifie pas être responsable des émotions et des choix d’autrui. Votre présence peut être chaleureuse et limitée à la fois."),
                 H("Demandez quel soutien serait utile"),
                 P("Demandez : « Tu veux que j’écoute, que je t’aide pour une chose précise ou qu’on réfléchisse aux options ? ». Proposez seulement ce que vous pouvez réellement faire, comme parler dix minutes ou aider pour une tâche. Ne promettez pas une disponibilité constante si elle n’est pas possible."),
+                H("Convenez de l’aide que vous pouvez offrir aujourd’hui"),
+                P("Un proche appelle le soir pour reparler d’un conflit au travail. Vous pouvez l’écouter et devez vous lever tôt. Essayez : « Je peux parler jusqu’à 21 h. Tu veux que je t’écoute maintenant et qu’on se rappelle demain si besoin ? » Proposez demain si vous êtes disponible. À la fin, dites : « Je dois raccrocher. Merci de m’en avoir parlé. » Si la personne est déçue, vous pouvez le reconnaître et terminer l’appel à l’heure convenue."),
                 H("Exprimez clairement votre limite"),
                 P("Vous pouvez dire : « Je tiens à toi et je peux parler maintenant, mais je ne peux pas régler ça à ta place. » Si vous ne pouvez pas aider, proposez une autre ressource seulement si cela convient. En cas de danger immédiat, ne comptez pas uniquement sur le soutien personnel : contactez un proche, un professionnel ou les services d’urgence.")
             ]),
@@ -942,6 +960,8 @@ public static partial class ArticleContent
                 P("Une limite ne sert pas à obliger l’autre à se comporter autrement. Elle indique clairement ce qui vous convient et ce que vous ferez si la situation continue. Choisissez un épisode précis plutôt que de raconter toute la relation. Si une parole directe risque d’entraîner des menaces ou de la violence, ne vous entraînez pas seul : pensez d’abord à votre sécurité et au soutien possible."),
                 H("Soyez bref et parlez en votre nom"),
                 P("Vous pouvez suivre cette structure : « Quand X se produit, Y est difficile pour moi. Je demande Z; si cela continue, je ferai W. » Par exemple : « Je veux bien en parler sans insultes. Si elles continuent, je mettrai fin à l’appel. » N’annoncez qu’une action qui dépend de vous et que vous pourrez tenir. Vous n’avez pas à prouver que votre limite est légitime ni à obtenir l’accord de l’autre."),
+                H("Posez une limite dans une situation ordinaire"),
+                P("Une connaissance vous appelle souvent sans prévenir pendant le travail. Vous pouvez dire : « Je ne peux pas parler dans la journée. Écris-moi et je te répondrai après le travail. » Si la personne rappelle aussitôt, vous pouvez laisser sonner et répondre au moment annoncé. Si vous avez des responsabilités urgentes en commun, convenez à l’avance d’un moyen de vous joindre dans ces cas. La personne sait ainsi quand attendre une réponse."),
                 H("Répétez une fois, puis agissez"),
                 P("Si l’on vous entraîne dans un débat sur votre droit à poser une limite, répétez-la calmement, sans nouvelles justifications. Puis faites ce que vous avez annoncé, si c’est sûr. Une limite peut déplaire à quelqu’un tout en restant importante. Si les circonstances changent, vous pouvez l’ajuster ou demander de l’aide pour la faire respecter.")
             ]),
@@ -1031,6 +1051,8 @@ public static partial class ArticleContent
                 P("Si le refus est clair, ne transformez pas la demande de précision en pression. L’autre personne peut refuser ou ne pas expliquer pourquoi. Vous pouvez être déçu, faire une pause et décider de la suite. Accepter la réponse ne signifie pas la trouver juste à tous égards ; cela signifie ne pas obtenir un accord par la pression."),
                 H("Cherchez une autre voie"),
                 P("Si le besoin demeure, distinguez-le de cette source d’aide particulière. Si la personne semble disposée à en parler, vous pouvez demander une fois s’il existe un autre moment ou une autre option. Sinon, voyez qui d’autre contacter, quelle partie vous pouvez faire vous-même ou si la tâche peut attendre."),
+                H("Prenez un moment si le refus vous touche"),
+                P("Vous avez demandé à quelqu’un de vous aider à transporter une table, et la personne ne peut pas. Vous pouvez dire « D’accord, merci de m’avoir prévenu » et prendre un moment, même si vous êtes déçu. Ensuite, reformulez la tâche : la table doit être déplacée d’ici samedi. Vous pouvez chercher un service de transport ou demander à quelqu’un d’autre. Si le ton vous a blessé, vous pourrez en parler séparément, tout en respectant le refus."),
                 H("Faites une place à la déception"),
                 P("Nommez simplement ce que vous ressentez : « Je suis déçu, je comptais sur cette aide. » Vous n’avez pas à vous convaincre que cela ne compte pas ni à retrouver immédiatement votre calme. Quand la première réaction s’apaise, examinez les possibilités et choisissez une étape. Le refus d’une demande ne définit pas votre valeur."),
             ]),
@@ -1148,6 +1170,8 @@ public static partial class ArticleContent
                 P("La solitude peut rendre le premier pas particulièrement difficile. Vous n’avez pas à devenir sociable du jour au lendemain ni à trouver tout de suite un ami proche. Choisissez un contact peu exigeant : envoyer un mot à une connaissance, saluer un voisin, être près d’autres personnes dans un lieu familier ou parler d’un sujet neutre. Un petit pas est un essai, pas un examen."),
                 H("Adaptez le contact à votre énergie"),
                 P("Pensez à ce qui vous semble généralement le plus facile : un message, un bref appel, une activité de groupe ou simplement un lieu public familier. Vous pouvez limiter la durée et prévoir comment partir si vous vous fatiguez. Choisissez une personne et un cadre peu pressants. Sans réponse, ne tirez pas de conclusion sur votre valeur à partir d’un seul moment; essayez à un autre moment ou sous une autre forme."),
+                H("Choisissez un lieu familier et un échange bref"),
+                P("Si vous allez souvent à la bibliothèque, posez une question ordinaire : « Où puis-je trouver des livres sur l’histoire de la ville ? » L’échange peut s’arrêter là. Si vous avez envie de renouer le contact, vous pouvez saluer quelqu’un quelques jours plus tard ou demander s’il y a des rencontres ouvertes à tous. Si le bruit ou l’échange vous a fatigué, essayez un moment plus calme ou écrivez à une connaissance. Voyez quelle forme vous convient le mieux."),
                 H("Repérez ce qui vous convient"),
                 P("Après coup, remarquez ce qui était confortable, ce qui vous a coûté de l’énergie et le temps de récupération nécessaire. Le but n’est pas de compter les échanges ni de supporter un environnement pénible. Si la solitude perturbe durablement votre quotidien ou que votre état se dégrade, demandez du soutien à une personne de confiance ou à un professionnel.")
             ]),

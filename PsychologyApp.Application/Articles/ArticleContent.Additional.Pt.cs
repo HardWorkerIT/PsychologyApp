@@ -110,6 +110,8 @@ public static partial class ArticleContent
                 P("Antes de uma tarefa importante, a ansiedade pode sugerir que você espere até ter certeza total ou um plano perfeito. Mas a confiança nem sempre vem antes do começo. Primeiro, identifique o que torna a tarefa difícil: resultado pouco claro, volume grande, falta de informação, possibilidade de erro ou uma conversa."),
                 H("Escolha a primeira parte"),
                 P("Defina uma etapa segura de 5 a 15 minutos: abrir o documento, reunir materiais, ler as instruções ou fazer uma pergunta para esclarecer algo. Decida antes onde vai parar. Se precisar de autorização, conhecimento ou acordo de alguém, não tente adivinhar: anote com quem pode confirmar."),
+                H("Confira o que precisa saber para dar o próximo passo"),
+                P("Você adia a inscrição num curso por receio de escolher um horário ruim e perder dinheiro. Separe dez minutos para começar. Abra a descrição, anote os horários e procure as condições de pagamento e cancelamento. Se algo não estiver claro, mande uma pergunta para a organização e pare por aí. Quando chegar a resposta, confira sua agenda e decida se vai se inscrever. A primeira etapa pode estar concluída mesmo com a decisão final em aberto."),
                 H("Revise o plano, não o seu valor"),
                 P("Depois da primeira etapa, veja o que ficou mais claro e o que continua desconhecido. Você pode continuar, pausar ou mudar o plano. Parar no ponto combinado também é cumprir o acordo consigo. Se a tarefa ainda parecer grande demais, divida-a em partes menores ou peça apoio, em vez de atribuir a dificuldade à falta de força de vontade.")
             ]),
@@ -300,6 +302,8 @@ public static partial class ArticleContent
                 P("Quando alguém fica em silêncio ou responde brevemente, a mente pode completar a história: «Está com raiva» ou «Estraguei tudo». São possibilidades, mas não as únicas. Ajuda separar o que você realmente viu ou ouviu do significado que atribuiu àquilo."),
                 H("Pergunte se isso for importante"),
                 P("Se a relação e a questão importam, pergunte com calma e de forma concreta: «Entendi direito que…?» ou «Quando seria um bom momento para conversar?». Não exija resposta imediata se a pessoa estiver ocupada. Se esclarecer agora não ajudar, reconheça a dúvida e espere por mais informações."),
+                H("Olhe a resposta curta sem adivinhar o tom"),
+                P("Você envia um rascunho e recebe um «Ok». O fato: a resposta veio em uma palavra. A suposição: a pessoa não gostou do trabalho. Veja o que precisa saber para seguir. Se vocês combinaram uma aprovação explícita, pergunte: «Posso enviar esta versão ou ainda vamos aguardar ajustes?». Se só precisava confirmar o recebimento, pode continuar sem concluir nada sobre o humor da pessoa."),
                 H("Não transforme suposição em sentença"),
                 P("Mantenha mais de uma explicação em aberto: a pessoa pode estar ocupada, cansada ou não ter visto a mensagem. Nenhuma precisa ser a correta. O objetivo não é trocar uma certeza por outra, mas não tratar uma suposição como prova. Depois, decida se há um próximo passo real ou se pode voltar às suas atividades.")
             ]),
@@ -495,6 +499,8 @@ public static partial class ArticleContent
                 P("Quando falta energia, até um movimento comum pode parecer mais uma tarefa. Você não precisa se convencer de que uma caminhada curta vai melhorar o humor. Pode apenas observar o que parece possível agora e como se sente. O objetivo não é treinar, mas cuidar do contato com as necessidades do corpo."),
                 H("Escolha uma opção possível"),
                 P("Pode ser alongar-se sentado, ir até a janela, mudar de posição ou ficar alguns minutos ao ar livre. Escolha a duração e mantenha a liberdade de parar. Se tiver limitações de saúde, siga a orientação médica; o movimento não deve causar dor nem exigir que você force o corpo."),
+                H("Experimente num momento comum do dia"),
+                P("Depois de ler por um tempo, talvez você queira mudar de posição. Pode ajustar o apoio atrás das costas, mexer os dedos ou trocar de assento, se for confortável. Veja se ficou mais à vontade, se nada mudou ou se precisa descansar. Se quiser parar depois do primeiro movimento, pode parar por aí."),
                 H("Observe sem se avaliar"),
                 P("Depois, pergunte-se: algo ficou mais confortável, permaneceu igual ou cansou mais? Qualquer resposta é útil e não significa que você fez algo errado. Se o descanso for mais necessário, escolha descansar. Se a falta de energia persistir ou surgir de repente, considere conversar com um profissional de saúde.")
             ]),
@@ -508,6 +514,8 @@ public static partial class ArticleContent
                 P("Algumas atividades são agradáveis enquanto acontecem; outras trazem uma sensação de conclusão ou conexão com algo importante. São experiências diferentes, e nenhuma precisa aparecer depois de cada tarefa. Quando estiver cansado, pode ser mais útil observar o efeito real da atividade do que esperar uma alegria imediata."),
                 H("Planeje sem se sobrecarregar"),
                 P("Escolha uma opção pequena que combine com o momento: para prazer, ouvir uma música ou tomar chá; para concluir algo, arrumar uma superfície ou responder a um e-mail; para conexão, escrever brevemente a alguém de confiança. Uma opção basta. Considere tempo, energia, acesso e vontade própria."),
+                H("Repare no que a atividade trouxe"),
+                P("Você separou uma pilha de cartas. Foi chato, mas agora a conta que precisa pagar está à vista e ficou mais fácil cuidar dela. Isso dá uma sensação de conclusão. Em outro dia, você pode curtir uma música favorita sem adiantar nenhuma tarefa. Para comparar, anote uma linha à noite: «Cartas: ficou mais claro o próximo passo» ou «Música: alguns minutos agradáveis». Use a anotação para pensar no que quer fazer amanhã."),
                 H("Observe a experiência com gentileza"),
                 P("Depois, anote separadamente se foi agradável e se surgiu a sensação de “terminei algo”. Se nada mudou, isso não é fracasso nem motivo para se obrigar a repetir. Talvez você precise descansar, experimentar outro formato ou reduzir o passo. Essas observações ajudam a planejar de modo realista, não a medir seu valor.")
             ]),
@@ -620,6 +628,8 @@ public static partial class ArticleContent
                 P("Acordar à noite não significa que o resto da noite está perdido. Olhar o relógio repetidamente e contar as horas pode aumentar a pressão. Se puder, evite conferir a hora e não exija adormecer imediatamente. Deixe o ambiente o mais calmo e seguro possível."),
                 H("Escolha uma atividade tranquila"),
                 P("Se ficar na cama for desagradável e o sono não voltar, você pode levantar por pouco tempo e fazer algo calmo com luz baixa. Volte quando sentir sono. Não precisa seguir uma orientação que cause desconforto; considere sua segurança, como está se sentindo e as recomendações médicas."),
+                H("Deixe uma opção simples para quando acordar"),
+                P("Se começar a pensar sem parar na reunião de amanhã, anote um lembrete: «Conferir o endereço de manhã». Uma linha basta. Se for confortável e seguro levantar, leia algumas páginas de um livro conhecido com luz baixa e volte para a cama quando sentir sono. Se levantar for difícil, fique numa posição confortável e descanse. Você não precisa contar os minutos nem se obrigar a dormir numa hora certa."),
                 H("Deixe as preocupações de amanhã para amanhã"),
                 P("Se os pensamentos sobre tarefas se repetirem, anote uma tarefa ou pergunta e retome pela manhã. Ao acordar, mantenha sua rotina habitual tanto quanto possível, sem se cobrar demais para compensar a noite. Se dificuldades de sono afetarem seu bem-estar ou o dia a dia de forma persistente, converse com um profissional de saúde.")
             ]),
@@ -664,6 +674,8 @@ public static partial class ArticleContent
                 P("Quando a energia está baixa, o sentido de uma tarefa grande pode desaparecer. Em vez de perguntar apenas “o que preciso terminar?”, experimente: “o que importa para mim nesta situação?”. Pode ser cuidado, conexão, curiosidade, responsabilidade ou descanso. Um valor não é um item da lista nem uma medida de produtividade; é uma direção que ajuda a escolher uma ação."),
                 H("Transforme o valor em algo concreto"),
                 P("Escolha uma ação de cinco a dez minutos nessa direção: enviar uma mensagem carinhosa, abrir o documento necessário, regar uma planta ou dormir mais cedo. Reduza o passo até conseguir começar sem esperar a motivação chegar. Se recuperar as forças for o mais importante agora, descansar também pode ser uma ação significativa."),
+                H("Encontre um jeito simples de fazer algo que importa"),
+                P("Você quer guardar histórias da família e não tem energia para montar um álbum inteiro. Escolha uma foto e anote quem aparece e o que lembra daquele dia. Se escrever cansar, grave um áudio curto para você. Pode parar depois de uma foto. Mesmo que o humor não mude, você terá guardado uma história e saberá como continuar quando quiser."),
                 H("Observe a experiência, não só o resultado"),
                 P("Depois, perceba o que apareceu: interesse, cansaço, alívio ou nada especial. Você não precisa forçar uma sensação de satisfação. Se a ação não foi adequada ou não estava disponível, ajuste-a ou deixe para depois. O sentido não exige um grande resultado e não apaga limitações reais.")
             ]),
@@ -677,6 +689,8 @@ public static partial class ArticleContent
                 P("Muitas vezes fazemos um plano em certas condições e precisamos executá-lo em outras. Se ele ficou inviável, isso é motivo para revisá-lo, não para se culpar. Separe três coisas: a direção que importa para você, o objetivo específico e a forma de alcançá-lo. O sentido pode continuar, mesmo que o prazo ou o volume de trabalho mudem."),
                 H("Escolha um nível possível"),
                 P("Você pode definir três versões: um mínimo para dias difíceis, o passo habitual e algo a mais se tiver disposição. Para estudar para uma prova, por exemplo: abrir o material e ler uma página, revisar um tema ou estudar toda a seção. Escolha um mínimo que ainda ajude a avançar, sem virar castigo."),
+                H("Preserve o que importa quando sobra menos tempo"),
+                P("Você queria fazer uma aula de desenho por semana, mas seu novo turno bate com o horário da aula. Pense no principal: aprender uma técnica, desenhar mais ou encontrar o grupo. Uma aula gravada e curta pode ajudar no primeiro caso, um esboço no fim de semana no segundo, e outra turma no terceiro. Teste uma opção por duas semanas e veja se ela preserva o que motivou você a começar."),
                 H("Revise prazos e combinados"),
                 P("Se outras pessoas dependem do objetivo, avise cedo sobre o atraso e sugira um novo prazo realista. Observe obstáculos que se repetem: próximo passo pouco claro, falta de tempo, cansaço ou recursos ausentes. Ajustar o plano ajuda a lidar com as condições; às vezes também é razoável mudar o objetivo ou pedir ajuda.")
             ]),
@@ -690,6 +704,8 @@ public static partial class ArticleContent
                 P("Depois de concluir algo, a atenção costuma pular direto para o que ainda falta. O dia pode parecer uma sequência interminável de tarefas pendentes. Faça uma pausa breve e nomeie um fato sem exagerar: “Enviei o e-mail”, “Pedi ajuda” ou “Descansei quando estava cansado”. Isso não é um ritual obrigatório de gratidão nem uma tentativa de fingir que tudo está bem."),
                 H("Observe o que ajudou"),
                 P("Se for útil, acrescente uma observação: que passo funcionou, o que exigiu esforço ou que apoio fez diferença. Assim, reconhecer o que fez vira informação para a próxima vez, não uma avaliação do seu valor. Não compare seu ritmo com o de outras pessoas nem diminua o que fez porque ainda há mais tarefas."),
+                H("Reconheça uma etapa mesmo que a tarefa continue"),
+                P("Você desfez uma caixa da mudança. Ainda há outras no cômodo, mas os livros dessa já estão na estante. Registre o resultado: «Livros guardados, caixa vazia retirada». Se fazer uma caixa por vez ajudou, guarde essa ideia para a próxima. Decida se vale continuar hoje. Se precisar descansar, pode parar aqui e deixar a próxima caixa para outro dia."),
                 H("Escolha a próxima transição"),
                 P("Depois da pausa, decida o que cabe agora: continuar, mudar de tarefa, pedir apoio ou parar por hoje. Concluir nem sempre significa fazer tudo com perfeição; às vezes basta parar em um ponto combinado e seguro. Em um dia difícil, você pode reconhecer o esforço sem precisar sentir alegria.")
             ]),
@@ -869,6 +885,8 @@ public static partial class ArticleContent
                 P("Quando alguém próximo sofre, é fácil sentir que você precisa encontrar uma solução ou eliminar todo o desconforto. Apoiar não significa assumir a responsabilidade pelos sentimentos e escolhas de outra pessoa. Seu cuidado pode ser acolhedor e ter limites ao mesmo tempo."),
                 H("Pergunte que tipo de ajuda seria útil"),
                 P("Pergunte: «Você quer que eu escute, ajude com algo específico ou pense com você nas opções?». Ofereça apenas o que pode fazer de verdade, como conversar por dez minutos ou ajudar em uma tarefa. Não prometa estar sempre disponível se não puder cumprir."),
+                H("Combine o que você pode oferecer hoje"),
+                P("Uma pessoa próxima liga à noite e quer falar de novo sobre um conflito no trabalho. Você pode ouvir e precisa acordar cedo. Tente: «Posso falar até as nove. Quer que eu escute agora e a gente volte a conversar amanhã se precisar?». Ofereça amanhã só se tiver tempo. No fim, diga: «Preciso desligar agora. Obrigado por me contar». Se a pessoa se decepcionar, você pode reconhecer isso e encerrar a ligação na hora combinada."),
                 H("Explique seu limite com clareza"),
                 P("Você pode dizer: «Eu me importo e posso conversar agora, mas não consigo resolver isso por você». Se não puder ajudar, indique outro recurso apenas se for adequado. Diante de perigo imediato, não dependa só do apoio pessoal: envolva alguém de confiança, um profissional ou o serviço de emergência.")
             ]),
@@ -942,6 +960,8 @@ public static partial class ArticleContent
                 P("Um limite não serve para obrigar outra pessoa a agir de certo modo. Ele deixa claro o que é aceitável para você e o que fará se a situação continuar. Escolha um episódio específico em vez de explicar toda a relação. Se uma conversa direta puder levar a ameaças ou violência, não ensaie sozinho: pense primeiro na segurança e em quem pode apoiar você."),
                 H("Seja breve e fale em primeira pessoa"),
                 P("Use uma estrutura simples: “Quando acontece X, Y fica difícil para mim. Peço Z; se continuar, farei W.” Por exemplo: “Posso conversar sem insultos. Se continuarem, vou encerrar a ligação.” Prometa apenas uma ação que dependa de você e que possa cumprir. Não precisa provar que seu limite é válido nem convencer a outra pessoa a concordar."),
+                H("Experimente colocar um limite numa situação comum"),
+                P("Uma pessoa conhecida costuma ligar sem avisar durante o expediente. Você pode dizer: «Durante o dia não consigo falar. Manda uma mensagem e respondo depois do trabalho». Se ela ligar de novo na hora, você pode deixar tocar e responder no horário que indicou. Se vocês têm assuntos urgentes em comum, combinem antes como entrar em contato nesses casos. Assim a pessoa sabe quando pode esperar uma resposta."),
                 H("Repita uma vez e aja"),
                 P("Se tentarem transformar o limite em uma discussão sobre você ter ou não esse direito, repita-o com calma, sem novas justificativas. Depois faça o que disse, se for seguro. A outra pessoa pode não gostar do limite, e ele ainda pode ser importante. Se as circunstâncias mudarem, você pode ajustá-lo ou pedir apoio para mantê-lo.")
             ]),
@@ -1031,6 +1051,8 @@ public static partial class ArticleContent
                 P("Se a recusa estiver clara, não transforme o pedido de esclarecimento em pressão. A outra pessoa pode recusar ou não explicar o motivo. Você pode se decepcionar, fazer uma pausa e decidir o próximo passo. Aceitar a resposta não significa considerá-la justa em todos os aspectos; significa não tentar obter concordância por pressão."),
                 H("Encontre outra possibilidade"),
                 P("Se a necessidade continua, separe-a desta fonte específica de ajuda. Se a pessoa parecer aberta, você pode perguntar uma vez sobre outro horário ou alternativa. Caso contrário, pense em quem mais poderia ajudar, que parte você consegue fazer ou se a tarefa pode esperar."),
+                H("Dê um tempo a si mesmo se a recusa doer"),
+                P("Você pediu ajuda para transportar uma mesa, e a pessoa disse que não pode. Pode responder «Entendi, obrigado por avisar» e fazer uma pausa, mesmo que tenha ficado chateado. Quando estiver pronto, descreva a tarefa: a mesa precisa ser levada até sábado. Pode procurar um frete ou perguntar a outra pessoa. Se o tom incomodou, dá para conversar sobre isso depois e respeitar a recusa."),
                 H("Dê espaço à decepção"),
                 P("Nomeie o sentimento de forma simples: “Fiquei decepcionado; eu contava com essa ajuda.” Você não precisa se convencer de que isso não importa nem ficar calmo imediatamente. Quando a primeira reação diminuir, reveja as opções e escolha um próximo passo. A recusa de um pedido não define seu valor."),
             ]),
@@ -1148,6 +1170,8 @@ public static partial class ArticleContent
                 P("A solidão pode tornar o primeiro passo especialmente difícil. Você não precisa se tornar sociável de uma hora para outra nem encontrar logo uma amizade íntima. Escolha um contato com pouca pressão: mandar uma frase para alguém conhecido, cumprimentar um vizinho, ficar perto de pessoas em um lugar familiar ou conversar sobre um assunto neutro. Um passo pequeno é uma tentativa, não uma prova."),
                 H("Ajuste o contato à sua disposição"),
                 P("Pense no que costuma ser mais confortável: uma mensagem, uma ligação curta, uma atividade em grupo ou apenas um lugar público conhecido. Você pode limitar o tempo e planejar como sair se ficar cansado. Escolha uma pessoa e um ambiente com menos pressão. Se não houver resposta, não use um único momento para avaliar seu valor; tente em outra hora ou formato."),
+                H("Escolha um lugar conhecido e um contato breve"),
+                P("Se vai com frequência à biblioteca, comece com uma pergunta simples: «Onde encontro livros sobre a história da cidade?». A conversa pode terminar aí. Se quiser outro contato, cumprimente alguém uns dias depois ou pergunte se há encontros abertos. Se o local estava barulhento ou a conversa cansou, tente voltar num horário mais calmo ou mande uma mensagem para alguém que conhece. Repare em qual formato fica mais confortável."),
                 H("Perceba o que funciona para você"),
                 P("Depois, observe o que foi confortável, o que consumiu energia e quanto tempo precisou para se recuperar. O objetivo não é contar conversas nem suportar um ambiente desagradável. Se a solidão interfere por muito tempo na sua vida ou seu bem-estar piora, considere buscar apoio de alguém de confiança ou de um profissional.")
             ]),
