@@ -1606,6 +1606,9 @@
   <data name="DataBackupExportUnreadableToast" xml:space="preserve">
     <value>Не удалось создать полную резервную копию: часть сохранённых данных не читается.</value>
   </data>
+  <data name="DataBackupExportFailedToast" xml:space="preserve">
+    <value>Не удалось сохранить или отправить резервную копию. Попробуйте ещё раз.</value>
+  </data>
   <data name="DataBackupExportTooLargeToast" xml:space="preserve">
     <value>Резервная копия слишком велика. Удалите часть истории или попробуйте экспорт без пароля.</value>
   </data>

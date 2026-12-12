@@ -169,8 +169,11 @@ public sealed class TechniquesViewModelTests
         Assert.False(viewModel.HasInitialized);
     }
 
-    [Fact]
-    public async Task TryOpenPendingTechniqueAsync_NavigatesWhenPendingExists()
+    [Theory]
+    [InlineData(NavigationRunStatus.Completed, false)]
+    [InlineData(NavigationRunStatus.DroppedTimeout, true)]
+    [InlineData(NavigationRunStatus.DroppedInactiveSource, true)]
+    public async Task TryOpenPendingTechniqueAsync_RestoresRequestsThatDidNotOpen(NavigationRunStatus status, bool restore)
     {
         Mock<IUserProgressService> progress = new();
         progress.Setup(p => p.GetStreakDaysAsync(It.IsAny<CancellationToken>())).ReturnsAsync(0);
@@ -190,7 +193,7 @@ public sealed class TechniquesViewModelTests
         preferences.Setup(p => p.ConsumePendingTechnique()).Returns(TechniqueId.Spin);
 
         Mock<INavigationService> navigation = new();
-        navigation.Setup(n => n.GoToTechniqueAsync(TechniqueId.Spin)).Returns(Task.CompletedTask);
+        navigation.Setup(n => n.OpenReminderTechniqueAsync(TechniqueId.Spin)).ReturnsAsync(status);
 
         Mock<ITechniqueService> techniqueService = new();
         techniqueService.Setup(s => s.GetTechniquesPageAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -206,7 +209,8 @@ public sealed class TechniquesViewModelTests
 
         await viewModel.TryOpenPendingTechniqueAsync();
 
-        navigation.Verify(n => n.GoToTechniqueAsync(TechniqueId.Spin), Times.Once);
+        navigation.Verify(n => n.OpenReminderTechniqueAsync(TechniqueId.Spin), Times.Once);
+        preferences.Verify(p => p.RestorePendingTechnique(TechniqueId.Spin), restore ? Times.Once() : Times.Never());
     }
 
     [Fact]

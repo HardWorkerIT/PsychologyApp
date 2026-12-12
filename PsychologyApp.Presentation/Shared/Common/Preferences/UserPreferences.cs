@@ -206,6 +206,14 @@ public static partial class UserPreferences
     public static void SetPendingTechnique(TechniqueId techniqueId) =>
         Preferences.Set(PendingTechniqueKey, techniqueId.ToString());
 
+    public static void RestorePendingTechnique(TechniqueId techniqueId)
+    {
+        if (!Preferences.ContainsKey(PendingTechniqueKey))
+        {
+            SetPendingTechnique(techniqueId);
+        }
+    }
+
     public static TechniqueId? ConsumePendingTechnique()
     {
         if (!Preferences.ContainsKey(PendingTechniqueKey))

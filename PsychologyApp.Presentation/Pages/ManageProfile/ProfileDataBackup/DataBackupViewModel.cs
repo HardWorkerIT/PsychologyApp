@@ -356,7 +356,15 @@ public sealed class DataBackupViewModel : BaseViewModel
             }
 
             string fileName = SharedFileNames.Backup(passphraseProtected, DateTime.Now);
-            await _exportFile.ShareAsync(fileName, json, AppStrings.DataBackupExportTitle, cancellationToken);
+            try
+            {
+                await _exportFile.ShareAsync(fileName, json, AppStrings.DataBackupExportTitle, cancellationToken);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                BestEffort.Report(error);
+                _toastService.LongToast(AppStrings.DataBackupExportFailedToast, AppToastKind.Error);
+            }
         }
         catch (BackupExportDataException)
         {

@@ -859,6 +859,7 @@ public static partial class AppStrings
     public static string AppLockPinChanged => R(nameof(AppLockPinChanged));
     public static string DataBackupExportedToast => R(nameof(DataBackupExportedToast));
     public static string DataBackupExportTooLargeToast => R(nameof(DataBackupExportTooLargeToast));
+    public static string DataBackupExportFailedToast => R(nameof(DataBackupExportFailedToast));
     public static string DataBackupExportUnreadableToast => R(nameof(DataBackupExportUnreadableToast));
     public static string DataBackupImportedToast(int moods, int tests, int completions, int chats, int skipped = 0) => skipped > 0
         ? F("DataBackupImportedToast.1", moods, tests, completions, chats, skipped)

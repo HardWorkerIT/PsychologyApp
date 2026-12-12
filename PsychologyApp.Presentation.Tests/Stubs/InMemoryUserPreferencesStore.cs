@@ -56,6 +56,7 @@ public sealed class InMemoryUserPreferencesStore : IUserPreferencesStore
     public void ResetOnboardingCompletion() => Save(_state with { HasCompletedOnboarding = false });
 
     public void SetPendingTechnique(TechniqueId techniqueId) => _pendingTechnique = techniqueId;
+    public void RestorePendingTechnique(TechniqueId techniqueId) => _pendingTechnique ??= techniqueId;
 
     public TechniqueId? ConsumePendingTechnique()
     {

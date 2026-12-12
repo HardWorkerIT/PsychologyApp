@@ -9,6 +9,7 @@ public interface INavigationService
     Task GoBackAsync();
     Task GoToRootAsync();
     Task GoToTechniqueAsync(TechniqueId techniqueId);
+    Task<NavigationRunStatus> OpenReminderTechniqueAsync(TechniqueId techniqueId);
     Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted);
     Task<NavigationRunStatus> OpenNextPracticeAsync(TechniqueId techniqueId);
     Task GoToCreatedAsync(long techniqueId);

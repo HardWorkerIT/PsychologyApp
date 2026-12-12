@@ -589,10 +589,12 @@ public sealed class JournalViewModel : BaseViewModel
         CancelNoteAutosave();
     }
 
+    internal bool HasPendingNoteSave => (_noteDirty || _moodDirty) && HasMoodSelected && !_editorStale;
+
     public async Task FlushPendingNoteSaveAsync(bool reload = false)
     {
         CancelNoteAutosave();
-        while ((_noteDirty || _moodDirty) && HasMoodSelected && !_editorStale)
+        while (HasPendingNoteSave)
         {
             long revision = Volatile.Read(ref _noteRevision);
             await SaveMoodAsync(reload);

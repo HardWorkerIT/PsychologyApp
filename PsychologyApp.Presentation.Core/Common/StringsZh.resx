@@ -1606,6 +1606,9 @@
   <data name="DataBackupExportUnreadableToast" xml:space="preserve">
     <value>部分已保存的数据无法读取，因此无法创建完整备份。</value>
   </data>
+  <data name="DataBackupExportFailedToast" xml:space="preserve">
+    <value>无法保存或分享备份。请重试。</value>
+  </data>
   <data name="DataBackupExportTooLargeToast" xml:space="preserve">
     <value>备份文件太大。请删除部分记录，或尝试不加密码保护地导出。</value>
   </data>

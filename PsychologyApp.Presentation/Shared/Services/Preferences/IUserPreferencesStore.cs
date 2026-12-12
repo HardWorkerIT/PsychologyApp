@@ -19,6 +19,7 @@ public interface IUserPreferencesStore
         CancellationToken cancellationToken = default);
     void ResetOnboardingCompletion();
     void SetPendingTechnique(TechniqueId techniqueId);
+    void RestorePendingTechnique(TechniqueId techniqueId);
     TechniqueId? ConsumePendingTechnique();
     void SetPendingOpenJournal();
     bool ConsumePendingOpenJournal();

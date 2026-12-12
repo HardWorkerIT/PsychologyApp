@@ -81,10 +81,13 @@ public sealed class MauiNavigationService : INavigationService
 
     public Task GoToTechniqueAsync(TechniqueId techniqueId) => PushTechniqueAsync(techniqueId, null);
 
+    public Task<NavigationRunStatus> OpenReminderTechniqueAsync(TechniqueId techniqueId) =>
+        PushTechniqueAsync(techniqueId, null, onlyWhenSafe: true);
+
     public Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted) =>
         PushTechniqueAsync(techniqueId, onCompleted);
 
-    private Task PushTechniqueAsync(TechniqueId techniqueId, Action? onCompleted) =>
+    private Task<NavigationRunStatus> PushTechniqueAsync(TechniqueId techniqueId, Action? onCompleted, bool onlyWhenSafe = false) =>
         NavigationCoordinator.RunPushAsync(() =>
         {
             INavigation hostNavigation = ResolveNavigation();
@@ -94,7 +97,7 @@ public sealed class MauiNavigationService : INavigationService
                 ChatPracticeCompletions.Add(page, onCompleted);
             }
             return hostNavigation.PushAsync(page, true);
-        });
+        }, canNavigate: () => !onlyWhenSafe || !AppShell.IsSafetyPageShown, destination: $"{nameof(PushTechniqueAsync)}:{techniqueId}");
 
     public Task GoToCreatedAsync(long techniqueId) =>
         NavigationCoordinator.RunPushAsync(() => ResolveNavigation().PushAsync(PrepareSecondaryPage(_pageFactory.CreateCreatedPage(techniqueId)), false));

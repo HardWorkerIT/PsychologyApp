@@ -178,6 +178,10 @@ namespace PsychologyApp.Presentation.Shared.Services.Preferences
         {
         }
 
+        public void RestorePendingTechnique(TechniqueId techniqueId)
+        {
+        }
+
         public TechniqueId? ConsumePendingTechnique() => null;
 
         public void SetPendingOpenJournal()

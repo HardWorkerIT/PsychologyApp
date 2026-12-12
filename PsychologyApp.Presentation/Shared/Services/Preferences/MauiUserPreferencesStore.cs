@@ -63,6 +63,7 @@ public sealed class MauiUserPreferencesStore(IOnboardingConcernRepository? onboa
     public void ResetOnboardingCompletion() => UserPreferences.ResetOnboardingCompletion();
 
     public void SetPendingTechnique(TechniqueId techniqueId) => UserPreferences.SetPendingTechnique(techniqueId);
+    public void RestorePendingTechnique(TechniqueId techniqueId) => UserPreferences.RestorePendingTechnique(techniqueId);
 
     public TechniqueId? ConsumePendingTechnique() => UserPreferences.ConsumePendingTechnique();
 

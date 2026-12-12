@@ -763,6 +763,26 @@ public class CompanionDialogueTests
     }
 
     [Fact]
+    public void Skipping_an_optional_thought_exercise_question_preserves_later_answers()
+    {
+        CompanionDialogue chat = Create();
+        CompanionReply opened = Tap(chat, new CompanionState { Emotion = "Anxiety" }, ChatQuickReplyKinds.Act, "Проверить мысль", "protocol:think");
+        CompanionReply scale = Say(chat, opened.State, "Я сорву презентацию.");
+        CompanionReply firstFacts = Say(chat, scale.State, "7");
+        CompanionReply next = Say(chat, firstFacts.State, "Можно пропустить этот вопрос?");
+        Assert.Equal(3, next.State.ProtocolStep);
+
+        CompanionState restored = CompanionState.Deserialize(next.State.Serialize());
+        next = Say(chat, restored, "Я уже репетировал.");
+        next = Say(chat, next.State, "Можно волноваться и всё равно выступить.");
+        next = Say(chat, next.State, "Мне поможет предварительная репетиция.");
+        next = Say(chat, next.State, "5");
+
+        Assert.Contains("Мне поможет предварительная репетиция", string.Join(" ", next.Messages));
+        Assert.Null(next.State.Protocol);
+    }
+
+    [Fact]
     public void Rephrasing_a_belief_scale_keeps_the_numbers_and_stop_button()
     {
         CompanionDialogue dialogue = Create();

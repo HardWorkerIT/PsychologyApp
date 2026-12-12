@@ -52,10 +52,20 @@ public sealed partial class CompanionDialogue
 
     private CompanionReply ExplainProtocolQuestion(CompanionState state, CompanionEmotion emotion, CompanionTheme? theme, bool skip)
     {
+        if (skip && state.Protocol == CompanionProtocolContent.Think && state.ProtocolStep is >= 2 and <= 4)
+        {
+            return AskProtocol(state with
+            {
+                Turns = state.Turns + 1,
+                ProtocolStep = state.ProtocolStep + 1,
+                ProtocolNotes = [.. state.ProtocolNotes, string.Empty]
+            }, emotion, theme);
+        }
+
         string explanation = skip
             ? english
-                ? "You can leave this unanswered. We'll stay on this step until you want to answer or end the exercise."
-                : "Можно оставить вопрос без ответа. Этот шаг останется открытым, пока вы не захотите ответить или завершить упражнение."
+                ? "This step needs an answer to continue. You can stop the exercise here."
+                : "Чтобы продолжить, на этом шаге нужен ответ. Можно завершить упражнение здесь."
             : (state.Protocol, state.ProtocolStep) switch
             {
                 (CompanionProtocolContent.Think, 0) => english

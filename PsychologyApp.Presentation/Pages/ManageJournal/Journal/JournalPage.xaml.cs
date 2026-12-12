@@ -34,6 +34,10 @@ public partial class JournalPage : ContentPage, IJournalHubPage
         base.OnDisappearing();
     }
 
+    internal bool HasPendingNoteSave => _viewModel.HasPendingNoteSave;
+
+    internal Task FlushPendingNoteSaveAsync() => _viewModel.FlushPendingNoteSaveAsync();
+
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(JournalViewModel.SelectedMoodLevel))

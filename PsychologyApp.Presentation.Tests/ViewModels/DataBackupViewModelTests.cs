@@ -231,6 +231,7 @@ public sealed class DataBackupViewModelTests : IDisposable
         await VmTestHelpers.RunAsync(Create().ExportBackupCommand);
 
         Assert.Empty(Directory.GetFiles(_folder, "*.json", SearchOption.AllDirectories));
+        _toasts.Verify(t => t.LongToast(AppStrings.DataBackupExportFailedToast, AppToastKind.Error), Times.Once);
     }
 
     [Fact]

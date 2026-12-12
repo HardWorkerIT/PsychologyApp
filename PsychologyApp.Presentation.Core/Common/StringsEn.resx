@@ -1606,6 +1606,9 @@
   <data name="DataBackupExportUnreadableToast" xml:space="preserve">
     <value>Could not create a complete backup because some saved data could not be read.</value>
   </data>
+  <data name="DataBackupExportFailedToast" xml:space="preserve">
+    <value>Could not save or share the backup. Please try again.</value>
+  </data>
   <data name="DataBackupExportTooLargeToast" xml:space="preserve">
     <value>The backup is too large. Remove some history or try exporting without password protection.</value>
   </data>

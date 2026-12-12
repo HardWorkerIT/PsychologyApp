@@ -12,6 +12,7 @@ using PsychologyApp.Presentation.Models.Practice.Techniques;
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Pages.RunTechniqueSession.Techniques;
 using PsychologyApp.Presentation.Pages.RunTests.TestsList;
+using PsychologyApp.Presentation.Pages.ManageJournal.Journal;
 using PsychologyApp.Presentation.App.Routes;
 
 namespace PsychologyApp.Presentation.App;
@@ -47,6 +48,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
     private readonly bool[] _tabsMaterialized;
     private bool _lazyTabsReady;
     private bool _isPreparingDataErase;
+    private int? _tabAfterJournalSave;
 
     public AppShell(
         IPageFactory pageFactory,
@@ -119,7 +121,42 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         PerfTrace.Mark($"Navigating {e.Target?.Location}");
         if (!_isPreparingDataErase && TryResolveTabIndex(e.Target, out int index))
         {
+            if (e.CanCancel && e.Source == ShellNavigationSource.ShellItemChanged
+                && CurrentPage is JournalPage { HasPendingNoteSave: true } journal)
+            {
+                e.Cancel();
+                bool saving = _tabAfterJournalSave.HasValue;
+                _tabAfterJournalSave = index;
+                if (!saving)
+                {
+                    OpenTabAfterJournalSaveAsync(journal).FireAndForget();
+                }
+
+                return;
+            }
+
             EnsureTabMaterialized(index);
+        }
+    }
+
+    private async Task OpenTabAfterJournalSaveAsync(JournalPage journal)
+    {
+        int? destination;
+        try
+        {
+            // Return from the cancelling Shell callback before attempting another tab selection.
+            await Task.Yield();
+            await journal.FlushPendingNoteSaveAsync();
+            destination = _tabAfterJournalSave;
+        }
+        finally
+        {
+            _tabAfterJournalSave = null;
+        }
+
+        if (destination is int index && CurrentPage == journal && !_isPreparingDataErase && !IsSafetyPageShown)
+        {
+            ShowTab(GetTabShellContent(index));
         }
     }
 
