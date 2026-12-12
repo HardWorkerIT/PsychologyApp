@@ -121,6 +121,7 @@ public sealed class PracticeSessionViewModelTests
     [InlineData(TechniqueId.BusyMind)]
     [InlineData(TechniqueId.CyclicSigh)]
     [InlineData(TechniqueId.MuscleRelax)]
+    [InlineData(TechniqueId.SensoryComfort)]
     public async Task ShortPracticeStartsWithTheExerciseAndOffersTheRatingAfterward(TechniqueId techniqueId)
     {
         TechniqueSessionViewModel session = await OpenPracticeAsync(techniqueId, savedDraft: null);
@@ -136,6 +137,18 @@ public sealed class PracticeSessionViewModelTests
         Assert.Same(session.Entries[2], session.CurrentEntry);
         Assert.True(session.CanFinish);
         Assert.True(string.IsNullOrEmpty(session.Entries[0].Text));
+    }
+
+    [Fact]
+    public async Task ExternalOrientationCanContinueWithoutRecordingTheFirstObservations()
+    {
+        TechniqueSessionViewModel session = await OpenPracticeAsync(TechniqueId.ExternalOrientation, savedDraft: null);
+
+        Assert.Equal(AppStrings.TechniqueContinueBadge, session.NextStepText);
+        Assert.Equal(0, session.CurrentStepIndex);
+        session.NextStepCommand.Execute(null);
+        Assert.Equal(1, session.CurrentStepIndex);
+        Assert.All(session.Entries, entry => Assert.True(string.IsNullOrEmpty(entry.Text)));
     }
 
     [Fact]

@@ -289,7 +289,7 @@ internal static class TechniqueCatalogContentAdditional
                         "Назовите три нейтральных предмета, заметьте один звук или деталь и выберите следующий безопасный шаг. Остановитесь, если становится хуже.",
                         "Назовите цвет стены, форму чашки и положение окна; затем решите, что сделать дальше.", "Visibility",
                         ["1. Найдите вокруг три нейтральных предмета и назовите их про себя.", "2. Заметьте один звук или деталь обстановки; не заставляйте себя следить за телом или дыханием.", "3. Назовите место, где вы находитесь, и один безопасный следующий шаг. Если становится неприятнее, остановитесь."],
-                        [("Три предмета", "Цвет, форма или положение"), ("Звук или деталь", "Можно пропустить, если не подходит"), ("Мой следующий шаг", "Один небольшой и безопасный")])),
+                        [("Найдите три нейтральные детали", "Например: цвет стены, край стола, форма чашки. Можно отметить их про себя."), ("Звук или деталь", "Можно пропустить, если не подходит"), ("Мой следующий шаг", "Один небольшой и безопасный")])),
                 "en" => ("Short practice", "PsychologyApp", "What it is", "When it may help", "How to try it", "Example",
                     new("Three neutral details", "Orient to the space around you", "Hard moment",
                         "A brief practice of noticing the surroundings. It may help you notice where you are; it does not have to reduce worry.",
@@ -297,7 +297,7 @@ internal static class TechniqueCatalogContentAdditional
                         "Name three neutral objects, notice one sound or detail, and choose a safe next step. Stop if you feel worse.",
                         "Name a wall color, the shape of a cup, and where a window is; then choose what to do next.", "Visibility",
                         ["1. Find three neutral objects nearby and name them silently.", "2. Notice one sound or detail around you; you do not have to focus on your body or breathing.", "3. Name where you are and one safe next step. Stop if this feels worse."],
-                        [("Three objects", "Color, shape, or position"), ("A sound or detail", "Skip it if it does not feel right"), ("My next step", "One small, safe action")])),
+                        [("Notice three neutral details", "For example, the color of a wall, the edge of a table, or the shape of a cup. You can notice them silently."), ("A sound or detail", "Skip it if it does not feel right"), ("My next step", "One small, safe action")])),
                 "de" => ("Kurze Übung", "PsychologyApp", "Was es ist", "Wann es helfen kann", "So geht es", "Beispiel",
                     new("Drei neutrale Details", "Sich an der Umgebung orientieren", "Schwieriger Moment",
                         "Eine kurze Übung, um die Umgebung wahrzunehmen. Sie kann helfen, den aktuellen Ort bewusster zu bemerken; sie muss die Sorge nicht verringern.",
@@ -305,7 +305,7 @@ internal static class TechniqueCatalogContentAdditional
                         "Nennen Sie drei neutrale Gegenstände, bemerken Sie ein Geräusch oder Detail und wählen Sie einen sicheren nächsten Schritt. Hören Sie auf, wenn es Ihnen schlechter geht.",
                         "Nennen Sie die Wandfarbe, die Form einer Tasse und die Position des Fensters; wählen Sie dann den nächsten Schritt.", "Visibility",
                         ["1. Finden Sie drei neutrale Gegenstände in Ihrer Nähe und benennen Sie sie leise für sich.", "2. Achten Sie auf ein Geräusch oder ein Detail der Umgebung; Sie müssen nicht auf Körper oder Atmung achten.", "3. Benennen Sie Ihren Aufenthaltsort und einen sicheren nächsten Schritt. Hören Sie auf, wenn es unangenehmer wird."],
-                        [("Drei Gegenstände", "Farbe, Form oder Position"), ("Ein Geräusch oder Detail", "Lassen Sie es aus, wenn es nicht passt"), ("Mein nächster Schritt", "Eine kleine, sichere Handlung")])),
+                        [("Bemerken Sie drei neutrale Details", "Zum Beispiel eine Wandfarbe, eine Tischkante oder die Form einer Tasse. Sie können sie still für sich bemerken."), ("Ein Geräusch oder Detail", "Lassen Sie es aus, wenn es nicht passt"), ("Mein nächster Schritt", "Eine kleine, sichere Handlung")])),
                 "fr" => ("Exercice bref", "PsychologyApp", "De quoi s’agit-il", "Quand cela peut aider", "Comment essayer", "Exemple",
                     new("Trois détails neutres", "Se repérer dans son environnement", "Moment difficile",
                         "Un bref exercice d’attention à l’environnement. Il peut aider à remarquer où vous êtes ; il n’a pas à faire baisser l’inquiétude.",
@@ -313,7 +313,7 @@ internal static class TechniqueCatalogContentAdditional
                         "Nommez trois objets neutres, remarquez un son ou un détail, puis choisissez une prochaine étape sûre. Arrêtez si vous vous sentez moins bien.",
                         "Nommez la couleur du mur, la forme d’une tasse et la place d’une fenêtre ; choisissez ensuite la suite.", "Visibility",
                         ["1. Repérez trois objets neutres autour de vous et nommez-les en silence.", "2. Remarquez un son ou un détail de l’environnement ; vous n’avez pas à vous concentrer sur votre corps ou votre respiration.", "3. Nommez l’endroit où vous êtes et une prochaine étape sûre. Arrêtez si cela devient plus difficile."],
-                        [("Trois objets", "Couleur, forme ou position"), ("Un son ou un détail", "Vous pouvez l’omettre si cela ne convient pas"), ("Ma prochaine étape", "Une petite action sûre")])),
+                        [("Remarquez trois détails neutres", "Par exemple, la couleur d’un mur, le bord d’une table ou la forme d’une tasse. Vous pouvez les remarquer en silence."), ("Un son ou un détail", "Vous pouvez l’omettre si cela ne convient pas"), ("Ma prochaine étape", "Une petite action sûre")])),
                 "es" => ("Práctica breve", "PsychologyApp", "Qué es", "Cuándo puede ayudar", "Cómo probarla", "Ejemplo",
                     new("Tres detalles neutros", "Ubícate en el entorno", "Momento difícil",
                         "Una práctica breve para notar el entorno. Puede ayudarte a reconocer dónde estás; no tiene que reducir la preocupación.",
@@ -321,7 +321,7 @@ internal static class TechniqueCatalogContentAdditional
                         "Nombra tres objetos neutros, observa un sonido o detalle y elige un siguiente paso seguro. Para si te sientes peor.",
                         "Nombra el color de la pared, la forma de una taza y dónde está la ventana; después elige qué hacer.", "Visibility",
                         ["1. Busca tres objetos neutros a tu alrededor y nómbralos en silencio.", "2. Nota un sonido o detalle del entorno; no tienes que centrarte en el cuerpo ni en la respiración.", "3. Di dónde estás y elige un siguiente paso seguro. Para si esto te hace sentir peor."],
-                        [("Tres objetos", "Color, forma o posición"), ("Un sonido o detalle", "Puedes omitirlo si no te va bien"), ("Mi siguiente paso", "Una acción pequeña y segura")])),
+                        [("Observa tres detalles neutros", "Por ejemplo, el color de una pared, el borde de una mesa o la forma de una taza. Puedes observarlos en silencio."), ("Un sonido o detalle", "Puedes omitirlo si no te va bien"), ("Mi siguiente paso", "Una acción pequeña y segura")])),
                 "pt" => ("Prática breve", "PsychologyApp", "O que é", "Quando pode ajudar", "Como experimentar", "Exemplo",
                     new("Três detalhes neutros", "Perceba o ambiente ao redor", "Momento difícil",
                         "Uma prática breve para notar o ambiente. Ela pode ajudar você a perceber onde está; não precisa diminuir a preocupação.",
@@ -329,7 +329,7 @@ internal static class TechniqueCatalogContentAdditional
                         "Nomeie três objetos neutros, perceba um som ou detalhe e escolha o próximo passo seguro. Pare se você se sentir pior.",
                         "Nomeie a cor da parede, o formato de uma xícara e onde fica a janela; depois escolha o que fazer.", "Visibility",
                         ["1. Encontre três objetos neutros ao seu redor e nomeie-os em silêncio.", "2. Perceba um som ou detalhe do ambiente; você não precisa focar no corpo ou na respiração.", "3. Diga onde está e escolha um próximo passo seguro. Pare se isso piorar seu desconforto."],
-                        [("Três objetos", "Cor, forma ou posição"), ("Um som ou detalhe", "Você pode pular se não for adequado"), ("Meu próximo passo", "Uma ação pequena e segura")])),
+                        [("Observe três detalhes neutros", "Por exemplo, a cor de uma parede, a borda de uma mesa ou a forma de uma xícara. Pode observá-los em silêncio."), ("Um som ou detalhe", "Você pode pular se não for adequado"), ("Meu próximo passo", "Uma ação pequena e segura")])),
                 _ => ("短暂练习", "PsychologyApp", "这是什么", "什么时候可能有帮助", "如何尝试", "示例",
                     new("三个中性细节", "注意周围的环境", "困难时刻",
                         "这是一个短暂留意周围环境的练习，可能帮助你觉察自己所在的位置；它不一定能减轻担忧。",
@@ -337,7 +337,7 @@ internal static class TechniqueCatalogContentAdditional
                         "说出三个中性的物品，留意一个声音或细节，再选择一个安全的下一步。如果感觉更糟，请停止。",
                         "说出墙的颜色、杯子的形状和窗户的位置，然后决定下一步做什么。", "Visibility",
                         ["1. 找到身边三个中性的物品，在心里说出它们的名称。", "2. 留意一个声音或环境细节；不必关注身体或呼吸。", "3. 说出你所在的位置，并选择一个安全的下一步。如果不舒服加重，请停止。"],
-                        [("三个物品", "颜色、形状或位置"), ("一个声音或细节", "不适合时可以跳过"), ("我的下一步", "一个小而安全的行动")]))
+                        [("留意三个中性的细节", "比如墙的颜色、桌子的边缘或杯子的形状。可以只在心里留意。"), ("一个声音或细节", "不适合时可以跳过"), ("我的下一步", "一个小而安全的行动")]))
             };
 
         TechniqueCopy copy = localized.Copy;
@@ -378,7 +378,7 @@ internal static class TechniqueCatalogContentAdditional
             [
                 new TechniqueEntrySeed(copy.Fields[0].Title, copy.Fields[0].Hint, Suggestions: objectSuggestions),
                 new TechniqueEntrySeed(copy.Fields[1].Title, copy.Fields[1].Hint, Suggestions: detailSuggestions),
-                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: nextStepSuggestions)
+                new TechniqueEntrySeed(copy.Fields[2].Title, copy.Fields[2].Hint, Suggestions: nextStepSuggestions, Role: EntryFieldRole.NextStep)
             ],
             [
                 new TheorySection(localized.WhatHeading, copy.Summary),

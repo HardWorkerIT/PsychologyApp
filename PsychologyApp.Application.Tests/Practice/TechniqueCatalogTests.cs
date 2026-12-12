@@ -187,9 +187,20 @@ public class TechniqueCatalogTests
         Assert.Equal(EntryFieldKind.Rating0To10, entries[0].Kind);
         Assert.Equal(EntryFieldRole.IntensityBefore, entries[0].Role);
         Assert.NotEmpty(entries[1].Suggestions!);
+        Assert.Contains("30–60 секунд", entries[1].Placeholder);
+        Assert.DoesNotContain("Пока пропущу", entries[1].Suggestions!);
         Assert.Equal(EntryFieldRole.IntensityAfter, entries[2].Role);
         Assert.Equal(EntryFieldKind.Rating0To10, entries[2].Kind);
         Assert.Contains("не обещает снизить напряжение", definition.TheoryInfo);
+    }
+
+    [Fact]
+    public async Task ExternalOrientationExplainsHowToStartAndMarksTheOptionalActionAsItsTakeaway()
+    {
+        BuiltInTechniqueDefinition definition = await CreateCatalog().GetAsync(TechniqueId.ExternalOrientation);
+
+        Assert.Contains("про себя", definition.Entries![0].Placeholder);
+        Assert.Equal(EntryFieldRole.NextStep, definition.Entries[^1].Role);
     }
 
     [Fact]

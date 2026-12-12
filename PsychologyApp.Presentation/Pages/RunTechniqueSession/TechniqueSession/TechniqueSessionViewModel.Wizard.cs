@@ -12,7 +12,7 @@ public partial class TechniqueSessionViewModel
 
     private int DefaultFirstStepIndex =>
         _techniqueId is TechniqueId.Breathing or TechniqueId.Balloons or TechniqueId.BusyMind
-            or TechniqueId.CyclicSigh or TechniqueId.MuscleRelax
+            or TechniqueId.CyclicSigh or TechniqueId.MuscleRelax or TechniqueId.SensoryComfort
         && Entries.Count >= 3 && Entries[0].Role == EntryFieldRole.IntensityBefore ? 1 : 0;
 
     public int CurrentStepIndex
@@ -54,6 +54,7 @@ public partial class TechniqueSessionViewModel
 
     /// <summary>"Skip" while the current step is empty, so moving on without an answer is an obvious, allowed choice.</summary>
     public string NextStepText => DefaultFirstStepIndex == 1 && CurrentStepIndex == 1
+        || _techniqueId == TechniqueId.ExternalOrientation && CurrentStepIndex == 0
         ? AppStrings.TechniqueContinueBadge
         : string.IsNullOrWhiteSpace(CurrentEntry?.Text) ? AppStrings.TechniqueStepSkip : AppStrings.TechniqueStepNext;
 
