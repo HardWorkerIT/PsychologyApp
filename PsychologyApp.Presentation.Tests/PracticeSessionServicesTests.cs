@@ -413,6 +413,12 @@ public sealed class PracticeCompletionViewModelSafetyTests
     [InlineData(TechniqueId.MoneyWorryPlan, 2, false)]
     [InlineData(TechniqueId.ThoughtRecord, 3, false)]
     [InlineData(TechniqueId.SelfCompassion, 2, false)]
+    [InlineData(TechniqueId.PauseBeforeReaction, 2, false)]
+    [InlineData(TechniqueId.PauseBeforeReaction, 2, true)]
+    [InlineData(TechniqueId.OppositeAction, 2, false)]
+    [InlineData(TechniqueId.Extend, 3, false)]
+    [InlineData(TechniqueId.Observer, 2, false)]
+    [InlineData(TechniqueId.Comparison, 3, false)]
     [InlineData(TechniqueId.SmallStep, 0, false)]
     [InlineData(TechniqueId.ImplementationIntention, 2, true)]
     public async Task CompletionPreviewsOnlyTheWrittenNextStepWhenItIsAppropriate(

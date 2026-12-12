@@ -50,7 +50,7 @@ internal static class TechniqueCatalogContentZh
             "1. 说说现在什么让你为难，不必淡化它",
             "2. 这件事影响了生活中的哪些方面？",
             "3. 还有什么重要的事也需要关注？",
-            "4. 今天你想照顾谁或什么？",
+            "4. 如果愿意，选一件今天能做的小事。",
             "5. 记下你的发现，不必判断问题是大是小"
         ],
         "这个练习帮助你列出生活中的不同方面；它不能判断问题有多严重。",
@@ -59,7 +59,7 @@ internal static class TechniqueCatalogContentZh
             new TechniqueEntrySeed("正在发生什么", "现在什么让你为难？", Suggestions: ProblemTopics, Role: EntryFieldRole.Problem),
             new TechniqueEntrySeed("受到影响的方面", "例如：工作、健康、人际关系", Suggestions: ["工作", "家庭", "朋友", "健康", "学业", "金钱", "人际关系", "睡眠", "居住", "爱好", "休息", "计划"]),
             new TechniqueEntrySeed("还有什么重要", "什么也需要你的关注？", Suggestions: ["工作", "家庭", "健康", "人际关系", "休息", "孩子", "朋友", "学业", "睡眠", "内心平静", "自我成长", "日常事务"]),
-            new TechniqueEntrySeed("想照顾的事", "今天谁或什么需要你的关注？", Suggestions: ["健康", "亲近的人", "睡眠", "休息", "工作上的事", "一次谈话", "日常任务", "个人界限", "还不确定"]),
+            new TechniqueEntrySeed("想照顾的事", "今天可以做哪件小事？", Suggestions: ["短暂休息一下", "给亲近的人发消息", "请人帮忙做一件事", "确认一项任务的截止时间"], Role: EntryFieldRole.NextStep),
             new TechniqueEntrySeed("你注意到了什么", "不必得出积极的结论")
         ],
         Theory(
@@ -201,8 +201,8 @@ internal static class TechniqueCatalogContentZh
         [
             new TechniqueEntrySeed("情况", "什么可能不会按计划发展？", Suggestions: ProblemTopics, Role: EntryFieldRole.Problem),
             new TechniqueEntrySeed("实际可行的选择", "例如：确认期限或寻求帮助", Suggestions: BackupOptions),
-            new TechniqueEntrySeed("资源或支持", "可以向谁或什么资源求助？", Suggestions: BackupOptions),
-            new TechniqueEntrySeed("下一步", "现在可以做什么，或何时再回头处理？", Suggestions: BackupOptions)
+            new TechniqueEntrySeed("资源或支持", "可以向谁或什么资源求助？"),
+            new TechniqueEntrySeed("下一步", "现在可以做什么，或何时再回头处理？", Suggestions: BackupOptions, Role: EntryFieldRole.NextStep)
         ],
         Theory(
             "计划可以帮你理清可行的行动，但无法控制他人的决定，也不保证让人平静。",
@@ -258,7 +258,7 @@ internal static class TechniqueCatalogContentZh
         [
             new TechniqueEntrySeed("情境", "简要描述：现在发生了什么？不必讲述痛苦事件的细节。", Suggestions: ProblemTopics, Role: EntryFieldRole.Problem),
             new TechniqueEntrySeed("第一人称的感受", "你现在有什么感受？一句话就够了。", Role: EntryFieldRole.Emotion),
-            new TechniqueEntrySeed("观察者看到的", "用自己的名字或“你”对自己说：此刻什么最重要？一个安全的下一步是什么？", Suggestions: ["[名字]，现在什么对你最重要？", "哪一步既安全又可行？", "你怎样支持自己？", "你会对亲近的人说什么？", "等事情更清楚后再回复也可以"]),
+            new TechniqueEntrySeed("观察者看到的", "用自己的名字或“你”对自己说：此刻什么最重要？一个安全的下一步是什么？", Suggestions: ["你不用一下子解决所有问题", "哪一步既安全又可行？", "你怎样支持自己？", "你会对亲近的人说什么？", "等事情更清楚后再回复也可以"], Role: EntryFieldRole.NextStep),
             new TechniqueEntrySeed("现在的紧张程度", "在练习最后评估；数值可能不变。", EntryFieldKind.Rating0To10)
         ],
         Theory(
@@ -413,9 +413,9 @@ internal static class TechniqueCatalogContentZh
     internal static readonly BuiltInTechniqueDefinition BodyScan = new(
         "练习", "它在身体的哪里？",
         [
-            "1. 评估你现在的紧张程度",
-            "2. 把注意力从头到脚慢慢扫过身体",
-            "3. 找到感觉最强烈的地方",
+            "1. 如果愿意，可以给紧张程度打分。",
+            "2. 如果觉得舒服，把注意力转向身体。",
+            "3. 选择一种观察起来比较舒服的感受。",
             "4. 描述它：是什么样的，大还是小，暖还是冷",
             "5. 说出伴随它的情绪",
             "6. 如果你愿意，可以留意哪些感觉变了、哪些保持不变。你随时可以停止练习，或把注意力转向周围环境。"
@@ -424,7 +424,7 @@ internal static class TechniqueCatalogContentZh
         TechniqueUiKind.Entry, "技巧 #19", "16.10.2026", "它在身体的哪里？", "留意身体感觉，不必试图改变它们", "艰难时刻", "正念", 4, "Accessibility",
         [
             new TechniqueEntrySeed("现在的紧张程度", "", EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityBefore),
-            new TechniqueEntrySeed("你在身体的哪里感觉到它？", "例如：胸口、喉咙、肩膀", Suggestions: ["头", "额头", "眼睛", "下巴", "喉咙", "脖子", "肩膀", "胸口", "心脏", "腹部", "背", "腰", "手臂", "双手", "腿", "全身"]),
+            new TechniqueEntrySeed("你在身体的哪里感觉到它？", "选一个留意起来比较舒服的部位。可以不写。", Suggestions: ["下巴", "喉咙", "肩膀", "胸口", "腹部", "背", "双手", "双脚"]),
             new TechniqueEntrySeed("是什么样的感觉？", "例如：紧绷、沉重、哽住", Suggestions: ["紧绷", "沉重", "哽住", "压迫感", "紧张", "发热", "发冷", "颤抖", "刺麻", "跳痛", "空虚", "麻木", "疼痛", "难以描述"]),
             new TechniqueEntrySeed("伴随的是什么情绪？", "例如：焦虑、委屈、疲惫", Role: EntryFieldRole.Emotion),
             new TechniqueEntrySeed("练习后的紧张程度", "", EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityAfter)
@@ -439,19 +439,19 @@ internal static class TechniqueCatalogContentZh
     internal static readonly BuiltInTechniqueDefinition Flashback = new(
         "练习", "被一段记忆淹没了",
         [
-            "1. 评估它有多强烈",
+            "1. 如果愿意，可以给回忆带来的感受打分。",
             "2. 告诉自己：“这是回忆。那是过去，现在是今天”",
             "3. 说出你在哪里，现在是一天中的什么时候",
             "4. 感受脚下的支撑，握紧拳头再松开",
             "5. 说出你看到的三样东西",
-            "6. 慢慢呼气五次，用冷水，然后再次评估"
+            "6. 慢慢呼气五次，触碰凉水。如果愿意，可以给此刻的感受打分。"
         ],
         "闪回时的帮助：通过时间、地点、身体和感官，从回忆回到当下。",
         TechniqueUiKind.Entry, "技巧 #20", "16.10.2026", "被一段记忆淹没了", "当痛苦的记忆占据你时，回到当下", "艰难时刻", "创伤", 3, "MyLocation",
         [
             new TechniqueEntrySeed("有多强烈", "", EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityBefore),
-            new TechniqueEntrySeed("你在哪里，现在是什么时候", "例如：在家，晚上", Suggestions: ["在家", "在工作", "在外面", "在交通工具上", "在别人家", "早上", "下午", "晚上", "夜里"]),
-            new TechniqueEntrySeed("你看到的三样东西", "例如：窗户、杯子、台灯", Suggestions: ["窗户", "桌子", "手机", "杯子", "台灯", "门", "椅子", "墙", "画", "植物", "钟", "天空"]),
+            new TechniqueEntrySeed("你在哪里，现在是什么时候", "看看周围，在心里说出地点和时段。", Suggestions: ["在家", "在工作", "在外面", "在交通工具上", "在别人家", "早上", "下午", "晚上", "夜里"]),
+            new TechniqueEntrySeed("你看到的三样东西", "在心里说出它们。可以不写。", Suggestions: ["窗户", "桌子", "手机", "杯子", "台灯", "门", "椅子", "墙", "画", "植物", "钟", "天空"]),
             new TechniqueEntrySeed("现在有多强烈", "", EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityAfter)
         ],
         Theory(

@@ -50,7 +50,7 @@ internal static class TechniqueCatalogContentPt
             "1. Nomeie o que está difícil agora, sem minimizar",
             "2. Quais áreas da sua vida isso afeta?",
             "3. O que mais importa ou também precisa de atenção?",
-            "4. De quem ou do que você gostaria de cuidar hoje?",
+            "4. Se quiser, escolha uma pequena ação para hoje.",
             "5. Anote o que percebeu, sem classificar o problema como pequeno ou grande"
         ],
         "Este exercício ajuda a nomear diferentes áreas da vida; não determina a gravidade de um problema.",
@@ -59,7 +59,7 @@ internal static class TechniqueCatalogContentPt
             new TechniqueEntrySeed("O que está acontecendo", "O que está difícil agora?", Suggestions: ProblemTopics, Role: EntryFieldRole.Problem),
             new TechniqueEntrySeed("Áreas afetadas", "Ex.: trabalho, saúde, relacionamentos", Suggestions: ["O trabalho", "A família", "Os amigos", "A saúde", "Os estudos", "Dinheiro", "Os relacionamentos", "O sono", "A casa", "Os hobbies", "O descanso", "Os planos"]),
             new TechniqueEntrySeed("O que mais importa", "O que também precisa de atenção?", Suggestions: ["O trabalho", "A família", "A saúde", "Os relacionamentos", "O descanso", "Os filhos", "Os amigos", "Os estudos", "O sono", "Paz de espírito", "Crescimento pessoal", "Tarefas do dia a dia"]),
-            new TechniqueEntrySeed("Do que cuidar", "Quem ou o que precisa da sua atenção hoje?", Suggestions: ["A saúde", "Pessoas próximas", "O sono", "O descanso", "Uma questão de trabalho", "Uma conversa", "Uma tarefa diária", "Meus limites", "Ainda não sei"]),
+            new TechniqueEntrySeed("Do que cuidar", "Que pequeno passo você pode dar hoje?", Suggestions: ["Fazer uma pausa curta", "Escrever para alguém próximo", "Pedir ajuda com uma tarefa", "Confirmar um prazo"], Role: EntryFieldRole.NextStep),
             new TechniqueEntrySeed("O que você percebe", "Não é preciso chegar a uma conclusão positiva")
         ],
         Theory(
@@ -201,8 +201,8 @@ internal static class TechniqueCatalogContentPt
         [
             new TechniqueEntrySeed("Situação", "O que pode não sair como planejado?", Suggestions: ProblemTopics, Role: EntryFieldRole.Problem),
             new TechniqueEntrySeed("Opção prática", "Ex.: confirmar um prazo ou pedir ajuda", Suggestions: BackupOptions),
-            new TechniqueEntrySeed("Recurso ou apoio", "A quem ou a que você pode recorrer?", Suggestions: BackupOptions),
-            new TechniqueEntrySeed("Próximo passo", "O que pode fazer agora ou quando retomar o assunto?", Suggestions: BackupOptions)
+            new TechniqueEntrySeed("Recurso ou apoio", "A quem ou a que você pode recorrer?"),
+            new TechniqueEntrySeed("Próximo passo", "O que pode fazer agora ou quando retomar o assunto?", Suggestions: BackupOptions, Role: EntryFieldRole.NextStep)
         ],
         Theory(
             "Planejar pode esclarecer ações possíveis, mas não controla as decisões de outras pessoas nem garante calma.",
@@ -258,7 +258,7 @@ internal static class TechniqueCatalogContentPt
         [
             new TechniqueEntrySeed("Situação", "Em poucas palavras: o que está acontecendo agora? Não é preciso contar os detalhes de um acontecimento doloroso.", Suggestions: ProblemTopics, Role: EntryFieldRole.Problem),
             new TechniqueEntrySeed("Sentimentos em primeira pessoa", "O que você está sentindo? Uma frase curta basta.", Role: EntryFieldRole.Emotion),
-            new TechniqueEntrySeed("O que o observador vê", "Fale consigo usando seu nome ou «você»: o que importa e qual é um próximo passo seguro?", Suggestions: ["[Nome], o que é importante para você agora?", "Qual é um passo seguro e possível?", "Como você pode se apoiar?", "O que diria a alguém próximo?", "Você pode responder mais tarde, quando estiver mais claro"]),
+            new TechniqueEntrySeed("O que o observador vê", "Fale consigo usando seu nome ou «você»: o que importa e qual é um próximo passo seguro?", Suggestions: ["Você não precisa resolver tudo de uma vez", "Qual é um passo seguro e possível?", "Como você pode se apoiar?", "O que diria a alguém próximo?", "Você pode responder mais tarde, quando estiver mais claro"], Role: EntryFieldRole.NextStep),
             new TechniqueEntrySeed("Tensão agora", "Avalie no final; ela pode continuar igual.", EntryFieldKind.Rating0To10)
         ],
         Theory(
@@ -413,9 +413,9 @@ internal static class TechniqueCatalogContentPt
     internal static readonly BuiltInTechniqueDefinition BodyScan = new(
         "Prática", "Onde está no corpo?",
         [
-            "1. Avalie sua tensão agora",
-            "2. Passe a atenção devagar pelo corpo, da cabeça aos pés",
-            "3. Encontre o lugar onde a sensação é mais forte",
+            "1. Se quiser, avalie sua tensão.",
+            "2. Se for confortável, volte a atenção para o corpo.",
+            "3. Escolha uma sensação que seja confortável observar.",
             "4. Descreva: como é, grande ou pequena, quente ou fria",
             "5. Dê nome ao sentimento que vem junto",
             "6. Se quiser, observe o que mudou ou permaneceu igual. Você pode parar ou voltar a atenção para o ambiente a qualquer momento."
@@ -424,7 +424,7 @@ internal static class TechniqueCatalogContentPt
         TechniqueUiKind.Entry, "Técnica nº 19", "16.10.2026", "Onde está no corpo?", "Observar as sensações sem tentar mudá-las", "Momento difícil", "Mindfulness", 4, "Accessibility",
         [
             new TechniqueEntrySeed("Tensão agora", "", EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityBefore),
-            new TechniqueEntrySeed("Em que parte do corpo você sente?", "Por exemplo: peito, garganta, ombros", Suggestions: ["Cabeça", "Testa", "Olhos", "Mandíbula", "Garganta", "Pescoço", "Ombros", "Peito", "Coração", "Barriga", "Costas", "Lombar", "Braços", "Mãos", "Pernas", "O corpo todo"]),
+            new TechniqueEntrySeed("Em que parte do corpo você sente?", "Escolha uma região que seja confortável observar. Escrever é opcional.", Suggestions: ["Mandíbula", "Garganta", "Ombros", "Peito", "Barriga", "Costas", "Mãos", "Pés"]),
             new TechniqueEntrySeed("Como é a sensação?", "Por exemplo: aperto, peso, um nó", Suggestions: ["Aperto", "Peso", "Um nó", "Pressão", "Tensão", "Calor", "Frio", "Tremor", "Formigamento", "Latejamento", "Vazio", "Dormência", "Dor", "Difícil de descrever"]),
             new TechniqueEntrySeed("Que sentimento vem junto?", "Por exemplo: ansiedade, mágoa, cansaço", Role: EntryFieldRole.Emotion),
             new TechniqueEntrySeed("Tensão depois", "", EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityAfter)
@@ -439,19 +439,19 @@ internal static class TechniqueCatalogContentPt
     internal static readonly BuiltInTechniqueDefinition Flashback = new(
         "Prática", "Uma lembrança tomou conta",
         [
-            "1. Avalie a intensidade",
+            "1. Se quiser, avalie a intensidade da lembrança.",
             "2. Diga a si mesmo: \"Isto é uma lembrança. Aquilo foi antes, e agora é hoje\"",
             "3. Diga onde você está e que hora do dia é",
             "4. Sinta o apoio sob os pés, feche e abra as mãos",
             "5. Diga três coisas que você vê",
-            "6. Cinco expirações lentas, água fria, e avalie de novo"
+            "6. Expire devagar cinco vezes e toque água fresca. Se quiser, avalie como se sente agora."
         ],
         "Ajuda em um flashback: voltar da lembrança para o presente pelo tempo, pelo lugar, pelo corpo e pelos sentidos.",
         TechniqueUiKind.Entry, "Técnica nº 20", "16.10.2026", "Uma lembrança tomou conta", "Voltar ao presente quando uma lembrança difícil toma conta", "Momento difícil", "Trauma", 3, "MyLocation",
         [
             new TechniqueEntrySeed("Intensidade", "", EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityBefore),
-            new TechniqueEntrySeed("Onde você está e que hora do dia é", "Por exemplo: em casa, à noite", Suggestions: ["Em casa", "No trabalho", "Na rua", "No transporte", "Na casa de alguém", "Manhã", "Tarde", "Noite", "Madrugada"]),
-            new TechniqueEntrySeed("Três coisas que você vê", "Por exemplo: janela, xícara, luminária", Suggestions: ["Janela", "Mesa", "Celular", "Xícara", "Luminária", "Porta", "Cadeira", "Parede", "Quadro", "Planta", "Relógio", "Céu"]),
+            new TechniqueEntrySeed("Onde você está e que hora do dia é", "Olhe ao redor e diga para si onde está e que hora do dia é.", Suggestions: ["Em casa", "No trabalho", "Na rua", "No transporte", "Na casa de alguém", "Manhã", "Tarde", "Noite", "Madrugada"]),
+            new TechniqueEntrySeed("Três coisas que você vê", "Nomeie as coisas mentalmente. Escrever é opcional.", Suggestions: ["Janela", "Mesa", "Celular", "Xícara", "Luminária", "Porta", "Cadeira", "Parede", "Quadro", "Planta", "Relógio", "Céu"]),
             new TechniqueEntrySeed("Intensidade agora", "", EntryFieldKind.Rating0To10, Role: EntryFieldRole.IntensityAfter)
         ],
         Theory(

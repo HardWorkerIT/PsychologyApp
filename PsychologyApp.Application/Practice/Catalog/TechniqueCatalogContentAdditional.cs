@@ -44,7 +44,7 @@ internal static class TechniqueCatalogContentAdditional
             "Не подавляйте чувство: остановитесь, назовите импульс и выберите ответ с учётом важного для вас результата.",
             "Вместо резкого сообщения — отложить отправку, перечитать текст и задать один спокойный вопрос.", "PauseCircle",
             ["1. Стоп: на секунду остановитесь; пока не отправляйте сообщение и не принимайте решение.", "2. Сделайте шаг назад: почувствуйте опору ног и медленно выдохните.", "3. Заметьте факт ситуации, чувство и импульс («хочу резко ответить»).", "4. Спросите, какой результат важен; выберите самый маленький безопасный ответ. Если есть непосредственная опасность, сначала позаботьтесь о безопасности."],
-            [("Что произошло?", "Только наблюдаемый факт"), ("Чувство и импульс", "Например: злость — резко ответить"), ("Мой следующий шаг", "Самый безопасный и полезный сейчас")] ),
+            [("Если безопасно, сделайте паузу", "По желанию: что произошло?"), ("Чувство и импульс", "Например: злость — резко ответить"), ("Мой следующий шаг", "Самый безопасный и полезный сейчас")] ),
         new(
             "Действие вместо импульса", "Проверьте факты, прежде чем избегать", "Выбрать безопасное действие",
             "Противоположное действие уместно, только если импульс не соответствует фактам или его сила чрезмерна. Оно не требует игнорировать опасность или нарушать границы.",
@@ -52,7 +52,7 @@ internal static class TechniqueCatalogContentAdditional
             "Сначала проверьте факты и безопасность. Если тревога предупреждает о реальной угрозе или вам нужен отдых, не идите против неё. Иначе выберите маленькое действие в сторону своей цели.",
             "Если безопасно отправить рабочее письмо, но вы откладываете из-за тревоги, можно написать черновик и перечитать его.", "Route",
             ["1. Назовите чувство и импульс: «мне страшно, хочется отменить встречу».", "2. Проверьте факты: есть ли реальная опасность, нарушаются ли мои границы, нужен ли мне отдых? Если да — защитите себя или отдохните.", "3. Если импульс избегать не подтверждается фактами или слишком силён, вспомните свою цель.", "4. Выберите один небольшой, безопасный шаг в сторону цели. Не заставляйте себя прощать, сближаться или входить в опасную ситуацию."],
-            [("Чувство и импульс", "Что хочется сделать или избежать?"), ("Что говорят факты?", "Есть ли реальная угроза или нужна пауза?"), ("Маленький безопасный шаг", "Действие в сторону моей цели")] ),
+            [("Чувство и импульс", "Что хочется сделать или избежать?"), ("Что говорят факты?", "Есть ли реальная угроза или нужна пауза?"), ("Маленький безопасный шаг", "Пауза, граница или шаг к цели?")] ),
         new(
             "Разобрать решаемую задачу", "Найдите один следующий шаг", "Перейти от тупика к плану",
             "Короткое структурированное решение проблем помогает сузить расплывчатую тревогу до одного практического действия. Не каждую проблему можно решить прямо сейчас.",
@@ -75,7 +75,7 @@ internal static class TechniqueCatalogContentAdditional
             "Do not push the feeling away. Pause, name the urge, and choose a response that serves what matters to you.",
             "Instead of sending an angry text, save it as a draft, reread it, and ask one calm question.", "PauseCircle",
             ["1. Stop: pause for a moment; do not send or decide just yet.", "2. Step back: feel your feet on the floor and slowly breathe out.", "3. Observe the facts, your feeling, and the urge (for example, “I want to snap back”).", "4. Ask what outcome matters, then choose the smallest safe response. If anyone is in immediate danger, focus on safety first."],
-            [("What happened?", "A fact you could observe"), ("Feeling and urge", "For example: anger — snap back"), ("My next step", "The safest useful step right now")] ),
+            [("If it’s safe, pause for a moment", "Optional: what happened?"), ("Feeling and urge", "For example: anger — snap back"), ("My next step", "The safest useful step right now")] ),
         new(
             "Choose a Different Action", "Check the facts before avoiding", "Take a safe step toward your goal",
             "Opposite action is appropriate only when an urge does not fit the facts or is too intense. It never means ignoring danger or giving up a boundary.",
@@ -83,7 +83,7 @@ internal static class TechniqueCatalogContentAdditional
             "Check the facts and your safety first. If fear signals real danger, or you need rest, do not push against it. Otherwise choose a small action toward your goal.",
             "If sending a work email is safe but anxiety makes you put it off, write a draft and review it.", "Route",
             ["1. Name the feeling and urge: “I feel nervous and want to cancel the meeting.”", "2. Check the facts: is there real danger, a boundary at stake, or a need for rest? If so, protect yourself or rest.", "3. If avoidance is not supported by the facts or feels too strong, remember the goal you chose.", "4. Choose one small, safe step toward that goal. Do not force forgiveness, closeness, or entering an unsafe situation."],
-            [("Feeling and urge", "What do you want to do or avoid?"), ("What do the facts say?", "Is there danger or a need to pause?"), ("One safe small step", "An action toward your goal")] ),
+            [("Feeling and urge", "What do you want to do or avoid?"), ("What do the facts say?", "Is there danger or a need to pause?"), ("One safe small step", "Pause, set a boundary, or take a step?")] ),
         new(
             "Solve One Practical Problem", "Find one next step", "Turn a stuck point into a plan",
             "Brief structured problem-solving can turn a vague worry into one practical action. Some problems cannot be solved right now.",
@@ -106,7 +106,7 @@ internal static class TechniqueCatalogContentAdditional
             "Unterdrücken Sie das Gefühl nicht. Halten Sie inne, benennen Sie den Impuls und wählen Sie eine Antwort, die Ihrem Ziel dient.",
             "Statt eine wütende Nachricht zu senden: als Entwurf speichern, erneut lesen und eine ruhige Frage stellen.", "PauseCircle",
             ["1. Stopp: Halten Sie kurz inne; senden oder entscheiden Sie noch nicht.", "2. Treten Sie innerlich zurück: Spüren Sie Ihre Füße und atmen Sie langsam aus.", "3. Nehmen Sie Fakten, Gefühl und Impuls wahr («Ich möchte scharf antworten»).", "4. Fragen Sie sich, welches Ergebnis wichtig ist, und wählen Sie die kleinste sichere Antwort. Bei unmittelbarer Gefahr hat Sicherheit Vorrang."],
-            [("Was ist passiert?", "Eine beobachtbare Tatsache"), ("Gefühl und Impuls", "Zum Beispiel: Ärger — scharf antworten"), ("Mein nächster Schritt", "Der sicherste hilfreiche Schritt jetzt")] ),
+            [("Wenn es sicher ist, halten Sie kurz inne", "Optional: Was ist passiert?"), ("Gefühl und Impuls", "Zum Beispiel: Ärger — scharf antworten"), ("Mein nächster Schritt", "Der sicherste hilfreiche Schritt jetzt")] ),
         new(
             "Anders handeln als der Impuls", "Erst Fakten prüfen, dann vermeiden", "Sicher auf Ihr Ziel zugehen",
             "Eine entgegengesetzte Handlung passt nur, wenn der Impuls nicht zu den Fakten passt oder übermäßig stark ist. Gefahr und Grenzen dürfen nicht ignoriert werden.",
@@ -114,7 +114,7 @@ internal static class TechniqueCatalogContentAdditional
             "Prüfen Sie zuerst Fakten und Sicherheit. Bei echter Gefahr oder nötiger Erholung gehen Sie nicht dagegen an. Andernfalls wählen Sie einen kleinen Schritt zu Ihrem Ziel.",
             "Wenn eine Arbeitsmail sicher ist, Sie sie aus Angst aber aufschieben, schreiben Sie einen Entwurf und prüfen ihn.", "Route",
             ["1. Benennen Sie Gefühl und Impuls: «Ich bin nervös und möchte das Treffen absagen.»", "2. Prüfen Sie die Fakten: Gibt es Gefahr, eine verletzte Grenze oder brauche ich Erholung? Dann schützen Sie sich oder ruhen Sie sich aus.", "3. Wenn die Vermeidung nicht durch Fakten gestützt wird oder übermäßig stark ist, erinnern Sie sich an Ihr Ziel.", "4. Wählen Sie einen kleinen, sicheren Schritt zum Ziel. Erzwingen Sie weder Vergebung noch Nähe oder eine unsichere Situation."],
-            [("Gefühl und Impuls", "Was möchten Sie tun oder vermeiden?"), ("Was sagen die Fakten?", "Gefahr oder Bedarf an einer Pause?"), ("Ein kleiner sicherer Schritt", "Eine Handlung in Richtung Ihres Ziels")] ),
+            [("Gefühl und Impuls", "Was möchten Sie tun oder vermeiden?"), ("Was sagen die Fakten?", "Gefahr oder Bedarf an einer Pause?"), ("Ein kleiner sicherer Schritt", "Pause, Grenze setzen oder weitergehen?")] ),
         new(
             "Ein lösbares Problem angehen", "Finden Sie den nächsten Schritt", "Aus einer Sackgasse wird ein Plan",
             "Strukturiertes Problemlösen kann diffuse Sorgen in eine konkrete Handlung verwandeln. Manche Probleme sind jetzt nicht lösbar.",
@@ -137,7 +137,7 @@ internal static class TechniqueCatalogContentAdditional
             "Ne repoussez pas l’émotion. Faites une pause, nommez l’impulsion et choisissez une réponse qui sert votre objectif.",
             "Au lieu d’envoyer un message en colère, gardez-le en brouillon, relisez-le et posez une question calme.", "PauseCircle",
             ["1. Stop : arrêtez-vous un instant ; n’envoyez rien et ne décidez pas tout de suite.", "2. Prenez du recul : sentez vos pieds au sol et expirez lentement.", "3. Observez les faits, l’émotion et l’impulsion (« j’ai envie de répondre sèchement »).", "4. Demandez-vous quel résultat compte, puis choisissez la plus petite réponse sûre. En cas de danger immédiat, privilégiez d’abord la sécurité."],
-            [("Que s’est-il passé ?", "Un fait observable"), ("Émotion et impulsion", "Par exemple : colère — répondre sèchement"), ("Ma prochaine étape", "L’étape la plus sûre et utile maintenant")] ),
+            [("Si c’est sans risque, faites une pause", "Facultatif : que s’est-il passé ?"), ("Émotion et impulsion", "Par exemple : colère — répondre sèchement"), ("Ma prochaine étape", "L’étape la plus sûre et utile maintenant")] ),
         new(
             "Choisir une autre action", "Vérifiez les faits avant d’éviter", "Avancer sans vous mettre en danger",
             "L’action opposée convient seulement si l’impulsion ne correspond pas aux faits ou si elle est trop intense. Elle ne consiste jamais à ignorer un danger ou une limite.",
@@ -145,7 +145,7 @@ internal static class TechniqueCatalogContentAdditional
             "Vérifiez d’abord les faits et votre sécurité. S’il y a un danger réel ou si vous avez besoin de repos, n’allez pas contre cela. Sinon, choisissez une petite action vers votre objectif.",
             "Si envoyer un courriel professionnel est sûr mais que l’anxiété vous freine, rédigez un brouillon et relisez-le.", "Route",
             ["1. Nommez l’émotion et l’impulsion : « Je suis nerveux et je veux annuler le rendez-vous. »", "2. Vérifiez les faits : y a-t-il un danger, une limite à protéger ou un besoin de repos ? Dans ce cas, protégez-vous ou reposez-vous.", "3. Si les faits ne justifient pas l’évitement ou si l’impulsion est trop forte, rappelez-vous votre objectif.", "4. Choisissez une petite étape sûre vers cet objectif. Ne vous forcez ni à pardonner, ni à vous rapprocher, ni à entrer dans une situation dangereuse."],
-            [("Émotion et impulsion", "Que voulez-vous faire ou éviter ?"), ("Que disent les faits ?", "Danger ou besoin de pause ?"), ("Une petite étape sûre", "Une action vers votre objectif")] ),
+            [("Émotion et impulsion", "Que voulez-vous faire ou éviter ?"), ("Que disent les faits ?", "Danger ou besoin de pause ?"), ("Une petite étape sûre", "Faire une pause, poser une limite ou avancer ?")] ),
         new(
             "Résoudre un problème concret", "Trouvez la prochaine étape", "Transformer un blocage en plan",
             "Une résolution structurée peut transformer une inquiétude vague en action concrète. Certains problèmes ne peuvent pas être résolus maintenant.",
@@ -168,7 +168,7 @@ internal static class TechniqueCatalogContentAdditional
             "No rechaces lo que sientes. Haz una pausa, nombra el impulso y elige una respuesta que te acerque al resultado que te importa.",
             "En vez de enviar un mensaje enfadado, guárdalo como borrador, léelo de nuevo y haz una pregunta tranquila.", "PauseCircle",
             ["1. Para: detente un instante; no envíes el mensaje ni decidas todavía.", "2. Toma distancia: siente los pies en el suelo y suelta el aire despacio.", "3. Observa los hechos, la emoción y el impulso («quiero contestar mal»).", "4. Pregúntate qué resultado importa y elige la respuesta segura más pequeña. Si hay peligro inmediato, prioriza la seguridad."],
-            [("¿Qué ocurrió?", "Un hecho que se pueda observar"), ("Emoción e impulso", "Por ejemplo: enfado — contestar mal"), ("Mi siguiente paso", "El paso más seguro y útil ahora")] ),
+            [("Si es seguro, haz una pausa", "Opcional: ¿qué ocurrió?"), ("Emoción e impulso", "Por ejemplo: enfado — contestar mal"), ("Mi siguiente paso", "El paso más seguro y útil ahora")] ),
         new(
             "Elegir otra acción", "Comprueba los hechos antes de evitar", "Avanza de forma segura hacia tu objetivo",
             "La acción opuesta solo conviene si el impulso no encaja con los hechos o es demasiado intenso. Nunca significa ignorar un peligro o renunciar a un límite.",
@@ -176,7 +176,7 @@ internal static class TechniqueCatalogContentAdditional
             "Comprueba primero los hechos y tu seguridad. Si hay un peligro real o necesitas descansar, no vayas en contra. Si no, elige una acción pequeña hacia tu objetivo.",
             "Si enviar un correo de trabajo es seguro, pero la ansiedad te frena, redacta un borrador y revísalo.", "Route",
             ["1. Nombra la emoción y el impulso: «Estoy nervioso y quiero cancelar la reunión».", "2. Comprueba los hechos: ¿hay peligro, un límite que proteger o necesito descansar? Si es así, protégete o descansa.", "3. Si los hechos no respaldan la evitación o el impulso es demasiado intenso, recuerda tu objetivo.", "4. Elige un paso pequeño y seguro hacia ese objetivo. No te obligues a perdonar, acercarte o entrar en una situación insegura."],
-            [("Emoción e impulso", "¿Qué quieres hacer o evitar?"), ("¿Qué dicen los hechos?", "¿Hay peligro o necesitas parar?"), ("Un paso pequeño y seguro", "Una acción hacia tu objetivo")] ),
+            [("Emoción e impulso", "¿Qué quieres hacer o evitar?"), ("¿Qué dicen los hechos?", "¿Hay peligro o necesitas parar?"), ("Un paso pequeño y seguro", "¿Pausar, poner un límite o avanzar?")] ),
         new(
             "Resolver un problema concreto", "Encuentra un siguiente paso", "Convierte un bloqueo en un plan",
             "La resolución estructurada puede convertir una preocupación vaga en una acción práctica. Algunos problemas no se pueden resolver ahora.",
@@ -199,7 +199,7 @@ internal static class TechniqueCatalogContentAdditional
             "Não tente afastar o sentimento. Faça uma pausa, nomeie o impulso e escolha uma resposta que sirva ao que importa para você.",
             "Em vez de enviar uma mensagem irritada, salve como rascunho, releia e faça uma pergunta tranquila.", "PauseCircle",
             ["1. Pare: faça uma pausa; ainda não envie a mensagem nem tome a decisão.", "2. Afaste-se um pouco: sinta os pés no chão e solte o ar devagar.", "3. Observe os fatos, o sentimento e o impulso («quero responder com rispidez»).", "4. Pergunte qual resultado importa e escolha a menor resposta segura. Se houver perigo imediato, priorize a segurança."],
-            [("O que aconteceu?", "Um fato que possa ser observado"), ("Sentimento e impulso", "Por exemplo: raiva — responder com rispidez"), ("Meu próximo passo", "O passo mais seguro e útil agora")] ),
+            [("Se for seguro, faça uma pausa", "Opcional: o que aconteceu?"), ("Sentimento e impulso", "Por exemplo: raiva — responder com rispidez"), ("Meu próximo passo", "O passo mais seguro e útil agora")] ),
         new(
             "Escolha outra ação", "Confira os fatos antes de evitar", "Avance com segurança em direção ao seu objetivo",
             "A ação oposta só é adequada quando o impulso não corresponde aos fatos ou é intenso demais. Ela nunca significa ignorar o perigo ou abrir mão de limites.",
@@ -207,7 +207,7 @@ internal static class TechniqueCatalogContentAdditional
             "Confira primeiro os fatos e sua segurança. Se houver perigo real ou você precisar descansar, não force o contrário. Caso contrário, escolha uma pequena ação em direção ao seu objetivo.",
             "Se enviar um e-mail de trabalho é seguro, mas a ansiedade faz você adiar, escreva um rascunho e revise-o.", "Route",
             ["1. Nomeie o sentimento e o impulso: «Estou nervoso e quero cancelar a reunião».", "2. Confira os fatos: há perigo, um limite a proteger ou preciso descansar? Se sim, proteja-se ou descanse.", "3. Se os fatos não justificam evitar ou o impulso é forte demais, lembre-se do seu objetivo.", "4. Escolha um pequeno passo seguro em direção ao objetivo. Não se force a perdoar, aproximar-se ou entrar em uma situação insegura."],
-            [("Sentimento e impulso", "O que você quer fazer ou evitar?"), ("O que dizem os fatos?", "Há perigo ou necessidade de pausa?"), ("Um pequeno passo seguro", "Uma ação em direção ao seu objetivo")] ),
+            [("Sentimento e impulso", "O que você quer fazer ou evitar?"), ("O que dizem os fatos?", "Há perigo ou necessidade de pausa?"), ("Um pequeno passo seguro", "Pausar, impor um limite ou avançar?")] ),
         new(
             "Resolver um problema prático", "Encontre o próximo passo", "Transforme o bloqueio em um plano",
             "A resolução estruturada pode transformar uma preocupação vaga em uma ação prática. Alguns problemas não podem ser resolvidos agora.",
@@ -230,7 +230,7 @@ internal static class TechniqueCatalogContentAdditional
             "不要压下感受。先暂停，辨认冲动，再选择有助于实现重要结果的回应。",
             "不要马上发送生气的信息；先保存为草稿、重新阅读，再提出一个平静的问题。", "PauseCircle",
             ["1. 停：暂停片刻，先不要发送信息或做决定。", "2. 退一步：感受双脚接触地面，慢慢呼气。", "3. 观察事实、感受和冲动（例如“我想立刻顶回去”）。", "4. 想想什么结果最重要，选择最小且安全的回应。如有紧急危险，先确保安全。"],
-            [("发生了什么？", "可以观察到的事实"), ("感受和冲动", "例如：愤怒——想立刻回击"), ("我的下一步", "现在最安全且有帮助的一步")] ),
+            [("如果安全，先停一下", "可选：发生了什么？"), ("感受和冲动", "例如：愤怒——想立刻回击"), ("我的下一步", "现在最安全且有帮助的一步")] ),
         new(
             "选择不同的行动", "先核对事实，再决定是否回避", "安全地迈向目标",
             "只有当冲动与事实不符或强烈过度时，才适合采用相反行动。这不意味着忽视危险或放弃自己的界限。",
@@ -238,7 +238,7 @@ internal static class TechniqueCatalogContentAdditional
             "先核对事实和安全。如果确有危险或你需要休息，不要勉强自己反着做。否则，选择一个朝目标前进的小行动。",
             "如果发送工作邮件是安全的，但焦虑使你拖延，可以先写草稿再检查。", "Route",
             ["1. 说出感受和冲动：“我很紧张，想取消这次会面。”", "2. 核对事实：是否有现实危险、需要保护的界限，或需要休息？如果有，先保护自己或休息。", "3. 如果事实并不支持回避，或冲动强度过高，想起你选择的目标。", "4. 选择一个朝目标前进的小而安全的步骤。不要强迫自己原谅、亲近他人或进入不安全的情境。"],
-            [("感受和冲动", "你想做什么，或想回避什么？"), ("事实是什么？", "有危险或需要暂停吗？"), ("一个安全的小步骤", "朝目标前进的行动")] ),
+            [("感受和冲动", "你想做什么，或想回避什么？"), ("事实是什么？", "有危险或需要暂停吗？"), ("一个安全的小步骤", "先暂停、守住界限，还是朝目标迈一步？")] ),
         new(
             "解决一个具体问题", "找到下一步", "把卡住的事情变成计划",
             "结构化的问题解决可以把模糊担忧转成具体行动。有些问题现在无法解决。",
@@ -948,8 +948,8 @@ internal static class TechniqueCatalogContentAdditional
     private static IReadOnlyDictionary<TechniqueId, BuiltInTechniqueDefinition> Build(LanguageCopy language) =>
         new Dictionary<TechniqueId, BuiltInTechniqueDefinition>
         {
-            [TechniqueId.PauseBeforeReaction] = Create(language, language.Pause, EntryFieldRole.Problem, EntryFieldRole.Emotion, null),
-            [TechniqueId.OppositeAction] = Create(language, language.OppositeAction, EntryFieldRole.Emotion, EntryFieldRole.Problem, language.SafetyCheckSuggestions),
+            [TechniqueId.PauseBeforeReaction] = Create(language, language.Pause, EntryFieldRole.Problem, EntryFieldRole.Emotion, null, EntryFieldRole.NextStep),
+            [TechniqueId.OppositeAction] = Create(language, language.OppositeAction, EntryFieldRole.Emotion, EntryFieldRole.None, language.SafetyCheckSuggestions, EntryFieldRole.NextStep),
             [TechniqueId.ProblemSolving] = Create(language, language.ProblemSolving, EntryFieldRole.Problem, EntryFieldRole.None, language.OptionSuggestions, EntryFieldRole.NextStep)
         };
 

@@ -140,7 +140,7 @@ public class TechniqueCatalogTests
         Assert.Equal(1, definition.ListDurationMinutes);
         Assert.Equal(4, definition.Algorithm.Count);
         Assert.Equal(
-            new[] { EntryFieldRole.Problem, EntryFieldRole.Emotion, EntryFieldRole.None, EntryFieldRole.None },
+            new[] { EntryFieldRole.Problem, EntryFieldRole.Emotion, EntryFieldRole.NextStep, EntryFieldRole.None },
             fields.Select(field => field.Role));
         Assert.Equal(
             new[] { EntryFieldKind.Text, EntryFieldKind.Text, EntryFieldKind.Text, EntryFieldKind.Rating0To10 },
@@ -401,6 +401,9 @@ public class TechniqueCatalogTests
 
         Assert.Contains("реальная опасность", oppositeAction.Algorithm[1], StringComparison.OrdinalIgnoreCase);
         Assert.Contains("не заставляйте себя", oppositeAction.Algorithm[3], StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(oppositeAction.Entries!, entry => entry.Role == EntryFieldRole.Problem);
+        Assert.Contains("Есть конкретная угроза", oppositeAction.Entries![1].Suggestions!);
+        Assert.Contains("Мне нужны пауза или отдых", oppositeAction.Entries[1].Suggestions!);
         Assert.Contains("Если нет", problemSolving.Algorithm[1], StringComparison.OrdinalIgnoreCase);
         Assert.Contains("опасность", checkFacts.Algorithm[3], StringComparison.OrdinalIgnoreCase);
         Assert.Contains("не заставляйте себя думать позитивно", checkFacts.Algorithm[2], StringComparison.OrdinalIgnoreCase);

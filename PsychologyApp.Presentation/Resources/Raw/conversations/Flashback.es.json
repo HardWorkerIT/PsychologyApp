@@ -6,11 +6,39 @@
   "nodes": [
     {
       "id": "intro",
+      "kind": "askChoice",
+      "text": [ "Mira a tu alrededor y piensa dónde estás y qué momento del día es." ],
+      "choices": [
+        { "label": "Continuar en silencio", "next": "quick_see" },
+        { "label": "Continuar con respuestas", "next": "ask_before" }
+      ]
+    },
+    {
+      "id": "quick_see",
       "kind": "say",
-      "text": [
-        "Estoy aquí contigo. Lo que está pasando ahora es un recuerdo. Es muy fuerte, pero pertenece al pasado. Ahora vamos a volver juntos al presente."
-      ],
-      "next": "ask_before"
+      "text": [ "Nombra para ti una o varias cosas que puedas ver cerca." ],
+      "next": "quick_safe"
+    },
+    {
+      "id": "quick_safe",
+      "kind": "askChoice",
+      "text": [ "¿Estás a salvo ahora?" ],
+      "choices": [
+        { "label": "Sí", "next": "quick_end" },
+        { "label": "No estoy seguro", "next": "quick_help" },
+        { "label": "No", "next": "quick_help" }
+      ]
+    },
+    {
+      "id": "quick_end",
+      "kind": "end",
+      "text": [ "Puedes parar aquí. Si lo necesitas, quédate un momento donde te sientas a gusto." ]
+    },
+    {
+      "id": "quick_help",
+      "kind": "end",
+      "pause": true,
+      "text": [ "Si estás en peligro, ve a un lugar seguro si puedes y busca ayuda urgente. Si no tienes claro lo que pasa, pide a alguien cercano que te ayude a orientarte." ]
     },
     {
       "id": "ask_before",

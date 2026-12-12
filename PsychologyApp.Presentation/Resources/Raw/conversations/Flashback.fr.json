@@ -6,11 +6,39 @@
   "nodes": [
     {
       "id": "intro",
+      "kind": "askChoice",
+      "text": [ "Regardez autour de vous et repérez mentalement où vous êtes et le moment de la journée." ],
+      "choices": [
+        { "label": "Continuer en silence", "next": "quick_see" },
+        { "label": "Continuer avec des réponses", "next": "ask_before" }
+      ]
+    },
+    {
+      "id": "quick_see",
       "kind": "say",
-      "text": [
-        "Je suis là avec vous. Ce qui se passe en ce moment est un souvenir. Il est très fort, mais il appartient au passé. Ensemble, nous allons revenir au présent."
-      ],
-      "next": "ask_before"
+      "text": [ "Nommez mentalement un ou plusieurs objets que vous voyez près de vous." ],
+      "next": "quick_safe"
+    },
+    {
+      "id": "quick_safe",
+      "kind": "askChoice",
+      "text": [ "Êtes-vous en sécurité maintenant ?" ],
+      "choices": [
+        { "label": "Oui", "next": "quick_end" },
+        { "label": "Je ne suis pas sûr·e", "next": "quick_help" },
+        { "label": "Non", "next": "quick_help" }
+      ]
+    },
+    {
+      "id": "quick_end",
+      "kind": "end",
+      "text": [ "Vous pouvez vous arrêter ici. Si vous en avez besoin, restez un moment là où vous vous sentez à l’aise." ]
+    },
+    {
+      "id": "quick_help",
+      "kind": "end",
+      "pause": true,
+      "text": [ "Si vous êtes en danger, rejoignez un lieu sûr si possible et demandez une aide urgente. Si vous avez du mal à comprendre ce qui se passe, demandez à une personne à proximité de vous aider à vous repérer." ]
     },
     {
       "id": "ask_before",

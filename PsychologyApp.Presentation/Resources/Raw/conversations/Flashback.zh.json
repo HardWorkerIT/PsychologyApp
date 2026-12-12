@@ -6,11 +6,39 @@
   "nodes": [
     {
       "id": "intro",
+      "kind": "askChoice",
+      "text": [ "看看周围，在心里说出你在哪里、现在是什么时段。" ],
+      "choices": [
+        { "label": "在心里继续", "next": "quick_see" },
+        { "label": "作答并继续", "next": "ask_before" }
+      ]
+    },
+    {
+      "id": "quick_see",
       "kind": "say",
-      "text": [
-        "我在这里陪着你。现在发生的是一段回忆。它非常强烈，但它属于过去。我们现在一起回到当下。"
-      ],
-      "next": "ask_before"
+      "text": [ "在心里说出附近能看到的一样或几样东西。" ],
+      "next": "quick_safe"
+    },
+    {
+      "id": "quick_safe",
+      "kind": "askChoice",
+      "text": [ "你现在安全吗？" ],
+      "choices": [
+        { "label": "是", "next": "quick_end" },
+        { "label": "不确定", "next": "quick_help" },
+        { "label": "不安全", "next": "quick_help" }
+      ]
+    },
+    {
+      "id": "quick_end",
+      "kind": "end",
+      "text": [ "可以在这里结束。如果需要，也可以在感觉舒适的地方再待一会儿。" ]
+    },
+    {
+      "id": "quick_help",
+      "kind": "end",
+      "pause": true,
+      "text": [ "如果你正面临危险，尽可能去安全的地方并寻求紧急帮助。如果难以判断正在发生什么，可以请身边的人帮你确认周围的情况。" ]
     },
     {
       "id": "ask_before",

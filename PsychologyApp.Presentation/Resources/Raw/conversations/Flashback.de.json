@@ -6,11 +6,39 @@
   "nodes": [
     {
       "id": "intro",
+      "kind": "askChoice",
+      "text": [ "Schau dich um und sag dir, wo du gerade bist und welche Tageszeit es ist." ],
+      "choices": [
+        { "label": "Still weitermachen", "next": "quick_see" },
+        { "label": "Mit Antworten weitermachen", "next": "ask_before" }
+      ]
+    },
+    {
+      "id": "quick_see",
       "kind": "say",
-      "text": [
-        "Ich bin bei dir. Was gerade passiert, ist eine Erinnerung. Sie ist sehr stark, aber sie gehört zur Vergangenheit. Gemeinsam kommen wir jetzt in die Gegenwart zurück."
-      ],
-      "next": "ask_before"
+      "text": [ "Benenne für dich ein oder mehrere Dinge, die du in deiner Nähe siehst." ],
+      "next": "quick_safe"
+    },
+    {
+      "id": "quick_safe",
+      "kind": "askChoice",
+      "text": [ "Bist du gerade in Sicherheit?" ],
+      "choices": [
+        { "label": "Ja", "next": "quick_end" },
+        { "label": "Ich bin nicht sicher", "next": "quick_help" },
+        { "label": "Nein", "next": "quick_help" }
+      ]
+    },
+    {
+      "id": "quick_end",
+      "kind": "end",
+      "text": [ "Hier kannst du aufhören. Bleib bei Bedarf noch einen Moment dort, wo du dich wohlfühlst." ]
+    },
+    {
+      "id": "quick_help",
+      "kind": "end",
+      "pause": true,
+      "text": [ "Wenn du in Gefahr bist, geh nach Möglichkeit an einen sicheren Ort und hol dir sofort Hilfe. Wenn du nicht einordnen kannst, was geschieht, bitte jemanden in deiner Nähe um Hilfe." ]
     },
     {
       "id": "ask_before",

@@ -123,6 +123,39 @@ public class ConversationScenarioParserTests
         Assert.Empty(session.Captured);
     }
 
+    [Theory]
+    [InlineData("Flashback.json", "Оглядитесь")]
+    [InlineData("Flashback.en.json", "Look around")]
+    public void Flashback_starts_with_orientation_and_can_finish_without_typing_or_rating(string file, string instruction)
+    {
+        ConversationSession session = LoadShippedSession(file);
+        ConversationTurn start = session.Start();
+        Assert.Equal(ConversationInputKind.Choice, start.Prompt!.Kind);
+        Assert.Contains(instruction, Assert.Single(start.BotMessages));
+
+        ConversationTurn safety = session.SubmitChoice(0);
+        Assert.Equal(ConversationInputKind.Choice, safety.Prompt!.Kind);
+        Assert.Equal(3, safety.Prompt.Choices.Count);
+        Assert.Equal(ConversationStatus.Completed, session.SubmitChoice(0).Status);
+        Assert.Empty(session.Captured);
+
+        foreach (int notSafe in new[] { 1, 2 })
+        {
+            ConversationSession help = LoadShippedSession(file);
+            help.Start();
+            help.SubmitChoice(0);
+            ConversationTurn paused = help.SubmitChoice(notSafe);
+            Assert.Equal(ConversationStatus.Paused, paused.Status);
+            Assert.NotEmpty(paused.BotMessages);
+        }
+
+        ConversationSession detailed = LoadShippedSession(file);
+        detailed.Start();
+        Assert.Equal(ConversationInputKind.Rating, detailed.SubmitChoice(1).Prompt!.Kind);
+        detailed.SubmitRating(7);
+        Assert.Equal(7, detailed.GetRating("rating_before"));
+    }
+
     private static ConversationSession LoadShippedSession(string file)
     {
         string path = Path.Combine(AppContext.BaseDirectory, "conversations", file);

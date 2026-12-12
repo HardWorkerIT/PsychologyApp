@@ -122,6 +122,7 @@ public sealed class PracticeSessionViewModelTests
     [InlineData(TechniqueId.CyclicSigh)]
     [InlineData(TechniqueId.MuscleRelax)]
     [InlineData(TechniqueId.SensoryComfort)]
+    [InlineData(TechniqueId.UrgeSurfing)]
     public async Task ShortPracticeStartsWithTheExerciseAndOffersTheRatingAfterward(TechniqueId techniqueId)
     {
         TechniqueSessionViewModel session = await OpenPracticeAsync(techniqueId, savedDraft: null);
@@ -139,10 +140,12 @@ public sealed class PracticeSessionViewModelTests
         Assert.True(string.IsNullOrEmpty(session.Entries[0].Text));
     }
 
-    [Fact]
-    public async Task ExternalOrientationCanContinueWithoutRecordingTheFirstObservations()
+    [Theory]
+    [InlineData(TechniqueId.ExternalOrientation)]
+    [InlineData(TechniqueId.PauseBeforeReaction)]
+    public async Task PracticeCanContinueWithoutRecordingTheFirstObservations(TechniqueId techniqueId)
     {
-        TechniqueSessionViewModel session = await OpenPracticeAsync(TechniqueId.ExternalOrientation, savedDraft: null);
+        TechniqueSessionViewModel session = await OpenPracticeAsync(techniqueId, savedDraft: null);
 
         Assert.Equal(AppStrings.TechniqueContinueBadge, session.NextStepText);
         Assert.Equal(0, session.CurrentStepIndex);
@@ -151,11 +154,34 @@ public sealed class PracticeSessionViewModelTests
         Assert.All(session.Entries, entry => Assert.True(string.IsNullOrEmpty(entry.Text)));
     }
 
-    [Fact]
-    public async Task AnExistingBreathingDraftKeepsItsBaselineAndItsPlace()
+    [Theory]
+    [InlineData(TechniqueId.BodyScan, false)]
+    [InlineData(TechniqueId.Flashback, true)]
+    public async Task ObservationPracticeStartsWithObservationAndCanContinueWithoutWriting(
+        TechniqueId techniqueId, bool secondStepIsAlsoAnExercise)
+    {
+        TechniqueSessionViewModel session = await OpenPracticeAsync(techniqueId, savedDraft: null);
+
+        Assert.Same(session.Entries[1], session.CurrentEntry);
+        Assert.False(session.CanGoToPreviousStep);
+        Assert.Equal(AppStrings.TechniqueContinueBadge, session.NextStepText);
+
+        session.NextStepCommand.Execute(null);
+
+        Assert.Same(session.Entries[2], session.CurrentEntry);
+        Assert.Equal(secondStepIsAlsoAnExercise ? AppStrings.TechniqueContinueBadge : AppStrings.TechniqueStepSkip, session.NextStepText);
+        Assert.All(session.Entries, entry => Assert.True(string.IsNullOrEmpty(entry.Text)));
+    }
+
+    [Theory]
+    [InlineData(TechniqueId.Breathing)]
+    [InlineData(TechniqueId.UrgeSurfing)]
+    [InlineData(TechniqueId.BodyScan)]
+    [InlineData(TechniqueId.Flashback)]
+    public async Task AnExistingDraftKeepsItsBaselineAndItsPlace(TechniqueId techniqueId)
     {
         TechniqueSessionViewModel session = await OpenPracticeAsync(
-            TechniqueId.Breathing, """{"Fields":{"0":"7"},"StepIndex":1}""");
+            techniqueId, """{"Fields":{"0":"7"},"StepIndex":1}""");
 
         Assert.Equal("7", session.Entries[0].Text);
         Assert.Same(session.Entries[1], session.CurrentEntry);
