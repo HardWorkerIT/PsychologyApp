@@ -158,10 +158,19 @@ internal static class BackupSql
     private const string MatchJournalThoughtRecord = $"""
         SELECT SessionResultId FROM SessionResults
         WHERE {SessionResultIdentity}
-            AND (RestoreKey = @RestoreKey OR (PostIntensity IS @PostIntensity AND Note IS @Note)
-                OR (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) = 1)
+            AND (RestoreKey = @RestoreKey
+                OR ((NOT @HasPortableRestoreKey OR RestoreKey IS NULL)
+                    AND NOT EXISTS (SELECT 1 FROM SessionResults WHERE RestoreKey = @RestoreKey)
+                    AND ((PostIntensity IS @PostIntensity AND Note IS @Note)
+                        OR (SELECT COUNT(*) FROM SessionResults WHERE {SessionResultIdentity}) = 1)))
         ORDER BY CASE WHEN RestoreKey = @RestoreKey THEN 0 ELSE 1 END, SessionResultId
         LIMIT 1
+        """;
+
+    internal const string InsertPortableJournalThoughtRecord = $"""
+        {InsertSessionResultValues}
+        WHERE NOT EXISTS (SELECT 1 FROM SessionResults WHERE RestoreKey = @RestoreKey)
+        AND NOT EXISTS ({MatchJournalThoughtRecord});
         """;
 
     internal const string MergeJournalThoughtRecord = $"""

@@ -459,6 +459,45 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Import_PreservesDistinctThoughtRecordsAfterTheirRatingsBecomeEqual()
+    {
+        IBackupService source = _source.GetRequiredService<IBackupService>();
+        IUserProgressService sourceProgress = _source.GetRequiredService<IUserProgressService>();
+        IBackupService target = _target.GetRequiredService<IBackupService>();
+        IUserProgressService targetProgress = _target.GetRequiredService<IUserProgressService>();
+
+        SessionResultDTO MakeRecord(char key, int rating, string followUp) => new()
+        {
+            ItemKey = "ThoughtRecord",
+            CompletedAt = LongAgo,
+            PayloadJson = """{"Fields":{"0":"Conversation","3":"Ask what they meant"}}""",
+            PostIntensity = rating,
+            SavedToJournal = true,
+            FollowUpEvent = followUp,
+            FollowUpUpdatedAt = LongAgo.AddDays(rating),
+            RestoreKey = new string(key, 64)
+        };
+
+        AppBackupDTO initial = new()
+        {
+            SessionResults = [MakeRecord('A', 1, "First follow-up"), MakeRecord('B', 2, "Second follow-up")]
+        };
+        await source.ImportAsync(JsonSerializer.Serialize(initial, BackupJsonContext.Default.AppBackupDTO));
+        foreach (SessionResultDTO row in await sourceProgress.GetJournalThoughtRecordsAsync(10, 0))
+        {
+            await sourceProgress.UpdateSessionResultPostIntensityAsync(row.SessionResultId, 5);
+        }
+
+        string snapshot = await source.ExportAsync();
+        Assert.Equal(2, (await target.ImportAsync(snapshot)).SessionResults);
+        Assert.Equal(0, (await target.ImportAsync(snapshot)).SessionResults);
+
+        var restored = await targetProgress.GetJournalThoughtRecordsAsync(10, 0);
+        Assert.Equal(new[] { "First follow-up", "Second follow-up" }, restored.Select(row => row.FollowUpEvent).Order());
+        Assert.All(await targetProgress.GetRecentSessionResultsAsync(), row => Assert.Equal(5, row.PostIntensity));
+    }
+
+    [Fact]
     public async Task Import_AnOlderPracticeCopy_PreservesLocalEditsWithoutHidingAnotherResult()
     {
         AppBackupDTO backup = new()

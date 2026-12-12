@@ -280,6 +280,8 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         // when the same snapshot really contains more than one result with the same stable fields.
         List<object> importedResults = new(backup.SessionResults.Count);
         List<object> journalResults = [];
+        int sessionResults = 0;
+        int updatedThoughtRecords = 0;
         DateTime importTime = DateTime.UtcNow;
         foreach (var group in backup.SessionResults.GroupBy(result => new
         {
@@ -292,9 +294,15 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             result.ProgramWeek
         }))
         {
-            List<SessionResultDTO> distinct = group.OrderByDescending(result => result.SavedToJournal)
-                .ThenByDescending(result => result.FollowUpUpdatedAt)
-                .DistinctBy(result => (result.PostIntensity, result.Note)).ToList();
+            var distinct = group
+                .Select(result => (Result: result, Key: result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
+                    ? ReadThoughtRecordRestoreKey(result)
+                    : null))
+                .OrderByDescending(entry => entry.Result.SavedToJournal)
+                .ThenByDescending(entry => entry.Result.FollowUpUpdatedAt)
+                .DistinctBy(entry => (entry.Key, entry.Key is null ? entry.Result.PostIntensity : null,
+                    entry.Key is null ? entry.Result.Note : null))
+                .ToList();
             if (distinct.Count > 1)
             {
                 // Match exact copies before using any remaining local rows for older revisions in the snapshot.
@@ -302,12 +310,13 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                     DapperCommandFactory.Create(BackupSql.SelectSessionResultEdits, group.Key, transaction,
                         CommandTimeoutSeconds, cancellationToken)).ConfigureAwait(false);
                 HashSet<(int?, string?)> localEdits = local.ToHashSet();
-                distinct = distinct.OrderByDescending(result => localEdits.Contains((result.PostIntensity, result.Note))).ToList();
+                distinct = distinct.OrderByDescending(entry => entry.Key is not null)
+                    .ThenByDescending(entry => localEdits.Contains((entry.Result.PostIntensity, entry.Result.Note))).ToList();
             }
 
             for (int index = 0; index < distinct.Count; index++)
             {
-                SessionResultDTO result = distinct[index];
+                (SessionResultDTO result, string? portableKey) = distinct[index];
                 DateTime? followUpUpdatedAt = result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
                     && result.FollowUpUpdatedAt is { } updatedAt && updatedAt != default && updatedAt.ToUniversalTime() <= importTime
                     ? updatedAt
@@ -328,10 +337,20 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                     FollowUpConclusion = followUpUpdatedAt.HasValue ? result.FollowUpConclusion : null,
                     FollowUpUpdatedAt = followUpUpdatedAt.HasValue ? SqliteTime.ToIso(followUpUpdatedAt.Value) : null,
                     RestoreKey = result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
-                        ? ReadThoughtRecordRestoreKey(result) ?? ThoughtRecordRestoreKey(result, group.Key.CompletedAt)
+                        ? portableKey ?? ThoughtRecordRestoreKey(result, group.Key.CompletedAt)
                         : null,
+                    HasPortableRestoreKey = portableKey is not null,
                     MatchingResultIndex = index
                 };
+                if (portableKey is not null)
+                {
+                    // Bind a matching unkeyed row before another portable result can claim it.
+                    sessionResults += await run(BackupSql.InsertPortableJournalThoughtRecord, imported).ConfigureAwait(false);
+                    updatedThoughtRecords += await run(BackupSql.MergeJournalThoughtRecord, imported).ConfigureAwait(false);
+                    await run(BackupSql.BindJournalThoughtRecordRestoreKey, imported).ConfigureAwait(false);
+                    continue;
+                }
+
                 importedResults.Add(imported);
                 if (imported.RestoreKey is not null)
                 {
@@ -340,10 +359,10 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             }
         }
 
-        int sessionResults = await run(BackupSql.InsertSessionResult, importedResults).ConfigureAwait(false);
+        sessionResults += await run(BackupSql.InsertSessionResult, importedResults).ConfigureAwait(false);
         // Keep ambiguous reflections separately and retain the original snapshot key even after local edits.
         sessionResults += await run(BackupSql.InsertAmbiguousJournalThoughtRecord, journalResults).ConfigureAwait(false);
-        int updatedThoughtRecords = await run(BackupSql.MergeJournalThoughtRecord, journalResults).ConfigureAwait(false);
+        updatedThoughtRecords += await run(BackupSql.MergeJournalThoughtRecord, journalResults).ConfigureAwait(false);
         await run(BackupSql.BindJournalThoughtRecordRestoreKey, journalResults).ConfigureAwait(false);
 
         DateTime SafeSessionTime(DateTime time) =>
