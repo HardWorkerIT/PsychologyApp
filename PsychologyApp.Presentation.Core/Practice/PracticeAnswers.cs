@@ -9,7 +9,7 @@ namespace PsychologyApp.Presentation.Common;
 /// <param name="Answer">What the person answered, e.g. "They'll judge me", or "7 / 10" for a scale.</param>
 public sealed record PracticeAnswer(string Title, string Answer)
 {
-    public bool IsNextStep { get; init; }
+    public bool IsTakeaway { get; init; }
     public bool IsNextStepTime { get; init; }
 }
 
@@ -272,7 +272,7 @@ public static class PracticeAnswers
 
             answers.Add(new PracticeAnswer(entry.Title, answer)
             {
-                IsNextStep = entry.Role == EntryFieldRole.NextStep,
+                IsTakeaway = entry.Role is EntryFieldRole.NextStep or EntryFieldRole.Reframe or EntryFieldRole.SelfKindness,
                 IsNextStepTime = entry.Role == EntryFieldRole.NextStepTime
             });
         }

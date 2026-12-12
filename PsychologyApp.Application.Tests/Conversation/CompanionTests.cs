@@ -52,6 +52,8 @@ public class LexiconSituationAnalyzerTests
     [InlineData("Он меня разозлил своим поступком", CompanionEmotion.Anger, false)]
     [InlineData("My mother is anxious about the move", CompanionEmotion.Unknown, true)]
     [InlineData("He made me angry with what he said", CompanionEmotion.Anger, false)]
+    [InlineData("I argued with my mom. I'm furious.", CompanionEmotion.Anger, false)]
+    [InlineData("Поспорила с мамой. Мне очень тревожно.", CompanionEmotion.Anxiety, false)]
     public void Attributes_emotion_to_the_correct_person(string text, CompanionEmotion expectedEmotion, bool attributedToOther)
     {
         SituationAnalysis analysis = _analyzer.Analyze(text);

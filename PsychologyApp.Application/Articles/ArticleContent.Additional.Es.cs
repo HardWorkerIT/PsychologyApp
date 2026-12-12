@@ -575,6 +575,8 @@ public static partial class ArticleContent
                 P("Después de una interrupción puede costar recordar dónde lo dejaste, mientras lo pendiente sigue ocupando atención. Una transición breve ayuda a anotarlo y empezar lo siguiente con más calma. No es un ritual obligatorio ni una forma de trabajar sin descansos; es una ayuda opcional."),
                 H("Cierra la tarea anterior"),
                 P("Escribe en una línea qué has hecho y qué queda. Guarda el archivo o deja los materiales en un sitio fácil de encontrar. Si esperas una respuesta, anota de quién y cuándo volverás a comprobarlo. No hace falta ordenar todo el espacio."),
+                H("Pasar del trabajo a la vida en casa"),
+                P("Quedan cinco minutos de jornada y aún no has terminado un correo. Guarda el borrador y deja una nota concreta: «Por la mañana, revisar la fecha y enviar». Elige después qué harás al llegar a casa, por ejemplo cambiarte y poner la mesa. Si trabajas en casa, puedes guardar el portátil. Si tuviste que parar de golpe, vuelve a la nota solo si la necesitas. También puedes dejar la tarea como está hasta mañana."),
                 H("Elige qué viene ahora"),
                 P("Nombra la primera acción visible de la siguiente tarea y deja a un lado la anterior. La transición puede durar menos de un minuto: guardar, anotar, nombrar. Si la pausa aumenta la tensión o necesitas descansar, no te obligues a seguirla. Tras probarla unas veces, conserva solo lo que realmente te ayude.")
             ]),
@@ -702,6 +704,8 @@ public static partial class ArticleContent
                 P("«Me siento mal» transmite que algo cuesta, pero no siempre indica qué podría ayudar. Si puedes, añade un matiz: preocupación, soledad, irritación, vergüenza, dolor o cansancio. No necesitas encontrar la palabra perfecta ni explicárselo a nadie."),
                 H("Separa la emoción de la situación"),
                 P("Pregúntate: ¿qué ha pasado, qué siento ahora y qué me importa? El enfado puede convivir con el agotamiento; la ansiedad, con la falta de información. Anota lo que observas sin convertirlo en un juicio sobre ti o sobre las intenciones de otra persona. Si no encuentras una palabra, empieza por lo que notas en el cuerpo o alrededor."),
+                H("Cuando «me siento mal» abarca varias cosas"),
+                P("Llegas al punto de encuentro y tu amistad avisa de que tardará media hora. «Me enfada porque había reservado este tiempo» es una reacción posible. «Me inquieta no saber si seguir esperando» es otra. El enfado puede señalar una conversación pendiente sobre avisar con tiempo. Para decidir ahora, puedes preguntar: «¿Llegas en media hora? Si vas a tardar más, seguiré con mis planes». También puedes preguntarlo si aún no sabes cómo llamar a lo que sientes."),
                 H("Elige una respuesta pequeña"),
                 P("Piensa si necesitas una pausa, más claridad, contactar con alguien de confianza o ir a un lugar más seguro. Poner nombre a una emoción no obliga a actuar de inmediato bajo su influencia. A veces basta con reconocerla y aplazar una decisión. Si el malestar es insoportable o no puedes mantenerte a salvo, pide ayuda urgente.")
             ]),
@@ -762,6 +766,8 @@ public static partial class ArticleContent
                 P("La culpa puede señalar que cruzaste un límite propio o hiciste daño. Pero sentir culpa no demuestra que seas responsable de todo. Examina una acción concreta en lugar de emitir un juicio sobre toda tu persona."),
                 H("Si hiciste daño"),
                 P("Nombra lo que ocurrió y qué se puede reparar de forma realista. Si corresponde, ofrece una disculpa concreta y sin excusas, y pregunta qué desea la persona afectada. Disculparte no obliga a la otra persona a perdonarte ni a mantener el contacto. Da un paso razonable y cambia lo que esté en tu mano."),
+                H("Distingue una promesa incumplida de una petición que rechazaste"),
+                P("Prometiste recoger un paquete para alguien, se te olvidó y lo devolvieron. Puedes reconocer el error y ofrecerte a averiguar si lo pueden enviar otra vez. Si te pidieron recogerlo y avisaste desde el principio de que no podías, su decepción puede dolerte aunque no prometieras nada. Si dudas, repasa qué acordasteis y con qué podía contar esa persona. Decide si hay algo que reparar o si basta con reconocer su decepción."),
                 H("Si no te corresponde o ya reparaste lo posible"),
                 P("Comprueba si estás cargando con los sentimientos, circunstancias o decisiones de otra persona. Una vez hecha una reparación razonable, castigarte sin fin no ayuda a quien sufrió. Puedes reconocer el arrepentimiento, aprender y elegir tu siguiente conducta. Si la situación es compleja o dolorosa, puedes comentarla con un profesional.")
             ]),
@@ -775,6 +781,8 @@ public static partial class ArticleContent
                 P("La envidia puede resultar incómoda y llevarte a juzgarte. Ese sentimiento no determina si eres buena persona. A veces señala un deseo que no has atendido: más libertad, reconocimiento, cercanía o tiempo para algo importante."),
                 H("Nombra la necesidad detrás de la comparación"),
                 P("Pregúntate qué envidias exactamente y qué parte querrías de verdad para tu vida. Separa el valor que deseas de la manera en que otra persona lo busca. Puede importarte la autonomía aunque su camino para conseguirla no encaje contigo."),
+                H("Cuando otra persona da una charla"),
+                P("Una conocida cuenta que habló en una conferencia y sientes envidia. Pregúntate qué te llamó la atención: hablar en público, que se reconociera su trabajo o contar con tiempo para prepararse. Si quieres que se vea tu aportación, muestra al equipo un resultado en la próxima reunión y explica qué parte hiciste. Si te atrae dar una charla, elige un tema breve y averigua dónde podrías proponerlo."),
                 H("Da un paso manejable sin imitar"),
                 P("Piensa en una acción para esta semana: pedir más responsabilidad, escribir a alguien cercano o reservar tiempo para practicar una habilidad. Quizá descubras que el deseo nació de la comparación y no de tus valores; puedes dejarlo pasar. No se trata de convertirte en otra persona, sino de escuchar con más claridad tu propia dirección.")
             ]),
@@ -903,6 +911,8 @@ public static partial class ArticleContent
                 P("Las indirectas y las explicaciones largas pueden ocultar qué estás pidiendo. Prueba una estructura sencilla: contexto breve, acción concreta y momento. Por ejemplo: «Quiero hablar del horario. ¿Tienes diez minutos hoy después de cenar?». No garantiza que acepten, pero permite responder con claridad."),
                 H("Deja espacio para elegir"),
                 P("Pregunta si ahora viene bien y acepta que te digan que no o propongan otro momento. Si no es urgente, ofrece dos opciones. No añadas amenazas ni culpa para obtener un sí. Si estás marcando un límite, explica también qué harás tú."),
+                H("Pedir que bajen la música"),
+                P("Si los vecinos ponen música y tienes que madrugar, puedes decir: «Mañana entro temprano. ¿Podéis bajar la música a partir de las diez esta noche?». Si responden «Lo intentaremos», pregunta: «¿Os viene bien a las diez?». Si proponen otra hora, comprueba si te sirve. Si se niegan, puedes cerrar la conversación y averiguar qué vías hay en el edificio para resolver problemas de ruido que se repiten."),
                 H("Aclara qué significa la respuesta"),
                 P("Si la respuesta afirmativa es vaga, concreta la hora o el siguiente paso. Si aún no hay respuesta, acuerda cuándo volver a preguntarlo o decide qué puedes hacer por tu cuenta. Ante una situación insegura, una conversación normal puede no bastar: elige una vía más segura para conseguir apoyo.")
             ]),
@@ -1063,6 +1073,8 @@ public static partial class ArticleContent
                 P("Puede haber diferencias incluso en relaciones cercanas. Importa lo que se dice durante el desacuerdo, pero también lo que ocurre después: si hay escucha, responsabilidad y cambios concretos. Una discusión aislada no responde por sí sola a todas las preguntas sobre el futuro de la relación."),
                 H("Hablad de un asunto cada vez"),
                 P("Si ambos estáis a salvo y queréis hablar, elegid un episodio o una petición concreta. Describe qué ocurrió, cómo te afectó y qué cambio específico ayudaría. Pregunta cómo lo vivió la otra persona. No hace falta estar de acuerdo en todo ni resolverlo en una sola conversación."),
+                H("Comprueba si se cumple un acuerdo pequeño"),
+                P("Quieres pasar el fin de semana en compañía y la otra persona necesita tiempo para sus planes. Si os encaja, acordad comer juntos el sábado y dejad libre el resto del día. Después, preguntaos si habéis tenido tiempo en común y también para cada cual. Si alguien cancela a menudo sin avisar o se burla de las peticiones del otro, hablad de ese comportamiento repetido. Lo que ocurra después puede decirte más sobre cómo te sientes en la relación que una promesa durante la conversación."),
                 H("No pongas la reconciliación por encima de la seguridad"),
                 P("El respeto y la responsabilidad deben ser mutuos; no dependen solo de ti. Si hay amenazas, violencia, control o miedo por tu seguridad, busca primero protección y apoyo. No estás obligado a tener una conversación de reconciliación si no es segura.")
             ]),

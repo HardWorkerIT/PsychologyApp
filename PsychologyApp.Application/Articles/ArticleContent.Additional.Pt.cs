@@ -575,6 +575,8 @@ public static partial class ArticleContent
                 P("Depois de uma interrupção, pode ser difícil lembrar onde parou; o trabalho inacabado também continua ocupando a atenção. Uma transição curta ajuda a registrar isso e começar a próxima tarefa com mais calma. Não é um ritual obrigatório nem uma maneira de trabalhar sem descanso; é apenas um recurso opcional."),
                 H("Feche a tarefa anterior"),
                 P("Escreva em uma linha o que foi feito e o que falta. Salve o arquivo ou guarde os materiais em um lugar fácil de encontrar. Se estiver esperando uma resposta, anote de quem e quando vai conferir. Não é preciso arrumar todo o espaço."),
+                H("Passe do trabalho para a rotina de casa"),
+                P("Faltam cinco minutos para acabar o expediente e um e-mail ainda não está pronto. Salve o rascunho e deixe um lembrete: «Conferir a data de manhã e enviar». Depois, escolha o primeiro passo em casa, como trocar de roupa e pôr a mesa. Se trabalha de casa, pode guardar o notebook. Se precisou parar de repente, volte à anotação mais tarde só se precisar. Também dá para deixar a tarefa como está até amanhã."),
                 H("Escolha o que vem agora"),
                 P("Nomeie a primeira ação visível da próxima tarefa e deixe a anterior de lado. A transição pode levar menos de um minuto: salvar, anotar, nomear. Se a pausa aumentar a tensão ou se você precisar descansar, não se force a seguir o ritual. Depois de experimentá-lo, mantenha apenas as partes que realmente ajudam.")
             ]),
@@ -702,6 +704,8 @@ public static partial class ArticleContent
                 P("“Não estou bem” comunica que algo está difícil, mas nem sempre indica o que pode ajudar. Se puder, acrescente um detalhe: preocupação, solidão, irritação, vergonha, mágoa ou cansaço. Não é preciso encontrar a palavra perfeita nem explicar o sentimento a alguém."),
                 H("Separe o sentimento da situação"),
                 P("Pergunte a si mesmo: o que aconteceu, o que estou sentindo e o que importa para mim agora? A raiva pode vir junto com o cansaço; a ansiedade, com a falta de informação. Anote o que percebe sem transformar isso em julgamento sobre si ou sobre as intenções de outra pessoa. Se não encontrar uma palavra, comece pelo que nota no corpo ou ao redor."),
+                H("Quando «estou mal» quer dizer várias coisas"),
+                P("Você chega ao encontro e um amigo avisa que vai demorar meia hora. «Fiquei com raiva porque reservei esse tempo» é uma reação possível. «Estou preocupado porque não sei se devo continuar esperando» é outra. A raiva pode indicar que vale conversar depois sobre avisar com antecedência. Para decidir agora, pergunte: «Você chega em meia hora? Se demorar mais, vou seguir com meus planos». Dá para perguntar mesmo sem saber ainda como chamar o que está sentindo."),
                 H("Escolha uma resposta pequena"),
                 P("Pense se precisa de uma pausa, de clareza, de contato com alguém de confiança ou de um lugar mais seguro. Nomear um sentimento não obriga você a agir sob sua influência. Às vezes basta percebê-lo e adiar uma decisão. Se o sofrimento parecer insuportável ou você não conseguir se manter seguro, procure ajuda urgente.")
             ]),
@@ -762,6 +766,8 @@ public static partial class ArticleContent
                 P("A culpa pode indicar que você ultrapassou um limite importante ou causou dano. Mas sentir culpa não prova que tudo seja sua responsabilidade. Examine uma atitude específica em vez de condenar a pessoa inteira que você é."),
                 H("Se você causou dano"),
                 P("Nomeie o que aconteceu e o que pode ser reparado de forma realista. Se for adequado, peça desculpas de modo específico e sem justificativas, e pergunte o que a pessoa afetada deseja. Um pedido de desculpas não obriga a outra pessoa a perdoar nem a manter contato. Faça uma reparação razoável e mude o que estiver ao seu alcance."),
+                H("Compare uma promessa quebrada com um pedido recusado"),
+                P("Você prometeu buscar uma encomenda para alguém, esqueceu e ela foi devolvida. Pode reconhecer o erro e se oferecer para verificar se dá para reenviar. Se a pessoa pediu o favor e você disse logo que não poderia, a decepção dela ainda pode mexer com você, mesmo sem promessa. Se tiver dúvida, relembre o que foi combinado e com o que ela podia contar. Depois decida se há algo a reparar ou se basta reconhecer a decepção."),
                 H("Se não é sua responsabilidade ou você já reparou"),
                 P("Veja se está assumindo os sentimentos, circunstâncias ou decisões de outra pessoa. Depois de uma reparação razoável, punir-se sem parar não ajuda quem foi ferido. Você pode reconhecer o arrependimento, aprender e escolher a próxima atitude. Uma situação complexa ou dolorosa pode ser conversada com um profissional.")
             ]),
@@ -775,6 +781,8 @@ public static partial class ArticleContent
                 P("A inveja pode ser desconfortável e levar à autocrítica. Esse sentimento não determina se você é uma pessoa boa. Às vezes, aponta para um desejo que recebeu pouca atenção: mais liberdade, reconhecimento, proximidade ou tempo para algo importante."),
                 H("Nomeie a necessidade por trás da comparação"),
                 P("Pergunte o que exatamente inveja e que parte gostaria de ter na própria vida. Separe o valor desejado do caminho que outra pessoa escolheu. A autonomia pode ser importante para você mesmo que a trajetória dela não combine com a sua."),
+                H("Quando outra pessoa faz uma apresentação"),
+                P("Uma conhecida conta que falou numa conferência e você sente inveja. Pergunte o que chamou sua atenção: falar em público, receber reconhecimento pelo trabalho ou ter tempo para se preparar. Se você quer que sua contribuição seja vista, mostre um resultado à equipe na próxima reunião e explique o que fez. Se o que atrai é a oportunidade de falar, escolha um tema curto e procure onde propô-lo."),
                 H("Dê um passo possível sem copiar"),
                 P("Pense em uma ação para esta semana: pedir mais responsabilidade, escrever a alguém próximo ou reservar tempo para desenvolver uma habilidade. Talvez você perceba que o desejo vem mais da comparação do que dos seus valores; então pode deixá-lo de lado. A ideia não é se tornar outra pessoa, mas ouvir melhor sua própria direção.")
             ]),
@@ -903,6 +911,8 @@ public static partial class ArticleContent
                 P("Indiretas e explicações longas podem esconder o que você está pedindo. Experimente uma estrutura simples: contexto breve, ação concreta e momento. Por exemplo: “Quero conversar sobre a agenda. Você tem dez minutos hoje depois do jantar?” Isso não garante um sim, mas deixa claro o que a outra pessoa pode responder."),
                 H("Deixe espaço para escolha"),
                 P("Pergunte se agora é um bom momento e esteja aberto a um não ou a outra sugestão. Se não for urgente, ofereça duas opções. Não use ameaça ou culpa para conseguir concordância. Ao estabelecer um limite, diga também o que você fará."),
+                H("Peça uma noite mais tranquila"),
+                P("Se os vizinhos estão ouvindo música e você precisa acordar cedo, pode dizer: «Amanhã começo cedo. Dá para baixar a música depois das dez hoje?». Se responderem «Vamos tentar», pergunte se às dez funciona para eles. Se propuserem outro horário, veja se serve para você. Em caso de recusa, encerre a conversa se quiser e descubra como o prédio lida com problemas de barulho recorrentes."),
                 H("Confira o que a resposta significa"),
                 P("Se a resposta afirmativa for vaga, combine o horário ou o próximo passo. Se ainda não houver resposta, combinem quando retomar o assunto ou decida o que pode fazer por conta própria. Em uma situação insegura, uma conversa comum pode não bastar: escolha uma forma mais segura de conseguir apoio.")
             ]),
@@ -1063,6 +1073,8 @@ public static partial class ArticleContent
                 P("Diferenças podem existir mesmo em relações próximas. Importa não apenas o que é dito durante a discussão, mas também o que acontece depois: há escuta, responsabilidade e mudanças concretas? Um conflito isolado não responde a todas as perguntas sobre o futuro da relação."),
                 H("Conversem sobre um assunto por vez"),
                 P("Se ambos estiverem seguros e dispostos a conversar, escolham um episódio ou pedido específico. Descreva o que aconteceu, como isso afetou você e qual mudança concreta ajudaria. Pergunte como a outra pessoa viu a situação. Não é preciso concordar em tudo nem resolver tudo em uma conversa."),
+                H("Veja se um pequeno combinado funciona na prática"),
+                P("Você quer passar o fim de semana junto, e a outra pessoa precisa de tempo para os próprios planos. Se funcionar para os dois, combinem almoçar juntos no sábado e deixem o resto do dia livre. Depois, conversem sobre como foi ter tempo juntos e para si. Se alguém cancela com frequência sem avisar ou ridiculariza os pedidos da outra pessoa, falem sobre esse comportamento que se repete. O que acontece depois da conversa pode dizer mais sobre como você se sente na relação do que uma promessa feita na hora."),
                 H("Não coloque reconciliação acima da segurança"),
                 P("Respeito e responsabilidade precisam ser mútuos; não cabem só a você. Se houver ameaças, violência, controle ou medo pela sua segurança, procure proteção e apoio primeiro. Você não é obrigado a conversar para se reconciliar se isso não for seguro.")
             ]),

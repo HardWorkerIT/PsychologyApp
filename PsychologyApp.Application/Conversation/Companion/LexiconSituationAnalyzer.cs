@@ -198,7 +198,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         int[] emotionOffsets = ReferenceEquals(emotionTokens, tokens) ? offsets : TokenOffsets(emotionTokens);
         bool[] sentenceStarts = SentenceStarts(text, tokens);
         bool[] emotionSentenceStarts = ReferenceEquals(emotionTokens, tokens) ? sentenceStarts : SentenceStarts(outsideQuotes, emotionTokens);
-        bool emotionAttributedToOther = HasExplicitOtherEmotion(emotionText)
+        bool emotionAttributedToOther = HasExplicitOtherEmotion(outsideQuotes)
             || (outsideQuotes != text && ReportsOtherSpeech().IsMatch(emotionText));
 
         static int[] TokenOffsets(string[] words)
@@ -368,7 +368,7 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
         if (emotionAttributedToOther && separateSpeakers && !hasLoss && !mentionsTrauma && !isFlashback && !mentionsUnsafeAction)
         {
             string ownText = string.Join(". ", SpeakerClauseBoundary().Split(outsideQuotes)
-                .Where(clause => ExplicitSelfClause().IsMatch(clause) && !HasExplicitOtherEmotion(UtteranceText.Normalize(clause))));
+                .Where(clause => ExplicitSelfClause().IsMatch(clause) && !HasExplicitOtherEmotion(clause)));
             SituationAnalysis own = AnalyzeCore(ownText, separateSpeakers: false);
             if (own.Emotion != CompanionEmotion.Unknown)
             {
@@ -408,11 +408,11 @@ public sealed partial class LexiconSituationAnalyzer : ISituationAnalyzer
     [GeneratedRegex(@"\b(?:уволили|сократили)\s+(?:моего\s+|мою\s+)?(?:мужа|жену|маму|папу|брата|сестру|друга|подругу|коллегу)\b|\bmy\s+(?:husband|wife|partner|friend|colleague|mother|father|brother|sister)\s+(?:was|got)\s+(?:fired|laid off|made redundant)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OtherPersonJobLoss();
 
-    private static bool HasExplicitOtherEmotion(string normalized)
+    private static bool HasExplicitOtherEmotion(string text)
     {
-        string[] clauses = normalized.Split([" а ", " и ", " но ", " and ", " but ", "."], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        foreach (string clause in clauses)
+        foreach (string rawClause in SpeakerClauseBoundary().Split(text))
         {
+            string clause = UtteranceText.Normalize(rawClause);
             Match subject = OtherEmotionSubject().Match(clause);
             Match predicate = OtherEmotionPredicate().Match(clause);
             bool emotionFollowsOtherSubject = subject.Success

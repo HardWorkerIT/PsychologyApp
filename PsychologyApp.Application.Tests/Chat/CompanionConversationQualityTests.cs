@@ -1178,6 +1178,29 @@ public class CompanionConversationQualityTests
     }
 
     [Fact]
+    public void AFollowUpDoesNotReadTheNextAnswerAsAnotherAnswerToTheOriginalQuestion()
+    {
+        List<Turn> chat = TalkRestored(false, "Не могу уснуть, лежу до утра", "Вчера", "Не знаю");
+
+        Assert.Contains("Что крутится в голове перед сном?", chat[1].Text);
+        Assert.DoesNotContain("Что вы замечаете, когда пытаетесь уснуть?", chat[2].Text);
+    }
+
+    [Theory]
+    [InlineData(false, "Поругалась с мамой, она сказала что я неблагодарная", "Не помню", "Что в этой ссоре сейчас больше всего задевает?")]
+    [InlineData(true, "I argued with my mom. I'm furious.", "I'm not sure", "What part of the argument is still bothering you?")]
+    [InlineData(false, "Не могу уснуть, лежу до утра", "Не знаю", "Что вы замечаете, когда пытаетесь уснуть?")]
+    [InlineData(true, "I can't fall asleep. I'm worried.", "I don't remember", "What do you notice when you try to fall asleep?")]
+    public void UncertaintyMovesTheConversationForwardWithoutInventingAnAnswer(
+        bool english, string situation, string answer, string nextQuestion)
+    {
+        List<Turn> chat = TalkRestored(english, situation, answer);
+
+        Assert.True(chat[^1].Text.Contains(nextQuestion, StringComparison.Ordinal), string.Join(" | ", chat.Select(turn => turn.Text)));
+        Assert.False(chat[^1].OffersPractice);
+    }
+
+    [Fact]
     public void WhatSomeoneSaidIsGivenBackInTheirOwnWords()
     {
         List<Turn> chat = Talk("Поругалась с мамой, она назвала меня неблагодарной");

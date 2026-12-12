@@ -74,7 +74,7 @@ public sealed class PracticeAnswersTests
             [
                 new PracticeAnswer("Ситуация", "Не ответили на сообщение"),
                 new PracticeAnswer("Автоматическая мысль", "«Меня осудят»"),
-                new PracticeAnswer("Альтернативная мысль", "Человек занят")
+                new PracticeAnswer("Альтернативная мысль", "Человек занят") { IsTakeaway = true }
             ],
             answers);
     }

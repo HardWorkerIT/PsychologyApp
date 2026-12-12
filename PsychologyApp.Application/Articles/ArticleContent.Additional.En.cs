@@ -575,6 +575,8 @@ public static partial class ArticleContent
                 P("After an interruption, it can be hard to remember where you stopped, while unfinished work keeps taking up attention. A brief transition can capture that and make the next start calmer. This is not a required ritual or a way to work without breaks—just a prompt if it helps you."),
                 H("Close the previous task"),
                 P("Write one line about what is done and what remains. Save the file or put materials somewhere easy to find. If you are waiting for a reply, note who you are waiting for and when you will check. You do not need to tidy your entire workspace."),
+                H("Moving from work to home"),
+                P("There are five minutes left in your workday and an email is unfinished. Save the draft and leave a specific note: “Check the date in the morning and send it.” Then pick your first action at home, such as changing clothes and setting the table. If you work from home, you could put the laptop out of sight. If work ended suddenly, come back to the note later only if you need it. You can also leave the task until tomorrow as it is."),
                 H("Choose what to do next"),
                 P("Name the first visible action for the next task, then set the previous one aside. The transition can take less than a minute: save, note, name. If pausing increases tension or you need rest, do not force the routine. After trying it a few times, keep only the parts that actually help.")
             ]),
@@ -702,6 +704,8 @@ public static partial class ArticleContent
                 P("“I feel bad” communicates that things are hard, but it may not suggest what could help. If you can, add one detail: worried, lonely, irritated, ashamed, hurt, or tired. You do not need the perfect word or an explanation for anyone else."),
                 H("Separate the feeling from the situation"),
                 P("Ask yourself: what happened, what am I feeling, and what matters to me right now? Anger, for example, can sit alongside exhaustion; anxiety may come with missing information. Write down what you notice without turning it into a judgment about yourself or someone else’s intentions. If you cannot find a word, start with what you notice in your body or surroundings."),
+                H("When “I feel awful” covers several things"),
+                P("You arrive to meet a friend, and they text that they will be half an hour late. “I’m angry because I set aside this time” is one possible reaction. “I’m anxious because I don’t know whether to keep waiting” is another. Anger may point to a later conversation about giving notice. For the decision you need to make now, you can ask: “Will you be here in half an hour? If it’s later, I’ll get on with my day.” You can ask that even if you have no word for the feeling yet."),
                 H("Choose a small response"),
                 P("Consider whether you need a pause, more clarity, contact with someone you trust, or a safer place. Naming a feeling does not require acting on it immediately. Sometimes noticing it and postponing a decision until you feel steadier is enough. If the distress feels unbearable or you cannot keep yourself safe, seek urgent help.")
             ]),
@@ -762,6 +766,8 @@ public static partial class ArticleContent
                 P("Guilt can point to a boundary you crossed or harm you caused. But feeling guilty does not prove that you are responsible for everything. Look at a specific action rather than passing a verdict on your whole self."),
                 H("If you caused harm"),
                 P("Name what happened and what can realistically be repaired. If appropriate, offer a specific apology without making excuses and ask what the affected person wants. An apology does not require them to forgive you or continue contact. Take a reasonable repair step and change what is within your control."),
+                H("Compare a broken promise with declining a new request"),
+                P("You promised to collect a parcel for a friend, forgot, and it was returned to the sender. You can own the mistake and offer to see whether it can be delivered again. If your friend asked you to collect it and you said upfront that you could not, their disappointment may still sting, even though you made no promise. If you are unsure, recall what you actually agreed to and what the person could count on. Then decide whether anything needs putting right or whether it is enough to acknowledge their disappointment."),
                 H("If it is not yours to carry, or you have made amends"),
                 P("Check whether you are taking responsibility for someone else’s feelings, circumstances, or choices. Once you have made a reasonable repair, endless self-punishment does not help the person who was hurt. You can acknowledge regret, learn from it, and choose what to do next. A complex or painful situation may be worth discussing with a professional.")
             ]),
@@ -775,6 +781,8 @@ public static partial class ArticleContent
                 P("Envy can feel uncomfortable and may tempt you to judge yourself. The feeling does not define whether you are a good person. Sometimes it points to a wish that has not had much attention: more freedom, recognition, closeness, or time for something meaningful."),
                 H("Name the need behind the comparison"),
                 P("Ask what exactly you envy and which part you genuinely want in your own life. Separate the value you want from the other person’s way of pursuing it. Independence may matter to you even if that person’s route to it would not suit you."),
+                H("When someone else gets to present"),
+                P("Someone you know tells you she spoke at a conference, and you feel envious. Ask what caught your attention: speaking in front of people, having her work recognised or having time to prepare. If you want your contribution to be seen, you could show your team one finished result at the next meeting and explain what you did. If the chance to speak is what appeals, choose a topic for a short talk and look for a place to propose it."),
                 H("Choose a manageable step without copying"),
                 P("Consider one action for this week: ask for more responsibility, contact someone close, or make time to practise a skill. You may find the wish came from comparison rather than your own values; then you can let it go. The aim is not to become someone else, but to hear your own direction more clearly.")
             ]),
@@ -903,6 +911,8 @@ public static partial class ArticleContent
                 P("Hints and long explanations can hide what you are asking for. Try a simple structure: brief context, a specific action, and a time. For example: “I’d like to talk about the schedule. Do you have ten minutes after dinner today?” This does not guarantee agreement, but it gives the other person something clear to respond to."),
                 H("Leave room for choice"),
                 P("Ask whether now works and be ready for a no or another time. If it is not urgent, offer two options. Do not add a threat or guilt to get agreement. If you are setting a boundary, also say what you will do yourself."),
+                H("Asking for a quieter evening"),
+                P("If your neighbours are playing music and you have an early start, try: “I’m on an early shift tomorrow. Could you turn the music down after ten tonight?” If they say they will try, check: “Does ten work for you?” If they suggest a time, see whether it also works for you. If they decline, you can end the conversation and choose what is available to you, such as finding out how your building handles repeated noise problems."),
                 H("Check what the answer means"),
                 P("If a yes is vague, clarify the time or next step. If there is no answer yet, agree when to revisit it or decide what you can do independently. In an unsafe situation, an ordinary conversation may not be enough; choose a safer way to get support.")
             ]),
@@ -1063,6 +1073,8 @@ public static partial class ArticleContent
                 P("Differences of opinion can happen even in close relationships. What matters is not only what is said during a disagreement, but what happens afterwards: whether people listen, take responsibility, and change specific behaviour. One argument alone cannot answer every question about a relationship’s future."),
                 H("Discuss one issue at a time"),
                 P("If you are both safe and willing to talk, choose one event or request. Describe what happened, how it affected you, and what specific change might help. Ask how the other person saw it. You do not have to agree on everything or solve it all in one conversation."),
+                H("See whether a small agreement holds"),
+                P("You want to spend the weekend together, while the other person needs time for their own plans. If it suits you both, agree to have lunch together on Saturday and leave the rest of the day free. Afterwards, ask each other whether you got both time together and time to yourselves. If one person regularly cancels without warning or mocks the other’s requests, talk about that recurring behaviour. What happens after the conversation can tell you more about how the relationship feels than a promise made during it."),
                 H("Do not put reconciliation above safety"),
                 P("Respect and responsibility need to be mutual; they are not yours alone to provide. If there are threats, violence, control, or fear for your safety, focus first on protection and support. A reconciliation conversation is not required and may not be safe.")
             ]),

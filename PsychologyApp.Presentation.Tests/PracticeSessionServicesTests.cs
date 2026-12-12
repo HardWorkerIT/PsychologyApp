@@ -411,6 +411,8 @@ public sealed class PracticeCompletionViewModelSafetyTests
     [InlineData(TechniqueId.HabitRestartPlan, 2, false)]
     [InlineData(TechniqueId.NewsCheckPlan, 2, false)]
     [InlineData(TechniqueId.MoneyWorryPlan, 2, false)]
+    [InlineData(TechniqueId.ThoughtRecord, 3, false)]
+    [InlineData(TechniqueId.SelfCompassion, 2, false)]
     [InlineData(TechniqueId.SmallStep, 0, false)]
     [InlineData(TechniqueId.ImplementationIntention, 2, true)]
     public async Task CompletionPreviewsOnlyTheWrittenNextStepWhenItIsAppropriate(

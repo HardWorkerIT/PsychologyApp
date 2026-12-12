@@ -575,6 +575,8 @@ public static partial class ArticleContent
                 P("Après une interruption, il peut être difficile de se rappeler où vous en étiez ; le travail inachevé continue aussi de retenir l’attention. Une transition courte peut garder cette information et rendre le prochain départ plus calme. Ce n’est ni un rituel obligatoire ni une façon de travailler sans repos, seulement un repère facultatif."),
                 H("Terminez la tâche précédente"),
                 P("Écrivez en une ligne ce qui est fait et ce qui reste. Enregistrez le fichier ou rangez le matériel à un endroit facile à retrouver. Si vous attendez une réponse, notez de qui et quand vous vérifierez. Il n’est pas nécessaire de ranger tout l’espace."),
+                H("Passer du travail à la vie à la maison"),
+                P("Il reste cinq minutes avant la fin de votre journée et un courriel est inachevé. Enregistrez le brouillon et laissez une note précise : « Vérifier la date demain matin et envoyer. » Choisissez ensuite votre premier geste à la maison, par exemple vous changer et mettre la table. Si vous travaillez chez vous, vous pouvez ranger l’ordinateur. Si vous avez dû arrêter brusquement, revenez à la note seulement si nécessaire. Vous pouvez aussi laisser la tâche en l’état jusqu’au lendemain."),
                 H("Choisissez la suite"),
                 P("Nommez la première action visible de la prochaine tâche, puis mettez la précédente de côté. La transition peut durer moins d’une minute : enregistrer, noter, nommer. Si la pause accroît votre tension ou si vous avez besoin de repos, ne vous forcez pas. Après quelques essais, gardez seulement ce qui vous aide vraiment.")
             ]),
@@ -702,6 +704,8 @@ public static partial class ArticleContent
                 P("« Je ne vais pas bien » exprime une difficulté, sans toujours indiquer ce qui pourrait aider. Si vous le pouvez, ajoutez une nuance : inquiet, seul, irrité, honteux, blessé ou épuisé. Vous n’avez pas besoin du mot parfait ni d’expliquer votre sentiment à qui que ce soit."),
                 H("Distinguez le sentiment de la situation"),
                 P("Demandez-vous : que s’est-il passé, qu’est-ce que je ressens et qu’est-ce qui compte pour moi ? La colère peut coexister avec la fatigue, l’anxiété avec un manque d’informations. Notez ce que vous observez sans en faire un jugement sur vous ou sur les intentions d’autrui. Si aucun mot ne vient, partez de ce que vous remarquez dans votre corps ou autour de vous."),
+                H("Quand « je me sens mal » recouvre plusieurs choses"),
+                P("Vous arrivez au rendez-vous et votre ami annonce une demi-heure de retard. « Je suis en colère parce que j’avais réservé ce temps » est une réaction possible. « Je m’inquiète parce que je ne sais pas si je dois attendre » en est une autre. La colère peut vous donner envie de reparler plus tard de la façon de prévenir. Pour décider maintenant, demandez : « Tu seras là dans une demi-heure ? Si c’est plus tard, je vais poursuivre ma journée. » Vous pouvez poser cette question même sans avoir trouvé le mot juste pour votre ressenti."),
                 H("Choisissez une petite réponse"),
                 P("Demandez-vous si vous avez besoin d’une pause, de clarté, d’un contact de confiance ou d’un endroit plus sûr. Nommer un sentiment ne vous oblige pas à agir sous son influence. Parfois, le reconnaître et reporter une décision suffit. Si la détresse est insupportable ou si vous ne pouvez pas rester en sécurité, demandez une aide urgente.")
             ]),
@@ -762,6 +766,8 @@ public static partial class ArticleContent
                 P("La culpabilité peut signaler que vous avez franchi une limite importante ou blessé quelqu’un. Mais ce sentiment ne prouve pas que tout est de votre faute. Examinez un acte précis plutôt que de condamner toute votre personne."),
                 H("Si vous avez causé du tort"),
                 P("Nommez ce qui s’est passé et ce qui peut être réparé concrètement. Si cela convient, présentez des excuses précises, sans justification, et demandez ce que souhaite la personne concernée. S’excuser ne l’oblige ni à pardonner immédiatement ni à maintenir le contact. Faites un pas raisonnable et changez ce qui dépend de vous."),
+                H("Distinguez une promesse oubliée d’une demande refusée"),
+                P("Vous aviez promis de récupérer un colis, vous avez oublié et il a été renvoyé. Vous pouvez reconnaître l’erreur et proposer de vérifier si une nouvelle livraison est possible. Si vous aviez dit tout de suite que vous ne pourriez pas le récupérer, la déception de l’autre peut tout de même vous toucher. En cas de doute, reprenez ce qui était convenu et ce sur quoi cette personne pouvait compter. Voyez ensuite s’il y a quelque chose à réparer ou s’il suffit de reconnaître sa déception."),
                 H("Si la responsabilité n’est pas la vôtre ou si vous avez réparé"),
                 P("Vérifiez si vous portez les émotions, les circonstances ou les décisions d’autrui. Après une réparation raisonnable, vous punir sans fin n’aide pas la personne blessée. Vous pouvez reconnaître votre regret, en tirer une leçon et choisir la suite. Une situation complexe ou douloureuse peut se discuter avec un professionnel.")
             ]),
@@ -775,6 +781,8 @@ public static partial class ArticleContent
                 P("L’envie est parfois inconfortable et peut vous pousser à vous juger. Ce sentiment ne détermine pas si vous êtes une bonne personne. Il peut signaler un désir auquel vous avez peu prêté attention : plus de liberté, de reconnaissance, de proximité ou de temps pour quelque chose d’important."),
                 H("Nommez le besoin derrière la comparaison"),
                 P("Demandez-vous ce qui vous fait envie précisément et quelle part vous souhaitez vraiment dans votre vie. Séparez la valeur recherchée de la manière dont l’autre la poursuit. L’autonomie peut compter pour vous sans que son parcours vous convienne."),
+                H("Quand quelqu’un d’autre prend la parole"),
+                P("Une connaissance raconte qu’elle a parlé lors d’une conférence et vous ressentez de l’envie. Qu’est-ce qui vous touche : parler en public, voir son travail reconnu ou avoir du temps pour se préparer ? Si vous aimeriez que votre contribution soit visible, présentez un résultat à l’équipe lors de la prochaine réunion et expliquez votre part. Si c’est la prise de parole qui vous attire, choisissez un sujet court et cherchez où le proposer."),
                 H("Faites un petit pas sans imiter"),
                 P("Envisagez une action cette semaine : demander davantage de responsabilités, écrire à un proche ou réserver du temps pour développer une compétence. Vous découvrirez peut-être que le désir vient surtout de la comparaison, pas de vos valeurs ; vous pouvez alors le laisser partir. Il ne s’agit pas de devenir quelqu’un d’autre, mais d’écouter votre propre direction.")
             ]),
@@ -903,6 +911,8 @@ public static partial class ArticleContent
                 P("Les sous-entendus et les longues explications peuvent cacher ce que vous demandez. Essayez une structure simple : bref contexte, action précise et moment. Par exemple : « J’aimerais parler de l’organisation. As-tu dix minutes après le dîner ? » Cela ne garantit pas un oui, mais permet à l’autre de répondre clairement."),
                 H("Laissez le choix"),
                 P("Demandez si le moment convient et acceptez un refus ou une autre proposition. Si ce n’est pas urgent, proposez deux options. N’utilisez ni menace ni culpabilité pour obtenir un accord. Si vous posez une limite, dites aussi ce que vous ferez de votre côté."),
+                H("Demandez une soirée plus calme"),
+                P("Si vos voisins écoutent de la musique et que vous devez vous lever tôt, vous pouvez dire : « Je commence tôt demain. Pourriez-vous baisser la musique après 22 h ce soir ? » S’ils disent qu’ils vont essayer, demandez si 22 h leur convient. S’ils proposent une autre heure, voyez si elle vous convient aussi. En cas de refus, vous pouvez terminer l’échange et vous renseigner sur la manière dont l’immeuble gère les problèmes de bruit récurrents."),
                 H("Vérifiez le sens de la réponse"),
                 P("Si l’accord est vague, précisez l’heure ou l’étape suivante. Sans réponse pour l’instant, convenez d’un moment pour revenir à la question ou voyez ce que vous pouvez faire seul. Dans une situation dangereuse, une conversation ordinaire peut ne pas suffire : choisissez un moyen plus sûr d’obtenir du soutien.")
             ]),
@@ -1063,6 +1073,8 @@ public static partial class ArticleContent
                 P("Des différences existent même dans les relations proches. Ce qui compte n’est pas seulement ce qui se dit pendant le désaccord, mais aussi après : chacun écoute-t-il, prend-il sa part de responsabilité et change-t-il quelque chose concrètement ? Un conflit isolé ne répond pas à toutes les questions sur l’avenir de la relation."),
                 H("Discutez d’un sujet à la fois"),
                 P("Si vous êtes tous deux en sécurité et prêts à parler, choisissez un événement ou une demande précise. Décrivez ce qui s’est passé, son effet sur vous et le changement concret qui aiderait. Demandez comment l’autre l’a vécu. Tout n’a pas à être résolu en une conversation."),
+                H("Vérifiez si un petit accord tient"),
+                P("Vous voulez passer le week-end ensemble et l’autre personne a besoin de temps pour ses projets. Si cela vous convient à tous les deux, déjeunez ensemble le samedi et laissez le reste de la journée libre. Ensuite, demandez-vous si chacun a eu du temps à deux et du temps pour soi. Si l’un annule régulièrement sans prévenir ou se moque des demandes de l’autre, parlez de ce comportement répété. La suite de l’échange vous renseignera davantage sur votre vécu de la relation qu’une promesse faite sur le moment."),
                 H("Ne faites pas passer la réconciliation avant la sécurité"),
                 P("Le respect et la responsabilité doivent être réciproques ; ils ne reposent pas uniquement sur vous. En cas de menaces, de violence, de contrôle ou de peur pour votre sécurité, cherchez d’abord protection et soutien. Vous n’êtes pas obligé d’avoir une discussion de réconciliation si elle n’est pas sûre.")
             ]),

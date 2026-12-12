@@ -590,6 +590,23 @@ public static class CompanionCaseContent
         }
     }
 
+    internal static string? FollowUpWhenUnsure(string? questionId, string normalized, bool english)
+    {
+        if (normalized is not ("не знаю" or "я не знаю" or "не помню" or "я не помню" or "не уверен" or "не уверена"
+            or "сложно сказать" or "трудно сказать" or "i dont know" or "dont know" or "i dont remember"
+            or "dont remember" or "im not sure" or "i am not sure" or "not sure" or "hard to say"))
+        {
+            return null;
+        }
+
+        return questionId switch
+        {
+            "e:Conflict" => english ? "What part of the argument is still bothering you?" : "Что в этой ссоре сейчас больше всего задевает?",
+            "e:Sleeplessness" => english ? "What do you notice when you try to fall asleep?" : "Что вы замечаете, когда пытаетесь уснуть?",
+            _ => null
+        };
+    }
+
     // ----- the person's own words -----
 
     private static readonly System.Text.RegularExpressions.Regex SaidPattern = new(

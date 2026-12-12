@@ -575,6 +575,8 @@ public static partial class ArticleContent
                 P("Nach einer Unterbrechung ist oft schwer zu erinnern, wo Sie stehen geblieben sind; Unerledigtes beansprucht weiter Aufmerksamkeit. Ein kurzer Übergang kann das festhalten und den nächsten Anfang erleichtern. Das ist kein Pflicht-Ritual und keine Aufforderung, ohne Pausen weiterzuarbeiten — nur eine Hilfe, wenn sie Ihnen guttut."),
                 H("Schließen Sie die vorherige Aufgabe ab"),
                 P("Notieren Sie in einer Zeile, was erledigt ist und was offenbleibt. Speichern Sie die Datei oder legen Sie Material so ab, dass Sie es leicht wiederfinden. Warten Sie auf eine Antwort, notieren Sie, von wem und wann Sie wieder nachsehen. Der ganze Arbeitsplatz muss dafür nicht aufgeräumt werden."),
+                H("Von der Arbeit in den Feierabend wechseln"),
+                P("In fünf Minuten ist Feierabend, doch die E-Mail ist noch nicht fertig. Speichern Sie den Entwurf und notieren Sie: „Morgens das Datum prüfen und abschicken.“ Wählen Sie dann die erste Handlung für zu Hause, etwa sich umziehen und den Tisch decken. Im Homeoffice können Sie den Laptop wegräumen. Wenn Sie unerwartet aufhören mussten, ergänzen Sie die Notiz später nur bei Bedarf. Sie können die Aufgabe auch so bis morgen liegen lassen."),
                 H("Wählen Sie den nächsten Schritt"),
                 P("Benennen Sie die erste sichtbare Handlung der neuen Aufgabe und legen Sie die vorherige beiseite. Der Wechsel kann weniger als eine Minute dauern: speichern, notieren, benennen. Verstärkt die Pause die Anspannung oder brauchen Sie Erholung, müssen Sie dem Ablauf nicht folgen. Behalten Sie nach ein paar Versuchen nur die Teile, die wirklich helfen.")
             ]),
@@ -702,6 +704,8 @@ public static partial class ArticleContent
                 P("„Mir geht es schlecht“ zeigt, dass es schwer ist, sagt aber nicht immer, was helfen könnte. Wenn es passt, ergänzen Sie ein Wort: besorgt, einsam, gereizt, beschämt, verletzt oder erschöpft. Sie müssen nicht das perfekte Wort finden oder anderen Ihr Gefühl erklären."),
                 H("Trennen Sie Gefühl und Situation"),
                 P("Fragen Sie sich: Was ist passiert, was fühle ich gerade und was ist mir wichtig? Ärger kann zum Beispiel mit Erschöpfung einhergehen, Angst mit fehlenden Informationen. Notieren Sie Ihre Wahrnehmung, ohne daraus ein Urteil über sich oder die Absichten anderer abzuleiten. Finden Sie kein Wort, beginnen Sie mit dem, was Sie im Körper oder in der Umgebung bemerken."),
+                H("Wenn „Mir geht es schlecht“ mehrere Dinge meint"),
+                P("Sie sind am Treffpunkt, und eine befreundete Person schreibt, sie komme eine halbe Stunde später. „Ich bin wütend, weil ich mir die Zeit freigehalten habe“ wäre eine mögliche Reaktion. „Ich bin unruhig, weil ich nicht weiß, ob ich weiter warten soll“ wäre eine andere. Die Wut kann Anlass sein, später über rechtzeitiges Bescheidgeben zu reden. Für jetzt können Sie fragen: „Bist du in einer halben Stunde da? Wenn es später wird, mache ich mit meinem Tag weiter.“ Das geht auch, wenn Ihnen noch kein Wort für das Gefühl einfällt."),
                 H("Wählen Sie eine kleine Reaktion"),
                 P("Überlegen Sie, ob Sie gerade eine Pause, Klarheit, Kontakt zu einer vertrauten Person oder einen sicheren Ort brauchen. Ein Gefühl zu benennen verpflichtet nicht dazu, sofort danach zu handeln. Manchmal genügt es, es wahrzunehmen und eine Entscheidung aufzuschieben. Ist die Belastung unerträglich oder können Sie sich nicht schützen, holen Sie dringend Hilfe.")
             ]),
@@ -762,6 +766,8 @@ public static partial class ArticleContent
                 P("Schuldgefühle können darauf hinweisen, dass Sie eine eigene Grenze überschritten oder jemandem geschadet haben. Das Gefühl allein beweist jedoch nicht, dass Sie für alles verantwortlich sind. Betrachten Sie eine konkrete Handlung, statt Ihr ganzes Selbst zu verurteilen."),
                 H("Wenn Sie Schaden verursacht haben"),
                 P("Benennen Sie, was passiert ist und was sich realistisch wiedergutmachen lässt. Entschuldigen Sie sich, falls passend, konkret und ohne Ausreden, und fragen Sie, was die betroffene Person möchte. Eine Entschuldigung verpflichtet niemanden zu sofortiger Vergebung oder weiterem Kontakt. Machen Sie einen angemessenen Schritt und ändern Sie, was in Ihrer Macht liegt."),
+                H("Vergleichen Sie ein gebrochenes Versprechen mit einer abgelehnten Bitte"),
+                P("Sie haben versprochen, ein Paket abzuholen, es vergessen, und es ging zurück. Sie können den Fehler eingestehen und anbieten, nach einer erneuten Zustellung zu fragen. Wenn Sie gleich gesagt hatten, dass Sie das Paket nicht abholen können, kann die Enttäuschung der anderen Person Sie trotzdem berühren. Erinnern Sie sich bei Zweifel daran, was genau vereinbart war und worauf die Person zählen konnte. Entscheiden Sie dann, ob etwas zu korrigieren ist oder ob es genügt, ihre Enttäuschung anzuerkennen."),
                 H("Wenn die Verantwortung nicht Ihre ist oder Sie etwas geklärt haben"),
                 P("Prüfen Sie, ob Sie für Gefühle, Umstände oder Entscheidungen anderer einstehen wollen. Ist eine angemessene Wiedergutmachung erfolgt, hilft endlose Selbstbestrafung der betroffenen Person nicht. Sie können Bedauern anerkennen, daraus lernen und die nächste Handlung wählen. Eine schwierige oder unübersichtliche Situation können Sie mit einer Fachperson besprechen.")
             ]),
@@ -775,6 +781,8 @@ public static partial class ArticleContent
                 P("Neid ist oft unangenehm und kann dazu verleiten, sich selbst zu verurteilen. Das Gefühl entscheidet nicht, ob Sie ein guter Mensch sind. Manchmal weist es auf einen Wunsch hin, der wenig Aufmerksamkeit bekam: mehr Freiheit, Anerkennung, Nähe oder Zeit für etwas Sinnvolles."),
                 H("Benennen Sie das Bedürfnis hinter dem Vergleich"),
                 P("Fragen Sie sich, worum Sie jemanden genau beneiden und welchen Teil davon Sie wirklich in Ihrem eigenen Leben möchten. Trennen Sie den gewünschten Wert vom Weg der anderen Person. Selbstständigkeit kann Ihnen wichtig sein, auch wenn deren Weg dorthin nicht zu Ihnen passt."),
+                H("Wenn jemand anderes einen Vortrag hält"),
+                P("Eine Bekannte erzählt, dass sie auf einer Konferenz gesprochen hat, und Sie spüren Neid. Was berührt Sie daran: das Auftreten vor Publikum, die Anerkennung für ihre Arbeit oder die Zeit zur Vorbereitung? Wenn Ihr eigener Beitrag sichtbarer werden soll, zeigen Sie beim nächsten Treffen ein fertiges Ergebnis und erklären Sie Ihren Anteil. Wenn Sie selbst gern sprechen würden, suchen Sie ein Thema für einen kurzen Vortrag und überlegen Sie, wo Sie ihn anbieten können."),
                 H("Wählen Sie einen machbaren Schritt, ohne zu kopieren"),
                 P("Überlegen Sie eine Handlung für diese Woche: mehr Verantwortung ansprechen, einer nahen Person schreiben oder Zeit zum Üben einplanen. Vielleicht stammt der Wunsch eher aus dem Vergleich als aus Ihren eigenen Werten; dann dürfen Sie ihn loslassen. Es geht nicht darum, jemand anderes zu werden, sondern die eigene Richtung klarer zu hören.")
             ]),
@@ -903,6 +911,8 @@ public static partial class ArticleContent
                 P("Andeutungen und lange Erklärungen können verbergen, worum Sie bitten. Versuchen Sie eine einfache Struktur: kurzer Kontext, konkrete Handlung und Zeitpunkt. Zum Beispiel: „Ich möchte über den Zeitplan sprechen. Hast du heute nach dem Abendessen zehn Minuten?“ Das garantiert keine Zustimmung, gibt der anderen Person aber eine klare Möglichkeit zu antworten."),
                 H("Lassen Sie eine Wahl zu"),
                 P("Fragen Sie, ob es gerade passt, und rechnen Sie mit einem Nein oder einem anderen Zeitpunkt. Ist es nicht dringend, können Sie zwei Möglichkeiten nennen. Nutzen Sie weder Drohungen noch Schuldgefühle, um Zustimmung zu bekommen. Bei einer Grenze sagen Sie auch, was Sie selbst tun werden."),
+                H("Bitten Sie um einen ruhigeren Abend"),
+                P("Wenn die Nachbarn Musik hören und Sie früh aufstehen müssen, sagen Sie: „Morgen habe ich Frühschicht. Könntet ihr die Musik heute ab zehn leiser machen?“ Auf „Wir versuchen es“ können Sie fragen: „Passt euch zehn Uhr?“ Bei einem anderen Vorschlag prüfen Sie, ob die Uhrzeit für Sie passt. Wenn die Nachbarn ablehnen, können Sie das Gespräch beenden und klären, wie im Haus mit wiederkehrendem Lärm umgegangen wird."),
                 H("Klären Sie, was die Antwort bedeutet"),
                 P("Ist eine Zusage ungenau, vereinbaren Sie eine Uhrzeit oder den nächsten Schritt. Bleibt die Antwort aus, legen Sie fest, wann Sie erneut fragen, oder überlegen Sie, was Sie selbst tun können. Bei Gefahr reicht ein gewöhnliches Gespräch möglicherweise nicht aus; wählen Sie einen sichereren Weg zu Unterstützung.")
             ]),
@@ -1063,6 +1073,8 @@ public static partial class ArticleContent
                 P("Unterschiedliche Meinungen kommen auch in engen Beziehungen vor. Entscheidend sind nicht nur die Worte während eines Streits, sondern auch danach: Hören die Beteiligten zu, übernehmen sie Verantwortung und verändern sie etwas konkret? Ein einzelner Streit beantwortet nicht alle Fragen zur Zukunft einer Beziehung."),
                 H("Besprechen Sie jeweils ein Thema"),
                 P("Sind Sie beide sicher und gesprächsbereit, wählen Sie einen konkreten Vorfall oder eine Bitte. Beschreiben Sie, was passiert ist, wie es auf Sie wirkte und welche konkrete Veränderung helfen könnte. Fragen Sie nach der Sicht der anderen Person. Nicht alles muss in einem Gespräch geklärt werden."),
+                H("Schauen Sie, ob eine kleine Vereinbarung eingehalten wird"),
+                P("Sie möchten das Wochenende zusammen verbringen, die andere Person braucht Zeit für eigene Pläne. Wenn es beiden passt, verabreden Sie sich am Samstag zum Mittagessen und halten den Rest des Tages frei. Fragen Sie danach, ob Sie Zeit miteinander und für sich hatten. Wenn jemand regelmäßig ohne Nachricht absagt oder Bitten lächerlich macht, sprechen Sie über dieses wiederkehrende Verhalten. Was nach dem Gespräch geschieht, sagt mehr darüber aus, wie sich die Beziehung anfühlt, als ein Versprechen im Gespräch."),
                 H("Stellen Sie Versöhnung nicht über Sicherheit"),
                 P("Respekt und Verantwortung müssen gegenseitig sein; sie liegen nicht allein bei Ihnen. Gibt es Drohungen, Gewalt, Kontrolle oder Angst um Ihre Sicherheit, suchen Sie zuerst Schutz und Unterstützung. Ein Versöhnungsgespräch ist nicht verpflichtend und möglicherweise unsicher.")
             ]),

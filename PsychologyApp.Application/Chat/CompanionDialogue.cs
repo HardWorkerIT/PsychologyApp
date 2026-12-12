@@ -734,6 +734,13 @@ public sealed partial class CompanionDialogue(
 
         bool deniesCurrentEvent = DeniesCurrentEvent(previous, single);
 
+        if ((previous.QuestionPending || previous.UnclearStreak == 1)
+            && CompanionCaseContent.FollowUpWhenUnsure(previous.LastQuestionId, normalized, english) is { } easierQuestion)
+        {
+            return Reply([easierQuestion], [], previous with { LastQuestionId = null, Turns = previous.Turns + 1 },
+                ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+        }
+
         // After one unreadable message, the original question can still receive a specific answer.
         // Timing cues like "again" must not override a new disclosure or a direct request.
         if ((previous.QuestionPending || previous.UnclearStreak == 1)
@@ -747,7 +754,7 @@ public sealed partial class CompanionDialogue(
             && CompanionCaseContent.FollowUp(previous.LastQuestionId, choice, english, force: true) is { } followUp)
         {
             CompanionState answered = UpdateCurrentContext(previous, single).WithText(text) with { TurnsSinceOffer = Math.Min(previous.TurnsSinceOffer + 1, 99) };
-            return Reply([followUp], [], ClearAnsweredContextRecall(answered, previous.LastQuestionId), ParseEmotion(answered.Emotion), ParseTheme(answered.Theme));
+            return Reply([followUp], [], answered with { LastQuestionId = null }, ParseEmotion(answered.Emotion), ParseTheme(answered.Theme));
         }
 
         if (previous.LastQuestionId == "recap" && IsTypedRecapCorrection(text))

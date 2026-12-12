@@ -17,7 +17,7 @@ public sealed partial class LexiconSituationAnalyzer
         [CompanionEvent.Failure] = ["провалил", "завалил", "не сдал", "не прошел", "не получилось", "неудачниц", "неудачник", "failed", "i failed", "didnt pass", "bombed", "messed up"],
         [CompanionEvent.Betrayal] = ["изменил мне", "изменила мне", "мне изменил", "мне изменила", "предал", "обманул", "обманула", "cheated on me", "betrayed", "lied to me"],
         [CompanionEvent.Overload] = ["не успеваю", "слишком много", "завал", "горят сроки", "дедлайн", "overwhelmed", "too much to do", "deadline", "cant keep up"],
-        [CompanionEvent.Sleeplessness] = ["не могу уснуть", "не могу заснуть", "не сплю", "бессонниц", "не спится", "cant sleep", "insomnia", "cannot sleep", "awake all night"],
+        [CompanionEvent.Sleeplessness] = ["не могу уснуть", "не могу заснуть", "не сплю", "бессонниц", "не спится", "cant sleep", "insomnia", "cannot sleep", "cant fall asleep", "cannot fall asleep", "awake all night"],
         [CompanionEvent.Performance] = ["выступлени", "экзамен", "собеседовани", "презентаци", "защита диплома", "защиту диплома", "interview", "exam", "presentation", "public speaking", "my speech"]
     };
 

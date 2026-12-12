@@ -463,7 +463,7 @@ public sealed class PracticeCompletionViewModel : BaseViewModel
 
             OnPropertyChanged(nameof(HasAnswers));
             IsCrisis |= crisis;
-            NextStepPreview = answersReadable && !IsCrisis ? answers.FirstOrDefault(answer => answer.IsNextStep) : null;
+            NextStepPreview = answersReadable && !IsCrisis ? answers.FirstOrDefault(answer => answer.IsTakeaway) : null;
             NextStepTimePreview = NextStepPreview is null ? null : answers.FirstOrDefault(answer => answer.IsNextStepTime);
             Notify(nameof(NextStepPreview), nameof(ShowNextStepPreview), nameof(NextStepTimePreview), nameof(HasNextStepTimePreview));
             _canSaveThoughtRecord = canSaveThoughtRecord;
