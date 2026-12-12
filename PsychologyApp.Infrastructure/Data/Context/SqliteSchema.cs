@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
+using PsychologyApp.Application.Models;
 using PsychologyApp.Infrastructure.Data.Sql;
 using System.Data.Common;
 
@@ -7,7 +8,7 @@ namespace PsychologyApp.Infrastructure.Data.Context;
 
 public static class SqliteSchema
 {
-    public const int CurrentVersion = 22;
+    public const int CurrentVersion = 23;
 
     private static readonly string[] DropTablesSql =
     [
@@ -198,6 +199,50 @@ public static class SqliteSchema
         {
             await ApplyMigrationAsync(connection, 22, MigrateToVersion22Async, cancellationToken).ConfigureAwait(false);
         }
+
+        if (version < 23)
+        {
+            await ApplyMigrationAsync(connection, 23, MigrateToVersion23Async, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task MigrateToVersion23Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)
+    {
+        var rows = (await connection.QueryAsync<SessionResultDTO>(new CommandDefinition(
+            """
+            SELECT SessionResultId, ItemKey, CompletedAt, DurationSeconds, PayloadJson, PreIntensity, PostIntensity,
+                ProgramType, ProgramWeek, Note, FollowUpEvent, FollowUpConclusion, FollowUpUpdatedAt
+            FROM SessionResults
+            WHERE ItemKey = 'ThoughtRecord' AND SavedToJournal = 1 AND RestoreKey IS NULL
+            ORDER BY SessionResultId;
+            """,
+            transaction: transaction, cancellationToken: cancellationToken))).AsList();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        HashSet<string> occupiedKeys = new(await connection.QueryAsync<string>(new CommandDefinition(
+            "SELECT RestoreKey FROM SessionResults WHERE RestoreKey IS NOT NULL;",
+            transaction: transaction, cancellationToken: cancellationToken)), StringComparer.Ordinal);
+        // Copies of the same legacy snapshot need the same keys on every device. Keep separate rows even if every field coincides.
+        Dictionary<string, int> occurrences = new(StringComparer.Ordinal);
+        var keys = rows.Select(row =>
+        {
+            string fingerprint = ThoughtRecordBackupIdentity.MigrationFingerprint(row);
+            int ordinal = occurrences.GetValueOrDefault(fingerprint);
+            string key;
+            do
+            {
+                key = ThoughtRecordBackupIdentity.DistinguishIdenticalRows(fingerprint, ordinal++);
+            }
+            while (!occupiedKeys.Add(key));
+            occurrences[fingerprint] = ordinal;
+            return new { row.SessionResultId, RestoreKey = key };
+        }).ToList();
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE SessionResults SET RestoreKey = @RestoreKey WHERE SessionResultId = @SessionResultId;",
+            keys, transaction, cancellationToken: cancellationToken));
     }
 
     private static async Task MigrateToVersion22Async(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)

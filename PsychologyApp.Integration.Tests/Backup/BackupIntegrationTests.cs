@@ -458,6 +458,135 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         Assert.Equal("They replied", transferred.FollowUpEvent);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Import_TransfersJournalRecordsSavedOnDeviceOrUpgradedFromVersion22(bool upgrade)
+    {
+        IBackupService source = _source.GetRequiredService<IBackupService>();
+        IUserProgressService progress = _source.GetRequiredService<IUserProgressService>();
+        IBackupService target = _target.GetRequiredService<IBackupService>();
+        SessionResultDTO MakeRecord(int rating) => new()
+        {
+            ItemKey = "ThoughtRecord",
+            CompletedAt = LongAgo,
+            PayloadJson = """{"Fields":{"0":"Conversation","3":"Ask what they meant"}}""",
+            PostIntensity = rating
+        };
+
+        AppBackupDTO legacy = new() { SessionResults = [MakeRecord(1), MakeRecord(2)] };
+        await source.ImportAsync(JsonSerializer.Serialize(legacy, BackupJsonContext.Default.AppBackupDTO));
+        foreach (SessionResultDTO row in await progress.GetRecentSessionResultsAsync())
+        {
+            Assert.True(await progress.SaveThoughtRecordToJournalAsync(row.SessionResultId));
+            Assert.True(await progress.SaveThoughtRecordFollowUpAsync(row.SessionResultId, $"Follow-up {row.PostIntensity}", null));
+            await progress.UpdateSessionResultPostIntensityAsync(row.SessionResultId, 5);
+        }
+
+        if (upgrade)
+        {
+            await using (var connection = await _sourceFactory.CreateOpenConnectionAsync())
+            await using (var command = connection.CreateCommand())
+            {
+                command.CommandText = """
+                    UPDATE SessionResults SET RestoreKey = NULL WHERE SavedToJournal = 1;
+                    DELETE FROM SchemaVersion WHERE Version > 22;
+                    """;
+                await command.ExecuteNonQueryAsync();
+            }
+
+            await _source.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+        }
+
+        string snapshot = await source.ExportAsync();
+        var rows = JsonSerializer.Deserialize(snapshot, BackupJsonContext.Default.AppBackupDTO)!.SessionResults;
+        Assert.All(rows, row => Assert.Matches("^[0-9A-F]{64}$", row.RestoreKey ?? string.Empty));
+        Assert.Equal(2, rows.Select(row => row.RestoreKey).Distinct().Count());
+        Assert.Equal(2, (await target.ImportAsync(snapshot)).SessionResults);
+        Assert.Equal(0, (await target.ImportAsync(snapshot)).SessionResults);
+
+        var restored = await _target.GetRequiredService<IUserProgressService>().GetJournalThoughtRecordsAsync(10, 0);
+        Assert.Equal(new[] { "Follow-up 1", "Follow-up 2" }, restored.Select(row => row.FollowUpEvent).Order());
+    }
+
+    [Fact]
+    public async Task Import_DoesNotDuplicateTheSameLegacyJournalRecordAfterBothDevicesUpgrade()
+    {
+        foreach ((IServiceProvider provider, IDbConnectionFactory factory) in new[]
+        {
+            ((IServiceProvider)_source, (IDbConnectionFactory)_sourceFactory),
+            ((IServiceProvider)_target, (IDbConnectionFactory)_targetFactory)
+        })
+        {
+            await using (var connection = await factory.CreateOpenConnectionAsync())
+            await using (var command = connection.CreateCommand())
+            {
+                command.CommandText = """
+                    INSERT INTO SessionResults (ItemKey, CompletedAt, DurationSeconds, SavedToJournal)
+                    VALUES ('ThoughtRecord', '2020-01-02T03:04:05.0000000Z', 0, 1);
+                    DELETE FROM SchemaVersion WHERE Version > 22;
+                    """;
+                await command.ExecuteNonQueryAsync();
+            }
+
+            await provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+        }
+
+        string snapshot = await _source.GetRequiredService<IBackupService>().ExportAsync();
+        BackupImportResult result = await _target.GetRequiredService<IBackupService>().ImportAsync(snapshot);
+
+        Assert.Equal(0, result.SessionResults);
+        Assert.Single(await _target.GetRequiredService<IUserProgressService>().GetJournalThoughtRecordsAsync(10, 0));
+    }
+
+    [Fact]
+    public async Task Import_RollsBackTheWholeBackupIfAThoughtRecordKeyConflictsWithLocalData()
+    {
+        IBackupService target = _target.GetRequiredService<IBackupService>();
+        var progress = _target.GetRequiredService<IUserProgressService>();
+        string key = new('A', 64);
+        SessionResultDTO MakeRecord(DateTime completedAt) => new()
+        {
+            ItemKey = "ThoughtRecord", CompletedAt = completedAt, SavedToJournal = true, RestoreKey = key
+        };
+        AppBackupDTO previous = new() { SessionResults = [MakeRecord(LongAgo)] };
+        await target.ImportAsync(JsonSerializer.Serialize(previous, BackupJsonContext.Default.AppBackupDTO));
+
+        AppBackupDTO conflict = new()
+        {
+            MoodEntries = [new MoodEntryDTO { MoodLevel = 3, RecordedAt = LongAgo }],
+            SessionResults = [MakeRecord(LongAgo.AddDays(1))]
+        };
+
+        await Assert.ThrowsAsync<BackupFormatException>(() =>
+            target.ImportAsync(JsonSerializer.Serialize(conflict, BackupJsonContext.Default.AppBackupDTO)));
+
+        Assert.Empty(await progress.GetRecentMoodsAsync(10));
+        Assert.Equal(LongAgo, Assert.Single(await progress.GetJournalThoughtRecordsAsync(10, 0)).CompletedAt);
+    }
+
+    [Fact]
+    public async Task Import_RejectsConflictingThoughtRecordKeysBeforeWriting()
+    {
+        IBackupService target = _target.GetRequiredService<IBackupService>();
+        AppBackupDTO backup = new()
+        {
+            MoodEntries = [new MoodEntryDTO { MoodLevel = 3, RecordedAt = LongAgo }],
+            SessionResults =
+            [
+                new SessionResultDTO { ItemKey = "ThoughtRecord", CompletedAt = LongAgo, SavedToJournal = true, RestoreKey = new string('A', 64) },
+                new SessionResultDTO { ItemKey = "ThoughtRecord", CompletedAt = LongAgo.AddDays(1), SavedToJournal = true, RestoreKey = new string('a', 64) }
+            ]
+        };
+        string snapshot = JsonSerializer.Serialize(backup, BackupJsonContext.Default.AppBackupDTO);
+
+        await Assert.ThrowsAsync<BackupFormatException>(() => target.ImportAsync(snapshot));
+
+        var progress = _target.GetRequiredService<IUserProgressService>();
+        Assert.Empty(await progress.GetRecentSessionResultsAsync());
+        Assert.Empty(await progress.GetRecentMoodsAsync(10));
+    }
+
     [Fact]
     public async Task Import_PreservesDistinctThoughtRecordsAfterTheirRatingsBecomeEqual()
     {

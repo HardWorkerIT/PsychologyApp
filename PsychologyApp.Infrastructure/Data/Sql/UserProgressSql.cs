@@ -270,7 +270,7 @@ internal static class UserProgressSql
         """;
 
     internal const string SaveThoughtRecordToJournal = """
-        UPDATE SessionResults SET SavedToJournal = 1
+        UPDATE SessionResults SET SavedToJournal = 1, RestoreKey = COALESCE(RestoreKey, hex(randomblob(32)))
         WHERE SessionResultId = @sessionResultId AND ItemKey = @itemKey;
         """;
 

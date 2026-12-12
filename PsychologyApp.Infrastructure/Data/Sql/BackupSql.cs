@@ -167,6 +167,10 @@ internal static class BackupSql
         LIMIT 1
         """;
 
+    internal const string HasConflictingJournalThoughtRecordKey = $"""
+        SELECT EXISTS (SELECT 1 FROM SessionResults WHERE RestoreKey = @RestoreKey AND NOT ({SessionResultIdentity}));
+        """;
+
     internal const string InsertPortableJournalThoughtRecord = $"""
         {InsertSessionResultValues}
         WHERE NOT EXISTS (SELECT 1 FROM SessionResults WHERE RestoreKey = @RestoreKey)

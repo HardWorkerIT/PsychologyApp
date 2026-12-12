@@ -9,6 +9,7 @@ using PsychologyApp.Application.Conversation.Companion;
 using PsychologyApp.Application.Exposure;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Domain.Exposure;
+using PsychologyApp.Domain.Practice;
 using System.Text.Json;
 
 namespace PsychologyApp.Application.DataBackup;
@@ -267,6 +268,17 @@ public sealed class BackupService(IBackupRepository backupRepository, BackupMuta
             throw new BackupFormatException("The backup contains missing required data.");
         }
         RequireItems(backup.SessionResults);
+        HashSet<string> thoughtRecordKeys = new(StringComparer.OrdinalIgnoreCase);
+        foreach (SessionResultDTO result in backup.SessionResults)
+        {
+            if (result.SavedToJournal && result.ItemKey == nameof(TechniqueId.ThoughtRecord)
+                && result.RestoreKey is string key
+                && (key.Length != 64 || !key.All(char.IsAsciiHexDigit) || !thoughtRecordKeys.Add(key)))
+            {
+                throw new BackupFormatException("The backup contains invalid or conflicting thought record keys.");
+            }
+        }
+
         RequireItems(backup.ChatSessions);
         RequireItems(backup.Techniques);
         if (backup.Techniques.Any(technique => technique.Number is null

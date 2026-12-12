@@ -1,7 +1,5 @@
-using System.Globalization;
-using System.Reflection;
-using System.Security.Cryptography;
 using System.Text;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Dapper;
 using Microsoft.Data.Sqlite;
@@ -337,13 +335,21 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                     FollowUpConclusion = followUpUpdatedAt.HasValue ? result.FollowUpConclusion : null,
                     FollowUpUpdatedAt = followUpUpdatedAt.HasValue ? SqliteTime.ToIso(followUpUpdatedAt.Value) : null,
                     RestoreKey = result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
-                        ? portableKey ?? ThoughtRecordRestoreKey(result, group.Key.CompletedAt)
+                        ? portableKey ?? ThoughtRecordBackupIdentity.FromLegacySnapshot(result)
                         : null,
                     HasPortableRestoreKey = portableKey is not null,
                     MatchingResultIndex = index
                 };
                 if (portableKey is not null)
                 {
+                    bool conflicts = await connection.ExecuteScalarAsync<bool>(DapperCommandFactory.Create(
+                        BackupSql.HasConflictingJournalThoughtRecordKey, imported, transaction,
+                        CommandTimeoutSeconds, cancellationToken)).ConfigureAwait(false);
+                    if (conflicts)
+                    {
+                        throw new BackupFormatException("A thought record key in the backup belongs to a different local session.");
+                    }
+
                     // Bind a matching unkeyed row before another portable result can claim it.
                     sessionResults += await run(BackupSql.InsertPortableJournalThoughtRecord, imported).ConfigureAwait(false);
                     updatedThoughtRecords += await run(BackupSql.MergeJournalThoughtRecord, imported).ConfigureAwait(false);
@@ -704,19 +710,6 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
 
     private static string? ReadThoughtRecordRestoreKey(SessionResultDTO result) =>
         result.RestoreKey is { Length: 64 } key && key.All(char.IsAsciiHexDigit) ? key.ToUpperInvariant() : null;
-
-    private static string ThoughtRecordRestoreKey(SessionResultDTO result, string completedAt)
-    {
-        static string Field(string? value) =>
-            value is null ? "-" : string.Create(CultureInfo.InvariantCulture, $"{value.Length}:{value}");
-
-        string snapshot = string.Concat(Field(result.ItemKey), Field(completedAt),
-            Field(result.DurationSeconds.ToString(CultureInfo.InvariantCulture)), Field(result.PayloadJson),
-            Field(result.PreIntensity?.ToString(CultureInfo.InvariantCulture)), Field(result.ProgramType),
-            Field(result.ProgramWeek?.ToString(CultureInfo.InvariantCulture)),
-            Field(result.PostIntensity?.ToString(CultureInfo.InvariantCulture)), Field(result.Note));
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(snapshot)));
-    }
 
     private static string GetBackupKey(BackupChatSessionInfoDTO session)
     {
