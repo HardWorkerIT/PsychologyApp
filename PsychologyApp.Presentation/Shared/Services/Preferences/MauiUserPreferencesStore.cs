@@ -74,7 +74,4 @@ public sealed class MauiUserPreferencesStore(IOnboardingConcernRepository? onboa
 
     public string PersistedLanguage => UserPreferences.GetPersistedLanguage();
 
-    public void SetPendingQuoteFeed(string feedKey) => UserPreferences.SetPendingQuoteFeed(feedKey);
-
-    public string? ConsumePendingQuoteFeed() => UserPreferences.ConsumePendingQuoteFeed();
 }

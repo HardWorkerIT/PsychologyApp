@@ -4,6 +4,7 @@ using PsychologyApp.Presentation.Features.ManageJournal;
 using PsychologyApp.Presentation.Features.RunTests;
 using PsychologyApp.Presentation.Models.Practice.Techniques;
 using PsychologyApp.Presentation.Entities.Test;
+using PsychologyApp.Presentation.Entities.Quote;
 using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Shared.Navigation;
 using AppShell = PsychologyApp.Presentation.App.AppShell;
@@ -82,23 +83,47 @@ public sealed class MauiNavigationService : INavigationService
     public Task GoToTechniqueAsync(TechniqueId techniqueId) => PushTechniqueAsync(techniqueId, null);
 
     public Task<NavigationRunStatus> OpenReminderTechniqueAsync(TechniqueId techniqueId) =>
-        PushTechniqueAsync(techniqueId, null, onlyWhenSafe: true);
+        NavigationCoordinator.RunPushAsync(async () =>
+        {
+            if (Shell.Current is not AppShell { CanOpenPendingReminder: true } appShell)
+            {
+                return NavigationRunStatus.DroppedInactiveSource;
+            }
+
+            if (!appShell.IsPracticeTabActive)
+            {
+                appShell.ShowTab(appShell.PracticeShellTab);
+            }
+
+            // The journal can defer the tab change while saving a note.
+            if (!appShell.IsPracticeTabActive || !appShell.CanOpenPendingReminder)
+            {
+                return NavigationRunStatus.DroppedInactiveSource;
+            }
+
+            await PushTechniquePageAsync(techniqueId, onCompleted: null);
+            return NavigationRunStatus.Completed;
+        }, TechniqueDestination(techniqueId));
 
     public Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted) =>
         PushTechniqueAsync(techniqueId, onCompleted);
 
-    private Task<NavigationRunStatus> PushTechniqueAsync(TechniqueId techniqueId, Action? onCompleted, bool onlyWhenSafe = false) =>
-        NavigationCoordinator.RunPushAsync(() =>
+    private Task<NavigationRunStatus> PushTechniqueAsync(TechniqueId techniqueId, Action? onCompleted) =>
+        NavigationCoordinator.RunPushAsync(() => PushTechniquePageAsync(techniqueId, onCompleted), TechniqueDestination(techniqueId));
+
+    private static string TechniqueDestination(TechniqueId techniqueId) => $"{nameof(PushTechniqueAsync)}:{techniqueId}";
+
+    private Task PushTechniquePageAsync(TechniqueId techniqueId, Action? onCompleted)
+    {
+        INavigation hostNavigation = ResolveNavigation();
+        ContentPage page = PrepareSecondaryPage(_pageFactory.CreateTechniquePage(techniqueId, hostNavigation));
+        if (onCompleted is not null)
         {
-            INavigation hostNavigation = ResolveNavigation();
-            ContentPage page = PrepareSecondaryPage(_pageFactory.CreateTechniquePage(techniqueId, hostNavigation));
-            if (onCompleted is not null)
-            {
-                ChatPracticeCompletions.Add(page, onCompleted);
-            }
-            return hostNavigation.PushAsync(page, true);
-        }, canNavigate: () => !onlyWhenSafe || Shell.Current is AppShell { CanOpenPendingReminder: true, IsPracticeTabActive: true },
-            destination: $"{nameof(PushTechniqueAsync)}:{techniqueId}");
+            ChatPracticeCompletions.Add(page, onCompleted);
+        }
+
+        return hostNavigation.PushAsync(page, true);
+    }
 
     public Task GoToCreatedAsync(long techniqueId) =>
         NavigationCoordinator.RunPushAsync(() => ResolveNavigation().PushAsync(PrepareSecondaryPage(_pageFactory.CreateCreatedPage(techniqueId)), false));
@@ -271,14 +296,27 @@ public sealed class MauiNavigationService : INavigationService
 
     // The menu's sections open over the current tab and keep the tab bar: they are places of their own, not steps of a task.
     public Task GoToQuotesAsync() =>
-        NavigationCoordinator.RunPushAsync(PushQuotesAsync);
+        NavigationCoordinator.RunPushAsync(() => PushQuotesAsync(QuoteFeedMode.All));
 
-    public Task GoToReminderQuotesAsync() =>
-        NavigationCoordinator.RunPushAsync(PushQuotesAsync,
-            () => !AppShell.IsSafetyPageShown && Shell.Current?.CurrentPage is not Pages.ManageQuotes.QuoteFeed.QuotePage,
-            nameof(GoToQuotesAsync));
+    public Task<NavigationRunStatus> GoToReminderQuotesAsync() =>
+        NavigationCoordinator.RunPushAsync(async () =>
+        {
+            if (Shell.Current is not AppShell { CanOpenPendingReminder: true } appShell)
+            {
+                return NavigationRunStatus.DroppedInactiveSource;
+            }
 
-    private Task PushQuotesAsync() => ResolveNavigation().PushAsync(_pageFactory.CreateQuotePage(), true);
+            if (appShell.CurrentPage is Pages.ManageQuotes.QuoteFeed.QuotePage)
+            {
+                return NavigationRunStatus.DroppedDuplicate;
+            }
+
+            await PushQuotesAsync(QuoteFeedMode.All);
+            return NavigationRunStatus.Completed;
+        }, nameof(GoToQuotesAsync));
+
+    private Task PushQuotesAsync(QuoteFeedMode initialFeed) =>
+        ResolveNavigation().PushAsync(_pageFactory.CreateQuotePage(initialFeed), true);
 
     public Task GoToPrayersAsync() =>
         NavigationCoordinator.RunPushAsync(() => ResolveNavigation().PushAsync(_pageFactory.CreateMusicPlayerPage(), true));
@@ -301,11 +339,8 @@ public sealed class MauiNavigationService : INavigationService
     public Task GoToInsightsAsync() =>
         NavigationCoordinator.RunPushAsync(() => ResolveNavigation().PushAsync(_pageFactory.CreateInsightsPage(), true));
 
-    public Task GoToQuotesFavoritesAsync()
-    {
-        _preferences.SetPendingQuoteFeed("favorites");
-        return GoToQuotesAsync();
-    }
+    public Task GoToQuotesFavoritesAsync() =>
+        NavigationCoordinator.RunPushAsync(() => PushQuotesAsync(QuoteFeedMode.Favorites));
 
     public Task ShowOnboardingAsync() =>
         NavigationCoordinator.RunAsync(() => _shellStartupCoordinator.ShowOnboardingAsync(
@@ -330,10 +365,10 @@ public sealed class MauiNavigationService : INavigationService
     public Task GoToChatAsync(long? sessionId = null, string? topic = null, string? opener = null) =>
         OpenChatAsync(sessionId, topic, opener, null);
 
-    public Task GoToReminderChatAsync() =>
+    public Task<NavigationRunStatus> GoToReminderChatAsync() =>
         NavigationCoordinator.RunPushAsync(
             () => AppLanguages.HasChat(AppStrings.Language) ? PushChatAsync(null, null, null, null) : ShowChatListAsync(),
-            () => !AppShell.IsSafetyPageShown, nameof(OpenChatAsync));
+            () => Shell.Current is AppShell { CanOpenPendingReminder: true }, nameof(OpenChatAsync));
 
     public Task GoToThoughtRecordChatAsync(PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord record) =>
         OpenChatAsync(null, null, null, record);

@@ -35,6 +35,7 @@ using PsychologyApp.Presentation.Pages.ManageJournal.Journal;
 using PsychologyApp.Presentation.Pages.ManageJournal.JournalOverview;
 using PsychologyApp.Presentation.Pages.ManageJournal.JournalTimeline;
 using PsychologyApp.Presentation.Pages.RunTests.Question;
+using PsychologyApp.Presentation.Entities.Quote;
 using PsychologyApp.Presentation.Pages.ManageQuotes.QuoteFeed;
 using PsychologyApp.Presentation.Features.SendReviewForm;
 using PsychologyApp.Presentation.Pages.SendReviewForm.ReviewForm;
@@ -88,8 +89,8 @@ public sealed class PageRegistry(
     public MusicPlayerPage CreateMusicPlayerPage() =>
         WithPressFeedback(new MusicPlayerPage(musicPlayerViewModelFactory(), toastService, musicCache));
 
-    public QuotePage CreateQuotePage() =>
-        WithPressFeedback(new QuotePage(pageViewModelActivator, quoteViewModelFactory()));
+    public QuotePage CreateQuotePage(QuoteFeedMode initialFeed) =>
+        WithPressFeedback(new QuotePage(pageViewModelActivator, quoteViewModelFactory(), initialFeed));
 
     public UserPage CreateUserPage() =>
         WithPressFeedback(profilePageFactory().CreateUserPage());

@@ -27,6 +27,7 @@ using PsychologyApp.Presentation.Pages.RunTechniqueSession.TechniqueDesigner;
 using PsychologyApp.Presentation.Pages.RunTechniqueSession.PracticeCompletion;
 using PsychologyApp.Presentation.Pages.RunTests.TestsList;
 using PsychologyApp.Presentation.Pages.PlayMusic.MusicPlayer;
+using PsychologyApp.Presentation.Entities.Quote;
 using PsychologyApp.Presentation.Pages.ManageQuotes.QuoteFeed;
 using PsychologyApp.Presentation.Pages.ClinicalCare.CrisisHub;
 using PsychologyApp.Presentation.Pages.ClinicalCare.RiskCheck;
@@ -47,7 +48,7 @@ public interface IPageFactory
     TestsListPage CreateTestsListPage();
     TestHistoryPage CreateTestHistoryPage(string testId, string testTitle);
     MusicPlayerPage CreateMusicPlayerPage();
-    QuotePage CreateQuotePage();
+    QuotePage CreateQuotePage(QuoteFeedMode initialFeed);
     UserPage CreateUserPage();
     PracticeHistoryPage CreatePracticeHistoryPage();
     PsychologyApp.Presentation.Pages.ManageProfile.ProfileInsights.InsightsPage CreateInsightsPage();

@@ -62,6 +62,9 @@ public static class NavigationCoordinator
             destination,
             () => RunCoreAsync(navigate, waitForGate: true, gateWait: PushGateWait));
 
+    public static Task<NavigationRunStatus> RunPushAsync(Func<Task<NavigationRunStatus>> navigate, string destination) =>
+        RunGuardedAsync(destination, () => RunCoreAsync(navigate, waitForGate: true, gateWait: PushGateWait));
+
     public static Task<NavigationRunStatus> RunPushAsync(
         Func<Task> navigate, Func<bool> canNavigate, [CallerMemberName] string? destination = null) =>
         RunGuardedAsync(destination, () => RunCoreAsync(async () =>

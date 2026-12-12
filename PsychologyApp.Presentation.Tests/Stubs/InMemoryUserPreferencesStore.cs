@@ -9,7 +9,6 @@ public sealed class InMemoryUserPreferencesStore : IUserPreferencesStore
 {
     private UserPreferencesState _state = new();
     private TechniqueId? _pendingTechnique;
-    private string? _pendingQuoteFeed;
     private bool _pendingOpenJournal;
 
     public event Action? Changed;
@@ -76,12 +75,4 @@ public sealed class InMemoryUserPreferencesStore : IUserPreferencesStore
 
     public string PersistedLanguage => _state.Language;
 
-    public void SetPendingQuoteFeed(string feedKey) => _pendingQuoteFeed = feedKey;
-
-    public string? ConsumePendingQuoteFeed()
-    {
-        string? pending = _pendingQuoteFeed;
-        _pendingQuoteFeed = null;
-        return pending;
-    }
 }

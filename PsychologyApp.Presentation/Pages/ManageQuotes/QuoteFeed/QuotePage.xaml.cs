@@ -18,10 +18,10 @@ public partial class QuotePage : ContentPage
     private QuoteFeedMode _lastFeedMode;
     private readonly CatalogAdsController _catalogAds;
 
-    public QuotePage(IPageViewModelActivator pageViewModelActivator, IQuoteViewModelFactory quoteViewModelFactory)
+    public QuotePage(IPageViewModelActivator pageViewModelActivator, IQuoteViewModelFactory quoteViewModelFactory, QuoteFeedMode initialFeed)
     {
         InitializeComponent();
-        ViewModel = this.ActivateViewModel(pageViewModelActivator, page => quoteViewModelFactory.Create(page));
+        ViewModel = this.ActivateViewModel(pageViewModelActivator, page => quoteViewModelFactory.Create(page, initialFeed));
         _catalogAds = CatalogAdsController.Create(ViewModel, nameof(QuoteViewModel.IsQuoteBannerEligible),
             nameof(QuoteViewModel.IsQuoteAdEligible), new Thickness(0, 8, 0, 8));
         _animationHelper = new PageAnimationHelper(ViewModel, LoadingProgress, QuotesCollectionView);
@@ -134,7 +134,6 @@ public partial class QuotePage : ContentPage
     {
         _animationHelper?.TryRevealAsync();
         await ViewModel.EnsureInitializedAsync();
-        await ViewModel.TryApplyPendingFeedAsync();
     }
 
     protected override void OnHandlerChanged()

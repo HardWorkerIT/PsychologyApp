@@ -10,10 +10,10 @@ using PsychologyApp.Presentation.Shared.Common.Localization;
 using PsychologyApp.Presentation.Shared.Services.Notifications;
 using PsychologyApp.Presentation.Models.Practice.Techniques;
 using PsychologyApp.Presentation.Shared.Navigation;
-using PsychologyApp.Presentation.Pages.RunTechniqueSession.Techniques;
 using PsychologyApp.Presentation.Pages.RunTests.TestsList;
 using PsychologyApp.Presentation.Pages.ManageJournal.Journal;
 using PsychologyApp.Presentation.App.Routes;
+using PsychologyApp.Presentation.Features.RunTechniqueSession;
 
 namespace PsychologyApp.Presentation.App;
 
@@ -40,6 +40,9 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
     private readonly IChatReminderCoordinator _chatReminderCoordinator;
     private readonly ILogger<AppShell> _logger;
     private readonly IUserPreferencesStore _preferences;
+    private readonly PendingReminderDispatcher _pendingReminders;
+    private readonly RecentProblemStore _recentProblems;
+    private readonly ChipUsageStore _chipUsage;
     private readonly LanguageContentReloader _languageContentReloader;
     private readonly Func<INavigationService> _navigationServiceFactory;
     private readonly PsychologyApp.Presentation.Features.ManageProfile.AppLockCoordinator _appLock;
@@ -62,14 +65,19 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         LanguageContentReloader languageContentReloader,
         Func<INavigationService> navigationServiceFactory,
         PsychologyApp.Presentation.Features.ManageProfile.AppLockCoordinator appLock,
-        IPhoneCall phoneCall)
+        IPhoneCall phoneCall,
+        RecentProblemStore recentProblems,
+        ChipUsageStore chipUsage)
     {
         long constructorStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         PerfTrace.Event("AppShell constructor entered");
         _navigationServiceFactory = navigationServiceFactory;
         _appLock = appLock;
         _phoneCall = phoneCall;
+        _recentProblems = recentProblems;
+        _chipUsage = chipUsage;
         _preferences = preferences;
+        _pendingReminders = new PendingReminderDispatcher(preferences, navigationServiceFactory);
         _languageContentReloader = languageContentReloader;
         _pageFactory = pageFactory;
         _startupCoordinator = startupCoordinator;
@@ -117,7 +125,10 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
     private void OnAppLockCoveringChanged()
     {
         Opacity = _appLock.IsCovering ? 0 : 1;
-        CheckPendingRemindersOnPracticePage();
+        if (!_appLock.IsCovering)
+        {
+            DrainPendingReminders(requireTabRoot: false);
+        }
     }
 
     private void OnShellNavigating(object? sender, ShellNavigatingEventArgs e)
@@ -174,7 +185,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
 
         UpdateTabIcons();
         EnsureCurrentTabMaterialized();
-        CheckPendingRemindersOnPracticePage();
+        DrainPendingReminders(requireTabRoot: true);
 
         if (e.Source != ShellNavigationSource.ShellItemChanged)
         {
@@ -365,64 +376,39 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
     };
 
     internal void OpenPendingTechniqueIfNeeded() =>
-        DispatchPendingReminderAsync(viewModel => viewModel.TryOpenPendingTechniqueAsync(), showPractice: true).FireAndForget();
+        DispatchPendingRemindersAsync(() => _pendingReminders.OpenPracticeAsync(() => CanOpenPendingReminder)).FireAndForget();
 
     internal void OpenPendingJournalIfNeeded() =>
-        DispatchPendingReminderAsync(viewModel => viewModel.TryOpenPendingJournalAsync(), showPractice: false).FireAndForget();
+        DispatchPendingRemindersAsync(() => _pendingReminders.OpenJournalAsync(() => CanOpenPendingReminder)).FireAndForget();
 
-    private async Task DispatchPendingReminderAsync(Func<TechniquesViewModel, Task> open, bool showPractice)
+    internal void OpenPendingContentReminder(ContentReminder reminder) =>
+        MainThread.InvokeOnMainThreadAsync(() => _pendingReminders.OpenContentAsync(reminder, () => CanOpenPendingReminder))
+            .FireAndForget();
+
+    internal void OnModalPopped(object? sender, ModalPoppedEventArgs args) =>
+        DrainPendingReminders(requireTabRoot: false);
+
+    private async Task DispatchPendingRemindersAsync(Func<Task> dispatch)
     {
         await StartupCompleted;
-        await MainThread.InvokeOnMainThreadAsync(async () =>
-        {
-            if (!CanOpenPendingReminder)
-            {
-                return;
-            }
-
-            if (showPractice && !IsPracticeTabActive)
-            {
-                ShowTab(PracticeTab);
-                // The journal can defer a tab change until its current note has been saved.
-                if (!IsPracticeTabActive)
-                {
-                    return;
-                }
-            }
-
-            EnsureTabMaterialized(0);
-            if (GetTabRootPage(PracticeTab) is ContentPage { BindingContext: TechniquesViewModel viewModel })
-            {
-                await open(viewModel);
-            }
-        });
+        await MainThread.InvokeOnMainThreadAsync(dispatch);
     }
 
-    private void CheckPendingRemindersOnPracticePage()
+    private void DrainPendingReminders(bool requireTabRoot)
     {
-        if (CanOpenPendingReminder && CurrentPage is TechniquesPage)
+        if (CanOpenPendingReminder)
         {
-            DrainPendingRemindersAfterNavigationAsync().FireAndForget();
+            DrainPendingRemindersAfterNavigationAsync(requireTabRoot).FireAndForget();
         }
     }
 
-    private async Task DrainPendingRemindersAfterNavigationAsync()
+    private async Task DrainPendingRemindersAfterNavigationAsync(bool requireTabRoot)
     {
         // Shell can raise Navigated synchronously while switching tabs or popping a page.
         await Task.Yield();
-        await DispatchPendingReminderAsync(async viewModel =>
-        {
-            if (CurrentPage is not TechniquesPage)
-            {
-                return;
-            }
-
-            await viewModel.TryOpenPendingTechniqueAsync();
-            if (CanOpenPendingReminder && CurrentPage is TechniquesPage)
-            {
-                await viewModel.TryOpenPendingJournalAsync();
-            }
-        }, showPractice: false);
+        await DispatchPendingRemindersAsync(() => _pendingReminders.DrainAsync(() =>
+            CanOpenPendingReminder && (!requireTabRoot ||
+                (GetActiveShellContent() is { } tab && GetTabRootPage(tab) is { } root && ReferenceEquals(CurrentPage, root)))));
     }
 
     internal bool IsPracticeTabActive => ReferenceEquals(GetActiveShellContent(), PracticeTab);
@@ -474,6 +460,8 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
                 };
                 _tabsMaterialized[index] = false;
             }
+
+            await Task.WhenAll(_recentProblems.PrepareForEraseAsync(), _chipUsage.PrepareForEraseAsync());
         });
         await _languageContentReloader.PrepareForEraseAsync();
     }
@@ -495,6 +483,8 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         {
             try
             {
+                _recentProblems.CompleteErase();
+                _chipUsage.CompleteErase();
                 _languageContentReloader.CompleteErase();
                 _preferences.ApplyAll();
             }
@@ -510,7 +500,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         await ShowOnboardingIfNeededAsync();
         await CompleteClinicalStartupAsync();
         SyncRemindersFireAndForget();
-        CheckPendingRemindersOnPracticePage();
+        DrainPendingReminders(requireTabRoot: false);
     }
 
     private async Task InitializeAppAsync()
@@ -533,7 +523,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
             await CompleteClinicalStartupAsync();
             SyncRemindersFireAndForget();
             _startupCompleted.TrySetResult();
-            CheckPendingRemindersOnPracticePage();
+            DrainPendingReminders(requireTabRoot: false);
         }
         catch (Exception ex)
         {

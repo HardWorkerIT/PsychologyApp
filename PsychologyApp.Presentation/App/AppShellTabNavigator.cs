@@ -9,7 +9,7 @@ namespace PsychologyApp.Presentation.App;
 /// the safety gate) and never takes the person away from the crisis hub or the risk check: the gate is pushed on the current
 /// tab, and a tab switch would hide it behind another tab.
 /// </summary>
-public sealed class AppShellTabNavigator(Func<AppShell> appShellFactory, Func<INavigationService> navigationServiceFactory) : IShellTabNavigator
+public sealed class AppShellTabNavigator(Func<AppShell> appShellFactory) : IShellTabNavigator
 {
     private AppShell Shell => appShellFactory();
 
@@ -21,9 +21,9 @@ public sealed class AppShellTabNavigator(Func<AppShell> appShellFactory, Func<IN
 
     public void OpenJournal() => Run(appShell => appShell.ShowTab(appShell.JournalShellTab));
 
-    public void OpenQuotes() => Run(_ => navigationServiceFactory().GoToReminderQuotesAsync().FireAndForget());
+    public void OpenQuotes() => Shell.OpenPendingContentReminder(ContentReminder.Quotes);
 
-    public void OpenChat() => Run(_ => navigationServiceFactory().GoToReminderChatAsync().FireAndForget());
+    public void OpenChat() => Shell.OpenPendingContentReminder(ContentReminder.Chat);
 
     private void Run(Action<AppShell> navigate) => RunAsync(navigate).FireAndForget();
 

@@ -101,6 +101,7 @@
     <Compile Include="../PsychologyApp.Presentation/Shared/ViewModels/BaseViewModel.LoadingState.cs" Link="Linked/ViewModels/BaseViewModel.LoadingState.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/ViewModels/BaseViewModel.LoadingState.Properties.cs" Link="Linked/ViewModels/BaseViewModel.LoadingState.Properties.cs" />
     <Compile Include="../PsychologyApp.Presentation/App/Routes/INavigationService.cs" Link="Linked/ViewModels/INavigationService.cs" />
+    <Compile Include="../PsychologyApp.Presentation/App/Routes/PendingReminderDispatcher.cs" Link="Linked/ViewModels/PendingReminderDispatcher.cs" />
     <Compile Include="../PsychologyApp.Presentation/Pages/ClinicalCare/CrisisHub/CrisisHubViewModel.cs" Link="Linked/ViewModels/CrisisHubViewModel.cs" />
     <Compile Include="../PsychologyApp.Presentation/Shared/Common/PlatformInterop/DeviceCountry.cs" Link="Linked/ViewModels/DeviceCountry.cs" />
     <Compile Include="CrisisLinesTests.cs" />
@@ -237,6 +238,8 @@
     <Compile Include="LuscherTestViewModelTests.cs" />
     <Compile Include="PracticeSessionViewModelTests.cs" />
     <Compile Include="ProfileAndTechniquesViewModelTests.cs" />
+    <Compile Include="PendingReminderDispatcherTests.cs" />
+    <Compile Include="PracticePersonalizationEraseTests.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/EntryDraftCoordinator.cs" Link="Linked/Features/RunTechniqueSession/EntryDraftCoordinator.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/CustomTechniqueSessionOperations.cs" Link="Linked/Features/RunTechniqueSession/CustomTechniqueSessionOperations.cs" />
     <Compile Include="../PsychologyApp.Presentation/Features/RunTechniqueSession/PracticeDashboardLoader.cs" Link="Linked/Features/RunTechniqueSession/PracticeDashboardLoader.cs" />

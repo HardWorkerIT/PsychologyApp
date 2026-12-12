@@ -61,7 +61,8 @@ public partial class QuoteViewModel : BaseViewModel
         QuoteItemCommandsFactory quoteCommandsFactory,
         IDatabaseReadySignal databaseReadySignal,
         LanguageContentReloader languageContentReloader,
-        IUserPreferencesStore preferences)
+        IUserPreferencesStore preferences,
+        QuoteFeedMode initialFeed = QuoteFeedMode.All)
     {
         _preferences = preferences;
         // Assigned before the try block so that every field is definitely assigned even when initialization below throws.
@@ -71,6 +72,7 @@ public partial class QuoteViewModel : BaseViewModel
         _settings = settings;
         _databaseReadySignal = databaseReadySignal;
         _feedCoordinator = feedCoordinator;
+        _feedCoordinator.SetFeedMode(initialFeed);
         _quoteCommandsFactory = quoteCommandsFactory;
         _languageContentReloader = languageContentReloader;
         _searchController = new QuoteSearchController(

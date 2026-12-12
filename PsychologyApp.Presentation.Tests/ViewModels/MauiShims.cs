@@ -192,11 +192,6 @@ namespace PsychologyApp.Presentation.Shared.Services.Preferences
 
         public string PersistedLanguage => _state.Language;
 
-        public void SetPendingQuoteFeed(string feedKey)
-        {
-        }
-
-        public string? ConsumePendingQuoteFeed() => null;
     }
 }
 

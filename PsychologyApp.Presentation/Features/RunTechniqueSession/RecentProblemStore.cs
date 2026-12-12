@@ -15,34 +15,49 @@ public sealed class RecentProblemStore(IUserProgressService progress, ILogger<Re
     private const string Field = "text";
     private const int MaxLength = 500;
 
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private volatile bool _isPreparingForErase;
     private string? _cached;
 
     public async Task<string> GetAsync(CancellationToken cancellationToken = default)
     {
-        if (_cached is not null)
+        if (_isPreparingForErase)
         {
-            return _cached;
+            return string.Empty;
         }
 
+        await _gate.WaitAsync(cancellationToken);
         try
         {
-            EntryDraft? stored = await SessionDraftStore.LoadAsync(
-                progress, StorageKey, SessionDraftJsonSerializerContext.Default.EntryDraft, logger, cancellationToken);
-            _cached = stored?.Fields.GetValueOrDefault(Field) ?? string.Empty;
+            if (_isPreparingForErase)
+            {
+                return string.Empty;
+            }
+
+            if (_cached is null)
+            {
+                EntryDraft? stored = await SessionDraftStore.LoadAsync(
+                    progress, StorageKey, SessionDraftJsonSerializerContext.Default.EntryDraft, logger, cancellationToken);
+                _cached = stored?.Fields.GetValueOrDefault(Field) ?? string.Empty;
+            }
+
+            return _cached;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             BestEffort.Report(ex);
-            _cached = string.Empty;
+            return string.Empty;
         }
-
-        return _cached;
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async Task RememberAsync(string? problem, CancellationToken cancellationToken = default)
     {
         string text = problem?.Trim() ?? string.Empty;
-        if (text.Length == 0)
+        if (_isPreparingForErase || text.Length == 0)
         {
             return;
         }
@@ -52,9 +67,15 @@ public sealed class RecentProblemStore(IUserProgressService progress, ILogger<Re
             text = text[..MaxLength];
         }
 
-        _cached = text;
+        await _gate.WaitAsync(cancellationToken);
         try
         {
+            if (_isPreparingForErase)
+            {
+                return;
+            }
+
+            _cached = text;
             await SessionDraftStore.SaveAsync(
                 progress,
                 StorageKey,
@@ -67,5 +88,19 @@ public sealed class RecentProblemStore(IUserProgressService progress, ILogger<Re
             // Only a convenience for the next practice.
             BestEffort.Report(ex);
         }
+        finally
+        {
+            _gate.Release();
+        }
     }
+
+    internal async Task PrepareForEraseAsync()
+    {
+        _isPreparingForErase = true;
+        await _gate.WaitAsync();
+        _cached = null;
+        _gate.Release();
+    }
+
+    internal void CompleteErase() => _isPreparingForErase = false;
 }

@@ -9,6 +9,7 @@ using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Shared.Services.Toasts;
 using PsychologyApp.Presentation.Features.ManageQuotes;
 using PsychologyApp.Presentation.Shared.Common.Infrastructure;
+using PsychologyApp.Presentation.Entities.Quote;
 using PsychologyApp.Presentation.Pages.ManageQuotes.QuoteFeed;
 using PsychologyApp.Presentation.Features.ManageQuotes.Index;
 
@@ -16,7 +17,7 @@ namespace PsychologyApp.Presentation.Features.ManageQuotes.DependencyInjection;
 
 public interface IQuoteViewModelFactory
 {
-    QuoteViewModel Create(ContentPage page);
+    QuoteViewModel Create(ContentPage page, QuoteFeedMode initialFeed);
 }
 
 public sealed class QuoteViewModelFactory(
@@ -32,7 +33,7 @@ public sealed class QuoteViewModelFactory(
     IUserPreferencesStore userPreferencesStore,
     Func<NavigationContext, INavigationService> navigationServiceFactory) : ViewModelFactoryBase, IQuoteViewModelFactory
 {
-    public QuoteViewModel Create(ContentPage page) =>
+    public QuoteViewModel Create(ContentPage page, QuoteFeedMode initialFeed) =>
         new(
             ResolveNavigation(navigationServiceFactory, page),
             quotService,
@@ -44,5 +45,6 @@ public sealed class QuoteViewModelFactory(
             quoteCommandsFactory,
             databaseReadySignal,
             languageContentReloader,
-            userPreferencesStore);
+            userPreferencesStore,
+            initialFeed);
 }

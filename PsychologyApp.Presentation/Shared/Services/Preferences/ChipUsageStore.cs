@@ -18,16 +18,18 @@ public sealed class ChipUsageStore(IUserProgressService progress)
 
     private readonly Dictionary<string, int> _counts = new(StringComparer.Ordinal);
     private Task? _loading;
+    private Task _saving = Task.CompletedTask;
+    private bool _isPreparingForErase;
 
     public IReadOnlyDictionary<string, int> Counts => _counts;
 
     public bool IsLoaded { get; private set; }
 
-    public Task EnsureLoadedAsync() => _loading ??= LoadAsync();
+    public Task EnsureLoadedAsync() => _isPreparingForErase ? Task.CompletedTask : _loading ??= LoadAsync();
 
     public void Used(string chip)
     {
-        if (string.IsNullOrWhiteSpace(chip))
+        if (_isPreparingForErase || string.IsNullOrWhiteSpace(chip))
         {
             return;
         }
@@ -42,7 +44,7 @@ public sealed class ChipUsageStore(IUserProgressService progress)
     /// </summary>
     public void Typed(string question, IReadOnlyList<string> parts)
     {
-        if (string.IsNullOrWhiteSpace(question) || parts.Count == 0)
+        if (_isPreparingForErase || string.IsNullOrWhiteSpace(question) || parts.Count == 0)
         {
             return;
         }
@@ -71,7 +73,7 @@ public sealed class ChipUsageStore(IUserProgressService progress)
             }
         }
 
-        SaveAsync().FireAndForget();
+        _saving = SaveAsync(_saving, EnsureLoadedAsync());
     }
 
     private async Task LoadAsync()
@@ -99,12 +101,30 @@ public sealed class ChipUsageStore(IUserProgressService progress)
         }
     }
 
-    private async Task SaveAsync()
+    internal async Task PrepareForEraseAsync()
+    {
+        _isPreparingForErase = true;
+        await Task.WhenAll(_loading ?? Task.CompletedTask, _saving);
+        _counts.Clear();
+        _loading = null;
+        _saving = Task.CompletedTask;
+        IsLoaded = false;
+    }
+
+    internal void CompleteErase() => _isPreparingForErase = false;
+
+    private async Task SaveAsync(Task previousSave, Task load)
     {
         try
         {
-            // Never write over the stored counts before they are read: the load adds them to what was counted meanwhile.
-            await EnsureLoadedAsync();
+            // Wait for the stored counts to be merged and keep writes in order.
+            await previousSave;
+            await load;
+            if (_isPreparingForErase)
+            {
+                return;
+            }
+
             string json = JsonSerializer.Serialize(new Dictionary<string, int>(_counts), ChipUsageJsonContext.Default.DictionaryStringInt32);
             await progress.SaveSessionDraftAsync(StorageKey, json);
         }

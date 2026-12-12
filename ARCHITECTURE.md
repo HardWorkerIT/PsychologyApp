@@ -87,7 +87,7 @@ Small documents that are read and written whole (the fear ladder, the reading st
 
 Backup export reads its limits and all included data on one SQLite connection in a single read transaction. An unreadable saved document aborts the export. The application serializes the snapshot after the connection closes. Restoring a fear ladder preserves completed and interrupted reports for removed steps so progress survives the transfer.
 
-Saved thought records carry their optional restore key through backup exports. Restore matches a key within the same stable practice session. Older backups can still match by session fields. The import summary counts visible updates to existing thought records independently from inserted rows and skipped duplicates.
+Saving a thought record to the journal assigns its restore key. Schema version 23 derives keys from the legacy snapshot so identical copies on different devices keep the same identity. Identical rows on one device receive separate keys. Restore matches a key within the same stable practice session. Older backups can still match by session fields. Conflicts inside the backup are refused before restore, and a conflict with local data rolls back the transaction. The import summary counts visible updates to existing thought records independently from inserted rows and skipped duplicates.
 Chat history, previews and pagination use the UTC message timestamp, the original timestamp for corrected messages, and the local message ID as the final tie breaker. The page cursor identifies a message in that order.
 When the device clock goes back, a new turn uses at least the previous message timestamp. Chat activity uses the timestamp of the last stored message. Future timestamps from imported messages are capped when stored, and their original timestamp is retained for backup deduplication. Dialogue state and manually edited titles have independent revisions, both carried in the existing backup state.
 Backup restore shares its write locks with chat, body log, reading, fear-ladder, safety-plan, and therapy-program mutations, including their read and write steps. Mood entries with a backup key are matched by that key. Only incoming entries without a key may fall back to their original timestamp. The chat opens from a single read transaction for its state and first page. Its state stores a fingerprint of the last prompt with quick replies, so a restored conversation only shows buttons that match its state and visible last reply.
@@ -206,7 +206,11 @@ List/detail screens follow a shared async lifecycle:
 9. **List reveals** — `ListItemRevealBehavior` may run inside `CollectionView` for the first `LiteRevealMaxIndex` items only; deeper rows skip animation to protect scroll performance.
 10. **Catalog ad rows** — a grouped `CollectionView` adds `LinearItemsLayout.ItemSpacing` to every adapter slot, including an empty ad group footer and an empty continuation header. A collapsed ad slot still keeps that spacing and reads as a phantom gap between items. Keep spacing in item and header margins (`ItemSpacing=0`), reset `MinimumHeightRequest` when collapsing an empty header, and reuse `Shared/Platform/CatalogAdsController` so the catalog pages carry no ad `#if`.
 
-Practice and mood reminders are dispatched by `AppShell` after onboarding, the initial app lock and clinical startup. The final navigation check runs inside the navigation gate. The Practices page refreshes its dashboard independently of reminder handling.
+`AppShell` dispatches practice, mood, quote and chat reminders after onboarding, the app lock and clinical startup. Unlocking and modal dismissal retry pending reminders from any tab. `PendingReminderDispatcher` owns consumption and restoration of pending requests. The navigation gate covers both the final safety check and the switch to Practices. A practice request received during a push waits for that push and then consumes the latest pending request.
+
+Before replacing the database, `AppShell` pauses and drains the personal practice caches (recent problem and answer chips). Both caches clear their in-memory content and resume loading against the current database when the erase lifecycle ends.
+
+The quote route passes the initial feed to the page it creates. Opening Favorites from the profile requires no shared pending preference.
 
 ## UI components
 

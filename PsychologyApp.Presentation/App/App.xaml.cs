@@ -50,6 +50,7 @@ public partial class App : Microsoft.Maui.Controls.Application
         Shared.Common.Infrastructure.DemoDataImporter.TryImportAsync(_services, _services.GetRequiredService<Shared.Common.Infrastructure.IAppFileSystem>()).FireAndForget();
 #endif
         Window window = new(shell);
+        window.ModalPopped += shell.OnModalPopped;
         PerfTrace.Measure("App.CreateWindow", started);
         return window;
     }

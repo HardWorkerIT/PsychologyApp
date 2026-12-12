@@ -57,6 +57,4 @@ public sealed class PracticeDashboardLoader(
             navigationService,
             cancellationToken);
     }
-
-    public TechniqueId? ConsumePendingTechnique() => userPreferencesStore.ConsumePendingTechnique();
 }

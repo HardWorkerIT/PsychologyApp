@@ -104,9 +104,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<PsychologyApp.Presentation.Features.ManageProfile.IPersonalDataEraseLifecycle>(
             sp => sp.GetRequiredService<AppShell>());
         builder.Services.AddSingleton<IShellTabNavigator>(sp =>
-            new AppShellTabNavigator(
-                () => sp.GetRequiredService<AppShell>(),
-                ShellNavigation(sp)));
+            new AppShellTabNavigator(() => sp.GetRequiredService<AppShell>()));
 
         PerfTrace.Event("MauiProgram.Build starting");
         long buildStarted = System.Diagnostics.Stopwatch.GetTimestamp();

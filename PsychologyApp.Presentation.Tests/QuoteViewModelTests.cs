@@ -323,11 +323,28 @@ public sealed class QuoteViewModelTests
         quotes.Verify(service => service.ReseedFeedAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
+    [Fact]
+    public async Task FavoritesStartModeBelongsToTheRequestedQuoteScreen()
+    {
+        InMemoryUserPreferencesStore preferences = new();
+        var quotes = CreateQuotServiceMock();
+        QuoteViewModel favorites = CreateViewModel(quotes.Object, preferences: preferences, initialFeed: QuoteFeedMode.Favorites);
+        QuoteViewModel catalog = CreateViewModel(quotes.Object, preferences: preferences);
+
+        await favorites.EnsureInitializedAsync();
+        await catalog.EnsureInitializedAsync();
+
+        Assert.Equal(QuoteFeedMode.Favorites, favorites.FeedMode);
+        Assert.Equal(QuoteFeedMode.All, catalog.FeedMode);
+        Assert.True(favorites.FeedFilters.Single(filter => filter.Key == "favorites").IsSelected);
+    }
+
     private static QuoteViewModel CreateViewModel(
         IQuotService quotService,
         IQuotesChangeNotifier? notifier = null,
         LanguageContentReloader? languageReloader = null,
-        InMemoryUserPreferencesStore? preferences = null)
+        InMemoryUserPreferencesStore? preferences = null,
+        QuoteFeedMode initialFeed = QuoteFeedMode.All)
     {
         var navigation = new Mock<INavigation>();
         var toast = new Mock<IToastService>();
@@ -358,7 +375,8 @@ public sealed class QuoteViewModelTests
                 NullLogger<QuoteItemCommandsFactory>.Instance),
             TestDatabaseReady.CreateSignaled(),
             languageReloader ?? CreateLanguageReloader(quotService, preferences),
-            preferences);
+            preferences,
+            initialFeed);
     }
 
     private static LanguageContentReloader CreateLanguageReloader(IQuotService quotService, IUserPreferencesStore preferences)

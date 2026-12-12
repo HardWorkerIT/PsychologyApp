@@ -24,6 +24,4 @@ public interface IUserPreferencesStore
     void SetPendingOpenJournal();
     bool ConsumePendingOpenJournal();
     string PersistedLanguage { get; }
-    void SetPendingQuoteFeed(string feedKey);
-    string? ConsumePendingQuoteFeed();
 }
