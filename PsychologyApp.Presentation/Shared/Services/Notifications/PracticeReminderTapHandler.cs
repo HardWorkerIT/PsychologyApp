@@ -19,6 +19,6 @@ public static class PracticeReminderTapHandler
     public static void Handle(TechniqueId techniqueId)
     {
         (_preferences ?? new MauiUserPreferencesStore()).SetPendingTechnique(techniqueId);
-        _shellTabNavigator?.OpenPracticeTabAndPendingTechnique();
+        _shellTabNavigator?.OpenPendingPracticeReminder();
     }
 }

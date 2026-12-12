@@ -206,6 +206,8 @@ List/detail screens follow a shared async lifecycle:
 9. **List reveals** — `ListItemRevealBehavior` may run inside `CollectionView` for the first `LiteRevealMaxIndex` items only; deeper rows skip animation to protect scroll performance.
 10. **Catalog ad rows** — a grouped `CollectionView` adds `LinearItemsLayout.ItemSpacing` to every adapter slot, including an empty ad group footer and an empty continuation header. A collapsed ad slot still keeps that spacing and reads as a phantom gap between items. Keep spacing in item and header margins (`ItemSpacing=0`), reset `MinimumHeightRequest` when collapsing an empty header, and reuse `Shared/Platform/CatalogAdsController` so the catalog pages carry no ad `#if`.
 
+Practice and mood reminders are dispatched by `AppShell` after onboarding, the initial app lock and clinical startup. The final navigation check runs inside the navigation gate. The Practices page refreshes its dashboard independently of reminder handling.
+
 ## UI components
 
 See [PsychologyApp.Presentation/Shared/UI/README.md](PsychologyApp.Presentation/Shared/UI/README.md).

@@ -54,9 +54,6 @@ public partial class TechniquesPage : ContentPage
 #endif
 
         _viewModel.RefreshOnAppearAsync().FireAndForget();
-
-        _viewModel.TryOpenPendingTechniqueAsync().FireAndForget();
-        _viewModel.TryOpenPendingJournalAsync().FireAndForget();
     }
 
     private void OnPracticeBannerFooterReady(object? sender, EventArgs e)

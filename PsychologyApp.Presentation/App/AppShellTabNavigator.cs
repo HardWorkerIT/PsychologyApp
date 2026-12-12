@@ -13,17 +13,9 @@ public sealed class AppShellTabNavigator(Func<AppShell> appShellFactory, Func<IN
 {
     private AppShell Shell => appShellFactory();
 
-    public void OpenPracticeTabAndPendingTechnique() => Run(appShell =>
-    {
-        appShell.ShowTab(appShell.PracticeShellTab);
-        appShell.OpenPendingTechniqueIfNeeded();
-    });
+    public void OpenPendingPracticeReminder() => Shell.OpenPendingTechniqueIfNeeded();
 
-    public void OpenPracticeTabAndPendingJournal() => Run(appShell =>
-    {
-        appShell.ShowTab(appShell.PracticeShellTab);
-        appShell.OpenPendingJournalIfNeeded();
-    });
+    public void OpenPendingMoodReminder() => Shell.OpenPendingJournalIfNeeded();
 
     public void OpenPracticeTab() => Run(appShell => appShell.ShowTab(appShell.PracticeShellTab));
 

@@ -60,6 +60,10 @@ public partial class TechniquesViewModel
             return;
         }
 
-        await _navigationService.GoToJournalAsync();
+        NavigationRunStatus status = await _navigationService.OpenReminderJournalAsync();
+        if (status != NavigationRunStatus.Completed)
+        {
+            _preferences.SetPendingOpenJournal();
+        }
     }
 }

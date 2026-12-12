@@ -19,6 +19,6 @@ public static class MoodReminderTapHandler
     public static void Handle()
     {
         (_preferences ?? new MauiUserPreferencesStore()).SetPendingOpenJournal();
-        _shellTabNavigator?.OpenPracticeTabAndPendingJournal();
+        _shellTabNavigator?.OpenPendingMoodReminder();
     }
 }

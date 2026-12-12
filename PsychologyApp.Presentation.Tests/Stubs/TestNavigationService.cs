@@ -1,4 +1,4 @@
-﻿using PsychologyApp.Presentation.Entities.Test;
+using PsychologyApp.Presentation.Entities.Test;
 using PsychologyApp.Presentation.Shared.Navigation;
 
 namespace PsychologyApp.Presentation.Tests;
@@ -27,6 +27,9 @@ public class TestNavigationService(INavigation navigation) : INavigationService
     public Task GoToPracticeHistoryAsync() => Task.CompletedTask;
 
     public virtual Task GoToJournalAsync() => Task.CompletedTask;
+
+    public virtual Task<NavigationRunStatus> OpenReminderJournalAsync() =>
+        Task.FromResult(NavigationRunStatus.Completed);
 
     public Task GoToJournalDayAsync(DateOnly day) => Task.CompletedTask;
 

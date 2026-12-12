@@ -5,9 +5,9 @@ namespace PsychologyApp.Presentation.Shared.Lib.Navigation;
 /// </summary>
 public interface IShellTabNavigator
 {
-    void OpenPracticeTabAndPendingTechnique();
+    void OpenPendingPracticeReminder();
 
-    void OpenPracticeTabAndPendingJournal();
+    void OpenPendingMoodReminder();
 
     void OpenPracticeTab();
 

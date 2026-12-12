@@ -213,6 +213,28 @@ public sealed class TechniquesViewModelTests
         preferences.Verify(p => p.RestorePendingTechnique(TechniqueId.Spin), restore ? Times.Once() : Times.Never());
     }
 
+    [Theory]
+    [InlineData(NavigationRunStatus.Completed, false)]
+    [InlineData(NavigationRunStatus.DroppedTimeout, true)]
+    [InlineData(NavigationRunStatus.DroppedInactiveSource, true)]
+    [InlineData(NavigationRunStatus.Failed, true)]
+    public async Task TryOpenPendingJournalAsync_RetainsRequestsThatDidNotOpen(NavigationRunStatus status, bool pending)
+    {
+        InMemoryUserPreferencesStore preferences = new();
+        preferences.SetPendingOpenJournal();
+        Mock<IUserProgressService> progress = new();
+        Mock<INavigationService> navigation = new();
+        navigation.Setup(n => n.OpenReminderJournalAsync()).ReturnsAsync(status);
+        TechniquesViewModel viewModel = CreateViewModel(
+            Mock.Of<ITechniqueService>(), navigation.Object, CreateDashboardLoader(progress.Object, preferences),
+            progress.Object, preferences: preferences);
+
+        await viewModel.TryOpenPendingJournalAsync();
+
+        navigation.Verify(n => n.OpenReminderJournalAsync(), Times.Once);
+        Assert.Equal(pending, preferences.ConsumePendingOpenJournal());
+    }
+
     [Fact]
     public async Task RefreshOnAppear_DoesNotReloadCustomTechniquesPage()
     {

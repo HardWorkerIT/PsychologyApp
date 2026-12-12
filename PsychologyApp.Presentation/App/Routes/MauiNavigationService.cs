@@ -97,7 +97,8 @@ public sealed class MauiNavigationService : INavigationService
                 ChatPracticeCompletions.Add(page, onCompleted);
             }
             return hostNavigation.PushAsync(page, true);
-        }, canNavigate: () => !onlyWhenSafe || !AppShell.IsSafetyPageShown, destination: $"{nameof(PushTechniqueAsync)}:{techniqueId}");
+        }, canNavigate: () => !onlyWhenSafe || Shell.Current is AppShell { CanOpenPendingReminder: true, IsPracticeTabActive: true },
+            destination: $"{nameof(PushTechniqueAsync)}:{techniqueId}");
 
     public Task GoToCreatedAsync(long techniqueId) =>
         NavigationCoordinator.RunPushAsync(() => ResolveNavigation().PushAsync(PrepareSecondaryPage(_pageFactory.CreateCreatedPage(techniqueId)), false));
@@ -111,16 +112,21 @@ public sealed class MauiNavigationService : INavigationService
     public Task GoToPracticeHistoryAsync() =>
         NavigationCoordinator.RunPushAsync(() => ResolveNavigation().PushAsync(PrepareSecondaryPage(_pageFactory.CreatePracticeHistoryPage()), true));
 
-    public Task GoToJournalAsync() =>
-        NavigationCoordinator.RunAsync(() =>
-        {
-            if (Shell.Current is AppShell appShell)
-            {
-                appShell.ShowTab(appShell.JournalShellTab);
-            }
+    public Task GoToJournalAsync() => NavigationCoordinator.RunAsync(ShowJournalTabAsync);
 
-            return Task.CompletedTask;
-        });
+    public Task<NavigationRunStatus> OpenReminderJournalAsync() =>
+        NavigationCoordinator.RunPushAsync(ShowJournalTabAsync,
+            canNavigate: () => Shell.Current is AppShell { CanOpenPendingReminder: true }, destination: null);
+
+    private static Task ShowJournalTabAsync()
+    {
+        if (Shell.Current is AppShell appShell)
+        {
+            appShell.ShowTab(appShell.JournalShellTab);
+        }
+
+        return Task.CompletedTask;
+    }
 
     public Task GoToJournalDayAsync(DateOnly day) =>
         _journalScreenCoordinator.OpenEditorDayAsync(day, this);
@@ -438,7 +444,6 @@ public sealed class MauiNavigationService : INavigationService
 
         if (Shell.Current is AppShell appShell)
         {
-            appShell.ShowTab(appShell.PracticeShellTab);
             appShell.OpenPendingTechniqueIfNeeded();
         }
 

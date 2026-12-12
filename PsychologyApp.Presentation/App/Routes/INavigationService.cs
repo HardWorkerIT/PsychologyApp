@@ -1,4 +1,4 @@
-﻿using PsychologyApp.Presentation.Entities.Test;
+using PsychologyApp.Presentation.Entities.Test;
 using PsychologyApp.Presentation.Shared.Navigation;
 
 namespace PsychologyApp.Presentation.App.Routes;
@@ -17,6 +17,7 @@ public interface INavigationService
     Task GoToUserProfileAsync();
     Task GoToPracticeHistoryAsync();
     Task GoToJournalAsync();
+    Task<NavigationRunStatus> OpenReminderJournalAsync();
     Task GoToJournalDayAsync(DateOnly day);
     Task GoToJournalOverviewAsync();
     Task GoToJournalTimelineAsync();
