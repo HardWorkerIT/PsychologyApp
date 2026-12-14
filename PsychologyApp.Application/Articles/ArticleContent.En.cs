@@ -283,6 +283,7 @@ public static partial class ArticleContent
                     "Remember that everyone makes mistakes: you are not the only one",
                     "Tell yourself what you would tell a friend in this situation"),
                 P("At first it will sound unnatural. That is normal: a kind voice is a skill, and it grows stronger with practice."),
+                P("Suppose you sent an email without its attachment. The fact is simple: the email went out and the file did not. If the recipient still needs it, you can send it in a follow-up. Calling yourself a failure offers no guidance on what to do next."),
                 Practice(TechniqueId.SelfCompassion, "Kind words to yourself")
             ]),
         new(

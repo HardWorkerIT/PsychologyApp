@@ -12,6 +12,7 @@ public static partial class AnchorThoughtContent
             "Dire « on ne me parle pas comme ça » ou quitter la conversation n'est pas de l'impolitesse, c'est prendre soin de mes limites. Si cela arrive tout le temps, ce n'est plus une dispute mais une raison de regarder la relation de plus près."),
         ["mistake"] = ("Une erreur est quelque chose que j'ai fait, pas ce que je suis",
             "Un acte peut se réparer et servir de leçon. Si je décide « je suis quelqu'un de mauvais », il n'y a plus rien à réparer et il ne reste que la honte."),
+        ["repair-one-thing"] = ("Je peux commencer par ce que je peux corriger", "Si j’ai oublié la pièce jointe, je peux l’envoyer dans un second message. Cela corrige l’erreur même si je me sens encore gêné."),
         ["kind-voice"] = ("Je peux me parler avec la même douceur qu'à un ami",
             "Une autocritique sévère ne rend pas meilleur : elle ajoute la peur de se tromper. Un ton bienveillant aide à revenir à la tâche et à réessayer."),
         ["clarify-before-solving"] = ("Je peux clarifier un point aujourd’hui",

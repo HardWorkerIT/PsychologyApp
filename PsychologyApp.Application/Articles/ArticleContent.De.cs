@@ -283,6 +283,7 @@ public static partial class ArticleContent
                     "Erinnere dich, dass alle Fehler machen: Du bist nicht der Einzige",
                     "Sag dir, was du einem Freund in dieser Situation sagen würdest"),
                 P("Am Anfang wird es sich unnatürlich anhören. Das ist normal: Eine freundliche Stimme ist eine Fähigkeit, und sie wird mit Übung stärker."),
+                P("Angenommen, Sie haben eine E-Mail ohne Anhang verschickt. Die Nachricht ist angekommen, die Datei fehlt. Wird sie noch gebraucht, können Sie sie nachreichen. Sich für unfähig zu halten, zeigt keinen nächsten Schritt."),
                 Practice(TechniqueId.SelfCompassion, "Freundliche Worte an dich selbst")
             ]),
         new(

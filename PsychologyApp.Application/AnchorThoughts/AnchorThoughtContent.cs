@@ -50,6 +50,7 @@ public static partial class AnchorThoughtContent
 
         ("mistake", AnchorTheme.Mistakes, ArticleIds.ShameAndGuilt),
         ("kind-voice", AnchorTheme.Mistakes, ArticleIds.SelfCriticism),
+        ("repair-one-thing", AnchorTheme.Mistakes, ArticleIds.SelfCriticism),
         ("good-enough", AnchorTheme.Mistakes, ArticleIds.Perfectionism),
         ("learning", AnchorTheme.Mistakes, ArticleIds.Perfectionism),
         ("past-decisions", AnchorTheme.Mistakes, ArticleIds.ShameAndGuilt),

@@ -283,6 +283,7 @@ public static partial class ArticleContent
                     "Recuerda que todo el mundo se equivoca: no eres el único",
                     "Dite lo que le dirías a un amigo en esta situación"),
                 P("Al principio sonará poco natural. Es normal: una voz amable es una habilidad, y se fortalece con la práctica."),
+                P("Imagina que enviaste un correo sin el archivo adjunto. El hecho es sencillo: el correo salió y el archivo no. Si la otra persona aún lo necesita, puedes enviarlo en otro mensaje. Llamarte un desastre no te dice qué hacer después."),
                 Practice(TechniqueId.SelfCompassion, "Palabras amables para ti")
             ]),
         new(

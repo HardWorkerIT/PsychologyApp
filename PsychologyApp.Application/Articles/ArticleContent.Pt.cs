@@ -283,6 +283,7 @@ public static partial class ArticleContent
                     "Lembre que todo mundo erra: você não é o único",
                     "Diga a si mesmo o que diria a um amigo nessa situação"),
                 P("No começo vai soar pouco natural. É normal: uma voz gentil é uma habilidade, e ela se fortalece com a prática."),
+                P("Imagine que você enviou um e-mail sem o anexo. O fato é simples: o e-mail foi enviado, mas o arquivo ficou de fora. Se a pessoa ainda precisar dele, você pode mandá-lo em outra mensagem. Se chamar de incapaz não ajuda a decidir o próximo passo."),
                 Practice(TechniqueId.SelfCompassion, "Palavras gentis para si")
             ]),
         new(

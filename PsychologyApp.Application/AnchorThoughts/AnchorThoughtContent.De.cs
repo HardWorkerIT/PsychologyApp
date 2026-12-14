@@ -12,6 +12,7 @@ public static partial class AnchorThoughtContent
             "„So redest du nicht mit mir“ zu sagen oder das Gespräch zu verlassen ist keine Unhöflichkeit, sondern Sorge um meine Grenzen. Wenn es ständig passiert, ist es kein Streit mehr, sondern ein Grund, die Beziehung genauer anzusehen."),
         ["mistake"] = ("Ein Fehler ist etwas, das ich getan habe, nicht wer ich bin",
             "Eine Handlung lässt sich wiedergutmachen, und man kann daraus lernen. Wenn ich beschließe „ich bin ein schlechter Mensch“, gibt es nichts wiedergutzumachen, und es bleibt nur Scham."),
+        ["repair-one-thing"] = ("Ich kann mit dem anfangen, was sich korrigieren lässt", "Habe ich den Anhang vergessen, kann ich ihn nachreichen. Damit behebe ich den konkreten Fehler, auch wenn er mir noch peinlich ist."),
         ["kind-voice"] = ("Ich kann mit mir so freundlich sprechen wie mit einem Freund",
             "Harte Selbstkritik macht nicht besser: Sie verstärkt die Angst, Fehler zu machen. Ein freundlicher Ton hilft, zur Aufgabe zurückzukehren und es noch einmal zu versuchen."),
         ["clarify-before-solving"] = ("Ich kann heute einen offenen Punkt klären",

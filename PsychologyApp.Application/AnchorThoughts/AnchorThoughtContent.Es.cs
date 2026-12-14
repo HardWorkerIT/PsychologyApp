@@ -12,6 +12,7 @@ public static partial class AnchorThoughtContent
             "Decir «así no me hables» o salir de la conversación no es mala educación, sino cuidar mis límites. Si pasa todo el tiempo, ya no es una discusión, sino un motivo para mirar de cerca la relación."),
         ["mistake"] = ("Un error es algo que hice, no lo que soy",
             "Un acto se puede reparar y aprender de él. Si decido «soy mala persona», no queda nada que reparar, solo vergüenza."),
+        ["repair-one-thing"] = ("Puedo empezar por lo que sí puedo corregir", "Si olvidé adjuntar el archivo, puedo enviarlo después. Así corrijo ese error concreto, aunque todavía me dé vergüenza."),
         ["kind-voice"] = ("Puedo hablarme con la misma amabilidad que a un amigo",
             "La autocrítica dura no me hace mejor: añade miedo a equivocarme. Un tono amable ayuda a volver a la tarea e intentarlo de nuevo."),
         ["clarify-before-solving"] = ("Hoy puedo aclarar un punto",

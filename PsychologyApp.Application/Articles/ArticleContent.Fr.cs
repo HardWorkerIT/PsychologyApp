@@ -283,6 +283,7 @@ public static partial class ArticleContent
                     "Rappelez-vous que tout le monde se trompe : vous n'êtes pas le seul",
                     "Dites-vous ce que vous diriez à un ami dans cette situation"),
                 P("Au début, cela sonnera peu naturel. C'est normal : une voix bienveillante est une compétence, et elle se renforce avec la pratique."),
+                P("Imaginez que vous ayez envoyé un courriel sans sa pièce jointe. Le message est parti, le fichier manque. Si la personne en a encore besoin, vous pouvez l’envoyer dans un second message. Vous traiter d’incapable ne vous indique pas quoi faire ensuite."),
                 Practice(TechniqueId.SelfCompassion, "Des mots bienveillants pour soi")
             ]),
         new(

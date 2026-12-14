@@ -12,6 +12,7 @@ public static partial class AnchorThoughtContent
             "Saying \"you can't treat me like this\" or leaving the conversation is not rudeness but looking after my boundaries. If it happens all the time, it is no longer a quarrel but a reason to look closely at the relationship."),
         ["mistake"] = ("A mistake is something I did, not who I am",
             "An action can be put right and learned from. If I decide \"I'm a bad person\", there is nothing to put right, and only shame is left."),
+        ["repair-one-thing"] = ("I can start with what I can put right", "If I forgot the attachment, I can send it in a follow-up. That addresses the mistake even if I still feel embarrassed."),
         ["kind-voice"] = ("I can speak to myself as gently as I would to a friend",
             "Harsh self-criticism doesn't make me better: it adds fear of failing. A kind tone helps me get back to the task and try again."),
         ["clarify-before-solving"] = ("I can pick one thing to clarify today",

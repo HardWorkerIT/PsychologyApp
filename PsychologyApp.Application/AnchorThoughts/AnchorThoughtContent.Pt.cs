@@ -12,6 +12,7 @@ public static partial class AnchorThoughtContent
             "Dizer “não fale assim comigo” ou sair da conversa não é grosseria, mas cuidado com os meus limites. Se acontece o tempo todo, já não é uma briga, mas um motivo para olhar a relação de perto."),
         ["mistake"] = ("Um erro é algo que eu fiz, não quem eu sou",
             "Uma ação pode ser corrigida e trazer aprendizado. Se eu decidir “sou uma pessoa ruim”, não há nada a corrigir, e só resta a vergonha."),
+        ["repair-one-thing"] = ("Posso começar pelo que consigo corrigir", "Se esqueci o anexo, posso enviá-lo depois. Isso corrige o erro, mesmo que eu ainda sinta vergonha."),
         ["kind-voice"] = ("Posso falar comigo com o mesmo carinho com que falaria com um amigo",
             "A autocrítica dura não me torna melhor: só aumenta o medo de errar. Um tom gentil ajuda a voltar à tarefa e tentar de novo."),
         ["clarify-before-solving"] = ("Posso esclarecer um ponto hoje",
