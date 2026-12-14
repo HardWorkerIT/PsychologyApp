@@ -114,6 +114,7 @@ jobs:
         with:
           dotnet-version: '11.0.x'
       - name: Build core and test projects
+        shell: bash
         run: |
           for proj in \
             PsychologyApp.Domain/PsychologyApp.Domain.csproj \
@@ -131,6 +132,7 @@ jobs:
             dotnet build "$proj" -c Debug -p:Net11Only=true
           done
       - name: Run tests
+        shell: bash
         run: |
           for proj in \
             PsychologyApp.Domain.Tests/PsychologyApp.Domain.Tests.csproj \
