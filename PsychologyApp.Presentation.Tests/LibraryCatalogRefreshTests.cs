@@ -215,8 +215,10 @@ public sealed class LibraryCatalogRefreshTests
         viewModel.CompleteCommand.Execute(null);
 
         Assert.False(viewModel.CanWrite);
+        reading.Setup(service => service.StateOf(1, null)).Returns(CourseDayState.Locked);
         save.SetResult(CourseDayOutcome.NotOpen);
-        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.CanWrite);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => !viewModel.IsOpen);
+        Assert.False(viewModel.CanComplete);
         Assert.Equal("My note", viewModel.Reflection);
     }
 

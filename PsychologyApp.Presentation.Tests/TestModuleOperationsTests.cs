@@ -172,8 +172,10 @@ public sealed class TestModuleOperationsTests
         Assert.Empty(result.ChartPoints);
     }
 
-    [Fact]
-    public async Task TestsListLoader_SetsHasMultipleResults()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TestsListLoader_KeepsTheCatalogAvailableWhenHistoryFails(bool historyFails)
     {
         Mock<IUserProgressService> progress = new();
         progress
@@ -182,9 +184,16 @@ public sealed class TestModuleOperationsTests
             {
                 ["beck"] = new() { Summary = "Mild" }
             });
-        progress
-            .Setup(p => p.GetTestResultCountsAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<string, int>(StringComparer.Ordinal) { ["beck"] = 2 });
+        var counts = progress.Setup(p =>
+            p.GetTestResultCountsAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()));
+        if (historyFails)
+        {
+            counts.ThrowsAsync(new InvalidOperationException("History unavailable"));
+        }
+        else
+        {
+            counts.ReturnsAsync(new Dictionary<string, int>(StringComparer.Ordinal) { ["beck"] = 2 });
+        }
         FakeTestCatalogService catalog = new FakeTestCatalogService().WithCatalog(new TestDefinition
         {
             TestId = "beck",
@@ -202,12 +211,13 @@ public sealed class TestModuleOperationsTests
         TestNavigationService navigationService = new(navigation.Object);
         TestsListLoader loader = TestRunTestHelpers.CreateTestsListLoader(progress.Object, catalog);
 
-        IReadOnlyList<TestItem> items = (await loader.LoadItemsAsync(
+        TestsListLoadResult result = await loader.LoadItemsAsync(
             navigationService,
-            _ => Task.CompletedTask)).Items;
+            _ => Task.CompletedTask);
 
-        Assert.Single(items);
-        Assert.True(items[0].HasMultipleResults);
+        Assert.Equal("beck", Assert.Single(result.Items).TestId);
+        Assert.Equal(!historyFails, result.Items[0].HasMultipleResults);
+        Assert.Equal(historyFails, result.ProgressDeferred);
     }
 
     private sealed class RetakeTrackingNavigation(INavigation navigation) : TestNavigationService(navigation)

@@ -28,8 +28,16 @@ public sealed class TestsListLoader(
 
         if (items.Count <= CatalogListPolicy.EagerProgressItemThreshold)
         {
-            await EnrichProgressAsync(items, cancellationToken);
-            return new TestsListLoadResult(items, ProgressDeferred: false);
+            try
+            {
+                await EnrichProgressAsync(items, cancellationToken);
+                return new TestsListLoadResult(items, ProgressDeferred: false);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                // Test definitions remain usable when the optional history lookup fails.
+                BestEffort.Report(error);
+            }
         }
 
         return new TestsListLoadResult(items, ProgressDeferred: true);

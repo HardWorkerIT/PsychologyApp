@@ -25,6 +25,7 @@ public sealed class CourseDayViewModel : BaseViewModel
     private string _caption = string.Empty;
     private string _question = string.Empty;
     private string _reflection = string.Empty;
+    private string _savedReflection = string.Empty;
     private bool _isDone;
     private bool _isOpen;
     private bool _busy;
@@ -54,7 +55,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         RetryLoadCommand = new AsyncCommand(async () =>
         {
             _databaseReady.RequestRetry();
-            await LoadStateAsync();
+            await LoadStateAsync(keepDraft: Reflection != _savedReflection);
         });
         BackCommand = new AsyncCommand(ConfirmBackAsync);
         CompleteCommand = new AsyncCommand(CompleteAsync);
@@ -70,7 +71,13 @@ public sealed class CourseDayViewModel : BaseViewModel
     public bool IsLoadFailed
     {
         get => _isLoadFailed;
-        private set => SetProperty(ref _isLoadFailed, value);
+        private set
+        {
+            if (SetProperty(ref _isLoadFailed, value))
+            {
+                Notify(nameof(CanComplete), nameof(CanWrite));
+            }
+        }
     }
     public string LoadFailedText => AppStrings.LoadFailed;
     public string RetryText => AppStrings.RetryQuestion;
@@ -142,7 +149,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         }
     }
 
-    public bool CanComplete => IsOpen && !IsDayDone;
+    public bool CanComplete => IsOpen && !IsDayDone && !IsLoadFailed;
     public bool CanWrite => CanComplete && !_busy;
 
     public void StopListening() => _readAloud.Stop();
@@ -154,7 +161,7 @@ public sealed class CourseDayViewModel : BaseViewModel
             return;
         }
 
-        if (!CanWrite || string.IsNullOrWhiteSpace(Reflection)
+        if (string.IsNullOrWhiteSpace(Reflection) || Reflection == _savedReflection
             || await _dialogs.AskSheetAsync(AppStrings.CourseDiscardReflectionTitle, AppStrings.CourseDiscardReflectionBody,
                 AppStrings.ChatDiscardDraftAccept, AppStrings.Cancel, isDestructive: true))
         {
@@ -178,7 +185,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         _spoken = ArticleSpeech.Parts(day.Title, blocks);
     }
 
-    private async Task LoadStateAsync()
+    private async Task LoadStateAsync(bool keepDraft = false)
     {
         try
         {
@@ -191,9 +198,10 @@ public sealed class CourseDayViewModel : BaseViewModel
             {
                 IsDayDone = state == CourseDayState.Done;
                 IsOpen = state is CourseDayState.Open or CourseDayState.Done;
-                if (record?.Reflection is { } words)
+                _savedReflection = record?.Reflection ?? string.Empty;
+                if (!keepDraft)
                 {
-                    Reflection = words;
+                    Reflection = _savedReflection;
                 }
             });
         }
@@ -206,7 +214,7 @@ public sealed class CourseDayViewModel : BaseViewModel
 
     private async Task CompleteAsync()
     {
-        if (_busy || !CanComplete)
+        if (!CanWrite)
         {
             return;
         }
@@ -225,6 +233,7 @@ public sealed class CourseDayViewModel : BaseViewModel
                     break;
 
                 case CourseDayOutcome.NotOpen:
+                    await LoadStateAsync(keepDraft: true);
                     await _dialogs.ShowAsync(null, AppStrings.CourseDayNotOpen);
                     break;
 

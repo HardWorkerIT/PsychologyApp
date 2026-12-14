@@ -59,7 +59,11 @@ public sealed class TechniqueListBuilder(
                 ? lastPractice
                 : null;
             string durationText = AppStrings.TechniqueDuration(entry.DurationMinutes);
-            string theme = draftKeys.Contains(key) ? AppStrings.TechniqueContinueBadge : entry.Theme;
+            string metaText = AppStrings.TechniqueMetaLine(durationText, entry.Theme);
+            if (draftKeys.Contains(key))
+            {
+                metaText = $"{AppStrings.TechniqueContinueBadge} · {metaText}";
+            }
 
             items.Add(new TechniqueItem
             {
@@ -70,10 +74,10 @@ public sealed class TechniqueListBuilder(
                     : AppStrings.TechniqueLastPractice(lastPracticeDate.Value.ToLocalTime().ToString("d")),
                 IconName = entry.Icon,
                 DurationText = durationText,
-                MetaText = AppStrings.TechniqueMetaLine(durationText, theme),
+                MetaText = metaText,
                 Title = entry.Title,
                 Subtitle = entry.Subtitle,
-                Theme = theme,
+                Theme = entry.Theme,
                 Author = entry.Author,
                 Flavor = TechniqueFlavors.For(entry.TechniqueId).ToString(),
                 Active = true,
