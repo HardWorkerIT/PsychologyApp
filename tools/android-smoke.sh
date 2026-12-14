@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the Release package on the running emulator/device, starts it, drives it with random input and fails on a native crash,
 # an unhandled exception, an ANR or a cold start slower than MAX_START_MS. Needs adb on PATH. Usage: tools/android-smoke.sh <apk-dir> [package]
-set -u
+set -uo pipefail
 APK_DIR="${1:?apk directory}"
 PKG="${2:-com.subconscious.psychologyapp}"
 MAX_START_MS="${MAX_START_MS:-8000}"
@@ -13,9 +13,16 @@ adb install -r "$APK" || exit 1
 
 adb logcat -c || exit 1
 adb logcat -b events -c || exit 1
-COMPONENT=$(adb shell cmd package resolve-activity --brief "$PKG" | tail -1 | tr -d '\r')
+if ! COMPONENT=$(adb shell cmd package resolve-activity --brief "$PKG" | tail -1 | tr -d '\r') \
+  || [[ "$COMPONENT" != "$PKG/"* ]]; then
+  echo "FAIL: no launch activity resolved for $PKG: $COMPONENT" | tee start.txt
+  exit 1
+fi
 echo "starting $COMPONENT"
-adb shell am start -W -n "$COMPONENT" | tee start.txt
+if ! adb shell am start -W -n "$COMPONENT" 2>&1 | tee start.txt; then
+  echo "FAIL: adb could not start $COMPONENT"
+  exit 1
+fi
 
 TOTAL=$(grep -oE "TotalTime: [0-9]+" start.txt | grep -oE "[0-9]+" || true)
 if [ -z "$TOTAL" ]; then
