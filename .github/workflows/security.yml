@@ -35,6 +35,7 @@ jobs:
             nuget-${{ runner.os }}-
       - run: dotnet workload install maui-android
       - name: Fail on known-vulnerable NuGet packages
+        shell: bash
         run: |
           dotnet restore PsychologyApp.Domain/PsychologyApp.Domain.csproj
           dotnet restore PsychologyApp.Application/PsychologyApp.Application.csproj
