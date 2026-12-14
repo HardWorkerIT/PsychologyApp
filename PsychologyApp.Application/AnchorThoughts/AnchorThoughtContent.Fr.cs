@@ -15,7 +15,7 @@ public static partial class AnchorThoughtContent
         ["kind-voice"] = ("Je peux me parler avec la même douceur qu'à un ami",
             "Une autocritique sévère ne rend pas meilleur : elle ajoute la peur de se tromper. Un ton bienveillant aide à revenir à la tâche et à réessayer."),
         ["good-enough"] = ("Assez bien, c'est bien aussi",
-            "Exiger la perfection empêche souvent de faire quoi que ce soit. Fait à moitié vaut mieux que parfait resté à l'état de projet."),
+            "Avant d’envoyer un courriel courant, je peux vérifier que ma demande et la suite sont claires. Si c’est le cas, je peux l’envoyer même si la formulation pourrait encore être améliorée."),
         ["comparison"] = ("Je compare mes coulisses à la vitrine des autres",
             "Les autres montrent leurs réussites, alors que je connais mes difficultés de l'intérieur. Il est plus juste de me comparer à moi-même il y a un mois."),
         ["refusal"] = ("Un refus répond à une demande, il ne juge pas toute ma personne",

@@ -15,7 +15,7 @@ public static partial class AnchorThoughtContent
         ["kind-voice"] = ("I can speak to myself as gently as I would to a friend",
             "Harsh self-criticism doesn't make me better: it adds fear of failing. A kind tone helps me get back to the task and try again."),
         ["good-enough"] = ("Good enough is also good",
-            "Demanding perfection often stops things from getting done at all. Half done is more useful than perfect that stays in the plans."),
+            "Before sending a routine email, I can check whether the request and the next step are clear. If they are, I can send it even if the wording could still be polished."),
         ["comparison"] = ("I'm comparing my inside with other people's shop window",
             "Others show their successes, while I know my own struggles from the inside. It is fairer to compare myself with myself, as I was a month ago."),
         ["refusal"] = ("A no is an answer to a request, not a judgement of me as a whole",

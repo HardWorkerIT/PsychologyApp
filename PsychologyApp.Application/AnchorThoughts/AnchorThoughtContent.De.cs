@@ -15,7 +15,7 @@ public static partial class AnchorThoughtContent
         ["kind-voice"] = ("Ich kann mit mir so freundlich sprechen wie mit einem Freund",
             "Harte Selbstkritik macht nicht besser: Sie verstärkt die Angst, Fehler zu machen. Ein freundlicher Ton hilft, zur Aufgabe zurückzukehren und es noch einmal zu versuchen."),
         ["good-enough"] = ("Gut genug ist auch gut",
-            "Der Anspruch auf Perfektion verhindert oft, dass überhaupt etwas fertig wird. Halb erledigt ist nützlicher als perfekt, das nur geplant bleibt."),
+            "Vor dem Abschicken einer alltäglichen E-Mail kann ich prüfen, ob meine Bitte und der nächste Schritt klar sind. Wenn beides verständlich ist, kann ich sie abschicken, auch wenn sich die Formulierungen noch verbessern ließen."),
         ["comparison"] = ("Ich vergleiche mein Inneres mit dem Schaufenster der anderen",
             "Andere zeigen ihre Erfolge, meine eigenen Schwierigkeiten kenne ich von innen. Fairer ist es, mich mit mir selbst vor einem Monat zu vergleichen."),
         ["refusal"] = ("Ein Nein ist eine Antwort auf eine Bitte, kein Urteil über mich als Ganzes",
