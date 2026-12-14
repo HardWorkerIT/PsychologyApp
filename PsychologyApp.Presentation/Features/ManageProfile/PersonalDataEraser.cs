@@ -27,13 +27,16 @@ public sealed class PersonalDataEraser(
     public async Task EraseAllAsync(CancellationToken cancellationToken = default)
     {
         bool databaseReady = true;
-        Task warmup = startup.PauseWarmupAsync();
+        bool lifecycleStarted = false;
+        IChatEraseLifecycle? startedChatLifecycle = null;
         try
         {
-            await warmup;
+            await startup.PauseWarmupAsync();
+            lifecycleStarted = true;
             await eraseLifecycle.PrepareForEraseAsync();
             if (chat is IChatEraseLifecycle chatEraseLifecycle)
             {
+                startedChatLifecycle = chatEraseLifecycle;
                 await chatEraseLifecycle.PrepareForEraseAsync();
             }
 
@@ -60,18 +63,22 @@ public sealed class PersonalDataEraser(
         }
         finally
         {
-            if (chat is IChatEraseLifecycle chatEraseLifecycle)
-            {
-                chatEraseLifecycle.CompleteErase();
-            }
-
             try
             {
-                await eraseLifecycle.CompleteEraseAsync(databaseReady);
+                try
+                {
+                    startedChatLifecycle?.CompleteErase();
+                }
+                finally
+                {
+                    if (lifecycleStarted)
+                    {
+                        await eraseLifecycle.CompleteEraseAsync(databaseReady);
+                    }
+                }
             }
             finally
             {
-                await warmup;
                 startup.ResumeWarmup();
             }
 
