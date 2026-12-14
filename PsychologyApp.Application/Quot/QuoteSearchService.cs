@@ -10,7 +10,7 @@ public sealed class QuoteSearchService(IQuotContentProvider quotContentProvider)
         int maxResults = 50,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(query))
+        if (maxResults <= 0 || string.IsNullOrWhiteSpace(query))
         {
             return [];
         }
@@ -26,14 +26,13 @@ public sealed class QuoteSearchService(IQuotContentProvider quotContentProvider)
 
         foreach (QuotSeed seed in seeds)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (results.Count >= maxResults)
             {
                 break;
             }
 
-            if (SearchText.Matches(seed.Text, stems) ||
-                SearchText.Matches(seed.Author, stems) ||
-                SearchText.Matches(seed.Theme, stems))
+            if (SearchText.Matches($"{seed.Text} {seed.Author} {seed.Theme}", stems))
             {
                 results.Add(seed);
             }

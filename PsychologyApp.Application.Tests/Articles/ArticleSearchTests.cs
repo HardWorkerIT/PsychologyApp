@@ -5,6 +5,12 @@ namespace PsychologyApp.Application.Tests.Articles;
 
 public sealed class ArticleSearchTests
 {
+    [Theory]
+    [InlineData("panico")]
+    [InlineData("pa\u0301nico")]
+    public void Spanish_title_matches_with_or_without_a_composed_accent(string query) =>
+        Assert.Contains(ArticleSearch.Find(query, "es"), article => article.Id == ArticleIds.Panic);
+
     [Fact]
     public void A_word_in_the_title_puts_that_article_first()
     {

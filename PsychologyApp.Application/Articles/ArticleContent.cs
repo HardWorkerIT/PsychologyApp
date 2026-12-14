@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace PsychologyApp.Application.Articles;
@@ -201,10 +203,29 @@ public static class ArticleSearch
     private static string BodyText(Article article) =>
         string.Join(' ', article.Blocks.SelectMany(block => (block.Items ?? []).Prepend(block.Text)));
 
-    private static string Normalize(string? text) =>
-        string.Join(' ', new string((text ?? string.Empty).ToLowerInvariant().Replace('ё', 'е')
-            .Select(c => char.IsLetterOrDigit(c) ? c : ' ').ToArray())
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    private static string Normalize(string? text)
+    {
+        string decomposed = (text ?? string.Empty).ToLowerInvariant().Replace('ё', 'е').Normalize(NormalizationForm.FormD);
+        StringBuilder folded = new(decomposed.Length);
+        bool latinBase = false;
+        foreach (char character in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark)
+            {
+                if (!latinBase)
+                {
+                    folded.Append(character);
+                }
+                continue;
+            }
+
+            latinBase = character is >= 'a' and <= 'z';
+            folded.Append(character);
+        }
+
+        return new string(folded.ToString().Normalize(NormalizationForm.FormC)
+            .Select(c => char.IsLetterOrDigit(c) ? c : ' ').ToArray());
+    }
 
     private sealed record SearchEntry(Article Article, string Title, string Head, string Body);
 }

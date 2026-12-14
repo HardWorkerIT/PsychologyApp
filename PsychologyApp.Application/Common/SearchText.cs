@@ -8,7 +8,7 @@ namespace PsychologyApp.Application.Common;
 public static class SearchText
 {
     private const int StackBufferLimit = 256;
-    private static readonly char[] Separators = [' ', ',', '.', ';', ':', '!', '?', '-', '—', '"', '«', '»', '(', ')'];
+    private static readonly char[] Separators = [' ', '\t', '\r', '\n', '\u00a0', ',', '.', ';', ':', '!', '?', '-', '—', '"', '«', '»', '(', ')'];
 
     public static string Normalize(string? text) =>
         string.IsNullOrEmpty(text) ? string.Empty : text.ToLowerInvariant().Replace('ё', 'е');
@@ -56,10 +56,14 @@ public static class SearchText
         return true;
     }
 
-    private static string Stem(string word) => word.Length switch
+    private static string Stem(string word)
     {
-        >= 7 => word[..^2],
-        >= 5 => word[..^1],
-        _ => word
-    };
+        // The suffix heuristic is for Russian. Truncation changes the query in other languages.
+        if (word.Length < 5 || !word.All(c => c is >= 'а' and <= 'я'))
+        {
+            return word;
+        }
+
+        return word.Length >= 7 ? word[..^2] : word[..^1];
+    }
 }

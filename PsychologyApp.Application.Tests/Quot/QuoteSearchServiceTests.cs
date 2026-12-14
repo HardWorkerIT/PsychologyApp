@@ -5,6 +5,18 @@ namespace PsychologyApp.Application.Tests.Quot;
 
 public sealed class QuoteSearchServiceTests
 {
+    [Theory]
+    [InlineData("Seneca calm", 1)]
+    [InlineData("Seneca\tcalm", 1)]
+    [InlineData("Senecal", 0)]
+    [InlineData("Seneca motivation", 0)]
+    public async Task SearchCatalogAsync_MatchesOnlyWordsFromTheSameQuote(string query, int count)
+    {
+        var service = new QuoteSearchService(new FakeQuotContentProvider());
+
+        Assert.Equal(count, (await service.SearchCatalogAsync(query)).Count);
+    }
+
     [Fact]
     public async Task SearchCatalogAsync_FindsQuotesByAuthorOrText()
     {
