@@ -293,13 +293,13 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         }))
         {
             var distinct = group
-                .Select(result => (Result: result, Key: result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
+                .Select(result => (Session: result, Key: result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
                     ? ReadThoughtRecordRestoreKey(result)
                     : null))
-                .OrderByDescending(entry => entry.Result.SavedToJournal)
-                .ThenByDescending(entry => entry.Result.FollowUpUpdatedAt)
-                .DistinctBy(entry => (entry.Key, entry.Key is null ? entry.Result.PostIntensity : null,
-                    entry.Key is null ? entry.Result.Note : null))
+                .OrderByDescending(entry => entry.Session.SavedToJournal)
+                .ThenByDescending(entry => entry.Session.FollowUpUpdatedAt)
+                .DistinctBy(entry => (entry.Key, entry.Key is null ? entry.Session.PostIntensity : null,
+                    entry.Key is null ? entry.Session.Note : null))
                 .ToList();
             if (distinct.Count > 1)
             {
@@ -309,7 +309,7 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                         CommandTimeoutSeconds, cancellationToken)).ConfigureAwait(false);
                 HashSet<(int?, string?)> localEdits = local.ToHashSet();
                 distinct = distinct.OrderByDescending(entry => entry.Key is not null)
-                    .ThenByDescending(entry => localEdits.Contains((entry.Result.PostIntensity, entry.Result.Note))).ToList();
+                    .ThenByDescending(entry => localEdits.Contains((entry.Session.PostIntensity, entry.Session.Note))).ToList();
             }
 
             for (int index = 0; index < distinct.Count; index++)
