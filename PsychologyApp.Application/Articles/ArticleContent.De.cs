@@ -255,7 +255,7 @@ public static partial class ArticleContent
                 P("Das sind die Fallen des Schwarz-Weiß-Denkens und des Gedankenlesens. Man kann sie wie jeden anderen Gedanken prüfen."),
                 H("Was hilft"),
                 List(
-                    "Ein „Gut genug“-Experiment: Mach absichtlich etwas zu 80 % und schau, was wirklich passiert",
+                    "Wählen Sie eine Aufgabe mit geringen Folgen, etwa eine alltägliche E-Mail. Legen Sie fest, was die empfangende Person verstehen soll. Prüfen Sie die Nachricht einmal und vergleichen Sie Ihre Erwartung mit dem, was passiert ist.",
                     "Setze ein Zeitlimit: „15 Minuten für diese E-Mail, dann schicke ich sie ab“",
                     "Achte auf das, was du geschafft hast, nicht nur auf das, was unfertig ist",
                     "Sprich über deine Ausrutscher mit dir, wie du mit einem Freund sprechen würdest"),

@@ -14,6 +14,8 @@ public static partial class AnchorThoughtContent
             "Eine Handlung lässt sich wiedergutmachen, und man kann daraus lernen. Wenn ich beschließe „ich bin ein schlechter Mensch“, gibt es nichts wiedergutzumachen, und es bleibt nur Scham."),
         ["kind-voice"] = ("Ich kann mit mir so freundlich sprechen wie mit einem Freund",
             "Harte Selbstkritik macht nicht besser: Sie verstärkt die Angst, Fehler zu machen. Ein freundlicher Ton hilft, zur Aufgabe zurückzukehren und es noch einmal zu versuchen."),
+        ["clarify-before-solving"] = ("Ich kann heute einen offenen Punkt klären",
+            "Auch wenn jemand anderes entscheidet, kann ich nach der Frist fragen oder klären, was zuerst erledigt werden soll."),
         ["good-enough"] = ("Gut genug ist auch gut",
             "Vor dem Abschicken einer alltäglichen E-Mail kann ich prüfen, ob meine Bitte und der nächste Schritt klar sind. Wenn beides verständlich ist, kann ich sie abschicken, auch wenn sich die Formulierungen noch verbessern ließen."),
         ["comparison"] = ("Ich vergleiche mein Inneres mit dem Schaufenster der anderen",

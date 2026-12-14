@@ -9,7 +9,8 @@
     "description": "40 afirmações convidam à reflexão sobre reações emocionais. A pontuação não é uma avaliação clínica.",
     "algorithm": [
       "1. Você recebe uma lista de afirmações.",
-      "2. Para cada afirmação, responda Sim se concordar (se for verdade para você) ou Não se discordar."
+      "2. Para cada afirmação, responda Sim se concordar (se for verdade para você) ou Não se discordar.",
+      "3. Se sua resposta depender da situação, escolha a opção que descreve com mais frequência sua reação habitual."
     ],
     "comment": "Use as respostas como ponto de reflexão, não como rótulo. Se algo preocupar você, converse com um profissional qualificado.",
     "analyzerId": "heck_hess",

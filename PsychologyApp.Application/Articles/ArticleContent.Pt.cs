@@ -255,7 +255,7 @@ public static partial class ArticleContent
                 P("São as armadilhas do tudo ou nada e da leitura da mente. Dá para conferi-las como qualquer outro pensamento."),
                 H("O que ajuda"),
                 List(
-                    "Um experimento de «bom o suficiente»: faça algo de propósito a 80% e veja o que realmente acontece",
+                    "Escolha uma tarefa de baixo risco, como um e-mail do dia a dia. Decida o que quem recebe precisa entender. Depois de uma revisão, compare o que esperava com o que aconteceu.",
                     "Defina um limite de tempo: «15 minutos para este e-mail, depois eu envio»",
                     "Repare no que você fez, não só no que ficou por fazer",
                     "Fale com você sobre seus deslizes como falaria com um amigo"),

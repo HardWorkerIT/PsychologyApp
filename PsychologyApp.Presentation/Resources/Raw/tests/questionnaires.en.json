@@ -9,7 +9,8 @@
     "description": "Forty statements invite reflection on emotional reactions. The score is not a clinical assessment.",
     "algorithm": [
       "1. You are given a list of statements.",
-      "2. For each statement, answer Yes if you agree (consider it true for you) or No if you disagree."
+      "2. For each statement, answer Yes if you agree (consider it true for you) or No if you disagree.",
+      "3. If your answer depends on the situation, choose the option that more often describes your usual reaction."
     ],
     "comment": "Use your answers as prompts for reflection, not as a label. If they concern you, discuss them with a qualified professional.",
     "analyzerId": "heck_hess",

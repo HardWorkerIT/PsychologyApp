@@ -14,6 +14,8 @@ public static partial class AnchorThoughtContent
             "Un acte peut se réparer et servir de leçon. Si je décide « je suis quelqu'un de mauvais », il n'y a plus rien à réparer et il ne reste que la honte."),
         ["kind-voice"] = ("Je peux me parler avec la même douceur qu'à un ami",
             "Une autocritique sévère ne rend pas meilleur : elle ajoute la peur de se tromper. Un ton bienveillant aide à revenir à la tâche et à réessayer."),
+        ["clarify-before-solving"] = ("Je peux clarifier un point aujourd’hui",
+            "Même si la décision revient à quelqu’un d’autre, je peux préciser le délai ou demander ce qui passe en premier."),
         ["good-enough"] = ("Assez bien, c'est bien aussi",
             "Avant d’envoyer un courriel courant, je peux vérifier que ma demande et la suite sont claires. Si c’est le cas, je peux l’envoyer même si la formulation pourrait encore être améliorée."),
         ["comparison"] = ("Je compare mes coulisses à la vitrine des autres",

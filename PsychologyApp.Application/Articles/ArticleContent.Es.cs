@@ -255,7 +255,7 @@ public static partial class ArticleContent
                 P("Son las trampas del todo o nada y de leer la mente. Se pueden comprobar como cualquier otro pensamiento."),
                 H("Qué ayuda"),
                 List(
-                    "Un experimento de «suficientemente bien»: haz algo a propósito al 80 % y mira qué pasa de verdad",
+                    "Elige una tarea de poca trascendencia, como un correo cotidiano. Decide qué necesita entender quien lo recibe. Después de revisarlo una vez, compara lo que esperabas con lo que pasó.",
                     "Pon un límite de tiempo: «15 minutos para este correo y luego lo envío»",
                     "Fíjate en lo que has hecho, no solo en lo que queda pendiente",
                     "Háblate de tus tropiezos como le hablarías a un amigo"),

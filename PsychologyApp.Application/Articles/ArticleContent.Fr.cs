@@ -255,7 +255,7 @@ public static partial class ArticleContent
                 P("Ce sont les pièges du tout ou rien et de la lecture de pensées. On peut les vérifier comme n'importe quelle autre pensée."),
                 H("Ce qui aide"),
                 List(
-                    "Une expérience « assez bien » : faites volontairement quelque chose à 80 % et voyez ce qui se passe vraiment",
+                    "Choisissez une tâche à faible enjeu, comme un courriel courant. Déterminez ce que le destinataire doit comprendre. Après une seule relecture, comparez ce que vous attendiez à ce qui s’est passé.",
                     "Fixez une limite de temps : « 15 minutes pour cet e-mail, puis je l'envoie »",
                     "Remarquez ce que vous avez fait, pas seulement ce qui reste inachevé",
                     "Parlez-vous de vos faux pas comme vous parleriez à un ami"),

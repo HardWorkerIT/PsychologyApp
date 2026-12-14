@@ -14,6 +14,8 @@ public static partial class AnchorThoughtContent
             "An action can be put right and learned from. If I decide \"I'm a bad person\", there is nothing to put right, and only shame is left."),
         ["kind-voice"] = ("I can speak to myself as gently as I would to a friend",
             "Harsh self-criticism doesn't make me better: it adds fear of failing. A kind tone helps me get back to the task and try again."),
+        ["clarify-before-solving"] = ("I can pick one thing to clarify today",
+            "Even if someone else makes the decision, I can clarify the deadline or ask what should come first."),
         ["good-enough"] = ("Good enough is also good",
             "Before sending a routine email, I can check whether the request and the next step are clear. If they are, I can send it even if the wording could still be polished."),
         ["comparison"] = ("I'm comparing my inside with other people's shop window",

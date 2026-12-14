@@ -39,7 +39,7 @@ internal static class TechniqueCatalogContentImplementationIntention
                 "Checklist",
                 [
                     "1. Выберите одну важную для вас задачу и самое маленькое первое действие — примерно на две минуты.",
-                    "2. Назовите конкретный сигнал: когда и где он обычно происходит, например «после завтрака, когда сяду за стол».",
+                    "2. Назовите конкретный сигнал: когда и где он обычно происходит, например «после завтрака, когда сяду за стол». Если уведомление не подходит как сигнал, привяжите шаг к тому, что уже делаете, например к закрытию ноутбука.",
                     "3. Составьте фразу: «Если [сигнал], то я [первое действие]». Действие должно быть понятным и под вашим контролем.",
                     "4. Предусмотрите помеху: какой ещё меньший шаг или чья помощь пригодятся? Если действовать небезопасно или невозможно, остановитесь и выберите другое время или поддержку."
                 ],
@@ -60,7 +60,7 @@ internal static class TechniqueCatalogContentImplementationIntention
                 "Checklist",
                 [
                     "1. Choose one task that matters to you and the smallest first action, about two minutes long.",
-                    "2. Name a clear cue: when and where it usually happens, such as “after breakfast, when I sit at my desk.”",
+                    "2. Name a clear cue: when and where it usually happens, such as “after breakfast, when I sit at my desk.” If a notification is a poor cue, link the step to something you already do, such as closing your laptop.",
                     "3. Make the plan: “If [cue], then I will [first action].” The action should be clear and within your control.",
                     "4. Plan for one obstacle: what smaller step or support could help? If acting is unsafe or impossible, stop and choose another time or support."
                 ],
@@ -81,7 +81,7 @@ internal static class TechniqueCatalogContentImplementationIntention
                 "Checkliste",
                 [
                     "1. Wählen Sie eine wichtige Aufgabe und die kleinste erste Handlung — etwa für zwei Minuten.",
-                    "2. Benennen Sie ein klares Signal: wann und wo es meist auftritt, zum Beispiel „nach dem Frühstück, wenn ich am Tisch sitze“.",
+                    "2. Benennen Sie ein klares Signal: wann und wo es meist auftritt, zum Beispiel „nach dem Frühstück, wenn ich am Tisch sitze“. Wenn eine Benachrichtigung als Signal nicht passt, knüpfen Sie den Schritt an etwas, das Sie ohnehin tun, etwa das Zuklappen des Laptops.",
                     "3. Formulieren Sie: „Wenn [Signal], dann mache ich [ersten Schritt].“ Die Handlung sollte klar und selbst steuerbar sein.",
                     "4. Planen Sie ein Hindernis ein: Welcher kleinere Schritt oder welche Unterstützung könnte helfen? Ist Handeln unsicher oder unmöglich, stoppen Sie und wählen Sie einen anderen Zeitpunkt oder Unterstützung."
                 ],
@@ -102,7 +102,7 @@ internal static class TechniqueCatalogContentImplementationIntention
                 "Liste",
                 [
                     "1. Choisissez une tâche qui compte pour vous et la plus petite première action — environ deux minutes.",
-                    "2. Définissez un signal concret : quand et où il survient généralement, par exemple « après le petit-déjeuner, quand je m’assois au bureau ».",
+                    "2. Définissez un signal concret : quand et où il survient généralement, par exemple « après le petit-déjeuner, quand je m’assois au bureau ». Si une notification vous convient mal comme signal, associez l’étape à un geste habituel, comme fermer votre ordinateur.",
                     "3. Formulez : « Si [signal], alors je [première action]. » L’action doit être claire et dépendre de vous.",
                     "4. Anticipez un obstacle : quelle étape plus petite ou quelle aide pourrait vous servir ? Si agir est dangereux ou impossible, arrêtez-vous et choisissez un autre moment ou du soutien."
                 ],
@@ -123,7 +123,7 @@ internal static class TechniqueCatalogContentImplementationIntention
                 "Lista",
                 [
                     "1. Elige una tarea que te importe y la acción inicial más pequeña, de unos dos minutos.",
-                    "2. Define una señal concreta: cuándo y dónde suele ocurrir, por ejemplo «después de desayunar, al sentarme en la mesa».",
+                    "2. Define una señal concreta: cuándo y dónde suele ocurrir, por ejemplo «después de desayunar, al sentarme en la mesa». Si una notificación no te sirve como señal, vincula el paso con algo que ya haces, como cerrar el portátil.",
                     "3. Formula: «Si [señal], entonces [acción inicial]». La acción debe ser clara y depender de ti.",
                     "4. Anticipa un obstáculo: ¿qué paso más pequeño o qué ayuda podría servirte? Si actuar no es seguro o posible, detente y elige otro momento o apoyo."
                 ],
@@ -144,7 +144,7 @@ internal static class TechniqueCatalogContentImplementationIntention
                 "Lista",
                 [
                     "1. Escolha uma tarefa importante para você e a menor primeira ação, de cerca de dois minutos.",
-                    "2. Defina um sinal concreto: quando e onde costuma acontecer, por exemplo «depois do café, quando eu me sentar à mesa».",
+                    "2. Defina um sinal concreto: quando e onde costuma acontecer, por exemplo «depois do café, quando eu me sentar à mesa». Se uma notificação não funcionar como sinal, associe o passo a algo que você já faz, como fechar o notebook.",
                     "3. Formule: «Se [sinal], então vou [primeira ação]». A ação deve ser clara e depender de você.",
                     "4. Pense num obstáculo: que passo menor ou apoio pode ajudar? Se agir não for seguro ou possível, pare e escolha outro horário ou apoio."
                 ],
@@ -165,7 +165,7 @@ internal static class TechniqueCatalogContentImplementationIntention
                 "清单",
                 [
                     "1. 选择一件对你重要的事，以及最小的第一步——大约两分钟可以开始的行动。",
-                    "2. 说清楚一个具体信号：通常何时、何地会发生，例如“早饭后坐到桌前”。",
+                    "2. 说清楚一个具体信号：通常何时、何地会发生，例如“早饭后坐到桌前”。 如果通知不适合作为提示，可以把行动和已经有的习惯连起来，例如合上笔记本电脑时。",
                     "3. 写下：“如果 [信号]，那么我就 [第一步行动]。”行动要清楚，并且由你掌控。",
                     "4. 想到一个可能的障碍：更小的一步或谁的帮助会有用？如果行动不安全或做不到，就停下来，改选时间或寻求支持。"
                 ],

@@ -255,7 +255,7 @@ public static partial class ArticleContent
                 P("These are the all-or-nothing and mind-reading traps. They can be checked like any other thoughts."),
                 H("What helps"),
                 List(
-                    "A \"good enough\" experiment: deliberately do something to 80% and see what actually happens",
+                    "Choose a low-stakes task such as a routine email. Decide what the recipient needs to understand. After one review, compare what you expected with what happened.",
                     "Set a time limit: \"15 minutes for this email, then I send it\"",
                     "Notice what you have done, not only what is unfinished",
                     "Talk to yourself about slips the way you would talk to a friend"),

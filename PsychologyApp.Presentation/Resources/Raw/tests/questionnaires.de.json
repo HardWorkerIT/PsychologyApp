@@ -9,7 +9,8 @@
     "description": "40 Aussagen laden dazu ein, über eigene emotionale Reaktionen nachzudenken. Der Punktwert ist keine diagnostische Einschätzung.",
     "algorithm": [
       "1. Du erhältst eine Liste von Aussagen.",
-      "2. Antworte bei jeder Aussage mit Ja, wenn du zustimmst (sie auf dich zutrifft), oder mit Nein, wenn nicht."
+      "2. Antworte bei jeder Aussage mit Ja, wenn du zustimmst (sie auf dich zutrifft), oder mit Nein, wenn nicht.",
+      "3. Wenn Ihre Antwort von der Situation abhängt, wählen Sie die Antwort, die Ihre übliche Reaktion häufiger beschreibt."
     ],
     "comment": "Nutze die Antworten als Denkanstoß, nicht als Etikett. Wenn dich etwas beunruhigt, besprich es mit einer qualifizierten Fachperson.",
     "analyzerId": "heck_hess",

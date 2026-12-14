@@ -14,6 +14,8 @@ public static partial class AnchorThoughtContent
             "Uma ação pode ser corrigida e trazer aprendizado. Se eu decidir “sou uma pessoa ruim”, não há nada a corrigir, e só resta a vergonha."),
         ["kind-voice"] = ("Posso falar comigo com o mesmo carinho com que falaria com um amigo",
             "A autocrítica dura não me torna melhor: só aumenta o medo de errar. Um tom gentil ajuda a voltar à tarefa e tentar de novo."),
+        ["clarify-before-solving"] = ("Posso esclarecer um ponto hoje",
+            "Mesmo que a decisão dependa de outra pessoa, posso confirmar o prazo ou perguntar o que deve vir primeiro."),
         ["good-enough"] = ("Bom o suficiente também é bom",
             "Antes de enviar um e-mail do dia a dia, posso conferir se o pedido e o próximo passo estão claros. Se estiverem, posso enviá-lo mesmo que ainda dê para melhorar a redação."),
         ["comparison"] = ("Estou comparando os meus bastidores com a vitrine dos outros",

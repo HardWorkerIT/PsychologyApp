@@ -70,6 +70,7 @@ public static partial class AnchorThoughtContent
         ("panic-passes", AnchorTheme.ThoughtsAndFeelings, ArticleIds.Panic),
         ("plan-adjustable", AnchorTheme.ThoughtsAndFeelings, ArticleIds.ProblemPlanning),
         ("one-step-choice", AnchorTheme.HardTimes, ArticleIds.ProblemPlanning),
+        ("clarify-before-solving", AnchorTheme.HardTimes, ArticleIds.ProblemPlanning),
         ("try-adjust", AnchorTheme.HardTimes, ArticleIds.ProblemPlanning),
         ("rest-not-task", AnchorTheme.HardTimes, ArticleIds.WorkRecovery),
         ("choose-recovery", AnchorTheme.HardTimes, ArticleIds.WorkRecovery),
