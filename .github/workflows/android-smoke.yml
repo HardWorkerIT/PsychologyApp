@@ -131,6 +131,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Run on Android ${{ matrix.api_level }} (${{ matrix.name }})
+        id: run-smoke
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api_level }}
@@ -139,6 +140,15 @@ jobs:
           profile: ${{ matrix.profile }}
           ram-size: ${{ matrix.ram_size }}
           script: bash -o pipefail -c 'MAX_START_MS="${{ matrix.max_start_ms || 8000 }}" bash tools/android-smoke.sh out 2>&1 | tee smoke-run.txt'
+      - name: Annotate Android smoke failure
+        if: failure() && steps.run-smoke.outcome == 'failure'
+        shell: bash
+        run: |
+          if [[ ! -s smoke-run.txt ]]; then
+            echo "::error::The emulator runner failed before the smoke script produced output."
+          elif ! grep -oE '^FAIL: (expected exactly one signed APK|no launch activity resolved|adb could not start|the app process did not become ready|monkey could not complete|monkey did not inject all|unable to read the Android log|the app stopped responding|unable to read Android ANR events|cold start missing or slower|the app crashed|the app is not running)' smoke-run.txt | sort -u | sed 's/^/::error::/'; then
+            echo "::error::Android smoke failed without a recognized diagnostic. See smoke-run.txt."
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
