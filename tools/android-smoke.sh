@@ -6,8 +6,13 @@ APK_DIR="${1:?apk directory}"
 PKG="${2:-com.subconscious.psychologyapp}"
 MAX_START_MS="${MAX_START_MS:-8000}"
 
-APK=$(ls "$APK_DIR"/*-Signed.apk 2>/dev/null | head -1)
-[ -n "$APK" ] || APK=$(ls "$APK_DIR"/*.apk | head -1)
+shopt -s nullglob
+apks=("$APK_DIR"/*-Signed.apk)
+if [ "${#apks[@]}" -ne 1 ]; then
+  echo "FAIL: expected exactly one signed APK in $APK_DIR, found ${#apks[@]}"
+  exit 1
+fi
+APK=${apks[0]}
 echo "installing $APK"
 adb install -r "$APK" || exit 1
 

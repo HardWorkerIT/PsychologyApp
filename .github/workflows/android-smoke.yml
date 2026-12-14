@@ -119,12 +119,13 @@ jobs:
           arch: x86_64
           profile: ${{ matrix.profile }}
           ram-size: ${{ matrix.ram_size }}
-          script: MAX_START_MS='${{ matrix.max_start_ms || 8000 }}' bash tools/android-smoke.sh out
+          script: bash -o pipefail -c 'MAX_START_MS="${{ matrix.max_start_ms || 8000 }}" bash tools/android-smoke.sh out 2>&1 | tee smoke-run.txt'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-logs-${{ matrix.name }}
           path: |
+            smoke-run.txt
             logcat.txt
             monkey.txt
             start.txt
