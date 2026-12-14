@@ -145,6 +145,23 @@ public sealed class LibraryCatalogRefreshTests
     }
 
     [Fact]
+    public async Task OpeningSnapshotDoesNotUndoABookmarkChangedWhileLoading()
+    {
+        var reading = new Mock<IReadingService>();
+        var snapshot = new TaskCompletionSource<ReadingState>(TaskCreationOptions.RunContinuationsAsynchronously);
+        reading.Setup(service => service.GetAsync(It.IsAny<CancellationToken>())).Returns(snapshot.Task);
+        reading.Setup(service => service.ToggleSavedAsync(ArticleIds.Sleep, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var viewModel = new ArticleReaderViewModel(new TestNavigationService(Mock.Of<INavigation>()),
+            reading.Object, ReadyDatabase(), ArticleIds.Sleep, Mock.Of<IUiHaptics>(), Mock.Of<IReadAloudSpeech>());
+
+        await ViewModels.VmTestHelpers.RunAsync(viewModel.SaveCommand);
+        snapshot.SetResult(new ReadingState { Read = [ArticleIds.Sleep] });
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.IsRead);
+
+        Assert.Equal(AppStrings.ArticleSaved, viewModel.SaveText);
+    }
+
+    [Fact]
     public async Task AFailedReadMarkRemainsUnsavedUntilTheReaderSuccessfullyRetries()
     {
         var reading = new Mock<IReadingService>();

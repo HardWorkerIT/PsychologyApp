@@ -21,6 +21,7 @@ public sealed class ArticleReaderViewModel : BaseViewModel
     private string _title = string.Empty;
     private string _summary = string.Empty;
     private bool _isSaved;
+    private bool _savedChangedByReader;
     private bool _isRead;
     private bool _isMarkingRead;
     private bool _readSaveFailed;
@@ -144,7 +145,11 @@ public sealed class ArticleReaderViewModel : BaseViewModel
         ReadingState state = await _reading.GetAsync();
         await Dispatcher.RunAsync(() =>
         {
-            _isSaved = state.Saved.Contains(_articleId);
+            // This snapshot may have been read before the reader finished changing the bookmark.
+            if (!_savedChangedByReader)
+            {
+                _isSaved = state.Saved.Contains(_articleId);
+            }
             IsRead |= state.Read.Contains(_articleId);
             Notify(nameof(SaveText), nameof(SaveIcon), nameof(ShowReadSaveFailure));
         });
@@ -152,7 +157,9 @@ public sealed class ArticleReaderViewModel : BaseViewModel
 
     private async Task ToggleSavedAsync()
     {
+        await _databaseReady.WaitAsync();
         _isSaved = await _reading.ToggleSavedAsync(_articleId);
+        _savedChangedByReader = true;
         _haptics.Tick();
         Notify(nameof(SaveText), nameof(SaveIcon));
     }
