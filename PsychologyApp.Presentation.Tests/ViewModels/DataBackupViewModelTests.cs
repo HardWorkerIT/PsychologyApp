@@ -486,6 +486,21 @@ public sealed class DataBackupViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task LeavingThePageBeforeTheFinalConfirmationPreventsDeletion()
+    {
+        DataBackupViewModel viewModel = Create();
+        Answers(true);
+        _dialogs.Setup(d => d.AskSheetAsync(AppStrings.DataEraseFinalTitle, It.IsAny<string>(),
+                It.IsAny<string>(), It.IsAny<string>(), true))
+            .Callback(viewModel.CancelPendingOperations)
+            .ReturnsAsync(true);
+
+        await VmTestHelpers.RunAsync(viewModel.EraseAllCommand);
+
+        _eraser.Verify(e => e.EraseAllAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task AFailedDeletionIsSaidOutLoud()
     {
         Answers(true, true);

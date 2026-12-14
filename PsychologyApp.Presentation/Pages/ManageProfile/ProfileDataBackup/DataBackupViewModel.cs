@@ -131,7 +131,7 @@ public sealed class DataBackupViewModel : BaseViewModel
         ImportBackupCommand = new AsyncCommand(() => RunCancelableAsync(ImportBackupAsync));
         ExportSummaryCommand = new AsyncCommand(() => RunCancelableAsync(ExportSummaryAsync));
         ShareErrorLogCommand = new AsyncCommand(() => RunCancelableAsync(ShareErrorLogAsync));
-        EraseAllCommand = new AsyncCommand(EraseAllAsync);
+        EraseAllCommand = new AsyncCommand(() => RunCancelableAsync(EraseAllAsync));
         ChangeAppPinCommand = new AsyncCommand(ChangeAppPinAsync);
     }
 
@@ -302,14 +302,21 @@ public sealed class DataBackupViewModel : BaseViewModel
     /// Nothing can be brought back after this, so it is asked twice: first what goes (and that a backup is the only way back),
     /// then a last "are you sure". On success the app restarts and this method does not return.
     /// </summary>
-    private async Task EraseAllAsync()
+    private async Task EraseAllAsync(CancellationToken cancellationToken)
     {
-        if (!await _dialogService.AskSheetAsync(AppStrings.DataEraseConfirmTitle, AppStrings.DataEraseConfirmBody, AppStrings.DataEraseConfirmAccept, AppStrings.Cancel, isDestructive: true)
-            || !await _dialogService.AskSheetAsync(AppStrings.DataEraseFinalTitle, AppStrings.DataEraseFinalBody, AppStrings.DataEraseConfirmAccept, AppStrings.Cancel, isDestructive: true))
+        if (!await _dialogService.AskSheetAsync(AppStrings.DataEraseConfirmTitle, AppStrings.DataEraseConfirmBody, AppStrings.DataEraseConfirmAccept, AppStrings.Cancel, isDestructive: true))
         {
             return;
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!await _dialogService.AskSheetAsync(AppStrings.DataEraseFinalTitle, AppStrings.DataEraseFinalBody, AppStrings.DataEraseConfirmAccept, AppStrings.Cancel, isDestructive: true))
+        {
+            return;
+        }
+
+        // Confirmations expire when the page is left. The confirmed reset can close this page itself.
+        cancellationToken.ThrowIfCancellationRequested();
         try
         {
             await _eraser.EraseAllAsync();
