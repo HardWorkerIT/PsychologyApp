@@ -121,6 +121,7 @@ public static partial class AnchorThoughtContent
         ["habit-cue"] = ("Ein vertrauter Auslöser kann mehr helfen als Willenskraft.", "An eine wiederkehrende Situation geknüpft, lässt sich eine kleine Handlung leichter erinnern. Ähnliche Kontexte können sie mit der Zeit vertrauter machen."),
         ["habit-lapse"] = ("Eine ausgelassene Gelegenheit macht frühere Versuche nicht zunichte.", "Wenn mir die Gewohnheit weiterhin wichtig ist, kann ich beim nächsten passenden Auslöser wieder einsteigen. Ich muss mich weder bestrafen noch alles auf einmal nachholen."),
         ["rest-not-task"] = ("Erholung muss nicht zu einer weiteren Aufgabe werden.", "Dazu können Abschalten, Entspannen, etwas anderes tun oder selbst entscheiden gehören. Ich muss nicht alles davon schaffen."),
+        ["pick-up-tomorrow"] = ("Es reicht, wenn ich weiß, wo ich weitermache", "Wenn etwas warten kann, kann ich den nächsten Schritt und einen Zeitpunkt dafür festlegen. Ich muss es nicht sofort lösen."),
         ["choose-recovery"] = ("Ich kann eine für mich mögliche Form der Erholung wählen.", "Was möglich ist, hängt von meiner Arbeit und meinen Umständen ab. Auch eine kurze Pause zählt; Grenzen sind kein persönliches Versagen."),
 
         ["exam-plan"] = ("Ich kann mich Schritt für Schritt vorbereiten.", "Ein kurzer Plan erleichtert den Anfang und zeigt, was ich wiederholen kann."),

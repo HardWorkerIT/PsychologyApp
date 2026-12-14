@@ -1334,6 +1334,7 @@ public static partial class ArticleContent
                 Quiz("¿Cómo elegir una forma de recuperarse?", 1, "Son opciones, no una lista que haya que completar. Prueba una opción disponible y observa si te sirve.", "Hacer las cuatro cosas todos los días", "Probar una opción que esté a tu alcance", "Usar el mismo tipo de descanso que todo el mundo"),
                 H("Si casi no tienes tiempo"),
                 P("No conviertas el descanso en otra obligación. Prueba una transición breve: reconoce qué es suficiente por hoy, anota un paso para mañana y silencia las notificaciones del trabajo si eso no afecta a la seguridad ni a tus responsabilidades. Si la carga no deja espacio para recuperarte, no es un fracaso personal; si puedes, habla de apoyos o cambios posibles."),
+                P("Si por la noche vuelves a pensar en una tarea pendiente, comprueba si requiere atención ahora. Si puede esperar, deja una línea para mañana: «Abrir el borrador y confirmar el plazo». Así sabrás por dónde retomar."),
                 H("Un experimento pequeño"),
                 P("En los próximos días, elige una forma disponible de desconectar durante 10 minutos. Después observa si te resultó un poco más fácil apartarte de los pensamientos del trabajo. La respuesta es información, no una valoración de ti.")
             ]),

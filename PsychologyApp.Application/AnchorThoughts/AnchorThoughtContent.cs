@@ -73,6 +73,7 @@ public static partial class AnchorThoughtContent
         ("clarify-before-solving", AnchorTheme.HardTimes, ArticleIds.ProblemPlanning),
         ("try-adjust", AnchorTheme.HardTimes, ArticleIds.ProblemPlanning),
         ("rest-not-task", AnchorTheme.HardTimes, ArticleIds.WorkRecovery),
+        ("pick-up-tomorrow", AnchorTheme.HardTimes, ArticleIds.WorkRecovery),
         ("choose-recovery", AnchorTheme.HardTimes, ArticleIds.WorkRecovery),
         ("care-can-be-shared", AnchorTheme.Relationships, ArticleIds.CaregiverWellbeing),
         ("care-is-not-perfect", AnchorTheme.Relationships, ArticleIds.CaregiverWellbeing),

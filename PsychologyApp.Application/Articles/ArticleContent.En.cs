@@ -1334,6 +1334,7 @@ public static partial class ArticleContent
                 Quiz("How can you choose a way to recover?", 1, "These are options, not a checklist. Start with one available option and notice whether it suits you.", "Do all four every day", "Try one option that is available to you", "Use the same kind of rest as everyone else"),
                 H("When there is hardly any time"),
                 P("Do not turn rest into another obligation. Try a short transition: name what is enough for today, write down one next step for tomorrow, and silence work notifications if that does not interfere with safety or responsibilities. If the workload leaves no room to recover, that is not a personal failure; discuss support or workable changes if you can."),
+                P("If an unfinished task comes back to mind in the evening, check whether it needs action now. If it can wait, leave yourself one line for tomorrow: “Open the draft and clarify the deadline.” That gives you a place to pick up."),
                 H("Try a small experiment"),
                 P("On a day soon, choose one available way to switch off for 10 minutes. Afterwards, notice whether it was a little easier to step away from work thoughts. The answer is information, not a judgement of you.")
             ]),

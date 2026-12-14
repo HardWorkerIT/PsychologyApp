@@ -1334,6 +1334,7 @@ public static partial class ArticleContent
                 Quiz("Comment choisir une façon de récupérer ?", 1, "Ce sont des possibilités, pas une liste à terminer. Essayez une option accessible et voyez si elle vous convient.", "Faire les quatre chaque jour", "Essayer une option qui est à votre portée", "Adopter le même repos que tout le monde"),
                 H("Quand le temps manque"),
                 P("Ne faites pas du repos une obligation de plus. Essayez une transition courte : reconnaître ce qui suffit pour aujourd’hui, noter une prochaine étape pour demain et couper les notifications professionnelles si cela ne nuit ni à la sécurité ni à vos responsabilités. Si la charge ne laisse aucune place à la récupération, ce n’est pas un échec personnel ; si possible, parlez des aides ou des changements réalisables."),
+                P("Si une tâche inachevée vous revient à l’esprit le soir, vérifiez si elle demande une action immédiate. Si elle peut attendre, laissez une ligne pour demain : « Ouvrir le brouillon et préciser le délai ». Vous saurez ainsi par où reprendre."),
                 H("Un petit essai"),
                 P("Dans les prochains jours, choisissez une façon accessible de décrocher pendant dix minutes. Ensuite, remarquez s’il est devenu un peu plus facile de laisser les pensées professionnelles de côté. La réponse est une information, pas un jugement sur vous.")
             ]),

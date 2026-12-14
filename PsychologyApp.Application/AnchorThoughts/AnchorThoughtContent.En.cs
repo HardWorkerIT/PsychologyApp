@@ -121,6 +121,7 @@ public static partial class AnchorThoughtContent
         ["habit-cue"] = ("A familiar cue can help more than willpower.", "A small action is easier to remember when it is linked to a recurring moment. Repeating it in a similar context can gradually make it feel more familiar."),
         ["habit-lapse"] = ("Missing one chance does not erase earlier attempts.", "If the habit still matters to me, I can return to it at the next suitable cue. I do not have to punish myself or make up for everything at once."),
         ["rest-not-task"] = ("Rest does not have to become another task.", "Recovery can include switching off, relaxing, doing something different, or choosing how to spend some time. I do not have to do all of these."),
+        ["pick-up-tomorrow"] = ("It’s enough to know where I’ll pick up", "If something can wait, I can name the next step and when to come back to it. I don’t have to solve it right now."),
         ["choose-recovery"] = ("I can choose a way to rest that is available to me.", "What is possible depends on my work and circumstances. Even a short pause can count; having limits is not a personal failure."),
 
         ["exam-plan"] = ("I can prepare one small step at a time.", "A short plan can help me begin and show what to review."),

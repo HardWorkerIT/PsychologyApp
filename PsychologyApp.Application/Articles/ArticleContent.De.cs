@@ -1334,6 +1334,7 @@ public static partial class ArticleContent
                 Quiz("Wie lässt sich eine passende Erholung finden?", 1, "Das sind Möglichkeiten, keine Checkliste. Probieren Sie eine erreichbare Option aus und achten Sie darauf, ob sie zu Ihnen passt.", "Jeden Tag alle vier Punkte erledigen", "Eine verfügbare Möglichkeit ausprobieren", "Für alle ist dieselbe Art von Erholung am besten"),
                 H("Wenn kaum Zeit bleibt"),
                 P("Machen Sie aus Erholung keine weitere Pflicht. Versuchen Sie einen kurzen Übergang: benennen Sie, was für heute reicht, notieren Sie einen nächsten Schritt für morgen und schalten Sie Arbeitsbenachrichtigungen aus, wenn das Sicherheit oder Verpflichtungen nicht beeinträchtigt. Lässt die Belastung keine Erholung zu, ist das kein persönliches Versagen; sprechen Sie nach Möglichkeit über Unterstützung oder machbare Änderungen."),
+                P("Wenn Ihnen abends eine offene Aufgabe wieder einfällt, prüfen Sie, ob sie jetzt Aufmerksamkeit braucht. Kann sie warten, notieren Sie eine Zeile für morgen: „Entwurf öffnen und Frist klären.“ Damit wissen Sie, wo es weitergeht."),
                 H("Ein kleines Experiment"),
                 P("Wählen Sie in den nächsten Tagen eine verfügbare Möglichkeit, zehn Minuten abzuschalten. Achten Sie danach darauf, ob es etwas leichter war, die Arbeitsgedanken loszulassen. Die Antwort ist eine Information, keine Bewertung Ihrer Person.")
             ]),

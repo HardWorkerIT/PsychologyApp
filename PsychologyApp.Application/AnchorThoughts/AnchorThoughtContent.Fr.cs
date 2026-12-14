@@ -121,6 +121,7 @@ public static partial class AnchorThoughtContent
         ["habit-cue"] = ("Un repère familier peut aider davantage que la seule volonté.", "Une petite action est plus facile à retrouver si elle est liée à un moment qui revient. La répéter dans un contexte similaire peut la rendre plus familière avec le temps."),
         ["habit-lapse"] = ("Manquer une occasion n’efface pas les essais précédents.", "Si cette habitude compte toujours pour moi, je peux la reprendre au prochain repère adapté. Je n’ai pas à me punir ni à tout rattraper d’un coup."),
         ["rest-not-task"] = ("Le repos n’a pas à devenir une tâche de plus.", "Récupérer peut passer par le fait de décrocher, de se détendre, de faire autre chose ou de choisir comment occuper un moment. Je n’ai pas à tout faire."),
+        ["pick-up-tomorrow"] = ("Il me suffit de savoir par où reprendre", "Si une tâche peut attendre, je peux nommer la prochaine étape et choisir quand y revenir. Je n’ai pas à la résoudre tout de suite."),
         ["choose-recovery"] = ("Je peux choisir une forme de repos qui m’est accessible.", "Ce qui est possible dépend du travail et des circonstances. Une courte pause compte aussi ; avoir des limites n’est pas un échec personnel."),
 
         ["exam-plan"] = ("Je peux me préparer étape par étape.", "Un plan court peut m’aider à commencer et à voir quoi réviser."),

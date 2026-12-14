@@ -121,6 +121,7 @@ public static partial class AnchorThoughtContent
         ["habit-cue"] = ("Um sinal conhecido pode ajudar mais do que a força de vontade.", "Uma ação pequena fica mais fácil de lembrar quando é ligada a um momento que se repete. Repeti-la em um contexto parecido pode torná-la mais familiar com o tempo."),
         ["habit-lapse"] = ("Perder uma oportunidade não apaga as tentativas anteriores.", "Se o hábito ainda for importante para mim, posso retomá-lo no próximo sinal adequado. Não preciso me punir nem tentar compensar tudo de uma vez."),
         ["rest-not-task"] = ("O descanso não precisa virar mais uma tarefa.", "A recuperação pode incluir se desligar, relaxar, fazer algo diferente ou escolher como usar um tempo livre. Não preciso fazer tudo isso."),
+        ["pick-up-tomorrow"] = ("Basta eu saber por onde retomar", "Se algo puder esperar, posso nomear o próximo passo e escolher quando voltar a ele. Não preciso resolver isso agora."),
         ["choose-recovery"] = ("Posso escolher uma forma de descanso que esteja ao meu alcance.", "O que é possível depende do trabalho e das circunstâncias. Uma pausa curta também conta; ter limites não é uma falha pessoal."),
 
         ["exam-plan"] = ("Posso me preparar passo a passo.", "Um plano curto pode me ajudar a começar e mostrar o que revisar."),
