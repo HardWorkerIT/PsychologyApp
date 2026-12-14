@@ -33,6 +33,13 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'global.json') }}
           restore-keys: |
             nuget-${{ runner.os }}-
+      - name: Cache Android Maven artifacts
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/dotnet-android/MavenCacheDirectory
+          key: android-maven-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'global.json') }}
+          restore-keys: |
+            android-maven-${{ runner.os }}-
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.0.x
@@ -42,10 +49,22 @@ jobs:
           java-version: 17
       - run: dotnet workload install maui-android
       - name: Build Release APK (x86_64 for emulator coverage)
-        run: >
-          dotnet publish PsychologyApp.Presentation/PsychologyApp.Presentation.csproj -f net11.0-android37.0 -c Release
-          -p:AndroidReleaseRid=android-x64 -p:AndroidPackageFormats=apk
-          -p:AndroidKeyStore=false -p:PerfTrace=true -o out
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/android-publish.log"
+          for delay in 0 30 90; do
+            sleep "$delay"
+            if dotnet publish PsychologyApp.Presentation/PsychologyApp.Presentation.csproj -f net11.0-android37.0 -c Release \
+              "-p:MavenCacheDirectory=$HOME/.cache/dotnet-android/MavenCacheDirectory" \
+              -p:AndroidReleaseRid=android-x64 -p:AndroidPackageFormats=apk \
+              -p:AndroidKeyStore=false -p:PerfTrace=true -o out 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if [[ "$delay" == 90 ]] || ! grep -Eq '\.(aar|jar|pom): .*429 \(Too Many Requests\)' "$log"; then
+              exit 1
+            fi
+            echo "Maven rate limited the download; retrying."
+          done
       - name: Verify 16 KB APK alignment
         shell: bash
         run: |
