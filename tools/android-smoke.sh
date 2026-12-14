@@ -59,7 +59,7 @@ fi
 if [ "$MONKEY_FAILED" -ne 0 ]; then
   cat monkey.txt
 fi
-if ! adb logcat -d > logcat.txt; then
+if ! adb logcat -d -v threadtime > logcat.txt; then
   echo "FAIL: unable to read the Android log"
   STATUS=1
 fi
@@ -83,18 +83,20 @@ fi
 if [ -z "$TOTAL" ] || [ "$TOTAL" -ge "$MAX_START_MS" ]; then
   echo "FAIL: cold start missing or slower than ${MAX_START_MS} ms"; STATUS=1
 fi
-FATAL_LINES=$(grep -n "FATAL EXCEPTION" logcat.txt | cut -d: -f1 || true)
-while IFS= read -r line; do
-  [ -n "$line" ] || continue
-  end=$((line + 80))
-  exception=$(sed -n "${line},${end}p" logcat.txt)
-  if printf "%s\n" "$exception" | grep -Fq "Process: $PKG"; then
-    printf "%s\n" "$exception"
-    CRASH=1
-  fi
-done <<EOF
-$FATAL_LINES
-EOF
+# AndroidRuntime logs the crashing process and PID immediately after the exception header.
+# Match that record to the same logging PID and accept only the app or its named subprocesses.
+managed_crashes=$(awk -v pkg="$PKG" '
+  $5 == "E" && $6 == "AndroidRuntime:" && /FATAL EXCEPTION:/ { headers[$3] = $0; next }
+  $5 == "E" && $6 == "AndroidRuntime:" && $7 == "Process:" && ($3 in headers) {
+    process = $8; sub(/,$/, "", process)
+    if (process == pkg || index(process, pkg ":") == 1) print headers[$3] "\n" $0
+    delete headers[$3]
+  }
+' logcat.txt)
+if [ -n "$managed_crashes" ]; then
+  printf '%s\n' "$managed_crashes"
+  CRASH=1
+fi
 if [ -n "$APP_PIDS" ]; then
   native_crashes=$(awk -v pids=" $APP_PIDS " '$3 != "" && index(pids, " "$3" ") && /Fatal signal|plt_entry/ { print; found=1 } END { if (!found) exit 1 }' logcat.txt || true)
   if [ -n "$native_crashes" ]; then
