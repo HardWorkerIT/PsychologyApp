@@ -32,6 +32,23 @@ public sealed class PendingReminderDispatcherTests
     }
 
     [Fact]
+    public async Task Drain_DoesNotOpenJournalOverAnAlreadyOpenReminderDestination()
+    {
+        InMemoryUserPreferencesStore preferences = new();
+        preferences.SetPendingOpenJournal();
+        Mock<INavigationService> navigation = new();
+        navigation.Setup(n => n.GoToReminderQuotesAsync()).ReturnsAsync(NavigationRunStatus.DroppedDuplicate);
+        PendingReminderDispatcher dispatcher = new(preferences, () => navigation.Object);
+
+        await dispatcher.OpenContentAsync(ContentReminder.Quotes, () => false);
+        await dispatcher.DrainAsync(() => true);
+
+        navigation.Verify(n => n.GoToReminderQuotesAsync(), Times.Once);
+        navigation.Verify(n => n.OpenReminderJournalAsync(), Times.Never);
+        Assert.True(preferences.ConsumePendingOpenJournal());
+    }
+
+    [Fact]
     public async Task Drain_ReplaysPendingRemindersAfterUnlock()
     {
         InMemoryUserPreferencesStore preferences = new();

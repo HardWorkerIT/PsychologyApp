@@ -49,7 +49,7 @@ internal sealed class PendingReminderDispatcher(
             status = await (reminder == ContentReminder.Quotes
                 ? service.GoToReminderQuotesAsync()
                 : service.GoToReminderChatAsync());
-            return status == NavigationRunStatus.Completed;
+            return status is NavigationRunStatus.Completed or NavigationRunStatus.DroppedDuplicate;
         }
         finally
         {
@@ -82,7 +82,7 @@ internal sealed class PendingReminderDispatcher(
         try
         {
             status = await navigation().OpenReminderTechniqueAsync(techniqueId);
-            return status == NavigationRunStatus.Completed;
+            return status is NavigationRunStatus.Completed or NavigationRunStatus.DroppedDuplicate;
         }
         finally
         {
