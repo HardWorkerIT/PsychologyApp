@@ -52,11 +52,16 @@ public class ChatServiceTests
                 return new BackupImportResult(0, 0, 0, 0, 0, false);
             });
         Task restore = new BackupService(backup.Object, gate).ImportAsync("""{"FormatVersion":2}""");
-        await restoring.Task.WaitAsync(TimeSpan.FromSeconds(5));
-
         Task<ChatTurnResult> turn;
         try
         {
+            Task first = await Task.WhenAny(restoring.Task, restore).WaitAsync(TimeSpan.FromSeconds(30));
+            if (first == restore)
+            {
+                await restore;
+                Assert.Fail("Restore completed before entering the repository.");
+            }
+
             turn = chat.SendTextAsync(id, "Мне тревожно");
             Assert.False(turn.IsCompleted);
         }
@@ -65,8 +70,8 @@ public class ChatServiceTests
             finishRestore.TrySetResult();
         }
 
-        await restore;
-        Assert.Equal("Restored name", (await turn).Session.Title);
+        await restore.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal("Restored name", (await turn.WaitAsync(TimeSpan.FromSeconds(30))).Session.Title);
     }
 
     [Fact]
