@@ -14,10 +14,19 @@ if [ "${#apks[@]}" -ne 1 ]; then
 fi
 APK=${apks[0]}
 echo "installing $APK"
-adb install -r "$APK" || exit 1
+if ! adb install -r "$APK"; then
+  echo "FAIL: adb could not install the signed APK"
+  exit 1
+fi
 
-adb logcat -c || exit 1
-adb logcat -b events -c || exit 1
+if ! adb logcat -c; then
+  echo "FAIL: adb could not clear the Android log"
+  exit 1
+fi
+if ! adb logcat -b events -c; then
+  echo "FAIL: adb could not clear Android events"
+  exit 1
+fi
 if ! COMPONENT=$(adb shell cmd package resolve-activity --brief "$PKG" | tail -1 | tr -d '\r') \
   || [[ "$COMPONENT" != "$PKG/"* ]]; then
   echo "FAIL: no launch activity resolved for $PKG: $COMPONENT" | tee start.txt
