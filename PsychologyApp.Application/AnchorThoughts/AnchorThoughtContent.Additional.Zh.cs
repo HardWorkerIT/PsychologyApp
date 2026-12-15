@@ -75,6 +75,7 @@ public static partial class AnchorThoughtContent
         ["exp-their-no-not-my-worth"] = ("被拒绝后可以失落，也可以再找别的办法", "如果有人帮不上忙，我可以先缓一缓，再想想还能问谁，或自己能做哪一部分。"),
         ["exp-check-assumption"] = ("如果消息的意思很重要，我可以问清楚", "比如：「你说『再看看』，是指周六还没确定吗？」"),
         ["exp-asking-not-demand"] = ("我可以问对方什么时候方便聊一聊", "比如：「你有十分钟听我说说吗？」对方也可以提议换个时间。"),
+        ["support-room-for-no"] = ("我可以让对方有拒绝的余地", "如果对方说“现在不用”，我可以接受，再问问对方是否希望我晚些时候联系。"),
         ["exp-support-not-fixing"] = ("我可以先问对方需要哪种支持", "比如：「你想让我先听你说，还是想一起想想怎么办？」"),
         ["exp-disagreement-not-failure"] = ("意见不同不一定会结束一段关系", "彼此不同，也可以尊重界限。"),
         ["exp-clarity-reduces-guessing"] = ("期待可以说出来", "清楚的约定能减少猜测。"),

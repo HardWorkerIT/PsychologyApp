@@ -75,6 +75,7 @@ public static partial class AnchorThoughtContent
         ["exp-their-no-not-my-worth"] = ("Un refus peut me décevoir et je peux chercher une autre option", "Si quelqu’un ne peut pas m’aider, je peux prendre un moment, puis voir à qui demander ou ce que je peux faire moi-même."),
         ["exp-check-assumption"] = ("Si le sens compte, je peux poser une question", "Par exemple : « Quand tu dis “on verra”, ça veut dire que samedi reste à confirmer ? »"),
         ["exp-asking-not-demand"] = ("Je peux demander un moment précis pour parler", "Par exemple : « Tu as dix minutes pour m’écouter ? » L’autre personne peut proposer un autre moment."),
+        ["support-room-for-no"] = ("Je peux laisser la place à un refus", "Si on me dit « pas maintenant », je peux l’accepter et demander si un message plus tard serait bienvenu."),
         ["exp-support-not-fixing"] = ("Je peux d’abord demander quel soutien serait utile", "Par exemple : « Tu veux que je t’écoute ou qu’on réfléchisse ensemble à la suite ? »"),
         ["exp-disagreement-not-failure"] = ("Un désaccord ne détruit pas forcément une relation", "On peut différer tout en respectant les limites."),
         ["exp-clarity-reduces-guessing"] = ("On peut exprimer ses attentes", "Des accords clairs laissent moins de place aux suppositions."),

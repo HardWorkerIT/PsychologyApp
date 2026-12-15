@@ -75,6 +75,7 @@ public static partial class AnchorThoughtContent
         ["exp-their-no-not-my-worth"] = ("I can feel disappointed by a no and look for another option", "If someone can’t help, I can take a moment and then decide who else to ask or what I can do myself."),
         ["exp-check-assumption"] = ("If the meaning matters, I can ask what they meant", "For example: “Does ‘we’ll see’ mean Saturday isn’t confirmed yet?”"),
         ["exp-asking-not-demand"] = ("I can make a specific request for someone’s time", "For example: “Do you have ten minutes to listen?” They can suggest another time."),
+        ["support-room-for-no"] = ("I can leave room for a no", "If someone says “not now,” I can accept it and ask whether they’d like me to check in later."),
         ["exp-support-not-fixing"] = ("I can ask what kind of support would help first", "For example: “Would you like me to listen, or shall we think through what to do together?”"),
         ["exp-disagreement-not-failure"] = ("Disagreement does not have to end a relationship", "People can differ and still respect boundaries."),
         ["exp-clarity-reduces-guessing"] = ("Expectations can be spoken out loud", "Clear agreements leave less room for guessing."),

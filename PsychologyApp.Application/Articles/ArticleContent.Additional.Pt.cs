@@ -902,6 +902,7 @@ public static partial class ArticleContent
                 P("Deixe a pessoa terminar. Você pode dizer: «Pelo que entendi, o mais difícil foi passar por isso sem companhia. Entendi direito?». Se ela corrigir algo, acolha a explicação. Se preferir não contar, respeite a escolha. Vocês podem ficar juntos, dar uma volta ou combinar de conversar depois."),
                 H("Ofereça ajuda que você consiga dar"),
                 P("Por exemplo: «Tenho quinze minutos para falar agora. Se quiser, posso levar algumas compras à noite». Espere uma resposta antes de agir em nome da pessoa. Se estiver com pouca energia, diga quando poderá retomar a conversa ou pergunte se há mais alguém a quem ela se sinta confortável em pedir ajuda. Prometa só o que pode cumprir."),
+                P("Se você oferecer ajuda e ouvir «agora não», pode dizer: «Tudo bem. Quer que eu mande uma mensagem amanhã ou prefere falar comigo quando quiser?»"),
                 H("Procure ajuda em caso de perigo imediato"),
                 P("Se a pessoa ou alguém por perto estiver em perigo imediato, acione sem demora o serviço de emergência local. Se for seguro, você também pode chamar um adulto de confiança ou alguém que possa ajudar no local. Evite prometer manter uma ameaça imediata em segredo.")
             ]),

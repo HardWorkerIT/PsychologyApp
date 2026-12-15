@@ -902,6 +902,7 @@ public static partial class ArticleContent
                 P("Let the person finish. You might say, “It sounds like the hardest part was facing that alone. Did I get that right?” If they correct you, take it on board. If they would rather not explain, leave that choice with them. You could sit together, go for a walk or offer to talk later."),
                 H("Offer help you can follow through on"),
                 P("For example: “I have fifteen minutes for a call now. If you like, I can bring some groceries this evening.” Wait for their answer before acting on their behalf. If you have limited energy, say when you can talk again or ask whether there is someone else they would feel comfortable reaching out to. Promise what you can actually do."),
+                P("If you offer help and hear “not now,” you could say: “Okay. Would you like me to check in tomorrow, or would you rather reach out when you’re ready?”"),
                 H("Get help if there is immediate danger"),
                 P("If the person or someone nearby is in immediate danger, contact local emergency services straight away. You can also involve a trusted adult or someone else who can help in person, if safe. Do not promise to keep an immediate threat secret.")
             ]),

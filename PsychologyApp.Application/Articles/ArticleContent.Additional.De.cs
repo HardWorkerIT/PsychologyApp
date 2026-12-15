@@ -902,6 +902,7 @@ public static partial class ArticleContent
                 P("Lassen Sie die Person ausreden. Sie könnten sagen: „Ich habe verstanden, dass es am schwersten war, damit allein zu sein. Stimmt das so?“ Nehmen Sie eine Korrektur an. Wenn die Person nichts erzählen möchte, lassen Sie ihr diese Wahl. Vielleicht können Sie zusammensitzen, spazieren gehen oder später noch einmal miteinander sprechen."),
                 H("Bieten Sie Hilfe an, die Sie leisten können"),
                 P("Zum Beispiel: „Ich habe jetzt eine Viertelstunde für einen Anruf. Wenn du möchtest, kann ich heute Abend etwas vom Einkauf mitbringen.“ Warten Sie auf eine Antwort, bevor Sie in ihrem Namen handeln. Haben Sie wenig Kraft, sagen Sie, wann Sie wieder sprechen können, oder fragen Sie nach einer anderen vertrauten Person, an die sie sich wenden möchte. Versprechen Sie nur, was Sie einhalten können."),
+                P("Wenn jemand Ihr Hilfsangebot mit „jetzt nicht“ beantwortet, können Sie sagen: „In Ordnung. Soll ich mich morgen melden, oder möchtest du dich selbst melden, wenn es passt?“"),
                 H("Holen Sie bei unmittelbarer Gefahr sofort Hilfe"),
                 P("Wenn die Person oder jemand in der Nähe unmittelbar in Gefahr ist, wenden Sie sich sofort an den örtlichen Notruf. Wenn es sicher ist, können Sie auch eine vertraute erwachsene Person oder jemanden hinzuziehen, der vor Ort helfen kann. Versprechen Sie nicht, eine unmittelbare Gefahr geheim zu halten.")
             ]),

@@ -902,6 +902,7 @@ public static partial class ArticleContent
                 P("Laissez la personne terminer. Vous pourriez dire : « Si je comprends bien, le plus dur était de traverser ça seul. C’est bien ça ? » Si elle vous corrige, accueillez la précision. Si elle préfère ne pas raconter, respectez ce choix. Vous pouvez passer un moment ensemble, marcher un peu ou proposer de parler plus tard."),
                 H("Proposez une aide que vous pouvez assurer"),
                 P("Par exemple : « J’ai quinze minutes pour t’appeler maintenant. Si tu veux, je peux t’apporter quelques courses ce soir. » Attendez sa réponse avant d’agir en son nom. Si vous avez peu d’énergie, dites quand vous pourrez reprendre la conversation ou demandez si une autre personne pourrait lui apporter du soutien. Promettez ce que vous pourrez tenir."),
+                P("Si vous proposez votre aide et qu’on vous répond « pas maintenant », vous pouvez dire : « D’accord. Tu veux que je t’écrive demain, ou tu préfères me recontacter quand tu voudras ? »"),
                 H("Cherchez de l’aide en cas de danger immédiat"),
                 P("Si la personne ou quelqu’un autour d’elle court un danger immédiat, contactez aussitôt les services d’urgence locaux. Si c’est possible sans risque, faites aussi appel à un adulte de confiance ou à une personne qui peut aider sur place. Ne promettez pas de garder secrète une menace immédiate.")
             ]),

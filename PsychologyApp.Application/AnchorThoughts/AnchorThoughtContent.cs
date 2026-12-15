@@ -336,6 +336,7 @@ public static partial class AnchorThoughtContent
         ("exp-check-assumption", AnchorTheme.OthersWords, ArticleIds.CheckAssumption),
         ("exp-asking-not-demand", AnchorTheme.Relationships, ArticleIds.AskSupport),
         ("exp-support-not-fixing", AnchorTheme.Relationships, ArticleIds.SupportWithoutFixing),
+        ("support-room-for-no", AnchorTheme.Relationships, ArticleIds.SupportWithoutFixing),
         ("exp-disagreement-not-failure", AnchorTheme.Relationships, ArticleIds.ConflictNotFailure),
         ("exp-clarity-reduces-guessing", AnchorTheme.Relationships, ArticleIds.MakeExpectationsClear),
         ("exp-digital-boundaries-count", AnchorTheme.Relationships, ArticleIds.DigitalBoundaries),

@@ -75,6 +75,7 @@ public static partial class AnchorThoughtContent
         ["exp-their-no-not-my-worth"] = ("Puedo sentir decepción por un no y buscar otra opción", "Si alguien no puede ayudarme, puedo darme tiempo y luego decidir a quién más preguntar o qué hacer por mi cuenta."),
         ["exp-check-assumption"] = ("Si el significado importa, puedo preguntar", "Por ejemplo: «¿Con “ya veremos” quieres decir que el sábado aún no está confirmado?»"),
         ["exp-asking-not-demand"] = ("Puedo pedir un momento concreto para hablar", "Por ejemplo: «¿Tienes diez minutos para escucharme?». La otra persona puede proponer otro momento."),
+        ["support-room-for-no"] = ("Puedo dar espacio para un no", "Si me dicen «ahora no», puedo aceptarlo y preguntar si les gustaría que escribiera más adelante."),
         ["exp-support-not-fixing"] = ("Puedo preguntar primero qué tipo de apoyo le vendría bien", "Por ejemplo: «¿Quieres que te escuche o pensamos juntos qué hacer?»"),
         ["exp-disagreement-not-failure"] = ("Un desacuerdo no tiene que acabar una relación", "Podemos pensar distinto y respetar los límites."),
         ["exp-clarity-reduces-guessing"] = ("Podemos expresar nuestras expectativas", "Los acuerdos claros dejan menos espacio a las suposiciones."),

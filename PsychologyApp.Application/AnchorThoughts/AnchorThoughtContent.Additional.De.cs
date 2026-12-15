@@ -75,6 +75,7 @@ public static partial class AnchorThoughtContent
         ["exp-their-no-not-my-worth"] = ("Ein Nein darf mich enttäuschen, und ich kann nach einer anderen Möglichkeit suchen", "Wenn jemand nicht helfen kann, lasse ich mir Zeit und überlege dann, wen ich noch fragen oder was ich selbst tun kann."),
         ["exp-check-assumption"] = ("Wenn es darauf ankommt, kann ich nachfragen", "Zum Beispiel: „Heißt ‚mal sehen‘, dass Samstag noch nicht feststeht?“"),
         ["exp-asking-not-demand"] = ("Ich kann konkret um Zeit für ein Gespräch bitten", "Zum Beispiel: „Hast du zehn Minuten, um mir zuzuhören?“ Die Person kann eine andere Zeit vorschlagen."),
+        ["support-room-for-no"] = ("Ich kann ein Nein zulassen", "Wenn jemand „jetzt nicht“ sagt, kann ich das akzeptieren und fragen, ob ich mich später melden soll."),
         ["exp-support-not-fixing"] = ("Ich kann zuerst fragen, welche Unterstützung gerade hilft", "Zum Beispiel: „Soll ich einfach zuhören, oder wollen wir gemeinsam überlegen, was du tun kannst?“"),
         ["exp-disagreement-not-failure"] = ("Ein Streitpunkt muss eine Beziehung nicht beenden", "Man kann verschieden sein und Grenzen achten."),
         ["exp-clarity-reduces-guessing"] = ("Erwartungen lassen sich aussprechen", "Klare Absprachen lassen weniger Raum für Vermutungen."),
