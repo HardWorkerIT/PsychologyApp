@@ -7,6 +7,8 @@ namespace PsychologyApp.Presentation.Pages.RunTests.Question;
 
 public partial class QuestionViewModel
 {
+    private int _questionReloadVersion;
+
     private async Task ReloadQuestionsAsync()
     {
         if (_session is null || string.IsNullOrWhiteSpace(_session.TestId))
@@ -14,36 +16,40 @@ public partial class QuestionViewModel
             return;
         }
 
+        int reloadVersion = Interlocked.Increment(ref _questionReloadVersion);
+        string language = AppStrings.Language;
         TestDefinition? definition = await _testCatalogService.GetByIdAsync(_session.TestId);
         if (definition?.Questions is null)
         {
             return;
         }
 
-        Dictionary<int, HashSet<int>> selectedAnswers = Questions.ToDictionary(
-            question => question.Number,
-            question => question.Answers
-                .Where(answer => answer.Selected)
-                .Select(answer => answer.Number)
-                .ToHashSet());
-
         List<TestQuestion> reloaded = CloneQuestions(definition.Questions);
-
-        foreach (TestQuestion question in reloaded)
-        {
-            if (!selectedAnswers.TryGetValue(question.Number, out HashSet<int>? selected))
-            {
-                continue;
-            }
-
-            foreach (Answer answer in question.Answers)
-            {
-                answer.Selected = selected.Contains(answer.Number);
-            }
-        }
 
         await Dispatcher.RunAsync(() =>
         {
+            if (reloadVersion != Volatile.Read(ref _questionReloadVersion) || language != AppStrings.Language)
+            {
+                return;
+            }
+
+            Dictionary<int, HashSet<int>> selectedAnswers = Questions.ToDictionary(
+                question => question.Number,
+                question => question.Answers
+                    .Where(answer => answer.Selected)
+                    .Select(answer => answer.Number)
+                    .ToHashSet());
+            foreach (TestQuestion question in reloaded)
+            {
+                if (selectedAnswers.TryGetValue(question.Number, out HashSet<int>? selected))
+                {
+                    foreach (Answer answer in question.Answers)
+                    {
+                        answer.Selected = selected.Contains(answer.Number);
+                    }
+                }
+            }
+
             Questions.ReplaceRange(reloaded);
             _wizard.ClampIndex(Questions.Count);
             RefreshCurrentAnswers();

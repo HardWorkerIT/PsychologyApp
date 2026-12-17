@@ -16,7 +16,7 @@ public sealed class FakeTestAssetReader : ITestAssetReader
         return this;
     }
 
-    public Task<Stream> OpenAsync(string assetPath, CancellationToken cancellationToken = default)
+    public Task<Stream> OpenAsync(string assetPath, CancellationToken cancellationToken = default, string? language = null)
     {
         if (!_assets.TryGetValue(assetPath, out byte[]? content))
         {

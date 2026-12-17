@@ -29,26 +29,60 @@ public sealed class QuestionViewModelReloadTests
         Mock<ITestCatalogService> catalogService = new();
         catalogService
             .Setup(service => service.GetByIdAsync("beck", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TestDefinition
-            {
-                TestId = "beck",
-                Title = "Beck",
-                Subtitle = "Subtitle",
-                Description = "Description",
-                Comment = "Comment",
-                Algorithm = [],
-                Kind = TestKind.Questionnaire,
-                Questions =
-                [
-                    new Question
-                    {
-                        Number = 1,
-                        Context = "English question",
-                        Answers = [new Answer { Number = 1, Ball = 1, Text = "Yes" }]
-                    }
-                ]
-            });
+            .ReturnsAsync(Definition("English question"));
 
+        QuestionViewModel viewModel = CreateViewModel(catalogService.Object);
+        typeof(QuestionViewModel).GetMethod("RefreshLocalizedProperties", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(viewModel, null);
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.Questions[0].Context == "English question");
+
+        Assert.Equal("English question", viewModel.Questions[0].Context);
+        Assert.True(viewModel.Questions[0].Answers[0].Selected);
+    }
+
+    [Fact]
+    public async Task An_older_reload_cannot_replace_the_latest_questions_or_the_current_answer()
+    {
+        TaskCompletionSource<TestDefinition?> older = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Mock<ITestCatalogService> catalogService = new();
+        catalogService.SetupSequence(service => service.GetByIdAsync("beck", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Definition("Initial questionnaire metadata"))
+            .Returns(older.Task)
+            .ReturnsAsync(Definition("Latest question"));
+        QuestionViewModel viewModel = CreateViewModel(catalogService.Object);
+
+        Task olderReload = ReloadAsync(viewModel);
+        await ReloadAsync(viewModel);
+        viewModel.Questions[0].Answers[0].Selected = false;
+        older.SetResult(Definition("Outdated question"));
+        await olderReload;
+
+        Assert.Equal("Latest question", viewModel.Questions[0].Context);
+        Assert.False(viewModel.Questions[0].Answers[0].Selected);
+    }
+
+    private static TestDefinition Definition(string context) => new()
+    {
+        TestId = "beck",
+        Title = "Beck",
+        Subtitle = "Subtitle",
+        Description = "Description",
+        Comment = "Comment",
+        Algorithm = [],
+        Kind = TestKind.Questionnaire,
+        Questions =
+        [
+            new Question
+            {
+                Number = 1,
+                Context = context,
+                Answers = [new Answer { Number = 1, Ball = 1, Text = "Yes" }]
+            }
+        ]
+    };
+
+    private static QuestionViewModel CreateViewModel(ITestCatalogService catalogService)
+    {
         List<Question> questions =
         [
             new()
@@ -59,7 +93,7 @@ public sealed class QuestionViewModelReloadTests
             }
         ];
 
-        QuestionViewModel viewModel = new(
+        return new(
             questions,
             score => $"Score {score}",
             singleAnswer: true,
@@ -69,18 +103,12 @@ public sealed class QuestionViewModelReloadTests
             Mock.Of<IUserProgressService>(),
             SubmissionService,
             RunCoordinator,
-            catalogService.Object,
+            catalogService,
             Logger,
             new TestSessionInfo { TestId = "beck", AnalyzerId = "beck" });
-
-        MethodInfo? refresh = typeof(QuestionViewModel).GetMethod(
-            "RefreshLocalizedProperties",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        refresh!.Invoke(viewModel, null);
-
-        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.Questions[0].Context == "English question");
-
-        Assert.Equal("English question", viewModel.Questions[0].Context);
-        Assert.True(viewModel.Questions[0].Answers[0].Selected);
     }
+
+    private static Task ReloadAsync(QuestionViewModel viewModel) =>
+        (Task)typeof(QuestionViewModel).GetMethod("ReloadQuestionsAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(viewModel, null)!;
 }

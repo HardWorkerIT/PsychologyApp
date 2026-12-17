@@ -8,9 +8,9 @@ namespace PsychologyApp.Presentation.Shared.Common;
 public static class ContentAssets
 {
     /// <summary>The files to try in order: the language's own, then English, then the Russian original.</summary>
-    public static IReadOnlyList<string> Candidates(string assetPath)
+    public static IReadOnlyList<string> Candidates(string assetPath, string? language = null)
     {
-        string language = AppLanguages.Normalize(AppStrings.Language);
+        language = AppLanguages.Normalize(language ?? AppStrings.Language);
         if (language == AppLanguages.Russian)
         {
             return [assetPath];
