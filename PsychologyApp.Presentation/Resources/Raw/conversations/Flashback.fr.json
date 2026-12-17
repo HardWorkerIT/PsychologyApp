@@ -147,29 +147,13 @@
         },
         {
           "label": "Je ne suis pas sûr·e",
-          "next": "unsure"
+          "next": "quick_help"
         },
         {
           "label": "Non",
-          "next": "not_safe"
+          "next": "quick_help"
         }
       ]
-    },
-    {
-      "id": "unsure",
-      "kind": "say",
-      "text": [
-        "Regardez encore une fois autour de vous. Ce qui s'est passé à l'époque est-il ici maintenant ? Le plus souvent, non. Le corps réagit comme si le danger était proche, mais il est dans le passé."
-      ],
-      "next": "ask_after"
-    },
-    {
-      "id": "not_safe",
-      "kind": "say",
-      "text": [
-        "Si vous êtes en danger en ce moment, appelez le numéro d'urgence (112 en Europe) et allez dans un endroit sûr. Si le danger est dans le souvenir et pas autour de vous, revenez à ce que vous voyez et à ce que vous sentez sous vos pieds."
-      ],
-      "next": "ask_after"
     },
     {
       "id": "ask_after",

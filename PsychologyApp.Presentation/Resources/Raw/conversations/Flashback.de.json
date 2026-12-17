@@ -147,29 +147,13 @@
         },
         {
           "label": "Ich bin nicht sicher",
-          "next": "unsure"
+          "next": "quick_help"
         },
         {
           "label": "Nein",
-          "next": "not_safe"
+          "next": "quick_help"
         }
       ]
-    },
-    {
-      "id": "unsure",
-      "kind": "say",
-      "text": [
-        "Schau dich noch einmal um. Ist das, was damals passiert ist, jetzt hier? Meistens nicht. Der Körper reagiert, als wäre die Gefahr nah, aber sie liegt in der Vergangenheit."
-      ],
-      "next": "ask_after"
-    },
-    {
-      "id": "not_safe",
-      "kind": "say",
-      "text": [
-        "Wenn du gerade in Gefahr bist, ruf den Notruf an (112) und geh an einen sicheren Ort. Wenn die Gefahr in der Erinnerung ist und nicht um dich herum, kehr zu dem zurück, was du siehst und was du unter deinen Füßen spürst."
-      ],
-      "next": "ask_after"
     },
     {
       "id": "ask_after",

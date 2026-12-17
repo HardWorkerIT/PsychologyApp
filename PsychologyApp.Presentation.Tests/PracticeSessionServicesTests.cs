@@ -523,6 +523,35 @@ public sealed class PracticeCompletionViewModelSafetyTests
 public sealed class EntryDraftCoordinatorTests
 {
     [Fact]
+    public async Task A_save_during_restore_keeps_the_new_edit_and_the_other_saved_answers()
+    {
+        string key = TechniqueId.Spin.ToString();
+        TaskCompletionSource<string?> pendingDraft = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Mock<IUserProgressService> progress = new();
+        progress.Setup(p => p.GetSessionDraftAsync(key, It.IsAny<CancellationToken>())).Returns(pendingDraft.Task);
+        List<EntryItem> entries = [new(), new()];
+        EntryDraftCoordinator coordinator = new(NullLogger<EntryDraftCoordinator>.Instance);
+        coordinator.Attach(TechniqueId.Spin, entries, progress.Object);
+        coordinator.WireHandlers();
+
+        Task load = coordinator.LoadAsync(step => Assert.Equal(0, step), initialStep: 0);
+        entries[0].Text = "New answer";
+        Task save = coordinator.SaveAsync();
+        Assert.False(save.IsCompleted);
+
+        pendingDraft.SetResult("""{"Fields":{"0":"Old answer","1":"Another answer"},"StepIndex":1}""");
+        await Task.WhenAll(load, save);
+        await coordinator.MarkSessionCompletedAsync();
+
+        Assert.Equal("New answer", entries[0].Text);
+        Assert.Equal("Another answer", entries[1].Text);
+        progress.Verify(p => p.SaveSessionDraftAsync(key,
+            It.Is<string>(payload => payload.Contains("New answer", StringComparison.Ordinal)
+                && payload.Contains("Another answer", StringComparison.Ordinal)),
+            It.IsAny<CancellationToken>()), Times.AtLeastOnce);
+    }
+
+    [Fact]
     public async Task LoadAsync_RestoresSavedFieldValues()
     {
         TechniqueId techniqueId = TechniqueId.Spin;

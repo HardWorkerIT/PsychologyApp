@@ -147,29 +147,13 @@
         },
         {
           "label": "不确定",
-          "next": "unsure"
+          "next": "quick_help"
         },
         {
           "label": "不安全",
-          "next": "not_safe"
+          "next": "quick_help"
         }
       ]
-    },
-    {
-      "id": "unsure",
-      "kind": "say",
-      "text": [
-        "再看看四周。当时发生的事现在在这里吗？大多数时候并不在。身体的反应就像危险近在眼前，但它已经过去了。"
-      ],
-      "next": "ask_after"
-    },
-    {
-      "id": "not_safe",
-      "kind": "say",
-      "text": [
-        "如果你现在有危险，请拨打当地紧急电话（中国大陆：报警 110，急救 120），并去一个安全的地方。如果危险在回忆里，而不在你身边，就回到你看到的东西和脚下的感觉上。"
-      ],
-      "next": "ask_after"
     },
     {
       "id": "ask_after",

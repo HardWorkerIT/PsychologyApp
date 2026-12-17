@@ -16,10 +16,14 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger,
     private readonly IAppDispatcher _dispatcher = dispatcher ?? new PsychologyApp.Presentation.Shared.Platform.MauiAppDispatcher();
     private readonly SemaphoreSlim _draftGate = new(1, 1);
     private readonly List<EntryItem> _wiredEntries = [];
+    private readonly HashSet<EntryItem> _editedWhileLoading = [];
 
     private CancellationTokenSource? _draftSaveCts;
     private bool _handlersWired;
     private bool _sessionCompleted;
+    private bool _loading;
+    private bool _applyingDraft;
+    private bool _stepChangedWhileLoading;
     private int? _stepIndex;
     private TechniqueId _techniqueId;
     private List<EntryItem> _entries = [];
@@ -92,37 +96,65 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger,
         SaveAsync().FireAndForget();
     }
 
-    public async Task LoadAsync(Action<int?> onDraftApplied)
+    public async Task LoadAsync(Action<int?> onDraftApplied, int? initialStep = null)
     {
-        EntryDraft? draft = await SessionDraftStore.LoadAsync(
-            _userProgressService,
-            _techniqueId.ToString(),
-            SessionDraftJsonSerializerContext.Default.EntryDraft,
-            _logger);
-
-        if (draft is null)
+        _loading = true;
+        await _draftGate.WaitAsync();
+        try
         {
-            return;
-        }
+            EntryDraft? draft = await SessionDraftStore.LoadAsync(
+                _userProgressService,
+                _techniqueId.ToString(),
+                SessionDraftJsonSerializerContext.Default.EntryDraft,
+                _logger);
 
-        await _dispatcher.RunAsync(() =>
-        {
-            if (_sessionCompleted)
+            if (draft is null)
             {
                 return;
             }
 
-            for (int i = 0; i < _entries.Count; i++)
+            await _dispatcher.RunAsync(() =>
             {
-                if (draft.Fields?.TryGetValue(i.ToString(), out string? value) == true)
+                if (_sessionCompleted)
                 {
-                    _entries[i].Text = value;
+                    return;
                 }
-            }
 
-            _stepIndex = draft.StepIndex is int index && index >= 0 && index < _entries.Count ? index : null;
-            onDraftApplied(_stepIndex);
-        });
+                _applyingDraft = true;
+                try
+                {
+                    for (int i = 0; i < _entries.Count; i++)
+                    {
+                        EntryItem entry = _entries[i];
+                        if (!_editedWhileLoading.Contains(entry)
+                            && draft.Fields?.TryGetValue(i.ToString(), out string? value) == true)
+                        {
+                            entry.Text = value;
+                        }
+                    }
+
+                    if (!_stepChangedWhileLoading)
+                    {
+                        _stepIndex = _editedWhileLoading.Count > 0 && initialStep is not null
+                            ? initialStep
+                            : draft.StepIndex is int index && index >= 0 && index < _entries.Count ? index : null;
+                    }
+
+                    onDraftApplied(_stepIndex);
+                }
+                finally
+                {
+                    _applyingDraft = false;
+                }
+            });
+        }
+        finally
+        {
+            _loading = false;
+            _editedWhileLoading.Clear();
+            _stepChangedWhileLoading = false;
+            _draftGate.Release();
+        }
     }
 
     public async Task SaveAsync()
@@ -165,8 +197,13 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger,
 
     private void OnEntryFieldChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(EntryItem.Text))
+        if (!_applyingDraft && e.PropertyName == nameof(EntryItem.Text) && sender is EntryItem entry)
         {
+            if (_loading)
+            {
+                _editedWhileLoading.Add(entry);
+            }
+
             ScheduleSave();
         }
     }
@@ -174,7 +211,11 @@ public sealed class EntryDraftCoordinator(ILogger<EntryDraftCoordinator> logger,
     public void UpdateStep(int stepIndex)
     {
         _stepIndex = stepIndex;
-        ScheduleSave();
+        if (!_applyingDraft)
+        {
+            _stepChangedWhileLoading |= _loading;
+            ScheduleSave();
+        }
     }
 
     private void ScheduleSave()

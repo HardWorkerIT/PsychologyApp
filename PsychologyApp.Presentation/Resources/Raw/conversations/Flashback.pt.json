@@ -147,29 +147,13 @@
         },
         {
           "label": "Não tenho certeza",
-          "next": "unsure"
+          "next": "quick_help"
         },
         {
           "label": "Não",
-          "next": "not_safe"
+          "next": "quick_help"
         }
       ]
-    },
-    {
-      "id": "unsure",
-      "kind": "say",
-      "text": [
-        "Olhe ao redor mais uma vez. O que aconteceu naquela época está aqui agora? Quase sempre, não. O corpo reage como se o perigo estivesse perto, mas ele está no passado."
-      ],
-      "next": "ask_after"
-    },
-    {
-      "id": "not_safe",
-      "kind": "say",
-      "text": [
-        "Se você está em perigo agora, ligue para a emergência (no Brasil, 190 ou SAMU 192; em Portugal, 112) e vá para um lugar seguro. Se o perigo está na lembrança e não ao seu redor, volte para o que você vê e o que sente sob os pés."
-      ],
-      "next": "ask_after"
     },
     {
       "id": "ask_after",

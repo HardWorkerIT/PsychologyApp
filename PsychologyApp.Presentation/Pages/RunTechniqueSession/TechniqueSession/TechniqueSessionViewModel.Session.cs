@@ -51,7 +51,7 @@ public partial class TechniqueSessionViewModel
                 OnPropertyChanged(nameof(Entries));
                 ResumeWhereLeft(stepIndex);
                 Notify(nameof(NextStepText), nameof(CanFinish), nameof(IsCurrentEmpty), nameof(NextStepVariant));
-            });
+            }, IsWizardMode ? CurrentStepIndex : null);
         }
         catch (Exception error)
         {
@@ -95,6 +95,7 @@ public partial class TechniqueSessionViewModel
     {
         if (!_sessionHelper.HasSavedResult)
         {
+            await WaitForDraftLoadAsync();
             // The result is built from the persisted draft; do not let the debounce omit the user's last answer.
             await _entryDraftCoordinator.SaveAsync();
             await RememberProblemAsync();
