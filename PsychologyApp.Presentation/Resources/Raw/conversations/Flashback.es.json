@@ -10,7 +10,7 @@
       "text": [ "Mira a tu alrededor y piensa dónde estás y qué momento del día es." ],
       "choices": [
         { "label": "Continuar en silencio", "next": "quick_see" },
-        { "label": "Continuar con respuestas", "next": "ask_before" }
+        { "label": "Continuar con respuestas", "next": "ask_safe" }
       ]
     },
     {
@@ -132,7 +132,7 @@
       "text": [
         "Haz cinco exhalaciones lentas, más largas que la inhalación. Si puedes, échate agua fría en la cara o sujeta algo frío."
       ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
@@ -143,7 +143,7 @@
       "choices": [
         {
           "label": "Sí",
-          "next": "ask_after"
+          "next": "ask_before"
         },
         {
           "label": "No estoy seguro",

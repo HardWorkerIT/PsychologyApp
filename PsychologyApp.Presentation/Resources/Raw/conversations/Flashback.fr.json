@@ -10,7 +10,7 @@
       "text": [ "Regardez autour de vous et repérez mentalement où vous êtes et le moment de la journée." ],
       "choices": [
         { "label": "Continuer en silence", "next": "quick_see" },
-        { "label": "Continuer avec des réponses", "next": "ask_before" }
+        { "label": "Continuer avec des réponses", "next": "ask_safe" }
       ]
     },
     {
@@ -132,7 +132,7 @@
       "text": [
         "Faites cinq expirations lentes, plus longues que l'inspiration. Si vous pouvez, passez-vous de l'eau froide sur le visage ou tenez quelque chose de froid."
       ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
@@ -143,7 +143,7 @@
       "choices": [
         {
           "label": "Oui",
-          "next": "ask_after"
+          "next": "ask_before"
         },
         {
           "label": "Je ne suis pas sûr·e",

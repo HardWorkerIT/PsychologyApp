@@ -10,7 +10,7 @@
       "text": [ "Оглядитесь и отметьте про себя, где вы сейчас и какое время дня." ],
       "choices": [
         { "label": "Продолжить про себя", "next": "quick_see" },
-        { "label": "Продолжить с ответами", "next": "ask_before" }
+        { "label": "Продолжить с ответами", "next": "ask_safe" }
       ]
     },
     {
@@ -93,14 +93,14 @@
       "id": "say_breath",
       "kind": "say",
       "text": [ "Сделайте пять медленных выдохов, длиннее вдоха. Если можете, умойтесь холодной водой или подержите в руках что-то холодное." ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
       "kind": "askChoice",
       "text": [ "Вы сейчас в безопасности, там, где вы есть?" ],
       "choices": [
-        { "label": "Да", "next": "ask_after" },
+        { "label": "Да", "next": "ask_before" },
         { "label": "Не уверен(а)", "next": "quick_help" },
         { "label": "Нет", "next": "quick_help" }
       ]

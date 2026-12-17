@@ -10,7 +10,7 @@
       "text": [ "看看周围，在心里说出你在哪里、现在是什么时段。" ],
       "choices": [
         { "label": "在心里继续", "next": "quick_see" },
-        { "label": "作答并继续", "next": "ask_before" }
+        { "label": "作答并继续", "next": "ask_safe" }
       ]
     },
     {
@@ -132,7 +132,7 @@
       "text": [
         "慢慢呼气五次，呼气比吸气长。可以的话，用冷水泼脸，或握住一样冰凉的东西。"
       ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
@@ -143,7 +143,7 @@
       "choices": [
         {
           "label": "是",
-          "next": "ask_after"
+          "next": "ask_before"
         },
         {
           "label": "不确定",

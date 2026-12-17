@@ -10,7 +10,7 @@
       "text": [ "Look around and note to yourself where you are and the time of day." ],
       "choices": [
         { "label": "Continue silently", "next": "quick_see" },
-        { "label": "Continue with answers", "next": "ask_before" }
+        { "label": "Continue with answers", "next": "ask_safe" }
       ]
     },
     {
@@ -93,14 +93,14 @@
       "id": "say_breath",
       "kind": "say",
       "text": [ "Take five slow out-breaths, longer than the in-breath. If you can, splash cold water on your face or hold something cold." ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
       "kind": "askChoice",
       "text": [ "Are you safe right now, where you are?" ],
       "choices": [
-        { "label": "Yes", "next": "ask_after" },
+        { "label": "Yes", "next": "ask_before" },
         { "label": "Not sure", "next": "quick_help" },
         { "label": "No", "next": "quick_help" }
       ]

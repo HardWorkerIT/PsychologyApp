@@ -10,7 +10,7 @@
       "text": [ "Schau dich um und sag dir, wo du gerade bist und welche Tageszeit es ist." ],
       "choices": [
         { "label": "Still weitermachen", "next": "quick_see" },
-        { "label": "Mit Antworten weitermachen", "next": "ask_before" }
+        { "label": "Mit Antworten weitermachen", "next": "ask_safe" }
       ]
     },
     {
@@ -132,7 +132,7 @@
       "text": [
         "Atme fünfmal langsam aus, länger als ein. Wenn du kannst, spritz dir kaltes Wasser ins Gesicht oder halte etwas Kaltes in der Hand."
       ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
@@ -143,7 +143,7 @@
       "choices": [
         {
           "label": "Ja",
-          "next": "ask_after"
+          "next": "ask_before"
         },
         {
           "label": "Ich bin nicht sicher",
