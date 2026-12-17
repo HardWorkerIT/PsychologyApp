@@ -170,6 +170,41 @@ public sealed class TechniquesViewModelTests
     }
 
     [Fact]
+    public async Task Retrying_the_practice_catalog_restores_the_finder_without_leaving_the_tab()
+    {
+        DatabaseReadySignal databaseReady = new();
+        Task retryRequested = databaseReady.SignalFailureAndWaitForRetryAsync(new InvalidOperationException("database unavailable"));
+        Mock<IUserProgressService> progress = new();
+        progress.Setup(p => p.GetRecentMoodsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        progress.Setup(p => p.GetRecentPracticeIntensityAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        progress.Setup(p => p.GetTestResultsBetweenAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        progress.Setup(p => p.GetSessionDraftKeysAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HashSet<string>(StringComparer.Ordinal));
+        progress.Setup(p => p.GetLastPracticeDatesAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, DateTime>(StringComparer.Ordinal));
+        progress.Setup(p => p.GetSavedNextStepsAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Mock<ITechniqueService> techniques = new();
+        techniques.Setup(s => s.GetTechniquesPageAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        IUserPreferencesStore preferences = new InMemoryUserPreferencesStore();
+        TechniquesViewModel viewModel = CreateViewModel(techniques.Object, Mock.Of<INavigationService>(),
+            CreateDashboardLoader(progress.Object, preferences), progress.Object, databaseReady: databaseReady);
+
+        await viewModel.RefreshOnAppearAsync();
+        Assert.True(viewModel.IsFail);
+        Assert.False(viewModel.IsPracticeFinderVisible);
+
+        Task retry = ViewModels.VmTestHelpers.RunAsync(Assert.IsAssignableFrom<System.Windows.Input.ICommand>(viewModel.Reload));
+        await retryRequested.WaitAsync(TimeSpan.FromSeconds(5));
+        databaseReady.SignalReady();
+        await retry;
+
+        Assert.True(viewModel.IsDone);
+        Assert.True(viewModel.IsPracticeFinderVisible);
+    }
+
+    [Fact]
     public async Task RefreshOnAppear_DoesNotReloadCustomTechniquesPage()
     {
         Mock<IUserProgressService> progress = new();
