@@ -1,5 +1,6 @@
 using System.Text;
 using System.Reflection;
+using PsychologyApp.Application.Articles;
 using System.Text.RegularExpressions;
 using Dapper;
 using Microsoft.Data.Sqlite;
@@ -293,13 +294,13 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         }))
         {
             var distinct = group
-                .Select(result => (Result: result, Key: result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
+                .Select(result => (Session: result, Key: result.SavedToJournal && group.Key.ItemKey == "ThoughtRecord"
                     ? ReadThoughtRecordRestoreKey(result)
                     : null))
-                .OrderByDescending(entry => entry.Result.SavedToJournal)
-                .ThenByDescending(entry => entry.Result.FollowUpUpdatedAt)
-                .DistinctBy(entry => (entry.Key, entry.Key is null ? entry.Result.PostIntensity : null,
-                    entry.Key is null ? entry.Result.Note : null))
+                .OrderByDescending(entry => entry.Session.SavedToJournal)
+                .ThenByDescending(entry => entry.Session.FollowUpUpdatedAt)
+                .DistinctBy(entry => (entry.Key, entry.Key is null ? entry.Session.PostIntensity : null,
+                    entry.Key is null ? entry.Session.Note : null))
                 .ToList();
             if (distinct.Count > 1)
             {
@@ -309,7 +310,7 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                         CommandTimeoutSeconds, cancellationToken)).ConfigureAwait(false);
                 HashSet<(int?, string?)> localEdits = local.ToHashSet();
                 distinct = distinct.OrderByDescending(entry => entry.Key is not null)
-                    .ThenByDescending(entry => localEdits.Contains((entry.Result.PostIntensity, entry.Result.Note))).ToList();
+                    .ThenByDescending(entry => localEdits.Contains((entry.Session.PostIntensity, entry.Session.Note))).ToList();
             }
 
             for (int index = 0; index < distinct.Count; index++)
@@ -667,11 +668,26 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         bool readingKeptLocal = false;
         if (backup.Reading is { IsEmpty: false } reading)
         {
-            readingKeptLocal = await ReadDocument(ReadingRepository.MetadataKey, ReadingJsonContext.Default.ReadingState) is { IsEmpty: false };
-            if (!readingKeptLocal)
+            ReadingState? local = await ReadDocument(ReadingRepository.MetadataKey, ReadingJsonContext.Default.ReadingState);
+            if (local is { IsEmpty: false })
             {
-                await WriteDocument(ReadingRepository.MetadataKey, reading, ReadingJsonContext.Default.ReadingState);
+                readingKeptLocal = reading.Courses.Any(course => local.Course(course.CourseId) is { } existing
+                    && (existing.StartedUtc != course.StartedUtc || !existing.Days.SequenceEqual(course.Days)));
+                ReadingState lastOpened = local.LastArticleId is null
+                    || (reading.LastArticleId is not null && reading.LastOpenedUtc > (local.LastOpenedUtc ?? DateTime.MinValue))
+                    ? reading : local;
+                reading = reading with
+                {
+                    Read = local.Read.Union(reading.Read, StringComparer.Ordinal).ToArray(),
+                    Saved = local.Saved.Union(reading.Saved, StringComparer.Ordinal).ToArray(),
+                    LastArticleId = lastOpened.LastArticleId,
+                    LastOpenedUtc = lastOpened.LastOpenedUtc,
+                    // A course may have been restarted. Keep each attempt intact instead of combining its days.
+                    Courses = [.. local.Courses, .. reading.Courses.Where(course => local.Course(course.CourseId) is null)]
+                };
             }
+
+            await WriteDocument(ReadingRepository.MetadataKey, reading, ReadingJsonContext.Default.ReadingState);
         }
         if (backup.Body is { Entries.Count: > 0 } body)
         {

@@ -2750,7 +2750,7 @@
     <value>Aktualisierte Gedankenprotokolle: {0}</value>
   </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
-    <value>Der vorhandene Lese- und Kursfortschritt auf diesem Gerät wurde beibehalten. Der entsprechende Abschnitt der Sicherung wurde übersprungen.</value>
+    <value>Artikel und Kurse wurden aus der Sicherung hinzugefügt. Bei unterschiedlichen Kursdurchläufen wurde der Fortschritt dieses Geräts beibehalten.</value>
   </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>Hinzugefügt: Stimmung {0}, Tests {1}, Übungen {2}, Chats {3}. Bereits vorhanden: {4}</value>

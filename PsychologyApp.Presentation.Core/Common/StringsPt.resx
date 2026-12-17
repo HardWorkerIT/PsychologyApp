@@ -2750,7 +2750,7 @@
     <value>Registros de pensamentos atualizados: {0}</value>
   </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
-    <value>O progresso de leitura e dos cursos deste dispositivo foi mantido. A seção correspondente da cópia de segurança não foi importada.</value>
+    <value>Os artigos e cursos da cópia foram adicionados. Quando havia tentativas diferentes de um curso, o progresso deste dispositivo foi mantido.</value>
   </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>Adicionado: humor {0}, testes {1}, práticas {2}, conversas {3}. Já existentes: {4}</value>

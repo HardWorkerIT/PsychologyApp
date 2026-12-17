@@ -2750,7 +2750,7 @@
     <value>Fiches de pensées mises à jour : {0}</value>
   </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
-    <value>La progression de lecture et des cours de cet appareil a été conservée. La section correspondante de la sauvegarde a été ignorée.</value>
+    <value>Les articles et cours de la sauvegarde ont été ajoutés. En cas de parcours différents dans un même cours, la progression de cet appareil a été conservée.</value>
   </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>Ajouté : humeur {0}, tests {1}, pratiques {2}, discussions {3}. Déjà présents : {4}</value>

@@ -2750,7 +2750,7 @@
     <value>Обновлено записей мыслей: {0}</value>
   </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
-    <value>История чтения и прогресс курсов на этом устройстве сохранены. Этот раздел копии пропущен.</value>
+    <value>Статьи и курсы из копии добавлены. Для курсов с разными попытками сохранён прогресс этого устройства.</value>
   </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>Добавлено: настроение {0}, тесты {1}, практики {2}, чаты {3}. Уже было: {4}</value>
