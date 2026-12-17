@@ -505,6 +505,7 @@ public sealed class ChatViewModelTests
             Assert.DoesNotContain(viewModel.Messages, message => message.IsUser && message.Text == "First");
 
             viewModel.DraftText = "second";
+            await VmTestHelpers.WaitUntilAsync(() => viewModel.CanSend);
             await VmTestHelpers.RunAsync(viewModel.SendCommand);
             await VmTestHelpers.WaitUntilAsync(() => viewModel.Messages.Any(m => m.Text == "back"), 5000);
         }

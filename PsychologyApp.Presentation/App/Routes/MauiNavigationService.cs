@@ -313,7 +313,7 @@ public sealed class MauiNavigationService : INavigationService
 
             await PushQuotesAsync(QuoteFeedMode.All);
             return NavigationRunStatus.Completed;
-        }, nameof(GoToQuotesAsync));
+        }, nameof(GoToReminderQuotesAsync));
 
     private Task PushQuotesAsync(QuoteFeedMode initialFeed) =>
         ResolveNavigation().PushAsync(_pageFactory.CreateQuotePage(initialFeed), true);
@@ -368,7 +368,7 @@ public sealed class MauiNavigationService : INavigationService
     public Task<NavigationRunStatus> GoToReminderChatAsync() =>
         NavigationCoordinator.RunPushAsync(
             () => AppLanguages.HasChat(AppStrings.Language) ? PushChatAsync(null, null, null, null) : ShowChatListAsync(),
-            () => Shell.Current is AppShell { CanOpenPendingReminder: true }, nameof(OpenChatAsync));
+            () => Shell.Current is AppShell { CanOpenPendingReminder: true }, nameof(GoToReminderChatAsync));
 
     public Task GoToThoughtRecordChatAsync(PsychologyApp.Application.Chat.CompanionInput.ThoughtRecord record) =>
         OpenChatAsync(null, null, null, record);

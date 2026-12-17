@@ -151,6 +151,30 @@ public sealed class QuotServiceIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Reseed_UpdatesTheAuthorOfAnExistingFavorite()
+    {
+        await _provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+        IQuotService quotes = _provider.GetRequiredService<IQuotService>();
+        QuotSeed seed = (await _provider.GetRequiredService<IQuotContentProvider>().LoadAllAsync())[0];
+        await quotes.AddSingleAsync(new QuotDTO
+        {
+            Title = "Outdated author",
+            Theme = seed.Theme,
+            Text = seed.Text,
+            IsReaded = true
+        });
+        QuotDTO original = Assert.Single(await quotes.GetAllAsync(20));
+        await quotes.MarkAsFavouriteAsync(original.QuotId, true);
+
+        await quotes.ReseedFeedAsync(20);
+
+        QuotDTO favorite = Assert.Single(await quotes.GetFavouritesAsync(20));
+        Assert.Equal(original.QuotId, favorite.QuotId);
+        Assert.Equal(seed.Author, favorite.Title);
+        Assert.True(favorite.IsReaded);
+    }
+
+    [Fact]
     public async Task Reseed_KeepsTheOriginalFavoriteEvenWhenItIsMissingFromTheCatalog()
     {
         await _provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
