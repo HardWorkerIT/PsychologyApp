@@ -1091,6 +1091,29 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         Assert.Equal("Restored reflection", Assert.Single(restored.Course(courses[1])!.Days).Reflection);
     }
 
+    [Fact]
+    public async Task Import_ExtendsTheSameCourseAttemptAndNeverRewindsIt()
+    {
+        string courseId = ArticleContent.Courses("en")[0].Id;
+        IReadingRepository reading = _target.GetRequiredService<IReadingRepository>();
+        IBackupService backup = _target.GetRequiredService<IBackupService>();
+        CourseDayRecord first = new(1, LongAgo, "First reflection");
+        CourseDayRecord second = new(2, LongAgo.AddDays(1), "Second reflection");
+        CourseProgress earlier = new(courseId, LongAgo, [first]);
+        CourseProgress later = new(courseId, LongAgo, [first, second]);
+        await reading.SaveAsync(new ReadingState { Courses = [earlier] });
+
+        Assert.False((await backup.ImportAsync(WithCourse(later))).ReadingKeptLocal);
+        Assert.False((await backup.ImportAsync(WithCourse(earlier))).ReadingKeptLocal);
+
+        ReadingState restored = Assert.IsType<ReadingState>(await reading.GetAsync());
+        Assert.Equal(new[] { first, second }, restored.Course(courseId)!.Days);
+
+        static string WithCourse(CourseProgress course) =>
+            JsonSerializer.Serialize(new AppBackupDTO { Reading = new ReadingState { Courses = [course] } },
+                BackupJsonContext.Default.AppBackupDTO);
+    }
+
     public async Task DisposeAsync()
     {
         await _sourceFactory.DisposeAsync();

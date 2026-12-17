@@ -671,8 +671,30 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             ReadingState? local = await ReadDocument(ReadingRepository.MetadataKey, ReadingJsonContext.Default.ReadingState);
             if (local is { IsEmpty: false })
             {
-                readingKeptLocal = reading.Courses.Any(course => local.Course(course.CourseId) is { } existing
-                    && (existing.StartedUtc != course.StartedUtc || !existing.Days.SequenceEqual(course.Days)));
+                var courses = local.Courses.ToList();
+                foreach (CourseProgress incoming in reading.Courses)
+                {
+                    int index = courses.FindIndex(course => course.CourseId == incoming.CourseId);
+                    if (index < 0)
+                    {
+                        courses.Add(incoming);
+                        continue;
+                    }
+
+                    CourseProgress existing = courses[index];
+                    if (IsSameCoursePrefix(existing, incoming))
+                    {
+                        if (incoming.Days.Count > existing.Days.Count
+                            || (incoming.FinishedUtc.HasValue && !existing.FinishedUtc.HasValue))
+                        {
+                            courses[index] = incoming;
+                        }
+                    }
+                    else if (!IsSameCoursePrefix(incoming, existing))
+                    {
+                        readingKeptLocal = true;
+                    }
+                }
                 ReadingState lastOpened = local.LastArticleId is null
                     || (reading.LastArticleId is not null && reading.LastOpenedUtc > (local.LastOpenedUtc ?? DateTime.MinValue))
                     ? reading : local;
@@ -682,8 +704,7 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
                     Saved = local.Saved.Union(reading.Saved, StringComparer.Ordinal).ToArray(),
                     LastArticleId = lastOpened.LastArticleId,
                     LastOpenedUtc = lastOpened.LastOpenedUtc,
-                    // A course may have been restarted. Keep each attempt intact instead of combining its days.
-                    Courses = [.. local.Courses, .. reading.Courses.Where(course => local.Course(course.CourseId) is null)]
+                    Courses = courses
                 };
             }
 
@@ -723,6 +744,12 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             UpdatedThoughtRecords = updatedThoughtRecords
         };
     }
+
+    // A restart is a different attempt. Only replace progress when its already completed days are identical.
+    private static bool IsSameCoursePrefix(CourseProgress prefix, CourseProgress full) =>
+        prefix.StartedUtc == full.StartedUtc
+        && prefix.Days.Count <= full.Days.Count
+        && prefix.Days.SequenceEqual(full.Days.Take(prefix.Days.Count));
 
     private static string? ReadThoughtRecordRestoreKey(SessionResultDTO result) =>
         result.RestoreKey is { Length: 64 } key && key.All(char.IsAsciiHexDigit) ? key.ToUpperInvariant() : null;

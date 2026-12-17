@@ -19,6 +19,20 @@ public sealed class UserProgressRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task EmptyLegacyListDraftsAreNotOfferedForResume()
+    {
+        await _repository.SaveSessionDraftAsync("Paper", """{"Items":[]}""");
+        await _repository.SaveSessionDraftAsync("Copied", """{"items":[]}""");
+        await _repository.SaveSessionDraftAsync("Polarity", """{"Items":[{"Positive":"Example","Negative":"Example"}]}""");
+        await _repository.SaveSessionDraftAsync("Spin", """{"Fields":{"0":"Example"}}""");
+
+        Assert.Null(await _repository.GetSessionDraftAsync("Paper"));
+        Assert.Null(await _repository.GetSessionDraftAsync("Copied"));
+        IReadOnlySet<string> keys = await _repository.GetSessionDraftKeysAsync(["Paper", "Copied", "Polarity", "Spin"]);
+        Assert.True(keys.SetEquals(["Polarity", "Spin"]));
+    }
+
+    [Fact]
     public async Task SaveTestResultAsync_GetLatestTestResultAsync_ReturnsMostRecent()
     {
         await _repository.SaveTestResultAsync(new TestResultDTO

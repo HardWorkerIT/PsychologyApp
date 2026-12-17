@@ -19,6 +19,20 @@ namespace PsychologyApp.Presentation.Tests;
 public sealed class ListSessionDraftCoordinatorTests
 {
     [Fact]
+    public async Task RemovingTheLastListItemDeletesTheDraft()
+    {
+        string key = TechniqueId.Paper.ToString();
+        Mock<IUserProgressService> progress = new();
+        PaperListDraftCoordinator coordinator = new(NullLogger<PaperListDraftCoordinator>.Instance);
+        coordinator.Attach(key, progress.Object);
+
+        await coordinator.SaveAsync([], paper => new PaperListDraftItem { Text = paper.Text });
+
+        progress.Verify(p => p.DeleteSessionDraftAsync(key, It.IsAny<CancellationToken>()), Times.Once);
+        progress.Verify(p => p.SaveSessionDraftAsync(key, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task LoadAsync_RestoresSavedItems()
     {
         string key = TechniqueId.Paper.ToString();
