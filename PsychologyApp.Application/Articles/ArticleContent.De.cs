@@ -475,7 +475,7 @@ public static partial class ArticleContent
             "MonitorHeart",
             4,
             [
-                P("Wenn wir ängstlich, wütend oder erschrocken sind, löst das Gehirn die Kampf-oder-Flucht-Reaktion aus. Adrenalin wird ausgeschüttet, das Herz schlägt schneller, der Atem wird schneller, die Muskeln spannen sich an, die Verdauung verlangsamt sich. Das ist kein Defekt: So bereitet sich der Körper auf Gefahr vor. Die Empfindungen können sehr unangenehm sein, aber sie sind ungefährlich und gehen von selbst vorbei, wenn die Anspannung nachlässt."),
+                P("Bei Stress können Puls und Atmung schneller werden und die Muskeln sich anspannen. Solche Beschwerden allein verraten nicht ihre Ursache. Wenn Schmerzen oder Druck in der Brust mit Atemnot auftreten, hol sofort medizinische Hilfe."),
                 P("Schwierig wird es, wenn diese Reaktion oft und lange anspringt. Dann ermüdet der Körper: Muskeln schmerzen, der Schlaf wird schlechter, die Verdauung gerät durcheinander. Hilfreich sind Übungen, die dem Körper ein Gefühl von Sicherheit zurückgeben, und die Arbeit an dem, was die Angst auslöst."),
                 Practice(TechniqueId.BodyScan, "Wo sitzt es im Körper?"),
                 H("Herzklopfen, kurzer Atem"),

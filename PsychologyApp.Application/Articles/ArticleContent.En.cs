@@ -475,7 +475,7 @@ public static partial class ArticleContent
             "MonitorHeart",
             4,
             [
-                P("When we are anxious, angry or frightened, the brain switches on the fight-or-flight response. Adrenaline is released, the heart beats faster, breathing speeds up, muscles tense, digestion slows down. This is not a fault: it is how the body gets ready for danger. The sensations can be very unpleasant, but they are safe and pass by themselves once the tension eases."),
+                P("Stress can quicken your pulse and breathing and tense your muscles. These sensations alone do not tell you their cause. If chest pain or pressure comes with shortness of breath, seek emergency medical help."),
                 P("It gets hard when this response switches on often and for long. Then the body gets tired: muscles ache, sleep gets worse, digestion is upset. What helps are practices that give the body back a sense of safety, and work on what sets the anxiety off."),
                 Practice(TechniqueId.BodyScan, "Where is it in the body?"),
                 H("Pounding heart, short of breath"),

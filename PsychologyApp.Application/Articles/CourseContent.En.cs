@@ -48,22 +48,14 @@ public static partial class ArticleContent
                     "Choose a wake-up time you can keep all seven days, and get up at it. If you can't sleep for about 20 minutes, get out of bed.",
                     "Which wake-up time did you choose? What was hard about the \"get up if you can't sleep\" rule?"),
                 new(
-                    "The sleep window",
+                    "Review your sleep diary",
                     5,
                     [
-                        P("The longer a person lies awake in bed, the lighter and more broken sleep becomes. A technique called sleep compression helps: time in bed is brought closer to how much you actually sleep."),
-                        H("How to work out the window"),
-                        List(
-                            "From your notes of the last few days, work out how long you sleep on average",
-                            "Add 30 minutes: this is your time in bed, but not less than six hours",
-                            "Count it back from your chosen wake-up time: that gives your bedtime",
-                            "Don't go to bed before that time, even if you really want to"),
-                        P("The first days you will be sleepy: it means sleep pressure is building. After a week, if you sleep most of the time in bed, the window can be extended by 15 minutes."),
-                        Warning("Take care"),
-                        P("Don't compress sleep if you have bipolar disorder or epilepsy, if you are pregnant, or if sleepiness makes driving or work dangerous. In these cases, discuss sleep with a doctor.")
+                        P("Look over several nights. What keeps happening: trouble falling asleep, waking often, or daytime sleepiness?"),
+                        P("Limiting time in bed is used in insomnia therapy. The schedule is tailored to the person: it can increase sleepiness and is unsuitable for some people. If sleep problems persist or interfere with daily life, bring your notes to a clinician.")
                     ],
-                    "Work out your sleep window and keep it until the end of the course: no bed before your bedtime, up at the same time.",
-                    "What is your sleep window? How did the first night with it go?"),
+                    "Write down one pattern and one question about it.",
+                    "What showed up in several entries?"),
                 new(
                     "An evening that prepares for sleep",
                     4,

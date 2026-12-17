@@ -48,22 +48,14 @@ public static partial class ArticleContent
                     "Escolha um horário para levantar que você consiga manter nos sete dias, e levante nele. Se não conseguir dormir por uns 20 minutos, saia da cama.",
                     "Que horário para levantar você escolheu? O que foi difícil na regra «levantar se não conseguir dormir»?"),
                 new(
-                    "A janela de sono",
+                    "Revisar o diário do sono",
                     5,
                     [
-                        P("Quanto mais tempo a pessoa fica acordada na cama, mais leve e picado o sono fica. Uma técnica chamada compressão do sono ajuda: o tempo na cama é aproximado de quanto você realmente dorme."),
-                        H("Como calcular a janela"),
-                        List(
-                            "Com as anotações dos últimos dias, calcule quanto você dorme em média",
-                            "Some 30 minutos: esse é o seu tempo na cama, mas não menos que seis horas",
-                            "Conte para trás a partir do horário de levantar escolhido: assim você tem o horário de deitar",
-                            "Não deite antes desse horário, mesmo que tenha muita vontade"),
-                        P("Nos primeiros dias você vai sentir sono: isso quer dizer que a pressão do sono está se acumulando. Depois de uma semana, se você dormir a maior parte do tempo na cama, a janela pode ser ampliada em 15 minutos."),
-                        Warning("Atenção"),
-                        P("Não comprima o sono se você tem transtorno bipolar ou epilepsia, se está grávida, ou se a sonolência torna dirigir ou trabalhar perigoso. Nesses casos, converse sobre o sono com um médico.")
+                        P("Veja as anotações de várias noites. O que se repete: demora para adormecer, despertares frequentes ou sonolência durante o dia?"),
+                        P("Limitar o tempo na cama é uma técnica usada no tratamento da insônia. O horário é ajustado à pessoa, pois a técnica não serve para todo mundo e pode aumentar a sonolência. Se as dificuldades persistirem ou atrapalharem a rotina, leve suas anotações a um profissional de saúde.")
                     ],
-                    "Calcule sua janela de sono e mantenha-a até o fim do curso: nada de cama antes do horário de deitar, levantar no mesmo horário.",
-                    "Qual é a sua janela de sono? Como foi a primeira noite com ela?"),
+                    "Anote uma observação recorrente e uma pergunta sobre ela.",
+                    "O que apareceu em várias anotações?"),
                 new(
                     "Uma noite que prepara para o sono",
                     4,

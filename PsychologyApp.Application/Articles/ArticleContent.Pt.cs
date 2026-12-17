@@ -475,7 +475,7 @@ public static partial class ArticleContent
             "MonitorHeart",
             4,
             [
-                P("Quando estamos ansiosos, com raiva ou com medo, o cérebro dispara a reação de luta ou fuga. A adrenalina é liberada, o coração bate mais rápido, a respiração acelera, os músculos se contraem, a digestão fica mais lenta. Não é um defeito: é assim que o corpo se prepara para o perigo. As sensações podem ser muito desagradáveis, mas são seguras e passam sozinhas quando a tensão diminui."),
+                P("O estresse pode acelerar o coração e a respiração e deixar os músculos tensos. Essas sensações não bastam para identificar a causa. Se houver dor ou pressão no peito junto com falta de ar, procure atendimento médico de emergência."),
                 P("Fica difícil quando essa reação dispara com frequência e por muito tempo. Aí o corpo se cansa: os músculos doem, o sono piora, a digestão se desregula. Ajudam as práticas que devolvem ao corpo uma sensação de segurança e o trabalho com o que dispara a ansiedade."),
                 Practice(TechniqueId.BodyScan, "Onde está no corpo?"),
                 H("Coração batendo forte, respiração curta"),

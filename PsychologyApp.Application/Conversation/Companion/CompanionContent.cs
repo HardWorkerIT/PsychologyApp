@@ -137,10 +137,10 @@ public static class CompanionContent
 
         TechniqueId.UrgeSurfing => english ? "it offers a minute to notice a safe-to-delay urge before choosing what to do; the urge may stay the same." : "она предлагает минуту понаблюдать за безопасным, откладываемым импульсом перед выбором действия; сила импульса может не измениться.",
 
-        TechniqueId.Grounding => english ? "it brings attention back to the present through your senses, about 3 minutes." : "она возвращает внимание в настоящий момент через органы чувств, около 3 минут.",
+        TechniqueId.Grounding => english ? "it guides you through noticing what you can sense around you." : "она предлагает заметить, что вы видите, слышите и ощущаете сейчас.",
         TechniqueId.Breathing => english ? "it offers a gentle, no-hold pace for about a minute; you can stop if focusing on breath feels uncomfortable." : "она предлагает мягкий ритм дыхания без задержек примерно на минуту; можно остановиться, если следить за дыханием неприятно.",
         TechniqueId.Observer => english ? "it offers a one-minute way to address yourself by name or as ‘you’ and choose a safe next step; distress may not change." : "она предлагает за минуту обратиться к себе по имени или на «ты» и выбрать безопасный шаг; напряжение может не измениться.",
-        TechniqueId.ThoughtRecord => english ? "it helps you check a painful thought against the facts." : "она помогает проверить тяжёлую мысль на прочность.",
+        TechniqueId.ThoughtRecord => english ? "it helps you check a painful thought against the facts." : "она помогает сопоставить тяжёлую мысль с фактами.",
         TechniqueId.ThoughtDefusion => english ? "it guides you through briefly noticing a repeating thought without arguing with it." : "она помогает коротко заметить повторяющуюся мысль, не споря с ней.",
         TechniqueId.PauseBeforeReaction => english ? "it helps you pause before an impulsive response and choose a safer next step." : "она помогает остановиться перед импульсивным ответом и выбрать более безопасный следующий шаг.",
         TechniqueId.OppositeAction => english ? "it helps you check the facts and safety before taking a small step opposite to an avoidance urge." : "она помогает проверить факты и безопасность, прежде чем сделать небольшой шаг вместо избегания.",
@@ -151,13 +151,13 @@ public static class CompanionContent
         TechniqueId.BusyMind => english ? "it offers a brief temporary shift of attention; it does not remove thoughts or solve the problem." : "она ненадолго переключает внимание, но не убирает мысли и не решает проблему.",
         TechniqueId.Paper => english ? "it helps put a looping thought outside your head so you can look at it." : "она помогает вынести повторяющуюся мысль из головы, чтобы посмотреть на неё со стороны.",
         TechniqueId.MuscleRelax => english ? "it helps notice and release muscle tension; skip any painful area." : "она помогает заметить и отпустить мышечное напряжение; болезненные участки можно не напрягать.",
-        TechniqueId.Spin => english ? "it lowers the emotional charge of a painful memory." : "она снижает эмоциональный заряд болезненного воспоминания.",
+        TechniqueId.Spin => english ? "it offers a way to name how you feel about a recent everyday situation." : "она предлагает назвать чувство, которое вызвала недавняя повседневная ситуация.",
         TechniqueId.SelfCompassion => english ? "it helps you treat yourself the way you would treat a friend." : "она помогает поддержать себя так, как вы поддержали бы друга.",
         TechniqueId.SmallStep => english ? "it helps you choose one safe, meaningful activity and shrink the start to a doable step." : "она помогает выбрать безопасное значимое занятие и уменьшить начало до посильного шага.",
         TechniqueId.Anchor => english ? "it invites you to recall an experience of support; its effect varies." : "она предлагает вспомнить опыт поддержки; отклик у каждого свой.",
-        TechniqueId.BodyScan => english ? "it helps you notice where the feeling sits in the body and let the tension ease." : "она помогает заметить, где в теле живёт чувство, и дать напряжению смягчиться.",
-        TechniqueId.Flashback => english ? "it brings you back from a hard memory to the present, about 3 minutes." : "она возвращает из тяжёлого воспоминания в настоящее, около 3 минут.",
-        TechniqueId.Nightmare => english ? "it makes a recurring nightmare rarer and weaker." : "она делает повторяющийся кошмар реже и слабее.",
+        TechniqueId.BodyScan => english ? "it invites you to notice a sensation in one area of the body, if that feels comfortable." : "она предлагает заметить ощущение в одном участке тела, если это комфортно.",
+        TechniqueId.Flashback => english ? "it invites you to look around and notice where you are now, without describing the memory." : "она предлагает оглядеться и заметить, где вы сейчас, без описания воспоминания.",
+        TechniqueId.Nightmare => english ? "it guides you through imagining a different ending to a recurring nightmare while awake." : "она предлагает наяву представить другую концовку повторяющегося кошмара.",
         TechniqueId.ExternalOrientation => english
             ? "it invites you to notice neutral details around you without focusing on breathing or body sensations; you can stop at any time."
             : "она предлагает замечать нейтральные детали вокруг, не сосредотачиваясь на дыхании или ощущениях в теле; можно остановиться в любой момент.",
