@@ -145,6 +145,7 @@
     ],
     "comment": "En cas d'inquiétude, consultez un spécialiste qualifié.",
     "analyzerId": "pochebut",
+    "reverseKeyedItems": [17, 20, 23, 27, 31],
     "answers": [
       "Oui",
       "Non"
@@ -611,18 +612,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — anxiété",
-    "subtitle": "Sous-échelle d'anxiété",
+    "title": "Réfléchir à son anxiété",
+    "subtitle": "Questionnaire de réflexion personnelle",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Anxiété",
-    "betterWhen": "lower",
-    "description": "Sept questions sur les sentiments d'anxiété de la semaine écoulée.",
+    "description": "Indique à quelle fréquence tu as remarqué ces sensations au cours de la dernière semaine.",
     "algorithm": [
       "1. Indiquez à quelle fréquence vous avez ressenti chaque état la semaine dernière.",
       "2. Choisissez l'une des quatre options."
     ],
-    "comment": "C'est un dépistage, pas un diagnostic. Si le total est de 8 ou plus, envisagez un soutien professionnel.",
+    "comment": "Si ces expériences perturbent ton quotidien, tu peux en parler à un professionnel.",
     "analyzerId": "hads_a",
     "answers": [
       "Jamais ou rarement",
@@ -648,18 +648,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — dépression",
-    "subtitle": "Sous-échelle de dépression",
+    "title": "Réfléchir à son humeur",
+    "subtitle": "Questionnaire de réflexion personnelle",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Dépression",
-    "betterWhen": "lower",
-    "description": "Sept questions sur les sentiments dépressifs de la semaine écoulée.",
+    "description": "Indique à quelle fréquence tu as remarqué ces sensations au cours de la dernière semaine.",
     "algorithm": [
       "1. Indiquez à quelle fréquence vous avez ressenti chaque état la semaine dernière.",
       "2. Choisissez l'une des quatre options."
     ],
-    "comment": "C'est un dépistage, pas un diagnostic. Si le total est de 8 ou plus, envisagez un soutien professionnel.",
+    "comment": "Si ces expériences perturbent ton quotidien, tu peux en parler à un professionnel.",
     "analyzerId": "hads_d",
     "answers": [
       "Jamais ou rarement",

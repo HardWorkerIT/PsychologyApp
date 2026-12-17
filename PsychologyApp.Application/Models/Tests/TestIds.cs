@@ -8,4 +8,6 @@ public static class TestIds
     public const string IpipVariety = "ipip_variety";
     public const string IpipSelfEfficacy = "ipip_self_efficacy";
     public const string IpipAssertiveness = "ipip_assertiveness";
+    public const string Pochebut = "pochebut";
+    public const string PochebutKeyedAnalyzer = "pochebut_keyed";
 }

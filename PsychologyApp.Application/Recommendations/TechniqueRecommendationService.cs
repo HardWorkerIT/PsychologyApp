@@ -112,7 +112,8 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
         if (context.RecentTestResult is { Score: not null } test
             && test.CompletedAt >= nowUtc.AddDays(-7)
             && test.CompletedAt <= nowUtc
-            && test.TestId is not (TestIds.LuscherStandard or TestIds.LuscherBrief or "heck_hess" or "haer"))
+            && test.TestId is not (TestIds.LuscherStandard or TestIds.LuscherBrief or TestIds.Pochebut
+                or "heck_hess" or "haer" or "hads_a" or "hads_d"))
         {
             TechniqueId fromTest = TestScoreRecommendation.RecommendTechnique(test.TestId, test.Score.Value)
                 ?? TechniqueId.Grounding;

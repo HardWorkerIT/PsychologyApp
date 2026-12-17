@@ -25,6 +25,18 @@ public sealed class TestCatalogParserTests
         AssertResult(TestIds.IpipVariety, firstReverseItem: 8);
         AssertResult(TestIds.IpipSelfEfficacy, firstReverseItem: 7);
         AssertResult(TestIds.IpipAssertiveness, firstReverseItem: 6);
+        TestDefinition pochebut = Assert.Single(catalog, test => test.TestId == TestIds.Pochebut);
+        Assert.Equal(TestIds.PochebutKeyedAnalyzer, pochebut.AnalyzerId);
+        Assert.Equal(40, pochebut.Questions!.Count);
+        foreach (Question question in pochebut.Questions)
+        {
+            bool reverse = question.Number is 17 or 20 or 23 or 27 or 31;
+            Assert.Equal(reverse ? new[] { 0, 1 } : new[] { 1, 0 },
+                question.Answers.Select(answer => answer.Ball));
+            question.Answers[reverse ? 1 : 0].Selected = true;
+        }
+
+        Assert.Equal(40, new QuestionnaireScoringService().Calculate(pochebut.Questions, pochebut.AnalyzerId).Score);
 
         void AssertResult(string id, int firstReverseItem)
         {

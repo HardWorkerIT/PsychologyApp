@@ -21,7 +21,9 @@ public interface ITestTrendService
     IReadOnlyList<TestScoreChartPoint> BuildChartPoints(IReadOnlyList<TestResultDTO> history);
 }
 
-public sealed class TestTrendService(ITestCatalogService testCatalogService) : ITestTrendService
+public sealed class TestTrendService(
+    ITestCatalogService testCatalogService,
+    IQuestionnaireResultDetailService detailService) : ITestTrendService
 {
     public TestTrendKind Compare(int? current, int? previous, ScoreDirection direction) =>
         TestTrendEvaluator.CompareScores(current, previous, direction);
@@ -40,7 +42,8 @@ public sealed class TestTrendService(ITestCatalogService testCatalogService) : I
         IReadOnlyList<TestResultDTO> history =
             await userProgressService.GetTestResultHistoryAsync(testId, 2, cancellationToken).ConfigureAwait(false);
 
-        if (history.Count < 2)
+        if (history.Count < 2 || (testId == TestIds.Pochebut && history.Any(result =>
+            detailService.TryParse(result.DetailJson)?.AnalyzerId != TestIds.PochebutKeyedAnalyzer)))
         {
             return null;
         }

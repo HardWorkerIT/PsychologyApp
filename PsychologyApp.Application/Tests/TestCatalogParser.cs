@@ -192,7 +192,9 @@ public static class TestCatalogParser
             items.Add(new TestDefinition
             {
                 TestId = definition.AnalyzerId,
-                AnalyzerId = definition.AnalyzerId,
+                AnalyzerId = definition.AnalyzerId == TestIds.Pochebut
+                    ? TestIds.PochebutKeyedAnalyzer
+                    : definition.AnalyzerId,
                 Title = definition.Title,
                 Subtitle = definition.Subtitle,
                 Description = definition.Description,

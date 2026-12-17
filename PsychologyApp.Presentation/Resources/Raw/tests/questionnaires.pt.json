@@ -145,6 +145,7 @@
     ],
     "comment": "Se algo preocupar você, procure um especialista qualificado.",
     "analyzerId": "pochebut",
+    "reverseKeyedItems": [17, 20, 23, 27, 31],
     "answers": [
       "Sim",
       "Não"
@@ -611,18 +612,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — ansiedade",
-    "subtitle": "Subescala de ansiedade",
+    "title": "Refletir sobre a ansiedade",
+    "subtitle": "Questionário de autorreflexão",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Ansiedade",
-    "betterWhen": "lower",
-    "description": "Sete perguntas sobre sentimentos de ansiedade na última semana.",
+    "description": "Indique com que frequência você notou essas experiências na última semana.",
     "algorithm": [
       "1. Responda com que frequência você sentiu cada estado na última semana.",
       "2. Escolha uma das quatro opções."
     ],
-    "comment": "Isto é um rastreio, não um diagnóstico. Se o total for 8 ou mais, considere apoio profissional.",
+    "comment": "Se essas experiências atrapalham seu dia a dia, converse com um profissional.",
     "analyzerId": "hads_a",
     "answers": [
       "Nunca ou raramente",
@@ -648,18 +648,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — depressão",
-    "subtitle": "Subescala de depressão",
+    "title": "Refletir sobre o humor",
+    "subtitle": "Questionário de autorreflexão",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Depressão",
-    "betterWhen": "lower",
-    "description": "Sete perguntas sobre sentimentos depressivos na última semana.",
+    "description": "Indique com que frequência você notou essas experiências na última semana.",
     "algorithm": [
       "1. Responda com que frequência você sentiu cada estado na última semana.",
       "2. Escolha uma das quatro opções."
     ],
-    "comment": "Isto é um rastreio, não um diagnóstico. Se o total for 8 ou mais, considere apoio profissional.",
+    "comment": "Se essas experiências atrapalham seu dia a dia, converse com um profissional.",
     "analyzerId": "hads_d",
     "answers": [
       "Nunca ou raramente",

@@ -55,7 +55,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             progress.Object,
-            new TestTrendResolver(new TestTrendService(catalog.Object)),
+            new TestTrendResolver(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService())),
             new TestResultInfo
             {
                 Score = 3,
@@ -107,7 +107,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             progress.Object,
-            new TestTrendResolver(new TestTrendService(catalog.Object)),
+            new TestTrendResolver(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService())),
             new TestResultInfo
             {
                 Score = 20,
@@ -136,7 +136,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             progress.Object,
-            new TestTrendResolver(new TestTrendService(catalog.Object)),
+            new TestTrendResolver(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService())),
             new TestResultInfo
             {
                 Score = 5,
@@ -162,7 +162,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             Mock.Of<IUserProgressService>(),
-            new TestTrendResolver(new TestTrendService(catalog.Object)),
+            new TestTrendResolver(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService())),
             new TestResultInfo { NeedsUrgentHelp = true, RecommendedTechnique = TechniqueId.Grounding });
 
         Assert.True(viewModel.NeedsUrgentHelp);
@@ -191,7 +191,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             progress.Object,
-            new TestTrendResolver(new TestTrendService(new Mock<ITestCatalogService>().Object)),
+            new TestTrendResolver(new TestTrendService(new Mock<ITestCatalogService>().Object, new QuestionnaireResultDetailService())),
             new TestResultInfo
             {
                 Score = 3,

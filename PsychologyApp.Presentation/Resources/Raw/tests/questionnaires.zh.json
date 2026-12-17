@@ -145,6 +145,7 @@
     ],
     "comment": "如有任何担心，请咨询有资质的专业人士。",
     "analyzerId": "pochebut",
+    "reverseKeyedItems": [17, 20, 23, 27, 31],
     "answers": [
       "是",
       "否"
@@ -611,18 +612,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — 焦虑",
-    "subtitle": "焦虑分量表",
+    "title": "觉察自己的焦虑",
+    "subtitle": "自我反思问卷",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "焦虑",
-    "betterWhen": "lower",
-    "description": "七个关于过去一周焦虑感受的问题。",
+    "description": "请选择过去一周里这些感受出现的频率。",
     "algorithm": [
       "1. 回答过去一周你有每种状态的频率。",
       "2. 从四个选项中选一个。"
     ],
-    "comment": "这是筛查，不是诊断。如果总分 ≥ 8，可以考虑寻求专业支持。",
+    "comment": "如果这些感受影响日常生活，可以和专业人士聊一聊。",
     "analyzerId": "hads_a",
     "answers": [
       "根本没有或很少",
@@ -648,18 +648,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — 抑郁",
-    "subtitle": "抑郁分量表",
+    "title": "觉察自己的心情",
+    "subtitle": "自我反思问卷",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "抑郁",
-    "betterWhen": "lower",
-    "description": "七个关于过去一周抑郁感受的问题。",
+    "description": "请选择过去一周里这些感受出现的频率。",
     "algorithm": [
       "1. 回答过去一周你有每种状态的频率。",
       "2. 从四个选项中选一个。"
     ],
-    "comment": "这是筛查，不是诊断。如果总分 ≥ 8，可以考虑寻求专业支持。",
+    "comment": "如果这些感受影响日常生活，可以和专业人士聊一聊。",
     "analyzerId": "hads_d",
     "answers": [
       "根本没有或很少",

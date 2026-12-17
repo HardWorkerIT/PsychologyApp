@@ -38,7 +38,7 @@ public sealed class TestTrendResolverTests
                 new() { Score = 10 }
             });
 
-        TestTrendResolver resolver = new(new TestTrendService(catalog.Object));
+        TestTrendResolver resolver = new(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService()));
         TestTrendSnapshot? snapshot = await resolver.LoadLatestTrendAsync("who5", progress.Object);
 
         Assert.NotNull(snapshot);
@@ -48,7 +48,7 @@ public sealed class TestTrendResolverTests
     [Fact]
     public void BuildChartPoints_OrdersOldestToNewest()
     {
-        TestTrendResolver resolver = new(new TestTrendService(new Mock<ITestCatalogService>().Object));
+        TestTrendResolver resolver = new(new TestTrendService(new Mock<ITestCatalogService>().Object, new QuestionnaireResultDetailService()));
         IReadOnlyList<TestResultDTO> history =
         [
             new() { Score = 3, CompletedAt = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc) },
