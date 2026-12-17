@@ -119,7 +119,7 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Failed to load test asset {AssetPath}", assetPath);
             return null;
@@ -144,7 +144,7 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Failed to load test asset {AssetPath}", assetPath);
             return null;
@@ -169,7 +169,7 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Failed to load test asset {AssetPath}", assetPath);
             return null;

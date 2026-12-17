@@ -76,7 +76,7 @@ public partial class TestsListViewModel : BaseViewModel
 
             _initCts?.Cancel();
             _initCts?.Dispose();
-            CancellationTokenSource initCts = OperationCancellation.CreateMiddleTimeoutSource(_settings);
+            CancellationTokenSource initCts = new();
             _initCts = initCts;
             try
             {

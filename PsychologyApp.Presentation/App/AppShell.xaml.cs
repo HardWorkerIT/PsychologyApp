@@ -524,6 +524,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
             SyncRemindersFireAndForget();
             _startupCompleted.TrySetResult();
             DrainPendingReminders(requireTabRoot: false);
+            _startupCoordinator.StartOptionalWarmup();
         }
         catch (Exception ex)
         {

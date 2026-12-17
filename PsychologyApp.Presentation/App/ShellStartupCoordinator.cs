@@ -69,10 +69,12 @@ public sealed class ShellStartupCoordinator(
             }
 
             databaseReadySignal.SignalReady();
-            startupService.WarmupAsync(() => preferences.PersistedLanguage).FireAndForget();
             return;
         }
     }
+
+    public void StartOptionalWarmup() =>
+        startupService.WarmupAsync(() => preferences.PersistedLanguage).FireAndForget();
 
     public Task ShowOnboardingIfNeededAsync(
         INavigation navigation,

@@ -22,14 +22,16 @@ public partial class TestsListViewModel
             await Dispatcher.RunAsync(SetInit);
             await _databaseReadySignal.WaitAsync(cancellationToken);
 
+            using CancellationTokenSource timeout = OperationCancellation.CreateMiddleTimeoutSource(_settings);
+            using CancellationTokenSource load = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
             TestsListLoadResult result = await _testsListLoader.LoadItemsAsync(
                 _navigationService,
                 HandleSelectionAsync,
-                cancellationToken);
+                load.Token);
 
             await Dispatcher.RunAsync(() =>
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                load.Token.ThrowIfCancellationRequested();
                 TestItemCollection.ReplaceRange(result.Items);
                 _initialized = true;
                 SetDone();
@@ -40,7 +42,7 @@ public partial class TestsListViewModel
                 RefreshProgressAsync(result.Items).FireAndForget();
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             await Dispatcher.RunAsync(CancelProgress);
         }
