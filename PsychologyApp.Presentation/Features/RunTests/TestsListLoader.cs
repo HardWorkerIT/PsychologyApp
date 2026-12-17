@@ -88,10 +88,10 @@ public sealed class TestsListLoader(
 
         if (latest.Score is int score)
         {
-            if (analyzerId == TestIds.PochebutKeyedAnalyzer)
+            if (analyzerId is TestIds.PochebutKeyedAnalyzer or TestIds.PcPtsd5)
             {
                 analyzerId = TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId,
-                    detailService.TryParse(latest.DetailJson)?.AnalyzerId);
+                    detailService.TryParse(latest.DetailJson));
             }
 
             string? mapped = TestScoreLabelMapper.GetSummary(analyzerId, score);

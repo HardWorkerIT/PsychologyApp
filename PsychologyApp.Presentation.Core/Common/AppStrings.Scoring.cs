@@ -260,6 +260,8 @@ public static partial class AppStrings
     public static string PcPtsd5Score(ScreenBand band) =>
         R(band == ScreenBand.Positive ? "PcPtsd5Score.Positive" : "PcPtsd5Score.Negative");
 
+    public static string PcPtsd5NotAdministered => R(nameof(PcPtsd5NotAdministered));
+
     public static string PcPtsd5ScoreDetail(ScreenBand band) =>
         R(band == ScreenBand.Positive ? "PcPtsd5ScoreDetail.Positive" : "PcPtsd5ScoreDetail.Negative");
 

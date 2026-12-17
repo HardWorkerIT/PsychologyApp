@@ -243,6 +243,7 @@ public sealed class TestCatalogParserTests
         Assert.Equal("beck", result.Value!.TestId);
         Assert.Single(result.Value.Questions!);
         Assert.Equal(2, result.Value.Questions![0].Answers.Count);
+        Assert.Equal(new[] { 1, 2 }, result.Value.Questions[0].Answers.Select(answer => answer.Number));
     }
 
     [Fact]

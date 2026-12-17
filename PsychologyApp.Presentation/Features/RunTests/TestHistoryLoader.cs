@@ -63,7 +63,7 @@ public sealed class TestHistoryLoader(
         {
             TestResultDTO item = history[i];
             QuestionnaireResultDetail? detail = details[i];
-            string? recordedAnalyzer = TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId, detail?.AnalyzerId);
+            string? recordedAnalyzer = TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId, detail);
             TestResultDTO? older = i + 1 < history.Count ? history[i + 1] : null;
             bool canCompare = shouldLoadTrend && recordedAnalyzer == analyzerId;
             if (canCompare)
@@ -72,7 +72,7 @@ public sealed class TestHistoryLoader(
             }
 
             TestTrendKind trend = !canCompare || older is null
-                || TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId, details[i + 1]?.AnalyzerId) != recordedAnalyzer
+                || TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId, details[i + 1]) != recordedAnalyzer
                 ? TestTrendKind.None
                 : trendResolver.Compare(item.Score, older.Score, direction);
             LuscherStandardResultDetail? standardDetail = kind == TestKind.LuscherStandard

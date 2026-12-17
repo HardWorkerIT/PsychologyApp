@@ -3308,6 +3308,7 @@
   <data name="ArticlesFilterAll" xml:space="preserve">
     <value>全部</value>
   </data>
+  <data name="PcPtsd5NotAdministered" xml:space="preserve"><value>在创伤事件问题上选择了“否”，因此跳过了症状问题。</value></data>
   <data name="PcPtsd5Score.Negative" xml:space="preserve">
     <value>创伤后反应的迹象很少</value>
   </data>

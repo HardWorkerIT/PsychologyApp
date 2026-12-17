@@ -3308,6 +3308,7 @@
   <data name="ArticlesFilterAll" xml:space="preserve">
     <value>Todos</value>
   </data>
+  <data name="PcPtsd5NotAdministered" xml:space="preserve"><value>As perguntas sobre sintomas foram ignoradas após a resposta «Não» à pergunta sobre um acontecimento traumático.</value></data>
   <data name="PcPtsd5Score.Negative" xml:space="preserve">
     <value>Poucos sinais de reação pós-traumática</value>
   </data>

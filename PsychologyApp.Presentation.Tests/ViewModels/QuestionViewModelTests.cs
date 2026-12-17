@@ -84,8 +84,8 @@ public sealed class QuestionViewModelTests
             .. Questions(5)
         ];
         QuestionViewModel viewModel = Create(testId: "pcptsd5", analyzerId: "pcptsd5", questions: questions);
-        _scoring.Setup(s => s.Calculate(It.Is<IEnumerable<TestQuestion>>(qs => qs.Count() == 1), "pcptsd5"))
-            .Returns(new QuestionnaireScoringResult(0, 0, null, "pcptsd5"));
+        _scoring.Setup(s => s.Calculate(It.Is<IEnumerable<TestQuestion>>(qs => qs.Count() == 1), TestIds.PcPtsd5NotAdministered))
+            .Returns(new QuestionnaireScoringResult(0, -1, null, TestIds.PcPtsd5NotAdministered));
 
         Pick(viewModel, exposed ? 0 : 1);
         Assert.Equal(!exposed, viewModel.IsLastStep);
@@ -101,6 +101,10 @@ public sealed class QuestionViewModelTests
             Assert.Equal(0, viewModel.CurrentIndex);
             _progress.Verify(p => p.SaveTestResultAsync("pcptsd5", 0, It.IsAny<string>(),
                 It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Once);
+            _navigation.Verify(n => n.GoToTestResultAsync(
+                It.Is<TestResultInfo>(result => result.AnalyzerId == TestIds.PcPtsd5NotAdministered
+                    && result.Interpretation == AppStrings.PcPtsd5NotAdministered && result.RecommendedTechnique == null),
+                It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 

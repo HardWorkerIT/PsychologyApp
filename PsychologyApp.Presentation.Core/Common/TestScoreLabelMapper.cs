@@ -35,7 +35,8 @@ public static class TestScoreLabelMapper
         "phq2" => AppStrings.Phq2Score(TestScoreBandClassifier.ClassifyPhq2(score)),
         "gad2" => AppStrings.Gad2Score(TestScoreBandClassifier.ClassifyGad2(score)),
         "rses" => AppStrings.RsesScore(TestScoreBandClassifier.ClassifyRses(score)),
-        "pcptsd5" => AppStrings.PcPtsd5Score(TestScoreBandClassifier.ClassifyPcPtsd5(score)),
+        TestIds.PcPtsd5 => AppStrings.PcPtsd5Score(TestScoreBandClassifier.ClassifyPcPtsd5(score)),
+        TestIds.PcPtsd5NotAdministered => AppStrings.PcPtsd5NotAdministered,
         "pcl5" => AppStrings.Pcl5Score(TestScoreBandClassifier.ClassifyPcl5(score)),
         _ => null
     };
@@ -101,7 +102,7 @@ public static class TestScoreLabelMapper
         PreferenceProfile16.AnalyzerId => PreferenceProfile16.DecodeTypeCode(score),
         BigFiveProfile.AnalyzerId => AppStrings.BigFiveProfileShort,
         Asrs6Screening.AnalyzerId => AppStrings.Asrs6Score(score),
-        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut => AppStrings.ReflectiveQuestionnaireCompletedTitle,
+        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut or TestIds.PcPtsd5NotAdministered => AppStrings.ReflectiveQuestionnaireCompletedTitle,
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) =>
             AppStrings.SelfReflectionResultTitle(TestScoreBandClassifier.ClassifySelfReflection(score)),
         _ => null
@@ -116,12 +117,13 @@ public static class TestScoreLabelMapper
         analyzerId != PreferenceProfile16.AnalyzerId
         && analyzerId != BigFiveProfile.AnalyzerId
         && analyzerId != Asrs6Screening.AnalyzerId
-        && analyzerId is not ("heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut)
+        && analyzerId is not ("heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut or TestIds.PcPtsd5NotAdministered)
         && !SelfReflectionProfile.IsAnalyzer(analyzerId);
 
     public static string? GetHistoryScore(string? analyzerId, int score) => analyzerId switch
     {
-        PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId or "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut => null,
+        PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId or "heck_hess" or "haer" or "hads_a" or "hads_d"
+            or TestIds.Pochebut or TestIds.PcPtsd5NotAdministered => null,
         Asrs6Screening.AnalyzerId => AppStrings.Asrs6Score(score),
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => null,
         _ => AppStrings.TestHistoryScore(score)

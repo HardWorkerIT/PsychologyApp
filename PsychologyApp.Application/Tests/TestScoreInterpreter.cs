@@ -7,10 +7,14 @@ public readonly record struct ScoreRange(int Min, int Max);
 
 public static class TestScoreInterpreter
 {
-    public static string? ResolveRecordedAnalyzer(string? analyzerId, string? recordedAnalyzerId) =>
-        analyzerId == TestIds.PochebutKeyedAnalyzer && recordedAnalyzerId != TestIds.PochebutKeyedAnalyzer
-            ? TestIds.Pochebut
-            : analyzerId;
+    public static string? ResolveRecordedAnalyzer(string? analyzerId, QuestionnaireResultDetail? detail) =>
+        analyzerId switch
+        {
+            TestIds.PochebutKeyedAnalyzer when detail?.AnalyzerId != TestIds.PochebutKeyedAnalyzer => TestIds.Pochebut,
+            TestIds.PcPtsd5 when detail?.AnalyzerId == TestIds.PcPtsd5NotAdministered
+                || detail?.Questions is [{ QuestionNumber: 0 }] => TestIds.PcPtsd5NotAdministered,
+            _ => analyzerId
+        };
 
     public static ScoreRange? GetScoreRange(string? analyzerId) => analyzerId switch
     {

@@ -56,10 +56,14 @@ public sealed class TestTrendService(
     }
 
     public IReadOnlyList<TestResultDTO> ComparableHistory(string testId, IReadOnlyList<TestResultDTO> history) =>
-        testId == TestIds.Pochebut
-            ? history.Where(result =>
-                detailService.TryParse(result.DetailJson)?.AnalyzerId == TestIds.PochebutKeyedAnalyzer).ToArray()
-            : history;
+        testId switch
+        {
+            TestIds.Pochebut => history.Where(result =>
+                detailService.TryParse(result.DetailJson)?.AnalyzerId == TestIds.PochebutKeyedAnalyzer).ToArray(),
+            TestIds.PcPtsd5 => history.Where(result => TestScoreInterpreter.ResolveRecordedAnalyzer(
+                testId, detailService.TryParse(result.DetailJson)) == testId).ToArray(),
+            _ => history
+        };
 
     public IReadOnlyList<TestScoreChartPoint> BuildChartPoints(IReadOnlyList<TestResultDTO> history)
     {

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using PsychologyApp.Application.Models.Tests;
 using PsychologyApp.Presentation.Features.RunTests;
 using PsychologyApp.Presentation.Shared.Common;
 
@@ -43,8 +44,10 @@ public partial class QuestionViewModel
         NotifyCompletionState();
         try
         {
-            QuestionnaireCompletionRequest request =
-                new(answeredScope, _session, _startedAtUtc);
+            TestSessionInfo completedSession = TraumaExposureDenied
+                ? new TestSessionInfo { TestId = _session.TestId, AnalyzerId = TestIds.PcPtsd5NotAdministered }
+                : _session;
+            QuestionnaireCompletionRequest request = new(answeredScope, completedSession, _startedAtUtc);
 
             _savedResult ??= await _runCoordinator.SaveQuestionnaireAsync(
                 request,

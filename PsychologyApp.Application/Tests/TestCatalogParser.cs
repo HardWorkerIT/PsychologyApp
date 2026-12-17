@@ -82,8 +82,9 @@ public static class TestCatalogParser
                 Number = index + 1,
                 Context = group.Text,
                 Answers = group.Answers
-                    .Select(answer => new Answer
+                    .Select((answer, answerIndex) => new Answer
                     {
+                        Number = answerIndex + 1,
                         Ball = answer.Ball,
                         Text = answer.Text,
                         Selected = false
