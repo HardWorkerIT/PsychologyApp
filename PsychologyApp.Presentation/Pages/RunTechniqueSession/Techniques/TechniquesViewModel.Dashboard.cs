@@ -11,7 +11,7 @@ namespace PsychologyApp.Presentation.Pages.RunTechniqueSession.Techniques;
 
 public partial class TechniquesViewModel
 {
-    private async Task RefreshDashboardOnAppearAsync()
+    private async Task RefreshDashboardOnAppearAsync(bool refreshRecommendation)
     {
         await _initGate.WaitAsync();
         try
@@ -20,6 +20,13 @@ public partial class TechniquesViewModel
             CancellationToken cancellationToken = timeoutSource.Token;
 
             await _databaseReadySignal.WaitAsync(cancellationToken);
+
+            if (!refreshRecommendation)
+            {
+                // The initial catalog load already resolved the recommendation and its activity indicators.
+                await RefreshClinicalDashboardAsync(cancellationToken);
+                return;
+            }
 
             Task<int> streakTask = _dashboardLoader.LoadStreakDaysAsync(cancellationToken);
             Task<(bool HasAnyActivity, bool IsReturning)> engagementTask =
@@ -47,29 +54,15 @@ public partial class TechniquesViewModel
 
             Task<bool> hasDraftTask =
                 _dashboardLoader.HasSessionDraftAsync(recommendation.TechniqueId, cancellationToken);
-            int savedNextStepsLoadVersion = Interlocked.Increment(ref _savedNextStepsLoadVersion);
-            Task<IReadOnlyList<SavedNextStep>> savedNextStepsTask =
-                _dashboardLoader.GetSavedNextStepsAsync(cancellationToken);
-            Task<PracticeClinicalDashboardSnapshot> clinicalTask =
-                _clinicalDashboardEnricher.LoadAsync(cancellationToken);
-
-            await Task.WhenAll(hasDraftTask, savedNextStepsTask, clinicalTask);
+            await Task.WhenAll(hasDraftTask, RefreshClinicalDashboardAsync(cancellationToken));
 
             bool hasDraft = await hasDraftTask;
-            IReadOnlyList<SavedNextStep> savedNextSteps = await savedNextStepsTask;
-            PracticeClinicalDashboardSnapshot clinical = await clinicalTask;
 
             await Dispatcher.RunAsync(() =>
             {
                 StreakDays = streakDays;
                 IsReturning = isReturning;
                 HasTodayDraft = hasDraft;
-                TherapyProgramBanner = clinical.TherapyProgramBanner;
-                ClinicalRiskBanner = clinical.ClinicalRiskBanner;
-                _clinicalDashboardLoaded = true;
-                OnPropertyChanged(nameof(IsPracticeFinderVisible));
-                NotifyPracticeAdProperties();
-                ApplyLoadedSavedNextSteps(savedNextSteps, savedNextStepsLoadVersion);
                 bool recommendationChanged = _todayTechniqueId != recommendation.TechniqueId;
                 _todayTechniqueId = recommendation.TechniqueId;
                 TodayReasonText = recommendation.ReasonText;
@@ -99,6 +92,26 @@ public partial class TechniquesViewModel
         {
             _initGate.Release();
         }
+    }
+
+    private async Task RefreshClinicalDashboardAsync(CancellationToken cancellationToken)
+    {
+        int savedNextStepsLoadVersion = Interlocked.Increment(ref _savedNextStepsLoadVersion);
+        Task<IReadOnlyList<SavedNextStep>> savedNextStepsTask = _dashboardLoader.GetSavedNextStepsAsync(cancellationToken);
+        Task<PracticeClinicalDashboardSnapshot> clinicalTask = _clinicalDashboardEnricher.LoadAsync(cancellationToken);
+        await Task.WhenAll(savedNextStepsTask, clinicalTask);
+        IReadOnlyList<SavedNextStep> savedNextSteps = await savedNextStepsTask;
+        PracticeClinicalDashboardSnapshot clinical = await clinicalTask;
+
+        await Dispatcher.RunAsync(() =>
+        {
+            TherapyProgramBanner = clinical.TherapyProgramBanner;
+            ClinicalRiskBanner = clinical.ClinicalRiskBanner;
+            _clinicalDashboardLoaded = true;
+            OnPropertyChanged(nameof(IsPracticeFinderVisible));
+            NotifyPracticeAdProperties();
+            ApplyLoadedSavedNextSteps(savedNextSteps, savedNextStepsLoadVersion);
+        });
     }
 
     private async Task ApplyTechniqueMessageAsync(TechniqueMessage message)

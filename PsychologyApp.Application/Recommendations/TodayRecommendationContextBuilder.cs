@@ -72,12 +72,22 @@ public static class TodayRecommendationContextBuilder
             }
         }
 
+        TestResultDTO? recentTest = await recentTestTask.ConfigureAwait(false);
+        if (draftTechniqueId is null && recentTest is not null
+            && TechniqueRecommendationService.RecommendFromTest(recentTest) is null)
+        {
+            DateTime now = time.GetUtcNow().UtcDateTime;
+            IReadOnlyList<TestResultDTO> recentResults = await progress.GetTestResultsBetweenAsync(
+                now.AddDays(-7), now, cancellationToken: cancellationToken).ConfigureAwait(false);
+            recentTest = recentResults.FirstOrDefault(result => TechniqueRecommendationService.RecommendFromTest(result) is not null);
+        }
+
         TherapyProgramStateDTO? program = programTask is null ? null : await programTask.ConfigureAwait(false);
         IReadOnlyDictionary<string, double> effectiveness = ComputeEffectiveness(await sessionResultsTask.ConfigureAwait(false));
 
         return new TodayRecommendationContext(
             concern,
-            await recentTestTask.ConfigureAwait(false),
+            recentTest,
             todayMood,
             await datesTask.ConfigureAwait(false),
             draftTechniqueId,

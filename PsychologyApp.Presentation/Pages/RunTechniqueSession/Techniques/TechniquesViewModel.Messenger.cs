@@ -30,11 +30,15 @@ public partial class TechniquesViewModel
 
     public async Task RefreshOnAppearAsync()
     {
-        if (!_initialized)
+        bool firstAppearance = !_initialized;
+        if (firstAppearance)
         {
             await EnsureInitializedAsync();
         }
 
-        await RefreshDashboardOnAppearAsync();
+        if (_initialized)
+        {
+            await RefreshDashboardOnAppearAsync(refreshRecommendation: !firstAppearance);
+        }
     }
 }

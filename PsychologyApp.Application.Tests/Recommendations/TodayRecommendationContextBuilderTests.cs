@@ -10,6 +10,29 @@ namespace PsychologyApp.Application.Tests.Recommendations;
 public sealed class TodayRecommendationContextBuilderTests
 {
     [Fact]
+    public async Task AnIneligibleLatestTestDoesNotHideThePreviousEligibleResult()
+    {
+        TimeProvider time = new LocalMidnightClock();
+        DateTime now = time.GetUtcNow().UtcDateTime;
+        TestResultDTO ipip = new() { TestId = "ipip_attention", Score = 35, CompletedAt = now.AddHours(-1) };
+        TestResultDTO gad = new() { TestId = "gad7", Score = 11, CompletedAt = now.AddDays(-1) };
+        Mock<IUserProgressService> progress = CreateProgress();
+        progress.Setup(p => p.GetMostRecentTestResultAsync(TimeSpan.FromDays(7), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ipip);
+        progress.Setup(p => p.GetTestResultsBetweenAsync(now.AddDays(-7), now, 1000, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([ipip, gad]);
+
+        TodayRecommendationContext context = await TodayRecommendationContextBuilder.BuildAsync(
+            progress.Object, OnboardingConcernKeys.Explore, timeProvider: time);
+        TechniqueRecommendationService recommendations = new(time);
+
+        Assert.Same(gad, context.RecentTestResult);
+        Assert.Equal(TechniqueId.CheckTheFacts, recommendations.ResolveTodayTechnique(context).TechniqueId);
+        Assert.NotEqual(TodayRecommendationSource.RecentTest,
+            recommendations.ResolveTodayTechnique(context with { RecentTestResult = ipip }).Source);
+    }
+
+    [Fact]
     public async Task BuildAsync_AveragesSudsDropPerTechniqueWithEnoughSessions()
     {
         Mock<IUserProgressService> progress = CreateProgress();

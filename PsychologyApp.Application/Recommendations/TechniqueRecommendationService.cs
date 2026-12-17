@@ -112,12 +112,8 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
         if (context.RecentTestResult is { Score: not null } test
             && test.CompletedAt >= nowUtc.AddDays(-7)
             && test.CompletedAt <= nowUtc
-            && test.TestId is not (TestIds.LuscherStandard or TestIds.LuscherBrief or TestIds.Pochebut
-                or "heck_hess" or "haer" or "hads_a" or "hads_d"))
+            && RecommendFromTest(test) is TechniqueId fromTest)
         {
-            TechniqueId fromTest = TestScoreRecommendation.RecommendTechnique(test.TestId, test.Score.Value)
-                ?? TechniqueId.Grounding;
-
             return new TodayRecommendationDecision(fromTest, TodayRecommendationSource.RecentTest, test.TestId);
         }
 
@@ -142,6 +138,11 @@ public sealed class TechniqueRecommendationService(TimeProvider? timeProvider = 
             : TodayRecommendationSource.OnboardingConcern;
         return new TodayRecommendationDecision(fromPool, source);
     }
+
+    internal static TechniqueId? RecommendFromTest(TestResultDTO? test) =>
+        test is { Score: int score } && TestScoreInterpreter.IsKnownAnalyzer(test.TestId)
+            ? TestScoreRecommendation.RecommendTechnique(test.TestId, score)
+            : null;
 
     public TechniqueId ResolveNextAfterCompletion(
         TodayRecommendationContext context,
