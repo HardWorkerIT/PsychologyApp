@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using PsychologyApp.Presentation.Shared.Common.Diagnostics;
 using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Navigation;
 
@@ -5,6 +7,33 @@ namespace PsychologyApp.Presentation.App;
 
 public partial class AppShell
 {
+    private bool _menuNeedsRefresh = true;
+
+    private void OnFlyoutPresentationChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(FlyoutIsPresented) && FlyoutIsPresented && _menuNeedsRefresh)
+        {
+            RefreshMenu();
+        }
+    }
+
+    private void InvalidateMenu()
+    {
+        _menuNeedsRefresh = true;
+        if (FlyoutIsPresented)
+        {
+            RefreshMenu();
+        }
+    }
+
+    private void RefreshMenu()
+    {
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        BuildMenu();
+        _menuNeedsRefresh = false;
+        PerfTrace.Measure("Shell menu built", started);
+    }
+
     /// <summary>
     /// Fills the burger menu. Its pages open over the current tab, so the tabs stay where they were and Back returns to them; whatever
     /// was open over the tab is closed first, so the menu never stacks one section on another.

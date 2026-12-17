@@ -112,6 +112,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
             app.RequestedThemeChanged += OnRequestedThemeChanged;
         }
         HandlerChanged += OnShellHandlerChanged;
+        PropertyChanged += OnFlyoutPresentationChanged;
         PerfTrace.StartStallWatchdog(Dispatcher);
         Navigating += OnShellNavigating;
         Navigated += OnShellNavigated;
