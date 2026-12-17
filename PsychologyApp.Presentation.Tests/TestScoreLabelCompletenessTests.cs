@@ -62,4 +62,16 @@ public sealed partial class TestScoreLabelCompletenessTests
         Assert.Null(TestScoreLabelMapper.GetSummary("nope", 5));
         Assert.Null(TestScoreLabelMapper.GetDetail(null, 5));
     }
+
+    [Theory]
+    [InlineData("heck_hess")]
+    [InlineData("haer")]
+    public void Reflection_without_interpretable_scoring_displays_answers_instead_of_a_mark(string id)
+    {
+        string? title = TestScoreLabelMapper.GetProfileCode(id, 17);
+        Assert.False(string.IsNullOrWhiteSpace(title));
+        Assert.Equal(title, TestScoreLabelMapper.GetProfileCode(id, 35));
+        Assert.Null(TestScoreLabelMapper.GetHistoryScore(id, 17));
+        Assert.False(TestScoreLabelMapper.ShouldLoadTrend(id));
+    }
 }

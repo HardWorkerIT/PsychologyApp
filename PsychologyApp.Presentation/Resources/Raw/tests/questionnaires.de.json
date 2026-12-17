@@ -8,8 +8,8 @@
     "betterWhen": "none",
     "description": "40 Aussagen laden dazu ein, über eigene emotionale Reaktionen nachzudenken. Der Punktwert ist keine diagnostische Einschätzung.",
     "algorithm": [
-      "1. Du erhältst eine Liste von Aussagen.",
-      "2. Antworte bei jeder Aussage mit Ja, wenn du zustimmst (sie auf dich zutrifft), oder mit Nein, wenn nicht."
+      "Wähle Ja, wenn die Aussage im Allgemeinen auf dich zutrifft, sonst Nein.",
+      "Nach dem Abschluss kannst du deine Antworten erneut ansehen."
     ],
     "comment": "Nutze die Antworten als Denkanstoß, nicht als Etikett. Wenn dich etwas beunruhigt, besprich es mit einer qualifizierten Fachperson.",
     "analyzerId": "heck_hess",
@@ -74,8 +74,8 @@
     "betterWhen": "none",
     "description": "40 Aussagen zur Selbstreflexion über Verhalten und Beziehungen. Dies ist weder Robert Hares PCL-R noch eine Einschätzung von Psychopathie; aus den Antworten lassen sich keine Diagnosen oder Etiketten ableiten.",
     "algorithm": [
-      "1. Du erhältst eine Liste von Aussagen.",
-      "2. Gib bei jeder Aussage eine der vorgeschlagenen Antworten."
+      "Wähle Ja, wenn die Aussage im Allgemeinen auf dich zutrifft, sonst Nein.",
+      "Nach dem Abschluss kannst du deine Antworten erneut ansehen."
     ],
     "comment": "Nutze die Antworten als Denkanstoß, nicht als Etikett. Wenn dich etwas beunruhigt, besprich es mit einer qualifizierten Fachperson.",
     "analyzerId": "haer",

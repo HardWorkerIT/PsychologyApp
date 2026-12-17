@@ -107,6 +107,7 @@ public static class TestScoreLabelMapper
         PreferenceProfile16.AnalyzerId => PreferenceProfile16.DecodeTypeCode(score),
         BigFiveProfile.AnalyzerId => AppStrings.BigFiveProfileShort,
         Asrs6Screening.AnalyzerId => AppStrings.Asrs6Score(score),
+        "heck_hess" or "haer" => AppStrings.ReflectiveQuestionnaireCompletedTitle,
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) =>
             AppStrings.SelfReflectionResultTitle(TestScoreBandClassifier.ClassifySelfReflection(score)),
         _ => null
@@ -127,7 +128,7 @@ public static class TestScoreLabelMapper
 
     public static string? GetHistoryScore(string? analyzerId, int score) => analyzerId switch
     {
-        PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId => null,
+        PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId or "heck_hess" or "haer" => null,
         Asrs6Screening.AnalyzerId => AppStrings.Asrs6Score(score),
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => null,
         _ => AppStrings.TestHistoryScore(score)

@@ -8,8 +8,8 @@
     "betterWhen": "none",
     "description": "40 afirmações convidam à reflexão sobre reações emocionais. A pontuação não é uma avaliação clínica.",
     "algorithm": [
-      "1. Você recebe uma lista de afirmações.",
-      "2. Para cada afirmação, responda Sim se concordar (se for verdade para você) ou Não se discordar."
+      "Escolha Sim se a afirmação costuma descrever você, ou Não se não for o seu caso.",
+      "Depois de concluir, você pode rever suas respostas."
     ],
     "comment": "Use as respostas como ponto de reflexão, não como rótulo. Se algo preocupar você, converse com um profissional qualificado.",
     "analyzerId": "heck_hess",
@@ -74,8 +74,8 @@
     "betterWhen": "none",
     "description": "40 afirmações para refletir sobre comportamento e relacionamentos. Não é o PCL-R de Robert Hare nem avalia psicopatia; as respostas não permitem diagnosticar nem rotular ninguém.",
     "algorithm": [
-      "1. Você recebe uma lista de afirmações.",
-      "2. Para cada afirmação, escolha uma das respostas sugeridas."
+      "Escolha Sim se a afirmação costuma descrever você, ou Não se não for o seu caso.",
+      "Depois de concluir, você pode rever suas respostas."
     ],
     "comment": "Use as respostas como ponto de reflexão, não como rótulo. Se algo preocupar você, converse com um profissional qualificado.",
     "analyzerId": "haer",

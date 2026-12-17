@@ -8,8 +8,8 @@
     "betterWhen": "none",
     "description": "Forty statements invite reflection on emotional reactions. The score is not a clinical assessment.",
     "algorithm": [
-      "1. You are given a list of statements.",
-      "2. For each statement, answer Yes if you agree (consider it true for you) or No if you disagree."
+      "Choose Yes if the statement generally describes you, or No if it doesn’t.",
+      "You can review your answers after you finish."
     ],
     "comment": "Use your answers as prompts for reflection, not as a label. If they concern you, discuss them with a qualified professional.",
     "analyzerId": "heck_hess",
@@ -68,8 +68,8 @@
     "betterWhen": "none",
     "description": "A 40-item prompt set for reflecting on behavior and relationships. It is not Robert Hare’s PCL-R and does not assess psychopathy; answers cannot diagnose or label you or anyone else.",
     "algorithm": [
-      "1. You are given a list of statements.",
-      "2. For each statement, give one of the suggested answers."
+      "Choose Yes if the statement generally describes you, or No if it doesn’t.",
+      "You can review your answers after you finish."
     ],
     "comment": "Use your answers as prompts for reflection, not as a label. If they concern you, discuss them with a qualified professional.",
     "analyzerId": "haer",
