@@ -446,6 +446,7 @@
     ],
     "comment": "Dies erfasst körperliche Beschwerden; es ist keine Diagnose. Geh zu einer Ärztin oder einem Arzt, wenn sie anhalten.",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "Trifft nicht zu",
     "answers": [
       "Nicht beeinträchtigt",
       "Wenig beeinträchtigt",
@@ -697,6 +698,7 @@
     ],
     "comment": "Das ist ein kurzes Screening, keine Diagnose. Bei drei oder mehr „Ja“-Antworten mach die ausführliche PCL-5-Skala und wende dich an eine Traumafachperson.",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "Haben Sie jemals ein besonders beängstigendes, schreckliches oder traumatisches Ereignis erlebt?",
     "answers": [
       "Ja",
       "Nein"

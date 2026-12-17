@@ -34,7 +34,8 @@ public sealed class QuestionViewModelTests
             Answers = [new Answer { Number = 1, Ball = 0, Text = "never" }, new Answer { Number = 2, Ball = 1, Text = "often" }]
         }).ToList();
 
-    private QuestionViewModel Create(int count = 3, bool single = true, string? testId = "gad7")
+    private QuestionViewModel Create(int count = 3, bool single = true, string? testId = "gad7",
+        string analyzerId = "gad7", List<TestQuestion>? questions = null)
     {
         _scoring.Setup(s => s.TryValidateAllAnswered(It.IsAny<IEnumerable<TestQuestion>>()))
             .Returns<IEnumerable<TestQuestion>>(qs => qs.All(q => q.Answers.Any(a => a.Selected)));
@@ -51,7 +52,7 @@ public sealed class QuestionViewModelTests
         QuestionnaireSubmissionService submission = new(_scoring.Object);
         TestRunCoordinator coordinator = new(submission, new QuestionnaireDetailBuilder(_detail.Object, _catalog.Object), _care.Object);
         return new QuestionViewModel(
-            Questions(count),
+            questions ?? Questions(count),
             score => $"score {score}",
             single,
             _toasts.Object,
@@ -62,11 +63,46 @@ public sealed class QuestionViewModelTests
             coordinator,
             _catalog.Object,
             NullLogger<QuestionViewModel>.Instance,
-            testId is null ? null : new TestSessionInfo { TestId = testId, AnalyzerId = "gad7" });
+            testId is null ? null : new TestSessionInfo { TestId = testId, AnalyzerId = analyzerId });
     }
 
     private static void Pick(QuestionViewModel viewModel, int answerIndex) =>
         viewModel.CurrentAnswers[answerIndex].SelectCommand.Execute(null);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TraumaScreenOnlyAsksSymptomQuestionsWhenExposureIsEndorsed(bool exposed)
+    {
+        List<TestQuestion> questions =
+        [
+            new TestQuestion
+            {
+                Number = 0,
+                Answers = [new Answer { Number = 1, Ball = 0, Text = "Yes" }, new Answer { Number = 2, Ball = 0, Text = "No" }]
+            },
+            .. Questions(5)
+        ];
+        QuestionViewModel viewModel = Create(testId: "pcptsd5", analyzerId: "pcptsd5", questions: questions);
+        _scoring.Setup(s => s.Calculate(It.Is<IEnumerable<TestQuestion>>(qs => qs.Count() == 1), "pcptsd5"))
+            .Returns(new QuestionnaireScoringResult(0, 0, null, "pcptsd5"));
+
+        Pick(viewModel, exposed ? 0 : 1);
+        Assert.Equal(!exposed, viewModel.IsLastStep);
+        if (exposed)
+        {
+            await VmTestHelpers.WaitUntilAsync(() => viewModel.CurrentIndex == 1);
+            _progress.Verify(p => p.SaveTestResultAsync(It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
+                It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+        else
+        {
+            await VmTestHelpers.RunAsync(viewModel.NextCommand);
+            Assert.Equal(0, viewModel.CurrentIndex);
+            _progress.Verify(p => p.SaveTestResultAsync("pcptsd5", 0, It.IsAny<string>(),
+                It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+    }
 
     [Fact]
     public void TheFirstQuestionIsShownWithItsAnswersAndNoBackButton()

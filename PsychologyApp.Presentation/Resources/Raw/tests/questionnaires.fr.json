@@ -446,6 +446,7 @@
     ],
     "comment": "Cet outil dépiste les symptômes somatiques ; ce n'est pas un diagnostic. Consultez un médecin si les symptômes persistent.",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "Sans objet",
     "answers": [
       "Pas du tout gêné·e",
       "Un peu gêné·e",
@@ -697,6 +698,7 @@
     ],
     "comment": "C'est un dépistage court, pas un diagnostic. Avec trois « oui » ou plus, passez l'échelle détaillée PCL-5 et consultez un spécialiste du traumatisme.",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "Avez-vous déjà vécu un événement particulièrement effrayant, horrible ou traumatisant ?",
     "answers": [
       "Oui",
       "Non"

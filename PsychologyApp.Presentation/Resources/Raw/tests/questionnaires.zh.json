@@ -446,6 +446,7 @@
     ],
     "comment": "这是对躯体症状的筛查，不是诊断。如果症状持续，请去看医生。",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "不适用",
     "answers": [
       "没有困扰",
       "有一点困扰",
@@ -697,6 +698,7 @@
     ],
     "comment": "这是简短筛查，不是诊断。如果有三个或以上回答“是”，请做更详细的 PCL-5 量表，并去看创伤方面的专业人士。",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "您是否曾经历过特别可怕、恐怖或造成创伤的事件？",
     "answers": [
       "是",
       "否"

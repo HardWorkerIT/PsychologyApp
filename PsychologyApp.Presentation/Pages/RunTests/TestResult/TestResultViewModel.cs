@@ -119,6 +119,7 @@ public partial class TestResultViewModel : BaseViewModel
         {
             IReadOnlyList<TestResultDTO> history =
                 await _userProgressService.GetTestResultHistoryAsync(_result.TestId, 50);
+            history = _trendResolver.ComparableHistory(_result.TestId, history);
 
             TestTrendSnapshot? snapshot = null;
             if (history.Count >= 2)

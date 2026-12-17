@@ -446,6 +446,7 @@
     ],
     "comment": "Isto rastreia sintomas somáticos; não é um diagnóstico. Procure um médico se os sintomas continuarem.",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "Não se aplica",
     "answers": [
       "Não incomodou",
       "Incomodou um pouco",
@@ -697,6 +698,7 @@
     ],
     "comment": "Isto é um rastreio curto, não um diagnóstico. Com três ou mais respostas \"sim\", faça a escala detalhada PCL-5 e procure um especialista em trauma.",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "Já viveu algum acontecimento especialmente assustador, terrível ou traumático?",
     "answers": [
       "Sim",
       "Não"

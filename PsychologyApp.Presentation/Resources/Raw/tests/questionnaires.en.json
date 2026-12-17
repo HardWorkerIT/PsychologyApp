@@ -394,6 +394,7 @@
     ],
     "comment": "This screens somatic symptoms; it is not a diagnosis. See a doctor if symptoms persist.",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "Not applicable",
     "answers": [
       "Not bothered at all",
       "Bothered a little",
@@ -610,6 +611,7 @@
     ],
     "comment": "This is a short screen, not a diagnosis. With three or more \"yes\" answers, take the detailed PCL-5 scale and see a trauma specialist.",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "Have you ever experienced an event that was especially frightening, horrible, or traumatic?",
     "answers": [
       "Yes",
       "No"

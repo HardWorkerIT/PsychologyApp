@@ -19,6 +19,8 @@ public interface ITestTrendService
         CancellationToken cancellationToken = default);
 
     IReadOnlyList<TestScoreChartPoint> BuildChartPoints(IReadOnlyList<TestResultDTO> history);
+
+    IReadOnlyList<TestResultDTO> ComparableHistory(string testId, IReadOnlyList<TestResultDTO> history);
 }
 
 public sealed class TestTrendService(
@@ -42,8 +44,8 @@ public sealed class TestTrendService(
         IReadOnlyList<TestResultDTO> history =
             await userProgressService.GetTestResultHistoryAsync(testId, 2, cancellationToken).ConfigureAwait(false);
 
-        if (history.Count < 2 || (testId == TestIds.Pochebut && history.Any(result =>
-            detailService.TryParse(result.DetailJson)?.AnalyzerId != TestIds.PochebutKeyedAnalyzer)))
+        history = ComparableHistory(testId, history);
+        if (history.Count < 2)
         {
             return null;
         }
@@ -52,6 +54,12 @@ public sealed class TestTrendService(
         TestTrendKind kind = Compare(history[0].Score, history[1].Score, direction);
         return new TestTrendEvaluation(kind, kind is not TestTrendKind.None);
     }
+
+    public IReadOnlyList<TestResultDTO> ComparableHistory(string testId, IReadOnlyList<TestResultDTO> history) =>
+        testId == TestIds.Pochebut
+            ? history.Where(result =>
+                detailService.TryParse(result.DetailJson)?.AnalyzerId == TestIds.PochebutKeyedAnalyzer).ToArray()
+            : history;
 
     public IReadOnlyList<TestScoreChartPoint> BuildChartPoints(IReadOnlyList<TestResultDTO> history)
     {

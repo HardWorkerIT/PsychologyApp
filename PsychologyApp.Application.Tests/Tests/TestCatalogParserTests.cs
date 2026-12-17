@@ -37,6 +37,15 @@ public sealed class TestCatalogParserTests
         }
 
         Assert.Equal(40, new QuestionnaireScoringService().Calculate(pochebut.Questions, pochebut.AnalyzerId).Score);
+        TestDefinition trauma = Assert.Single(catalog, test => test.TestId == "pcptsd5");
+        Assert.Equal(6, trauma.Questions!.Count);
+        Assert.Equal(0, trauma.Questions[0].Number);
+        Assert.False(string.IsNullOrWhiteSpace(trauma.Questions[0].Context));
+        Assert.Equal(new[] { 0, 0 }, trauma.Questions[0].Answers.Select(answer => answer.Ball));
+        TestDefinition somatic = Assert.Single(catalog, test => test.TestId == "phq15");
+        Assert.Equal(new[] { 0, 1, 2, 0 }, somatic.Questions![3].Answers.Select(answer => answer.Ball));
+        Assert.All(somatic.Questions.Where(question => question.Number != 4),
+            question => Assert.Equal(3, question.Answers.Count));
 
         void AssertResult(string id, int firstReverseItem)
         {

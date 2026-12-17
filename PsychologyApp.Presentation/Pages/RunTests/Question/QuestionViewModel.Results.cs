@@ -26,7 +26,8 @@ public partial class QuestionViewModel
             return;
         }
 
-        if (_savedResult is null && !_submissionService.TryValidateAllAnswered(Questions))
+        var answeredScope = TraumaExposureDenied ? Questions.Take(1) : Questions;
+        if (_savedResult is null && !_submissionService.TryValidateAllAnswered(answeredScope))
         {
             _toastService.LongToast(AppStrings.TestsAnswerAllToast);
             return;
@@ -43,7 +44,7 @@ public partial class QuestionViewModel
         try
         {
             QuestionnaireCompletionRequest request =
-                new(Questions, _session, _startedAtUtc);
+                new(answeredScope, _session, _startedAtUtc);
 
             _savedResult ??= await _runCoordinator.SaveQuestionnaireAsync(
                 request,

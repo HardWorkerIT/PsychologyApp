@@ -446,6 +446,7 @@
     ],
     "comment": "Evalúa síntomas somáticos; no es un diagnóstico. Consulta a un médico si los síntomas continúan.",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "No se aplica",
     "answers": [
       "No me ha molestado",
       "Me ha molestado un poco",
@@ -697,6 +698,7 @@
     ],
     "comment": "Es un cribado breve, no un diagnóstico. Con tres o más «sí», haz la escala detallada PCL-5 y consulta a un especialista en trauma.",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "¿Ha vivido alguna vez un suceso especialmente aterrador, horrible o traumático?",
     "answers": [
       "Sí",
       "No"
