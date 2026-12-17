@@ -59,6 +59,22 @@ public sealed class HelpInsightsTests
     }
 
     [Fact]
+    public void Skipped_symptom_questions_do_not_count_as_a_measurement()
+    {
+        TestResultDTO skipped = new()
+        {
+            TestId = "pcptsd5",
+            Score = 0,
+            CompletedAt = Now,
+            DetailJson = """{"AnalyzerId":"pcptsd5_not_administered","Questions":[]}"""
+        };
+        TestProgress progress = Assert.Single(HelpInsights.TestProgress(
+            [Test("pcptsd5", 3, 5), skipped], _ => ScoreDirection.LowerIsBetter, Now));
+
+        Assert.Equal((3, 3, 1, TestTrendKind.None), (progress.First, progress.Latest, progress.Results, progress.Trend));
+    }
+
+    [Fact]
     public void A_factor_counts_only_with_enough_entries_on_both_sides_and_a_real_difference()
     {
         MoodWithFactors Entry(int mood, params string[] factors) => new(mood, factors);

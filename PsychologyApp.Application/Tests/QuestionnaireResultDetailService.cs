@@ -69,7 +69,9 @@ public sealed class QuestionnaireResultDetailService : IQuestionnaireResultDetai
             ? null
             : JsonSerializer.Serialize(detail, TestJsonSerializerContext.Default.QuestionnaireResultDetail);
 
-    public QuestionnaireResultDetail? TryParse(string? detailJson)
+    public QuestionnaireResultDetail? TryParse(string? detailJson) => Parse(detailJson);
+
+    internal static QuestionnaireResultDetail? Parse(string? detailJson)
     {
         if (string.IsNullOrWhiteSpace(detailJson))
         {

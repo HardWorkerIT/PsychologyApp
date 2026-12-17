@@ -10,7 +10,7 @@ namespace PsychologyApp.Application.Tests.ClinicalCare;
 
 public sealed class SpecialistSummaryServiceTests
 {
-    private static SpecialistSummaryService Create()
+    private static SpecialistSummaryService Create(params TestResultDTO[] tests)
     {
         DateTime recent = DateTime.UtcNow.AddDays(-2);
         Mock<IUserProgressService> progress = new();
@@ -19,7 +19,9 @@ public sealed class SpecialistSummaryServiceTests
         progress.Setup(p => p.CountTechniqueCompletionsBetweenAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(0);
         progress.Setup(p => p.GetTestResultsBetweenAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new TestResultDTO { TestId = "phq9", Score = 14, Summary = "moderate", CompletedAt = recent }]);
+            .ReturnsAsync(tests.Length == 0
+                ? [new TestResultDTO { TestId = "phq9", Score = 14, Summary = "moderate", CompletedAt = recent }]
+                : tests);
 
         Mock<IClinicalCareService> care = new();
         care.Setup(c => c.GetLatestRiskAssessmentAsync(It.IsAny<CancellationToken>()))
@@ -52,5 +54,23 @@ public sealed class SpecialistSummaryServiceTests
 
         Assert.Equal(summaries.Count, summaries.Distinct().Count());
         Assert.Equal(await service.BuildSummaryAsync("en"), await service.BuildSummaryAsync("it"));
+    }
+
+    [Fact]
+    public async Task The_export_excludes_unsuitable_scores_and_keeps_the_latest_completed_measurement()
+    {
+        DateTime recent = DateTime.UtcNow.AddDays(-1);
+        SpecialistSummaryService service = Create(
+            new() { TestId = "hads_a", Score = 13, Summary = "obsolete clinical label", CompletedAt = recent },
+            new() { TestId = "pochebut", Score = 24, Summary = "obsolete key", CompletedAt = recent },
+            new() { TestId = "pcptsd5", Score = 0, Summary = "skipped symptoms", CompletedAt = recent,
+                DetailJson = """{"Questions":[{"QuestionNumber":0}]}""" },
+            new() { TestId = "pcptsd5", Score = 3, Summary = "completed symptom screen", CompletedAt = recent.AddDays(-1) });
+
+        string summary = await service.BuildSummaryAsync("en");
+
+        Assert.DoesNotContain("obsolete", summary);
+        Assert.DoesNotContain("skipped symptoms", summary);
+        Assert.Contains("completed symptom screen", summary);
     }
 }

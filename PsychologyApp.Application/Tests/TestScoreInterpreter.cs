@@ -1,5 +1,6 @@
 using PsychologyApp.Domain.Tests;
 using PsychologyApp.Application.Models.Tests;
+using PsychologyApp.Application.Models;
 
 namespace PsychologyApp.Application.Tests;
 
@@ -7,6 +8,16 @@ public readonly record struct ScoreRange(int Min, int Max);
 
 public static class TestScoreInterpreter
 {
+    internal static bool IsReportableResult(TestResultDTO result) => result.TestId switch
+    {
+        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.PcPtsd5NotAdministered => false,
+        TestIds.Pochebut => ResolveRecordedAnalyzer(TestIds.PochebutKeyedAnalyzer,
+            QuestionnaireResultDetailService.Parse(result.DetailJson)) == TestIds.PochebutKeyedAnalyzer,
+        TestIds.PcPtsd5 => ResolveRecordedAnalyzer(TestIds.PcPtsd5,
+            QuestionnaireResultDetailService.Parse(result.DetailJson)) == TestIds.PcPtsd5,
+        _ => true
+    };
+
     public static string? ResolveRecordedAnalyzer(string? analyzerId, QuestionnaireResultDetail? detail) =>
         analyzerId switch
         {

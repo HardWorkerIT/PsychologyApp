@@ -1,6 +1,7 @@
 using PsychologyApp.Application.Abstractions.Persistence;
 using PsychologyApp.Application.Chat;
 using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Tests;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Domain.ClinicalCare;
 using System.Text;
@@ -34,6 +35,7 @@ public sealed class SpecialistSummaryService(
             1000,
             cancellationToken).ConfigureAwait(false);
         List<TestResultDTO> latestPerTest = allTests
+            .Where(TestScoreInterpreter.IsReportableResult)
             .GroupBy(result => result.TestId)
             .Select(group => group.OrderByDescending(result => result.CompletedAt).First())
             .OrderByDescending(result => result.CompletedAt)

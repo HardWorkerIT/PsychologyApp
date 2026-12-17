@@ -1,4 +1,5 @@
 using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Tests;
 using PsychologyApp.Domain.Tests;
 
 namespace PsychologyApp.Application.Insights;
@@ -55,6 +56,7 @@ public static class HelpInsights
     public static IReadOnlyList<TestProgress> TestProgress(IEnumerable<TestResultDTO> results, Func<string, ScoreDirection> direction, DateTime nowUtc) =>
         results
             .Where(result => result.CompletedAt <= nowUtc && result.Score is not null && !string.IsNullOrWhiteSpace(result.TestId))
+            .Where(TestScoreInterpreter.IsReportableResult)
             .GroupBy(result => result.TestId)
             .Select(group => (Direction: direction(group.Key), Ordered: group.OrderBy(result => result.CompletedAt).ToList()))
             .Where(test => test.Direction != ScoreDirection.None)
