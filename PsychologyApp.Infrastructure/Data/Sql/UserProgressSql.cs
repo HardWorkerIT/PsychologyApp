@@ -142,11 +142,19 @@ internal static class UserProgressSql
             UpdatedAt = excluded.UpdatedAt;
         """;
 
+    // Older versions saved an empty list in place of deleting its draft. Keep unrelated draft formats intact.
+    private const string NonEmptySessionDraft = """
+        CASE WHEN TechniqueKey IN ('Paper', 'Copied', 'Polarity') AND json_valid(PayloadJson)
+            THEN coalesce(json_array_length(PayloadJson, '$.Items'), json_array_length(PayloadJson, '$.items'), -1) <> 0
+            ELSE 1
+        END
+        """;
+
     internal const string SelectSessionDraft =
-        "SELECT PayloadJson FROM SessionDrafts WHERE TechniqueKey = @techniqueKey;";
+        "SELECT PayloadJson FROM SessionDrafts WHERE TechniqueKey = @techniqueKey AND " + NonEmptySessionDraft + ";";
 
     internal const string SelectSessionDraftKeys =
-        "SELECT TechniqueKey FROM SessionDrafts WHERE TechniqueKey IN @techniqueKeys;";
+        "SELECT TechniqueKey FROM SessionDrafts WHERE TechniqueKey IN @techniqueKeys AND " + NonEmptySessionDraft + ";";
 
     internal const string DeleteSessionDraft =
         "DELETE FROM SessionDrafts WHERE TechniqueKey = @techniqueKey;";

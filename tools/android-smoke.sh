@@ -6,6 +6,9 @@ APK_DIR="${1:?apk directory}"
 PKG="${2:-com.subconscious.psychologyapp}"
 MAX_START_MS="${MAX_START_MS:-8000}"
 
+# Retain the package-manager and launch diagnostics even when an early step fails.
+: > install.txt
+trap 'if [ ! -s logcat.txt ]; then timeout 15s adb logcat -d > logcat.txt 2>&1 || true; fi' EXIT
 shopt -s nullglob
 apks=("$APK_DIR"/*-Signed.apk)
 if [ "${#apks[@]}" -ne 1 ]; then
@@ -14,7 +17,7 @@ if [ "${#apks[@]}" -ne 1 ]; then
 fi
 APK=${apks[0]}
 echo "installing $APK"
-if ! adb install -r "$APK"; then
+if ! adb install -r "$APK" 2>&1 | tee install.txt; then
   echo "FAIL: adb could not install the signed APK"
   exit 1
 fi

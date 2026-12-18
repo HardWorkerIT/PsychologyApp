@@ -1,5 +1,6 @@
 using Moq;
 using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Models.Tests;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Entities.Test;
 using PsychologyApp.Presentation.Features.RunTests;
@@ -16,6 +17,37 @@ public sealed class TestResultViewModelTests
     public TestResultViewModelTests()
     {
         AppStrings.LanguageOverride = UserPreferences.DefaultLanguage;
+    }
+
+    [Fact]
+    public async Task PochebutResultDoesNotPlotOrCompareAttemptsWithTheOldKey()
+    {
+        var catalog = new Mock<ITestCatalogService>();
+        var progress = new Mock<IUserProgressService>();
+        QuestionnaireResultDetailService details = new();
+        DateTime day = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
+        string? corrected = details.Serialize(new QuestionnaireResultDetail(
+            TestIds.Pochebut, TestIds.PochebutKeyedAnalyzer, day, 60, null, []));
+        progress.Setup(p => p.GetTestResultHistoryAsync(TestIds.Pochebut, 50, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<TestResultDTO>
+            {
+                new() { Score = 2, CompletedAt = day, DetailJson = corrected },
+                new() { Score = 34, CompletedAt = day.AddDays(-1) }
+            });
+        TestResultViewModel viewModel = new(
+            new TestNavigationService(new Mock<INavigation>().Object),
+            catalog.Object,
+            TechniqueCatalogTestHelper.CreateGateway(),
+            TestRunTestHelpers.CreateRetakeOperations(),
+            progress.Object,
+            new TestTrendResolver(new TestTrendService(catalog.Object, details)),
+            new TestResultInfo { Score = 2, Interpretation = "Result", TestId = TestIds.Pochebut, AnalyzerId = TestIds.PochebutKeyedAnalyzer });
+
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.ChartPoints.Count != 0);
+
+        Assert.Equal(2, Assert.Single(viewModel.ChartPoints).Score);
+        Assert.False(viewModel.HasTrendBadge);
+        Assert.False(viewModel.HasTrendChart);
     }
 
     [Fact]
@@ -55,7 +87,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             progress.Object,
-            new TestTrendResolver(new TestTrendService(catalog.Object)),
+            new TestTrendResolver(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService())),
             new TestResultInfo
             {
                 Score = 3,
@@ -107,7 +139,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             progress.Object,
-            new TestTrendResolver(new TestTrendService(catalog.Object)),
+            new TestTrendResolver(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService())),
             new TestResultInfo
             {
                 Score = 20,
@@ -136,7 +168,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             progress.Object,
-            new TestTrendResolver(new TestTrendService(catalog.Object)),
+            new TestTrendResolver(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService())),
             new TestResultInfo
             {
                 Score = 5,
@@ -162,7 +194,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             Mock.Of<IUserProgressService>(),
-            new TestTrendResolver(new TestTrendService(catalog.Object)),
+            new TestTrendResolver(new TestTrendService(catalog.Object, new QuestionnaireResultDetailService())),
             new TestResultInfo { NeedsUrgentHelp = true, RecommendedTechnique = TechniqueId.Grounding });
 
         Assert.True(viewModel.NeedsUrgentHelp);
@@ -191,7 +223,7 @@ public sealed class TestResultViewModelTests
             TechniqueCatalogTestHelper.CreateGateway(),
             TestRunTestHelpers.CreateRetakeOperations(),
             progress.Object,
-            new TestTrendResolver(new TestTrendService(new Mock<ITestCatalogService>().Object)),
+            new TestTrendResolver(new TestTrendService(new Mock<ITestCatalogService>().Object, new QuestionnaireResultDetailService())),
             new TestResultInfo
             {
                 Score = 3,

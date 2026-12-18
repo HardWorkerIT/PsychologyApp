@@ -17,10 +17,10 @@ public static class TestScoreLabelMapper
         BigFiveProfile.AnalyzerId => AppStrings.BigFiveSummary,
         Asrs6Screening.AnalyzerId => Asrs6Summary(score),
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => SelfReflectionSummary(score),
-        "heck_hess" or "haer" => AppStrings.ReflectiveQuestionnaireScoreSummary,
+        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut => AppStrings.ReflectiveQuestionnaireScoreSummary,
         TestIds.IpipAttention or TestIds.IpipVariety or TestIds.IpipSelfEfficacy or TestIds.IpipAssertiveness =>
             AppStrings.ReflectiveQuestionnaireScoreSummary,
-        "pochebut" => AppStrings.PochebutScore(TestScoreBandClassifier.ClassifyPochebut(score)),
+        TestIds.PochebutKeyedAnalyzer => AppStrings.PochebutScore(TestScoreBandClassifier.ClassifyPochebut(score)),
         "beck" => AppStrings.BeckScore(TestScoreBandClassifier.ClassifyBeck(score)),
         "gad7" => AppStrings.Gad7Score(TestScoreBandClassifier.ClassifyGad7(score)),
         "k10" => AppStrings.K10Score(TestScoreBandClassifier.ClassifyK10(score)),
@@ -34,10 +34,9 @@ public static class TestScoreLabelMapper
         "pss10" => AppStrings.Pss10Score(TestScoreBandClassifier.ClassifyPss10(score)),
         "phq2" => AppStrings.Phq2Score(TestScoreBandClassifier.ClassifyPhq2(score)),
         "gad2" => AppStrings.Gad2Score(TestScoreBandClassifier.ClassifyGad2(score)),
-        "hads_a" => AppStrings.HadsAnxietyScore(TestScoreBandClassifier.ClassifyHads(score)),
-        "hads_d" => AppStrings.HadsDepressionScore(TestScoreBandClassifier.ClassifyHads(score)),
         "rses" => AppStrings.RsesScore(TestScoreBandClassifier.ClassifyRses(score)),
-        "pcptsd5" => AppStrings.PcPtsd5Score(TestScoreBandClassifier.ClassifyPcPtsd5(score)),
+        TestIds.PcPtsd5 => AppStrings.PcPtsd5Score(TestScoreBandClassifier.ClassifyPcPtsd5(score)),
+        TestIds.PcPtsd5NotAdministered => AppStrings.PcPtsd5NotAdministered,
         "pcl5" => AppStrings.Pcl5Score(TestScoreBandClassifier.ClassifyPcl5(score)),
         _ => null
     };
@@ -48,12 +47,12 @@ public static class TestScoreLabelMapper
         BigFiveProfile.AnalyzerId => BigFiveDetail(score),
         Asrs6Screening.AnalyzerId => Asrs6Detail(score),
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => SelfReflectionDetail(score),
-        "heck_hess" or "haer" => AppStrings.ReflectiveQuestionnaireScoreDetail,
+        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut => AppStrings.ReflectiveQuestionnaireScoreDetail,
         TestIds.IpipAttention => AppStrings.IpipAttentionScoreDetail,
         TestIds.IpipVariety => AppStrings.IpipVarietyScoreDetail,
         TestIds.IpipSelfEfficacy => AppStrings.IpipSelfEfficacyScoreDetail,
         TestIds.IpipAssertiveness => AppStrings.IpipAssertivenessScoreDetail,
-        "pochebut" => AppStrings.PochebutScoreDetail(TestScoreBandClassifier.ClassifyPochebut(score)),
+        TestIds.PochebutKeyedAnalyzer => AppStrings.PochebutScoreDetail(TestScoreBandClassifier.ClassifyPochebut(score)),
         "beck" => AppStrings.BeckScoreDetail(TestScoreBandClassifier.ClassifyBeck(score)),
         "gad7" => AppStrings.Gad7ScoreDetail(TestScoreBandClassifier.ClassifyGad7(score)),
         "k10" => AppStrings.K10ScoreDetail(TestScoreBandClassifier.ClassifyK10(score)),
@@ -67,8 +66,6 @@ public static class TestScoreLabelMapper
         "pss10" => AppStrings.Pss10ScoreDetail(TestScoreBandClassifier.ClassifyPss10(score)),
         "phq2" => AppStrings.Phq2ScoreDetail(TestScoreBandClassifier.ClassifyPhq2(score)),
         "gad2" => AppStrings.Gad2ScoreDetail(TestScoreBandClassifier.ClassifyGad2(score)),
-        "hads_a" => AppStrings.HadsAnxietyScoreDetail(TestScoreBandClassifier.ClassifyHads(score)),
-        "hads_d" => AppStrings.HadsDepressionScoreDetail(TestScoreBandClassifier.ClassifyHads(score)),
         "rses" => AppStrings.RsesScoreDetail(TestScoreBandClassifier.ClassifyRses(score)),
         "pcptsd5" => AppStrings.PcPtsd5ScoreDetail(TestScoreBandClassifier.ClassifyPcPtsd5(score)),
         "pcl5" => AppStrings.Pcl5ScoreDetail(TestScoreBandClassifier.ClassifyPcl5(score)),
@@ -80,8 +77,8 @@ public static class TestScoreLabelMapper
         BigFiveProfile.AnalyzerId => AppStrings.BigFivePracticeHint,
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => AppStrings.SelfReflectionPracticeHint,
         "beck" => AppStrings.TestRecommendationReasonBeck(TestScoreBandClassifier.RecommendBeck(score)),
-        "heck_hess" or "haer" => null,
-        "pochebut" => AppStrings.TestRecommendationReasonPochebut(TestScoreBandClassifier.RecommendPochebut(score)),
+        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut => null,
+        TestIds.PochebutKeyedAnalyzer => AppStrings.TestRecommendationReasonPochebut(TestScoreBandClassifier.RecommendPochebut(score)),
         "gad7" => AppStrings.TestRecommendationReasonGad7(TestScoreBandClassifier.RecommendGad7(score)),
         "k10" => AppStrings.TestRecommendationReasonK10(TestScoreBandClassifier.RecommendK10(score)),
         "who5" => AppStrings.TestRecommendationReasonWho5(TestScoreBandClassifier.RecommendWho5(score)),
@@ -94,8 +91,6 @@ public static class TestScoreLabelMapper
         "pss10" => AppStrings.TestRecommendationReasonPss10(TestScoreBandClassifier.RecommendPss10(score)),
         "phq2" => AppStrings.TestRecommendationReasonPhq2(TestScoreBandClassifier.RecommendPhq2(score)),
         "gad2" => AppStrings.TestRecommendationReasonGad2(TestScoreBandClassifier.RecommendGad2(score)),
-        "hads_a" => AppStrings.TestRecommendationReasonHadsAnxiety(TestScoreBandClassifier.RecommendHadsAnxiety(score)),
-        "hads_d" => AppStrings.TestRecommendationReasonHadsDepression(TestScoreBandClassifier.RecommendHadsDepression(score)),
         "rses" => AppStrings.TestRecommendationReasonRses(TestScoreBandClassifier.RecommendRses(score)),
         "pcptsd5" => AppStrings.TestRecommendationReasonPcPtsd5(TestScoreBandClassifier.RecommendPcPtsd5(score)),
         "pcl5" => AppStrings.TestRecommendationReasonPcl5(TestScoreBandClassifier.RecommendPcl5(score)),
@@ -107,6 +102,7 @@ public static class TestScoreLabelMapper
         PreferenceProfile16.AnalyzerId => PreferenceProfile16.DecodeTypeCode(score),
         BigFiveProfile.AnalyzerId => AppStrings.BigFiveProfileShort,
         Asrs6Screening.AnalyzerId => AppStrings.Asrs6Score(score),
+        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut or TestIds.PcPtsd5NotAdministered => AppStrings.ReflectiveQuestionnaireCompletedTitle,
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) =>
             AppStrings.SelfReflectionResultTitle(TestScoreBandClassifier.ClassifySelfReflection(score)),
         _ => null
@@ -121,13 +117,13 @@ public static class TestScoreLabelMapper
         analyzerId != PreferenceProfile16.AnalyzerId
         && analyzerId != BigFiveProfile.AnalyzerId
         && analyzerId != Asrs6Screening.AnalyzerId
-        && analyzerId != "heck_hess"
-        && analyzerId != "haer"
+        && analyzerId is not ("heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut or TestIds.PcPtsd5NotAdministered)
         && !SelfReflectionProfile.IsAnalyzer(analyzerId);
 
     public static string? GetHistoryScore(string? analyzerId, int score) => analyzerId switch
     {
-        PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId => null,
+        PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId or "heck_hess" or "haer" or "hads_a" or "hads_d"
+            or TestIds.Pochebut or TestIds.PcPtsd5NotAdministered => null,
         Asrs6Screening.AnalyzerId => AppStrings.Asrs6Score(score),
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) => null,
         _ => AppStrings.TestHistoryScore(score)

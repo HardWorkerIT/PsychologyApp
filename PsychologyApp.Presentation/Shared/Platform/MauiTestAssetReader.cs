@@ -7,12 +7,14 @@ public sealed class MauiTestAssetReader : ITestAssetReader
 {
     // Android asset streams complete synchronously, so callers awaiting with ConfigureAwait(false) would
     // still parse on the UI thread; opening on the pool moves their continuations there.
-    public Task<Stream> OpenAsync(string assetPath, CancellationToken cancellationToken = default) =>
-        Task.Run(() => OpenCoreAsync(assetPath), cancellationToken);
-
-    private static async Task<Stream> OpenCoreAsync(string assetPath)
+    public Task<Stream> OpenAsync(string assetPath, CancellationToken cancellationToken = default, string? language = null)
     {
-        IReadOnlyList<string> candidates = ContentAssets.Candidates(assetPath);
+        IReadOnlyList<string> candidates = ContentAssets.Candidates(assetPath, language);
+        return Task.Run(() => OpenCoreAsync(candidates), cancellationToken);
+    }
+
+    private static async Task<Stream> OpenCoreAsync(IReadOnlyList<string> candidates)
+    {
         for (int i = 0; i < candidates.Count - 1; i++)
         {
             try

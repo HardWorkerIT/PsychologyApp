@@ -49,23 +49,32 @@ public sealed class TestHistoryLoader(
         string title = definition?.Title ?? fallbackTitle;
         ScoreDirection direction = definition?.ScoreDirection ?? ScoreDirection.None;
         TestKind kind = definition?.Kind ?? TestKind.Questionnaire;
-        string? analyzerId = definition?.AnalyzerId;
+        string? analyzerId = definition?.AnalyzerId ?? testId;
         bool shouldLoadTrend = TestScoreLabelMapper.ShouldLoadTrend(analyzerId)
             && kind is not (TestKind.LuscherBrief or TestKind.LuscherStandard);
         IReadOnlyList<TestResultDTO> history = await historyTask.ConfigureAwait(false);
+        QuestionnaireResultDetail?[] details = kind == TestKind.Questionnaire
+            ? history.Select(item => detailService.TryParse(item.DetailJson)).ToArray()
+            : new QuestionnaireResultDetail?[history.Count];
 
         List<TestHistoryEntryItem> entries = [];
+        List<TestResultDTO> trendHistory = [];
         for (int i = 0; i < history.Count; i++)
         {
             TestResultDTO item = history[i];
+            QuestionnaireResultDetail? detail = details[i];
+            string? recordedAnalyzer = TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId, detail);
             TestResultDTO? older = i + 1 < history.Count ? history[i + 1] : null;
-            TestTrendKind trend = !shouldLoadTrend || older is null
+            bool canCompare = shouldLoadTrend && recordedAnalyzer == analyzerId;
+            if (canCompare)
+            {
+                trendHistory.Add(item);
+            }
+
+            TestTrendKind trend = !canCompare || older is null
+                || TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId, details[i + 1]) != recordedAnalyzer
                 ? TestTrendKind.None
                 : trendResolver.Compare(item.Score, older.Score, direction);
-
-            QuestionnaireResultDetail? detail = kind == TestKind.Questionnaire
-                ? detailService.TryParse(item.DetailJson)
-                : null;
             LuscherStandardResultDetail? standardDetail = kind == TestKind.LuscherStandard
                 ? luscherDetailReader.TryParseStandard(item.DetailJson)
                 : null;
@@ -76,9 +85,9 @@ public sealed class TestHistoryLoader(
             entries.Add(new TestHistoryEntryItem
             {
                 DateText = item.CompletedAt.ToLocalTime().ToString("g"),
-                SummaryText = ColourStrings.BriefSummary(briefDetail?.First?.Code, briefDetail?.Second?.Code) ?? ResolveHistorySummary(definition?.AnalyzerId, item),
+                SummaryText = ColourStrings.BriefSummary(briefDetail?.First?.Code, briefDetail?.Second?.Code) ?? ResolveHistorySummary(recordedAnalyzer, item),
                 ScoreText = item.Score is int score
-                    ? TestScoreLabelMapper.GetHistoryScore(analyzerId, score) ?? string.Empty
+                    ? TestScoreLabelMapper.GetHistoryScore(recordedAnalyzer, score) ?? string.Empty
                     : string.Empty,
                 TrendText = TestTrendComparer.ToLabel(trend),
                 TrendKind = trend,
@@ -100,7 +109,7 @@ public sealed class TestHistoryLoader(
             });
         }
 
-        IReadOnlyList<TestScoreChartPoint> chartPoints = shouldLoadTrend ? trendResolver.BuildChartPoints(history) : [];
+        IReadOnlyList<TestScoreChartPoint> chartPoints = trendResolver.BuildChartPoints(trendHistory);
         IReadOnlyList<int> chartValues = chartPoints.Select(point => point.Score).ToList();
         (int chartDomainMin, int chartDomainMax) =
             TestScoreChartRangeResolver.ResolveDomain(definition?.AnalyzerId ?? testId, chartValues);

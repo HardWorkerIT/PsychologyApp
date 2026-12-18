@@ -957,7 +957,7 @@ public sealed class JournalThoughtRecord : INotifyPropertyChanged
     public string? FollowUpConclusion { get; set; }
     public bool IsEditing => _isEditing;
     public bool IsCollapsed => !IsEditing;
-    public bool CanDiscuss => IsCollapsed && !_isSaving && AppLanguages.HasChat(AppStrings.Language);
+    public bool CanDiscuss => IsCollapsed && !_isSaving && !HasDraft && AppLanguages.HasChat(AppStrings.Language);
     public bool CanEdit => !_isSaving;
     internal bool HasDraft => FollowUpEvent != _savedEvent || FollowUpConclusion != _savedConclusion;
     public bool SaveFailed => _saveFailed;
@@ -989,6 +989,7 @@ public sealed class JournalThoughtRecord : INotifyPropertyChanged
         SetSaveFailed(false);
         Notify(nameof(FollowUpEvent), nameof(FollowUpConclusion));
         CloseEditor();
+        Notify(nameof(CanDiscuss));
     }
 
     private async Task SaveAsync()

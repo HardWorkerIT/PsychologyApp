@@ -2,5 +2,5 @@ namespace PsychologyApp.Presentation.Shared.Abstractions;
 
 public interface ITestAssetReader
 {
-    Task<Stream> OpenAsync(string assetPath, CancellationToken cancellationToken = default);
+    Task<Stream> OpenAsync(string assetPath, CancellationToken cancellationToken = default, string? language = null);
 }

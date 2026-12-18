@@ -8,6 +8,29 @@ namespace PsychologyApp.Presentation.Tests;
 
 public sealed class PendingReminderDispatcherTests
 {
+    [Fact]
+    public async Task Drain_OpensBothContentRemindersInOrderAfterUnlock()
+    {
+        Mock<INavigationService> navigation = new(MockBehavior.Strict);
+        MockSequence sequence = new();
+        navigation.InSequence(sequence).Setup(n => n.GoToReminderQuotesAsync()).ReturnsAsync(NavigationRunStatus.Completed);
+        navigation.InSequence(sequence).Setup(n => n.GoToReminderChatAsync()).ReturnsAsync(NavigationRunStatus.Completed);
+        PendingReminderDispatcher dispatcher = new(new InMemoryUserPreferencesStore(), () => navigation.Object);
+
+        await dispatcher.OpenContentAsync(ContentReminder.Quotes, () => false);
+        await dispatcher.OpenContentAsync(ContentReminder.Chat, () => false);
+        await dispatcher.OpenContentAsync(ContentReminder.Quotes, () => false);
+        navigation.VerifyNoOtherCalls();
+
+        await dispatcher.DrainAsync(() => true);
+        navigation.Verify(n => n.GoToReminderChatAsync(), Times.Never);
+        await dispatcher.DrainAsync(() => true);
+        await dispatcher.DrainAsync(() => true);
+
+        navigation.Verify(n => n.GoToReminderQuotesAsync(), Times.Once);
+        navigation.Verify(n => n.GoToReminderChatAsync(), Times.Once);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

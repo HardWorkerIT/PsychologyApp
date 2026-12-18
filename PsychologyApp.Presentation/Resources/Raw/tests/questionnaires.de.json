@@ -8,9 +8,8 @@
     "betterWhen": "none",
     "description": "40 Aussagen laden dazu ein, über eigene emotionale Reaktionen nachzudenken. Der Punktwert ist keine diagnostische Einschätzung.",
     "algorithm": [
-      "1. Du erhältst eine Liste von Aussagen.",
-      "2. Antworte bei jeder Aussage mit Ja, wenn du zustimmst (sie auf dich zutrifft), oder mit Nein, wenn nicht.",
-      "3. Wenn Ihre Antwort von der Situation abhängt, wählen Sie die Antwort, die Ihre übliche Reaktion häufiger beschreibt."
+      "Wähle Ja, wenn die Aussage im Allgemeinen auf dich zutrifft, sonst Nein.",
+      "Nach dem Abschluss kannst du deine Antworten erneut ansehen."
     ],
     "comment": "Nutze die Antworten als Denkanstoß, nicht als Etikett. Wenn dich etwas beunruhigt, besprich es mit einer qualifizierten Fachperson.",
     "analyzerId": "heck_hess",
@@ -75,8 +74,8 @@
     "betterWhen": "none",
     "description": "40 Aussagen zur Selbstreflexion über Verhalten und Beziehungen. Dies ist weder Robert Hares PCL-R noch eine Einschätzung von Psychopathie; aus den Antworten lassen sich keine Diagnosen oder Etiketten ableiten.",
     "algorithm": [
-      "1. Du erhältst eine Liste von Aussagen.",
-      "2. Gib bei jeder Aussage eine der vorgeschlagenen Antworten."
+      "Wähle Ja, wenn die Aussage im Allgemeinen auf dich zutrifft, sonst Nein.",
+      "Nach dem Abschluss kannst du deine Antworten erneut ansehen."
     ],
     "comment": "Nutze die Antworten als Denkanstoß, nicht als Etikett. Wenn dich etwas beunruhigt, besprich es mit einer qualifizierten Fachperson.",
     "analyzerId": "haer",
@@ -146,6 +145,7 @@
     ],
     "comment": "Wenn du dir Sorgen machst, wende dich an eine qualifizierte Fachperson.",
     "analyzerId": "pochebut",
+    "reverseKeyedItems": [17, 20, 23, 27, 31],
     "answers": [
       "Ja",
       "Nein"
@@ -446,6 +446,7 @@
     ],
     "comment": "Dies erfasst körperliche Beschwerden; es ist keine Diagnose. Geh zu einer Ärztin oder einem Arzt, wenn sie anhalten.",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "Trifft nicht zu",
     "answers": [
       "Nicht beeinträchtigt",
       "Wenig beeinträchtigt",
@@ -612,18 +613,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — Angst",
-    "subtitle": "Angst-Subskala",
+    "title": "Über Ängste nachdenken",
+    "subtitle": "Fragebogen zur Selbstreflexion",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Angst",
-    "betterWhen": "lower",
-    "description": "Sieben Fragen zu Angstgefühlen in der letzten Woche.",
+    "description": "Gib an, wie oft du diese Gefühle in der vergangenen Woche bemerkt hast.",
     "algorithm": [
       "1. Gib an, wie oft du jeden Zustand in der letzten Woche erlebt hast.",
       "2. Wähle eine von vier Möglichkeiten."
     ],
-    "comment": "Das ist ein Screening, keine Diagnose. Ab einem Gesamtwert von 8 erwäge professionelle Unterstützung.",
+    "comment": "Wenn dich diese Erlebnisse im Alltag belasten, kannst du sie mit einer Fachperson besprechen.",
     "analyzerId": "hads_a",
     "answers": [
       "Überhaupt nicht oder selten",
@@ -649,18 +649,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — Depression",
-    "subtitle": "Depressions-Subskala",
+    "title": "Über die Stimmung nachdenken",
+    "subtitle": "Fragebogen zur Selbstreflexion",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Depression",
-    "betterWhen": "lower",
-    "description": "Sieben Fragen zu depressiven Gefühlen in der letzten Woche.",
+    "description": "Gib an, wie oft du diese Gefühle in der vergangenen Woche bemerkt hast.",
     "algorithm": [
       "1. Gib an, wie oft du jeden Zustand in der letzten Woche erlebt hast.",
       "2. Wähle eine von vier Möglichkeiten."
     ],
-    "comment": "Das ist ein Screening, keine Diagnose. Ab einem Gesamtwert von 8 erwäge professionelle Unterstützung.",
+    "comment": "Wenn dich diese Erlebnisse im Alltag belasten, kannst du sie mit einer Fachperson besprechen.",
     "analyzerId": "hads_d",
     "answers": [
       "Überhaupt nicht oder selten",
@@ -699,6 +698,7 @@
     ],
     "comment": "Das ist ein kurzes Screening, keine Diagnose. Bei drei oder mehr „Ja“-Antworten mach die ausführliche PCL-5-Skala und wende dich an eine Traumafachperson.",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "Haben Sie jemals ein besonders beängstigendes, schreckliches oder traumatisches Ereignis erlebt?",
     "answers": [
       "Ja",
       "Nein"

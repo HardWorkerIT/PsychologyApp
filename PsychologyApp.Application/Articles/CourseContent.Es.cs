@@ -48,22 +48,14 @@ public static partial class ArticleContent
                     "Elige una hora para levantarte que puedas mantener los siete días y levántate a esa hora. Si llevas unos 20 minutos sin dormir, sal de la cama.",
                     "¿Qué hora de levantarte elegiste? ¿Qué te costó de la regla «levantarse si no duermes»?"),
                 new(
-                    "La ventana de sueño",
+                    "Revisar tu diario de sueño",
                     5,
                     [
-                        P("Cuanto más tiempo pasa una persona despierta en la cama, más ligero y entrecortado se vuelve el sueño. Ayuda una técnica llamada compresión del sueño: el tiempo en la cama se acerca a lo que realmente duermes."),
-                        H("Cómo calcular la ventana"),
-                        List(
-                            "Con tus notas de los últimos días, calcula cuánto duermes de media",
-                            "Suma 30 minutos: ese es tu tiempo en la cama, pero nunca menos de seis horas",
-                            "Cuéntalo hacia atrás desde la hora de levantarte que elegiste: así obtienes tu hora de acostarte",
-                            "No te acuestes antes de esa hora, aunque tengas muchas ganas"),
-                        P("Los primeros días tendrás sueño: significa que la presión de sueño se está acumulando. Pasada una semana, si duermes la mayor parte del tiempo en la cama, la ventana se puede ampliar 15 minutos."),
-                        Warning("Ten cuidado"),
-                        P("No comprimas el sueño si tienes trastorno bipolar o epilepsia, si estás embarazada o si el sueño hace que conducir o trabajar sea peligroso. En estos casos, habla del sueño con un médico.")
+                        P("Revisa varias noches. ¿Qué se repite: tardas en dormirte, te despiertas a menudo o tienes somnolencia durante el día?"),
+                        P("Limitar el tiempo en cama se usa en el tratamiento del insomnio. El horario se adapta a cada persona, porque no es adecuado para todo el mundo y puede aumentar la somnolencia. Si el problema persiste o afecta a tu día a día, lleva tus notas a un profesional de salud.")
                     ],
-                    "Calcula tu ventana de sueño y mantenla hasta el final del curso: nada de cama antes de tu hora de acostarte, levantarse a la misma hora.",
-                    "¿Cuál es tu ventana de sueño? ¿Cómo fue la primera noche con ella?"),
+                    "Anota algo que se repita y una pregunta al respecto.",
+                    "¿Qué apareció en varias notas?"),
                 new(
                     "Una tarde que prepara para dormir",
                     4,

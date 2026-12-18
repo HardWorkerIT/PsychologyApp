@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Models.Tests;
+using PsychologyApp.Application.Tests;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Models.Practice.Techniques;
@@ -16,6 +18,20 @@ namespace PsychologyApp.Presentation.Tests;
 
 public sealed class ListSessionDraftCoordinatorTests
 {
+    [Fact]
+    public async Task RemovingTheLastListItemDeletesTheDraft()
+    {
+        string key = TechniqueId.Paper.ToString();
+        Mock<IUserProgressService> progress = new();
+        PaperListDraftCoordinator coordinator = new(NullLogger<PaperListDraftCoordinator>.Instance);
+        coordinator.Attach(key, progress.Object);
+
+        await coordinator.SaveAsync([], paper => new PaperListDraftItem { Text = paper.Text });
+
+        progress.Verify(p => p.DeleteSessionDraftAsync(key, It.IsAny<CancellationToken>()), Times.Once);
+        progress.Verify(p => p.SaveSessionDraftAsync(key, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact]
     public async Task LoadAsync_RestoresSavedItems()
     {
@@ -170,6 +186,44 @@ public sealed class TestModuleOperationsTests
             Assert.False(entry.HasTrend);
         });
         Assert.Empty(result.ChartPoints);
+    }
+
+    [Fact]
+    public async Task TestHistoryLoader_KeepsLegacyPochebutAnswersWithoutMixingTheirScores()
+    {
+        DateTime completed = new(2026, 1, 15, 10, 0, 0, DateTimeKind.Utc);
+        QuestionnaireResultDetailService details = new();
+        var oldDetail = new QuestionnaireResultDetail(TestIds.Pochebut, TestIds.Pochebut, completed, 60, null,
+            [new QuestionnaireResultQuestion(17, "Sample question", [1], ["Yes"])]);
+        var correctedDetail = oldDetail with { AnalyzerId = TestIds.PochebutKeyedAnalyzer };
+        Mock<IUserProgressService> progress = new();
+        progress.Setup(p => p.GetTestResultHistoryAsync(TestIds.Pochebut, 50, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<TestResultDTO>
+            {
+                new() { TestId = TestIds.Pochebut, Score = 2, CompletedAt = completed.AddDays(1), DetailJson = details.Serialize(correctedDetail) },
+                new() { TestId = TestIds.Pochebut, Score = 34, CompletedAt = completed, DetailJson = details.Serialize(oldDetail) }
+            });
+        FakeTestCatalogService catalog = new FakeTestCatalogService().WithCatalog(new TestDefinition
+        {
+            TestId = TestIds.Pochebut,
+            AnalyzerId = TestIds.PochebutKeyedAnalyzer,
+            Title = "Pochebut",
+            Subtitle = "Questionnaire",
+            Description = "Description",
+            Comment = "Note",
+            Algorithm = [],
+            Kind = TestKind.Questionnaire,
+            ScoreDirection = ScoreDirection.LowerIsBetter
+        });
+
+        TestHistoryLoadResult result = await TestRunTestHelpers.CreateHistoryLoader(catalog)
+            .LoadEntriesAsync(TestIds.Pochebut, "Pochebut", progress.Object, catalog);
+
+        Assert.True(result.Entries[0].HasScore);
+        Assert.False(result.Entries[0].HasTrend);
+        Assert.False(result.Entries[1].HasScore);
+        Assert.Equal("Yes", Assert.Single(Assert.Single(result.Entries[1].Detail!.Questions).SelectedAnswerTexts));
+        Assert.Equal(2, Assert.Single(result.ChartPoints).Score);
     }
 
     [Theory]

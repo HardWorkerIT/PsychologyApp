@@ -151,9 +151,26 @@ public class ConversationScenarioParserTests
 
         ConversationSession detailed = LoadShippedSession(file);
         detailed.Start();
-        Assert.Equal(ConversationInputKind.Rating, detailed.SubmitChoice(1).Prompt!.Kind);
+        Assert.Equal(ConversationInputKind.Choice, detailed.SubmitChoice(1).Prompt!.Kind);
+        Assert.Equal(ConversationInputKind.Rating, detailed.SubmitChoice(0).Prompt!.Kind);
         detailed.SubmitRating(7);
         Assert.Equal(7, detailed.GetRating("rating_before"));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Detailed_flashback_pauses_when_safety_is_uncertain_or_absent(int choice)
+    {
+        ConversationSession session = LoadShippedSession("Flashback.en.json");
+        session.Start();
+        ConversationTurn safety = session.SubmitChoice(1);
+        Assert.Equal(3, safety.Prompt!.Choices.Count);
+
+        ConversationTurn paused = session.SubmitChoice(choice);
+
+        Assert.Equal(ConversationStatus.Paused, paused.Status);
+        Assert.NotEmpty(paused.BotMessages);
     }
 
     private static ConversationSession LoadShippedSession(string file)

@@ -40,4 +40,7 @@ public sealed class TestTrendResolver(ITestTrendService trendService)
 
     public IReadOnlyList<TestScoreChartPoint> BuildChartPoints(IReadOnlyList<TestResultDTO> history) =>
         trendService.BuildChartPoints(history);
+
+    public IReadOnlyList<TestResultDTO> ComparableHistory(string testId, IReadOnlyList<TestResultDTO> history) =>
+        trendService.ComparableHistory(testId, history);
 }

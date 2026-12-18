@@ -1,5 +1,6 @@
 using PsychologyApp.Domain.Tests;
 using PsychologyApp.Application.Models.Tests;
+using PsychologyApp.Application.Models;
 
 namespace PsychologyApp.Application.Tests;
 
@@ -7,12 +8,31 @@ public readonly record struct ScoreRange(int Min, int Max);
 
 public static class TestScoreInterpreter
 {
+    internal static bool IsReportableResult(TestResultDTO result) => result.TestId switch
+    {
+        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.PcPtsd5NotAdministered => false,
+        TestIds.Pochebut => ResolveRecordedAnalyzer(TestIds.PochebutKeyedAnalyzer,
+            QuestionnaireResultDetailService.Parse(result.DetailJson)) == TestIds.PochebutKeyedAnalyzer,
+        TestIds.PcPtsd5 => ResolveRecordedAnalyzer(TestIds.PcPtsd5,
+            QuestionnaireResultDetailService.Parse(result.DetailJson)) == TestIds.PcPtsd5,
+        _ => true
+    };
+
+    public static string? ResolveRecordedAnalyzer(string? analyzerId, QuestionnaireResultDetail? detail) =>
+        analyzerId switch
+        {
+            TestIds.PochebutKeyedAnalyzer when detail?.AnalyzerId != TestIds.PochebutKeyedAnalyzer => TestIds.Pochebut,
+            TestIds.PcPtsd5 when detail?.AnalyzerId == TestIds.PcPtsd5NotAdministered
+                || detail?.Questions is [{ QuestionNumber: 0 }] => TestIds.PcPtsd5NotAdministered,
+            _ => analyzerId
+        };
+
     public static ScoreRange? GetScoreRange(string? analyzerId) => analyzerId switch
     {
         "beck" => new ScoreRange(0, 63),
         "heck_hess" => new ScoreRange(0, 40),
         "haer" => new ScoreRange(0, 40),
-        "pochebut" => new ScoreRange(0, 40),
+        TestIds.PochebutKeyedAnalyzer => new ScoreRange(0, 40),
         "gad7" => new ScoreRange(0, 21),
         "k10" => new ScoreRange(10, 50),
         "who5" => new ScoreRange(0, 25),
@@ -39,7 +59,7 @@ public static class TestScoreInterpreter
     };
     public static bool IsKnownAnalyzer(string analyzerId) => analyzerId switch
     {
-        "heck_hess" or "haer" or "pochebut" or "beck" or "gad7" or "k10" or "who5"
+        "heck_hess" or "haer" or TestIds.Pochebut or "beck" or "gad7" or "k10" or "who5"
             or "phq9" or "isi" or "ess" or "phq15" or "scoff" or "swls"
             or "pss10" or "phq2" or "gad2" or "hads_a" or "hads_d" or "rses" or "pcptsd5" or "pcl5"
             or PreferenceProfile16.AnalyzerId or BigFiveProfile.AnalyzerId or Asrs6Screening.AnalyzerId
@@ -53,11 +73,11 @@ public static class TestScoreInterpreter
     /// </summary>
     public static int GetBandIndex(string? analyzerId, int score) => analyzerId switch
     {
-        "heck_hess" or "haer" => -1,
+        "heck_hess" or "haer" or "hads_a" or "hads_d" or TestIds.Pochebut => -1,
         _ when SelfReflectionProfile.IsAnalyzer(analyzerId) =>
             (int)TestScoreBandClassifier.ClassifySelfReflection(score),
         "beck" => (int)TestScoreBandClassifier.ClassifyBeck(score),
-        "pochebut" => (int)TestScoreBandClassifier.ClassifyPochebut(score),
+        TestIds.PochebutKeyedAnalyzer => (int)TestScoreBandClassifier.ClassifyPochebut(score),
         "gad7" => (int)TestScoreBandClassifier.ClassifyGad7(score),
         "k10" => (int)TestScoreBandClassifier.ClassifyK10(score),
         "who5" => (int)TestScoreBandClassifier.ClassifyWho5(score),
@@ -78,7 +98,6 @@ public static class TestScoreInterpreter
         "gad2" => (int)TestScoreBandClassifier.ClassifyGad2(score),
         "pcptsd5" => (int)TestScoreBandClassifier.ClassifyPcPtsd5(score),
         "pcl5" => (int)TestScoreBandClassifier.ClassifyPcl5(score),
-        "hads_a" or "hads_d" => (int)TestScoreBandClassifier.ClassifyHads(score),
         "rses" => (int)TestScoreBandClassifier.ClassifyRses(score),
         "asrs6" => (int)TestScoreBandClassifier.ClassifyAsrs6(score),
         _ => -1

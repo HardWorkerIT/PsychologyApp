@@ -10,7 +10,7 @@ public sealed partial class TestScoreLabelCompletenessTests
 {
     private static readonly string[] AnalyzerIds =
     [
-        "heck_hess", "haer", "pochebut", "beck", "gad7", "k10", "who5", "phq9", "isi", "ess",
+        "heck_hess", "haer", "pochebut", "pochebut_keyed", "beck", "gad7", "k10", "who5", "phq9", "isi", "ess",
         "phq15", "scoff", "swls", "pss10", "phq2", "gad2", "hads_a", "hads_d", "rses"
     ];
 
@@ -33,7 +33,7 @@ public sealed partial class TestScoreLabelCompletenessTests
                 {
                     string? reason = TestScoreLabelMapper.GetRecommendationReason(id, score);
                     string?[] labels = [TestScoreLabelMapper.GetSummary(id, score), TestScoreLabelMapper.GetDetail(id, score)];
-                    if (id is "heck_hess" or "haer")
+                    if (id is "heck_hess" or "haer" or "hads_a" or "hads_d" or "pochebut")
                     {
                         Assert.Null(reason);
                     }
@@ -61,5 +61,20 @@ public sealed partial class TestScoreLabelCompletenessTests
     {
         Assert.Null(TestScoreLabelMapper.GetSummary("nope", 5));
         Assert.Null(TestScoreLabelMapper.GetDetail(null, 5));
+    }
+
+    [Theory]
+    [InlineData("heck_hess")]
+    [InlineData("haer")]
+    [InlineData("hads_a")]
+    [InlineData("hads_d")]
+    [InlineData("pochebut")]
+    public void Reflection_without_interpretable_scoring_displays_answers_instead_of_a_mark(string id)
+    {
+        string? title = TestScoreLabelMapper.GetProfileCode(id, 17);
+        Assert.False(string.IsNullOrWhiteSpace(title));
+        Assert.Equal(title, TestScoreLabelMapper.GetProfileCode(id, 35));
+        Assert.Null(TestScoreLabelMapper.GetHistoryScore(id, 17));
+        Assert.False(TestScoreLabelMapper.ShouldLoadTrend(id));
     }
 }

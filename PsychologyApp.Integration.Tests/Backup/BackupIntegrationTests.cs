@@ -1049,17 +1049,32 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Import_ReportsWhichSectionsWereSkippedAndPreservesLocalProgress()
+    public async Task Import_MergesReadingAndKeepsLocalAttemptsForConflictingCourses()
     {
         string[] articles = ArticleContent.All("en").Select(article => article.Id).Take(2).ToArray();
+        string[] courses = ArticleContent.Courses("en").Take(2).Select(course => course.Id).ToArray();
         IReadingRepository reading = _target.GetRequiredService<IReadingRepository>();
         IExposureRepository exposure = _target.GetRequiredService<IExposureRepository>();
-        await reading.SaveAsync(new ReadingState { Read = [articles[0]] });
+        await reading.SaveAsync(new ReadingState
+        {
+            LastArticleId = articles[0],
+            Read = [articles[0]],
+            Courses = [new CourseProgress(courses[0], LongAgo, [new CourseDayRecord(1, LongAgo, "Local reflection")])]
+        });
         await exposure.SaveAsync(new ExposurePlan { Steps = [new ExposureStep("local", "Local step", 30)] });
 
         AppBackupDTO copy = new()
         {
-            Reading = new ReadingState { Read = [articles[1]] },
+            Reading = new ReadingState
+            {
+                Read = [articles[1]],
+                Saved = [articles[1]],
+                Courses =
+                [
+                    new CourseProgress(courses[0], LongAgo, [new CourseDayRecord(1, LongAgo, "Another attempt")]),
+                    new CourseProgress(courses[1], LongAgo, [new CourseDayRecord(1, LongAgo, "Restored reflection")])
+                ]
+            },
             ExposurePlan = new ExposurePlan { Steps = [new ExposureStep("imported", "Imported step", 40)] }
         };
         string json = JsonSerializer.Serialize(copy, BackupJsonContext.Default.AppBackupDTO);
@@ -1068,7 +1083,35 @@ public sealed class BackupIntegrationTests : IAsyncLifetime
         Assert.True(result.ExposurePlanKeptLocal);
         Assert.True(result.ReadingKeptLocal);
         Assert.Equal("local", Assert.Single(Assert.IsType<ExposurePlan>(await exposure.GetAsync()).Steps).Id);
-        Assert.Equal(articles[0], Assert.Single(Assert.IsType<ReadingState>(await reading.GetAsync()).Read));
+        ReadingState restored = Assert.IsType<ReadingState>(await reading.GetAsync());
+        Assert.Equal(articles, restored.Read);
+        Assert.Equal(articles[1], Assert.Single(restored.Saved));
+        Assert.Equal(articles[0], restored.LastArticleId);
+        Assert.Equal("Local reflection", Assert.Single(restored.Course(courses[0])!.Days).Reflection);
+        Assert.Equal("Restored reflection", Assert.Single(restored.Course(courses[1])!.Days).Reflection);
+    }
+
+    [Fact]
+    public async Task Import_ExtendsTheSameCourseAttemptAndNeverRewindsIt()
+    {
+        string courseId = ArticleContent.Courses("en")[0].Id;
+        IReadingRepository reading = _target.GetRequiredService<IReadingRepository>();
+        IBackupService backup = _target.GetRequiredService<IBackupService>();
+        CourseDayRecord first = new(1, LongAgo, "First reflection");
+        CourseDayRecord second = new(2, LongAgo.AddDays(1), "Second reflection");
+        CourseProgress earlier = new(courseId, LongAgo, [first]);
+        CourseProgress later = new(courseId, LongAgo, [first, second]);
+        await reading.SaveAsync(new ReadingState { Courses = [earlier] });
+
+        Assert.False((await backup.ImportAsync(WithCourse(later))).ReadingKeptLocal);
+        Assert.False((await backup.ImportAsync(WithCourse(earlier))).ReadingKeptLocal);
+
+        ReadingState restored = Assert.IsType<ReadingState>(await reading.GetAsync());
+        Assert.Equal(new[] { first, second }, restored.Course(courseId)!.Days);
+
+        static string WithCourse(CourseProgress course) =>
+            JsonSerializer.Serialize(new AppBackupDTO { Reading = new ReadingState { Courses = [course] } },
+                BackupJsonContext.Default.AppBackupDTO);
     }
 
     public async Task DisposeAsync()

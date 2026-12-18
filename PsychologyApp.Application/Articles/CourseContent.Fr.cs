@@ -48,22 +48,14 @@ public static partial class ArticleContent
                     "Choisissez une heure de lever que vous pouvez tenir les sept jours, et levez-vous à cette heure. Si vous ne dormez pas depuis environ 20 minutes, sortez du lit.",
                     "Quelle heure de lever avez-vous choisie ? Qu'est-ce qui a été difficile avec la règle « se lever si on ne dort pas » ?"),
                 new(
-                    "La fenêtre de sommeil",
+                    "Relire son journal de sommeil",
                     5,
                     [
-                        P("Plus on reste éveillé longtemps au lit, plus le sommeil devient léger et haché. Une technique appelée compression du sommeil aide : le temps passé au lit est rapproché du temps réellement dormi."),
-                        H("Comment calculer la fenêtre"),
-                        List(
-                            "À partir de vos notes des derniers jours, calculez combien de temps vous dormez en moyenne",
-                            "Ajoutez 30 minutes : c'est votre temps au lit, mais pas moins de six heures",
-                            "Comptez à rebours depuis l'heure de lever choisie : cela donne votre heure de coucher",
-                            "Ne vous couchez pas avant cette heure, même si vous en avez très envie"),
-                        P("Les premiers jours, vous aurez sommeil : cela signifie que la pression de sommeil s'accumule. Au bout d'une semaine, si vous dormez la plupart du temps passé au lit, la fenêtre peut être allongée de 15 minutes."),
-                        Warning("Attention"),
-                        P("Ne compressez pas le sommeil si vous avez un trouble bipolaire ou une épilepsie, si vous êtes enceinte, ou si la somnolence rend la conduite ou le travail dangereux. Dans ces cas, parlez de votre sommeil avec un médecin.")
+                        P("Relisez les notes de plusieurs nuits. Qu’est-ce qui revient : difficulté à vous endormir, réveils fréquents ou somnolence en journée ?"),
+                        P("Limiter le temps passé au lit fait partie de certains traitements de l’insomnie. Le programme est adapté à chacun, car il ne convient pas à tous et peut accentuer la somnolence. Si les difficultés persistent ou gênent le quotidien, montrez vos notes à un professionnel de santé.")
                     ],
-                    "Calculez votre fenêtre de sommeil et respectez-la jusqu'à la fin du cours : pas de lit avant l'heure de coucher, lever à la même heure.",
-                    "Quelle est votre fenêtre de sommeil ? Comment s'est passée la première nuit avec elle ?"),
+                    "Notez une observation qui revient et une question à ce sujet.",
+                    "Qu’avez-vous remarqué à plusieurs reprises ?"),
                 new(
                     "Une soirée qui prépare au sommeil",
                     4,

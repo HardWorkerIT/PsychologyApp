@@ -2750,7 +2750,7 @@
     <value>Updated thought records: {0}</value>
   </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
-    <value>The reading and course progress on this device was kept. The corresponding section of the backup was skipped.</value>
+    <value>Articles and courses were added from the backup. For courses with different attempts, progress on this device was kept.</value>
   </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>Added: mood {0}, tests {1}, practices {2}, chats {3}. Already present: {4}</value>
@@ -3308,6 +3308,7 @@
   <data name="ArticlesFilterAll" xml:space="preserve">
     <value>All</value>
   </data>
+  <data name="PcPtsd5NotAdministered" xml:space="preserve"><value>The symptom questions were skipped after a No answer to the question about a traumatic event.</value></data>
   <data name="PcPtsd5Score.Negative" xml:space="preserve">
     <value>Few signs of a post-traumatic reaction</value>
   </data>
@@ -4718,7 +4719,8 @@
   <data name="IpipVarietyScoreDetail" xml:space="preserve"><value>Think about the causes of my emotions.,Pay a lot of attention to my feelings.,Am usually aware of the way that I'm feeling.,Notice my emotions.,Often stop to analyze how I'm feeling.,Rarely think about how I feel.,Rarely analyze my emotions.,Am not in touch with my feelings.,Often ignore my feelings.,Rarely notice my emotional reactions. The scale runs from 10 to 50. No population norms are applied.</value></data>
   <data name="IpipSelfEfficacyScoreDetail" xml:space="preserve"><value>A higher score means you describe yourself as more confident in getting things done and finding solutions. The scale runs from 10 to 50. No population norms are applied.</value></data>
   <data name="IpipAssertivenessScoreDetail" xml:space="preserve"><value>A higher score means you describe yourself as more likely to take the lead, influence others, and voice your opinions. The scale runs from 10 to 50. No population norms are applied.</value></data>
-  <data name="ReflectiveQuestionnaireScoreDetail" xml:space="preserve"><value>This score is not a diagnosis and does not establish a trait or condition. Use your answers as prompts to reflect on your experience. If they concern you, consider discussing them with a qualified professional.</value></data>
+  <data name="ReflectiveQuestionnaireCompletedTitle" xml:space="preserve"><value>Questionnaire complete</value></data>
+  <data name="ReflectiveQuestionnaireScoreDetail" xml:space="preserve"><value>Review your answers and pick one you would like to think about. When does it usually come up? You can leave the question open.</value></data>
   <data name="LuscherSelfReflectionNote" xml:space="preserve"><value>Color choice is a self-observation exercise. It does not assess mood or personality.</value></data>
   <data name="TechniqueInstructions" xml:space="preserve"><value>How to do it</value></data>
   <data name="PracticeCompletionDone" xml:space="preserve"><value>Done</value></data>

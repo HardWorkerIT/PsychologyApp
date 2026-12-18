@@ -17,6 +17,33 @@ namespace PsychologyApp.Presentation.Tests;
 public sealed class TestsListViewModelTests
 {
     [Fact]
+    public async Task SlowDatabaseStartupDoesNotConsumeTheCatalogLoadTimeout()
+    {
+        DatabaseReadySignal database = new();
+        var catalog = new FakeTestCatalogService().WithCatalog(new TestDefinition
+        {
+            TestId = "beck", Title = "Beck", Subtitle = "Questionnaire", Description = "Description",
+            Comment = "Note", Algorithm = [], Kind = TestKind.Questionnaire
+        });
+        Mock<IUserProgressService> progress = new();
+        progress.Setup(p => p.GetLatestTestResultsAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, TestResultDTO>());
+        progress.Setup(p => p.GetTestResultCountsAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int>());
+        TestsListViewModel viewModel = new(
+            new TestNavigationService(new Mock<INavigation>().Object), database,
+            TestRunTestHelpers.CreateTestsListLoader(progress.Object, catalog),
+            Options.Create(new AppSettings { MiddleTimeoutMs = 250 }), NullLogger<TestsListViewModel>.Instance);
+
+        Task load = viewModel.EnsureInitializedAsync();
+        await Task.Delay(350);
+        database.SignalReady();
+        await load.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("beck", Assert.Single(viewModel.TestItemCollection).TestId);
+    }
+
+    [Fact]
     public async Task DatabaseReadinessMustBeConfirmedAgainAfterReset()
     {
         DatabaseReadySignal signal = new();

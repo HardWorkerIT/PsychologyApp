@@ -73,7 +73,14 @@ public class ListSessionDraftCoordinator<TItem, TDraft, TDraftItem>
         await _saveGate.WaitAsync();
         try
         {
-            await SessionDraftStore.SaveAsync(_userProgressService, _techniqueKey, draft, _draftTypeInfo);
+            if (draft.Items.Count == 0)
+            {
+                await _userProgressService.DeleteSessionDraftAsync(_techniqueKey);
+            }
+            else
+            {
+                await SessionDraftStore.SaveAsync(_userProgressService, _techniqueKey, draft, _draftTypeInfo);
+            }
         }
         finally
         {

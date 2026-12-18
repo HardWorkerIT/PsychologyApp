@@ -155,6 +155,7 @@ jobs:
           name: smoke-logs-${{ matrix.name }}
           path: |
             smoke-run.txt
+            install.txt
             logcat.txt
             monkey.txt
             start.txt

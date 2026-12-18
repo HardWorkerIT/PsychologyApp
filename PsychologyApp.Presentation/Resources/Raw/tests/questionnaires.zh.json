@@ -8,9 +8,8 @@
     "betterWhen": "none",
     "description": "40 条陈述帮助你思考自己的情绪反应。得分不是临床评估结果。",
     "algorithm": [
-      "1. 你会看到一份陈述清单。",
-      "2. 对每条陈述，如果你同意（认为符合你），回答“是”；不同意则回答“否”。",
-      "3. 如果答案取决于情境，请选择更常符合你平时反应的选项。"
+      "如果陈述平时符合你的情况，请选“是”；如果不符合，请选“否”。",
+      "完成后可以回顾自己的回答。"
     ],
     "comment": "把回答当作思考的起点，而不是给自己贴标签。如有担忧，可以和合格的专业人士讨论。",
     "analyzerId": "heck_hess",
@@ -75,8 +74,8 @@
     "betterWhen": "none",
     "description": "这组 40 条陈述用于反思行为与人际关系，不是罗伯特·黑尔的 PCL-R，也不是精神病态特征评估工具；回答不能用于诊断或给自己、他人贴标签。",
     "algorithm": [
-      "1. 你会看到一份陈述清单。",
-      "2. 对每条陈述，选择一个给出的答案。"
+      "如果陈述平时符合你的情况，请选“是”；如果不符合，请选“否”。",
+      "完成后可以回顾自己的回答。"
     ],
     "comment": "把回答当作思考的起点，而不是给自己贴标签。如有担忧，可以和合格的专业人士讨论。",
     "analyzerId": "haer",
@@ -146,6 +145,7 @@
     ],
     "comment": "如有任何担心，请咨询有资质的专业人士。",
     "analyzerId": "pochebut",
+    "reverseKeyedItems": [17, 20, 23, 27, 31],
     "answers": [
       "是",
       "否"
@@ -446,6 +446,7 @@
     ],
     "comment": "这是对躯体症状的筛查，不是诊断。如果症状持续，请去看医生。",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "不适用",
     "answers": [
       "没有困扰",
       "有一点困扰",
@@ -612,18 +613,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — 焦虑",
-    "subtitle": "焦虑分量表",
+    "title": "觉察自己的焦虑",
+    "subtitle": "自我反思问卷",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "焦虑",
-    "betterWhen": "lower",
-    "description": "七个关于过去一周焦虑感受的问题。",
+    "description": "请选择过去一周里这些感受出现的频率。",
     "algorithm": [
       "1. 回答过去一周你有每种状态的频率。",
       "2. 从四个选项中选一个。"
     ],
-    "comment": "这是筛查，不是诊断。如果总分 ≥ 8，可以考虑寻求专业支持。",
+    "comment": "如果这些感受影响日常生活，可以和专业人士聊一聊。",
     "analyzerId": "hads_a",
     "answers": [
       "根本没有或很少",
@@ -649,18 +649,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — 抑郁",
-    "subtitle": "抑郁分量表",
+    "title": "觉察自己的心情",
+    "subtitle": "自我反思问卷",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "抑郁",
-    "betterWhen": "lower",
-    "description": "七个关于过去一周抑郁感受的问题。",
+    "description": "请选择过去一周里这些感受出现的频率。",
     "algorithm": [
       "1. 回答过去一周你有每种状态的频率。",
       "2. 从四个选项中选一个。"
     ],
-    "comment": "这是筛查，不是诊断。如果总分 ≥ 8，可以考虑寻求专业支持。",
+    "comment": "如果这些感受影响日常生活，可以和专业人士聊一聊。",
     "analyzerId": "hads_d",
     "answers": [
       "根本没有或很少",
@@ -699,6 +698,7 @@
     ],
     "comment": "这是简短筛查，不是诊断。如果有三个或以上回答“是”，请做更详细的 PCL-5 量表，并去看创伤方面的专业人士。",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "您是否曾经历过特别可怕、恐怖或造成创伤的事件？",
     "answers": [
       "是",
       "否"

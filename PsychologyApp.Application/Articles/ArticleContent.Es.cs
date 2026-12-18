@@ -476,7 +476,7 @@ public static partial class ArticleContent
             "MonitorHeart",
             4,
             [
-                P("Cuando sentimos ansiedad, ira o miedo, el cerebro activa la reacción de lucha o huida. Se libera adrenalina, el corazón late más rápido, la respiración se acelera, los músculos se tensan y la digestión se ralentiza. No es una avería: es así como el cuerpo se prepara para el peligro. Las sensaciones pueden ser muy desagradables, pero son seguras y pasan solas cuando la tensión baja."),
+                P("El estrés puede acelerar el corazón y la respiración, y tensar los músculos. Estas sensaciones no bastan para saber su causa. Si el dolor o la presión en el pecho vienen con falta de aire, busca atención médica de urgencia."),
                 P("Se complica cuando esta reacción se activa a menudo y durante mucho tiempo. Entonces el cuerpo se cansa: duelen los músculos, el sueño empeora, la digestión se altera. Ayudan las prácticas que devuelven al cuerpo una sensación de seguridad y el trabajo con lo que desencadena la ansiedad."),
                 Practice(TechniqueId.BodyScan, "¿Dónde está en el cuerpo?"),
                 H("El corazón golpea, falta el aliento"),

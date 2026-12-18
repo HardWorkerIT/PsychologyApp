@@ -82,8 +82,9 @@ public static class TestCatalogParser
                 Number = index + 1,
                 Context = group.Text,
                 Answers = group.Answers
-                    .Select(answer => new Answer
+                    .Select((answer, answerIndex) => new Answer
                     {
+                        Number = answerIndex + 1,
                         Ball = answer.Ball,
                         Text = answer.Text,
                         Selected = false
@@ -164,6 +165,21 @@ public static class TestCatalogParser
             }
 
             List<Question> questions = [];
+            if (definition.AnalyzerId == "pcptsd5")
+            {
+                if (string.IsNullOrWhiteSpace(definition.TraumaExposureQuestion) || definition.Answers.Count != 2)
+                {
+                    continue;
+                }
+
+                questions.Add(new Question
+                {
+                    Number = 0,
+                    Context = definition.TraumaExposureQuestion,
+                    Answers = definition.Answers.Select((answer, index) =>
+                        new Answer { Number = index + 1, Ball = 0, Text = answer }).ToList()
+                });
+            }
 
             for (int contextIndex = 0; contextIndex < definition.Questions.Count; contextIndex++)
             {
@@ -174,11 +190,17 @@ public static class TestCatalogParser
                 {
                     answers.Add(new Answer
                     {
-                        Number = contextIndex + 1,
+                        Number = answerIndex + 1,
                         Ball = definition.Balls[reverseKeyed ? definition.Balls.Count - 1 - answerIndex : answerIndex],
                         Text = definition.Answers[answerIndex],
                         Selected = false
                     });
+                }
+
+                if (definition.AnalyzerId == "phq15" && contextIndex == 3
+                    && definition.MenstrualNotApplicable is { Length: > 0 } notApplicable)
+                {
+                    answers.Add(new Answer { Number = answers.Count + 1, Ball = 0, Text = notApplicable });
                 }
 
                 questions.Add(new Question
@@ -192,7 +214,9 @@ public static class TestCatalogParser
             items.Add(new TestDefinition
             {
                 TestId = definition.AnalyzerId,
-                AnalyzerId = definition.AnalyzerId,
+                AnalyzerId = definition.AnalyzerId == TestIds.Pochebut
+                    ? TestIds.PochebutKeyedAnalyzer
+                    : definition.AnalyzerId,
                 Title = definition.Title,
                 Subtitle = definition.Subtitle,
                 Description = definition.Description,
@@ -202,7 +226,7 @@ public static class TestCatalogParser
                 Questions = questions,
                 SingleAnswer = definition.SingleAnswer,
                 EstimatedMinutes = definition.EstimatedMinutes,
-                QuestionCount = definition.QuestionCount ?? questions.Count,
+                QuestionCount = definition.AnalyzerId == "pcptsd5" ? questions.Count : definition.QuestionCount ?? questions.Count,
                 Construct = definition.Construct,
                 ScoreDirection = ParseScoreDirection(definition.BetterWhen)
             });

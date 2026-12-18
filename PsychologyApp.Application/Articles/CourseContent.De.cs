@@ -48,22 +48,14 @@ public static partial class ArticleContent
                     "Wähle eine Aufstehzeit, die du an allen sieben Tagen einhalten kannst, und steh zu dieser Zeit auf. Wenn du etwa 20 Minuten nicht schlafen kannst, steh auf.",
                     "Welche Aufstehzeit hast du gewählt? Was war an der Regel „aufstehen, wenn du nicht schlafen kannst“ schwer?"),
                 new(
-                    "Das Schlaffenster",
+                    "Das Schlaftagebuch auswerten",
                     5,
                     [
-                        P("Je länger man wach im Bett liegt, desto flacher und unterbrochener wird der Schlaf. Eine Technik namens Schlafkompression hilft: Die Zeit im Bett wird an die tatsächliche Schlafdauer angenähert."),
-                        H("Wie du das Fenster berechnest"),
-                        List(
-                            "Berechne aus deinen Notizen der letzten Tage, wie lange du im Durchschnitt schläfst",
-                            "Rechne 30 Minuten dazu: Das ist deine Zeit im Bett, aber nicht weniger als sechs Stunden",
-                            "Zähle sie von deiner gewählten Aufstehzeit zurück: So ergibt sich deine Zubettgehzeit",
-                            "Geh nicht vor dieser Zeit ins Bett, auch wenn du es sehr möchtest"),
-                        P("In den ersten Tagen wirst du müde sein: Das heißt, der Schlafdruck baut sich auf. Wenn du nach einer Woche die meiste Zeit im Bett schläfst, kann das Fenster um 15 Minuten verlängert werden."),
-                        Warning("Vorsicht"),
-                        P("Komprimiere den Schlaf nicht, wenn du eine bipolare Störung oder Epilepsie hast, schwanger bist oder wenn Müdigkeit das Autofahren oder die Arbeit gefährlich macht. Besprich deinen Schlaf in diesen Fällen mit einer Ärztin oder einem Arzt.")
+                        P("Schau dir mehrere Nächte an. Was wiederholt sich: Einschlafprobleme, häufiges Aufwachen oder Tagesschläfrigkeit?"),
+                        P("Die Begrenzung der Bettzeit wird bei Schlaflosigkeit eingesetzt. Der Plan wird individuell angepasst, denn die Methode eignet sich nicht für alle und kann die Tagesschläfrigkeit verstärken. Beeinträchtigt der Schlaf deinen Alltag oder halten die Probleme an, nimm deine Notizen zum Arzttermin mit.")
                     ],
-                    "Berechne dein Schlaffenster und halte es bis zum Ende des Kurses ein: nicht vor deiner Zubettgehzeit ins Bett, zur gleichen Zeit aufstehen.",
-                    "Wie sieht dein Schlaffenster aus? Wie lief die erste Nacht damit?"),
+                    "Notiere ein wiederkehrendes Muster und eine Frage dazu.",
+                    "Was kam in mehreren Einträgen vor?"),
                 new(
                     "Ein Abend, der auf den Schlaf vorbereitet",
                     4,

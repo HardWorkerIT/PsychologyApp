@@ -476,7 +476,7 @@ public static partial class ArticleContent
             "MonitorHeart",
             4,
             [
-                P("Quand nous sommes anxieux, en colère ou effrayés, le cerveau déclenche la réaction de lutte ou de fuite. L'adrénaline est libérée, le cœur bat plus vite, la respiration s'accélère, les muscles se contractent, la digestion ralentit. Ce n'est pas une panne : c'est ainsi que le corps se prépare au danger. Les sensations peuvent être très désagréables, mais elles sont sans danger et passent d'elles-mêmes quand la tension retombe."),
+                P("Le stress peut accélérer le cœur et la respiration, et tendre les muscles. Ces sensations ne suffisent pas à en déterminer la cause. Si une douleur ou une pression dans la poitrine s’accompagne d’un essoufflement, demandez une aide médicale urgente."),
                 P("Cela devient difficile quand cette réaction se déclenche souvent et longtemps. Le corps se fatigue alors : les muscles font mal, le sommeil se dégrade, la digestion se dérègle. Ce qui aide, ce sont des pratiques qui rendent au corps un sentiment de sécurité, et un travail sur ce qui déclenche l'anxiété."),
                 Practice(TechniqueId.BodyScan, "Où est-ce dans le corps ?"),
                 H("Cœur qui cogne, souffle court"),

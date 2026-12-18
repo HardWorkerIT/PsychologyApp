@@ -38,6 +38,10 @@ public partial class TechniquesViewModel
         {
             _databaseReadySignal.RequestRetry();
             await InitializeAsync(showLoadingOverlay: true);
+            if (_initialized)
+            {
+                await RefreshDashboardOnAppearAsync(refreshRecommendation: false);
+            }
         });
         LoadMoreCustomTechniquesCommand = new AsyncCommand(LoadMoreCustomTechniquesAsync);
     }

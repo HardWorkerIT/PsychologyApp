@@ -1,6 +1,7 @@
 using System.Text.Json;
 using PsychologyApp.Application.Models.Tests;
 using PsychologyApp.Application.Serialization;
+using PsychologyApp.Application.Tests;
 using PsychologyApp.Application.Models;
 using PsychologyApp.Application.UserProgress;
 using PsychologyApp.Presentation.Shared.Common;
@@ -14,7 +15,8 @@ namespace PsychologyApp.Presentation.Features.RunTests;
 public sealed class TestsListLoader(
     IUserProgressService userProgressService,
     ITestCatalogService testCatalogService,
-    TestRunCoordinator testRunCoordinator)
+    TestRunCoordinator testRunCoordinator,
+    IQuestionnaireResultDetailService detailService)
 {
     public async Task<TestsListLoadResult> LoadItemsAsync(
         INavigationService navigationService,
@@ -84,7 +86,7 @@ public sealed class TestsListLoader(
         }
     }
 
-    private static string ResolveSummary(string? analyzerId, TestResultDTO latest)
+    private string ResolveSummary(string? analyzerId, TestResultDTO latest)
     {
         // The short Lüscher summary was saved as colour names in the language of that day; the codes are rebuilt in today's.
         if (latest.TestId == TestIds.LuscherBrief && LuscherBriefNames(latest.DetailJson) is { } names)
@@ -94,6 +96,12 @@ public sealed class TestsListLoader(
 
         if (latest.Score is int score)
         {
+            if (analyzerId is TestIds.PochebutKeyedAnalyzer or TestIds.PcPtsd5)
+            {
+                analyzerId = TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId,
+                    detailService.TryParse(latest.DetailJson));
+            }
+
             string? mapped = TestScoreLabelMapper.GetSummary(analyzerId, score);
             if (!string.IsNullOrWhiteSpace(mapped))
             {

@@ -6,6 +6,8 @@ public interface IShellStartupCoordinator
 {
     Task InitializeAsync(Func<Task>? waitForRecoveryRetry = null);
 
+    void StartOptionalWarmup();
+
     Task ShowOnboardingIfNeededAsync(
         INavigation navigation,
         Func<TechniqueId?, Task> onTechniqueSelected);

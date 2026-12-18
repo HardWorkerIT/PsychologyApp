@@ -10,7 +10,7 @@
       "text": [ "Look around and note to yourself where you are and the time of day." ],
       "choices": [
         { "label": "Continue silently", "next": "quick_see" },
-        { "label": "Continue with answers", "next": "ask_before" }
+        { "label": "Continue with answers", "next": "ask_safe" }
       ]
     },
     {
@@ -93,29 +93,17 @@
       "id": "say_breath",
       "kind": "say",
       "text": [ "Take five slow out-breaths, longer than the in-breath. If you can, splash cold water on your face or hold something cold." ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
       "kind": "askChoice",
       "text": [ "Are you safe right now, where you are?" ],
       "choices": [
-        { "label": "Yes", "next": "ask_after" },
-        { "label": "Not sure", "next": "unsure" },
-        { "label": "No", "next": "not_safe" }
+        { "label": "Yes", "next": "ask_before" },
+        { "label": "Not sure", "next": "quick_help" },
+        { "label": "No", "next": "quick_help" }
       ]
-    },
-    {
-      "id": "unsure",
-      "kind": "say",
-      "text": [ "Look around once more. Is what happened then here now? Most often it is not. The body reacts as if the danger were near, but it is in the past." ],
-      "next": "ask_after"
-    },
-    {
-      "id": "not_safe",
-      "kind": "say",
-      "text": [ "If you are in danger right now, call your local emergency number (112 in the EU, 911 in the US) and go somewhere safe. If the danger is in the memory and not around you, come back to what you see and what you feel under your feet." ],
-      "next": "ask_after"
     },
     {
       "id": "ask_after",

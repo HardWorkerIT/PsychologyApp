@@ -76,7 +76,11 @@ public partial class QuestionViewModel
 
     public bool IsFirstStep => _wizard.IsFirstStep;
 
-    public bool IsLastStep => _wizard.IsLastStep(TotalCount);
+    public bool IsLastStep => _wizard.IsLastStep(TotalCount) || (_wizard.IsFirstStep && TraumaExposureDenied);
+
+    private bool TraumaExposureDenied => _session?.AnalyzerId == "pcptsd5"
+        && Questions.FirstOrDefault() is { Number: 0 } gate
+        && gate.Answers.Count == 2 && gate.Answers[1].Selected;
 
     public string NextButtonText => _savedResult is not null ? AppStrings.TestsOpenSavedResult
         : IsLastStep ? FinishButtonText : AppStrings.TestsNextButton;
@@ -126,7 +130,7 @@ public partial class QuestionViewModel
     private void NotifyAnswerState()
     {
         ClearValidationHint();
-        Notify(nameof(CanAdvance));
+        Notify(nameof(CanAdvance), nameof(IsLastStep), nameof(NextButtonText));
         _nextCommand.RaiseCanExecuteChanged();
     }
 
@@ -185,7 +189,8 @@ public partial class QuestionViewModel
             }
 
             NotifyAnswerState();
-            if (!_isCompleting)
+            _wizard.CancelAutoAdvance();
+            if (!_isCompleting && !IsLastStep)
             {
                 _wizard.TryAutoAdvanceAsync(
                     UserPreferencesStore.Load().QuestionnaireAutoAdvance,
@@ -217,6 +222,12 @@ public partial class QuestionViewModel
             _wizard.CancelAutoAdvance();
 
             if (_savedResult is not null)
+            {
+                await CalculateAnswersAsync();
+                return;
+            }
+
+            if (_wizard.IsFirstStep && TraumaExposureDenied)
             {
                 await CalculateAnswersAsync();
                 return;

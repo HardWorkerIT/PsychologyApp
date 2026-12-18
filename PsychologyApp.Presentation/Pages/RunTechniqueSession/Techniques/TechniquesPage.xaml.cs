@@ -3,6 +3,7 @@ using PsychologyApp.Presentation.Features.RunTechniqueSession.DependencyInjectio
 using PsychologyApp.Presentation.Shared.Navigation;
 using PsychologyApp.Presentation.Pages.RunTechniqueSession.Techniques;
 using PsychologyApp.Presentation.Entities.Technique;
+using PsychologyApp.Presentation.Shared.Common.Diagnostics;
 #if ANDROID
 using PsychologyApp.Presentation.Platforms.Android;
 #endif
@@ -16,6 +17,8 @@ public partial class TechniquesPage : ContentPage
 #if ANDROID
     private VerticalStackLayout? _practiceBannerFooter;
     private bool _catalogVisible;
+    private bool _practiceAdsReady;
+    private int _appearance;
 #endif
 
     public TechniquesPage(
@@ -42,6 +45,29 @@ public partial class TechniquesPage : ContentPage
         _viewModel.SubscribeToTechniqueChanges();
         _viewModel.RefreshPracticeAdEligibility();
 #if ANDROID
+        RefreshCatalogThenMountAdsAsync(_viewModel, ++_appearance).FireAndForget();
+#else
+        _viewModel.RefreshOnAppearAsync().FireAndForget();
+#endif
+    }
+
+#if ANDROID
+    private async Task RefreshCatalogThenMountAdsAsync(TechniquesViewModel viewModel, int appearance)
+    {
+        await viewModel.RefreshOnAppearAsync();
+        // Give the first catalog layout a frame before creating the native ad views.
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(100), () => MountPracticeAds(appearance));
+    }
+
+    private void MountPracticeAds(int appearance)
+    {
+        if (!_catalogVisible || appearance != _appearance)
+        {
+            return;
+        }
+
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        _practiceAdsReady = true;
         ReconnectPracticeBannerFooter();
         VkNativeView native = new();
         native.SetBinding(VkNativeView.IsEligibleProperty, nameof(TechniquesViewModel.IsPracticeAdEligible));
@@ -49,12 +75,11 @@ public partial class TechniquesPage : ContentPage
         {
             if (args.PropertyName == nameof(VkNativeView.IsAdLoaded)) PracticeAdHost.IsVisible = native.IsAdLoaded;
         };
-        PracticeAdHost.Content = native;
         PracticeAdHost.IsVisible = false;
-#endif
-
-        _viewModel.RefreshOnAppearAsync().FireAndForget();
+        PracticeAdHost.Content = native;
+        PerfTrace.Measure("Practice ads mounted after catalog", started);
     }
+#endif
 
     private void OnPracticeBannerFooterReady(object? sender, EventArgs e)
     {
@@ -89,7 +114,7 @@ public partial class TechniquesPage : ContentPage
 #if ANDROID
     private void ReconnectPracticeBannerFooter()
     {
-        if (!_catalogVisible || _viewModel is null || _practiceBannerFooter is not { } footer)
+        if (!_catalogVisible || !_practiceAdsReady || _viewModel is null || _practiceBannerFooter is not { } footer)
         {
             return;
         }
@@ -140,6 +165,7 @@ public partial class TechniquesPage : ContentPage
     {
 #if ANDROID
         _catalogVisible = false;
+        _practiceAdsReady = false;
         DisconnectPracticeBannerFooter();
         PracticeAdHost.IsVisible = false;
         PracticeAdHost.Content?.Handler?.DisconnectHandler();
@@ -155,6 +181,7 @@ public partial class TechniquesPage : ContentPage
         {
 #if ANDROID
             _catalogVisible = false;
+            _practiceAdsReady = false;
             DisconnectPracticeBannerFooter();
             _practiceBannerFooter = null;
 #endif

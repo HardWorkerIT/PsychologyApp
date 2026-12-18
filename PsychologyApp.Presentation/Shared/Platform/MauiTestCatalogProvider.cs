@@ -3,6 +3,7 @@ using PsychologyApp.Application.Abstractions.Integration;
 using PsychologyApp.Application.Models.Tests;
 using PsychologyApp.Application.Tests;
 using PsychologyApp.Presentation.Shared.Abstractions;
+using PsychologyApp.Presentation.Shared.Common;
 
 namespace PsychologyApp.Presentation.Shared.Platform;
 
@@ -22,16 +23,17 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
     public async Task<IReadOnlyList<TestDefinition>> LoadAllAsync(CancellationToken cancellationToken = default)
     {
         List<TestDefinition> items = [];
+        string language = AppStrings.Language;
 
-        await LoadGroupedQuestionnaireAsync(BeckPath, items, cancellationToken).ConfigureAwait(false);
-        await LoadGroupedQuestionnaireAsync(Pss10Path, items, cancellationToken).ConfigureAwait(false);
-        await LoadGroupedQuestionnaireAsync(RsesPath, items, cancellationToken).ConfigureAwait(false);
-        await LoadGroupedQuestionnaireAsync(PreferenceProfile16Path, items, cancellationToken).ConfigureAwait(false);
-        await LoadSimpleQuestionnairesAsync(BigFivePath, items, cancellationToken).ConfigureAwait(false);
-        await LoadGroupedQuestionnaireAsync(Asrs6Path, items, cancellationToken).ConfigureAwait(false);
-        await LoadLuscherAsync(items, cancellationToken).ConfigureAwait(false);
-        await LoadSimpleQuestionnairesAsync(SelfReflectionPath, items, cancellationToken).ConfigureAwait(false);
-        await LoadQuestionnairesAsync(items, cancellationToken).ConfigureAwait(false);
+        await LoadGroupedQuestionnaireAsync(BeckPath, items, language, cancellationToken).ConfigureAwait(false);
+        await LoadGroupedQuestionnaireAsync(Pss10Path, items, language, cancellationToken).ConfigureAwait(false);
+        await LoadGroupedQuestionnaireAsync(RsesPath, items, language, cancellationToken).ConfigureAwait(false);
+        await LoadGroupedQuestionnaireAsync(PreferenceProfile16Path, items, language, cancellationToken).ConfigureAwait(false);
+        await LoadSimpleQuestionnairesAsync(BigFivePath, items, language, cancellationToken).ConfigureAwait(false);
+        await LoadGroupedQuestionnaireAsync(Asrs6Path, items, language, cancellationToken).ConfigureAwait(false);
+        await LoadLuscherAsync(items, language, cancellationToken).ConfigureAwait(false);
+        await LoadSimpleQuestionnairesAsync(SelfReflectionPath, items, language, cancellationToken).ConfigureAwait(false);
+        await LoadQuestionnairesAsync(items, language, cancellationToken).ConfigureAwait(false);
 
         if (items.Count == 0)
         {
@@ -45,10 +47,11 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
     private async Task LoadGroupedQuestionnaireAsync(
         string assetPath,
         List<TestDefinition> items,
+        string language,
         CancellationToken cancellationToken)
     {
         ParseResult<JsonGroupedQuestionnaireDefinition>? parseResult =
-            await DeserializeGroupedQuestionnaireAsync(assetPath, cancellationToken)
+            await DeserializeGroupedQuestionnaireAsync(assetPath, language, cancellationToken)
                 .ConfigureAwait(false);
 
         if (parseResult is null)
@@ -67,10 +70,10 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
         }
     }
 
-    private async Task LoadLuscherAsync(List<TestDefinition> items, CancellationToken cancellationToken)
+    private async Task LoadLuscherAsync(List<TestDefinition> items, string language, CancellationToken cancellationToken)
     {
         ParseResult<List<JsonNavigationTestDefinition>>? parseResult =
-            await DeserializeNavigationTestsAsync(LuscherPath, cancellationToken)
+            await DeserializeNavigationTestsAsync(LuscherPath, language, cancellationToken)
                 .ConfigureAwait(false);
 
         if (parseResult is null || !parseResult.IsSuccess || parseResult.Value is null)
@@ -81,16 +84,17 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
         items.AddRange(TestCatalogParser.ParseLuscherDefinitions(parseResult.Value));
     }
 
-    private Task LoadQuestionnairesAsync(List<TestDefinition> items, CancellationToken cancellationToken) =>
-        LoadSimpleQuestionnairesAsync(QuestionnairesPath, items, cancellationToken);
+    private Task LoadQuestionnairesAsync(List<TestDefinition> items, string language, CancellationToken cancellationToken) =>
+        LoadSimpleQuestionnairesAsync(QuestionnairesPath, items, language, cancellationToken);
 
     private async Task LoadSimpleQuestionnairesAsync(
         string assetPath,
         List<TestDefinition> items,
+        string language,
         CancellationToken cancellationToken)
     {
         ParseResult<List<JsonSimpleQuestionnaireDefinition>>? parseResult =
-            await DeserializeSimpleQuestionnairesAsync(assetPath, cancellationToken)
+            await DeserializeSimpleQuestionnairesAsync(assetPath, language, cancellationToken)
                 .ConfigureAwait(false);
 
         if (parseResult is null || !parseResult.IsSuccess || parseResult.Value is null)
@@ -103,11 +107,12 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
     private async Task<ParseResult<JsonGroupedQuestionnaireDefinition>?> DeserializeGroupedQuestionnaireAsync(
         string assetPath,
+        string language,
         CancellationToken cancellationToken)
     {
         try
         {
-            await using Stream stream = await assetReader.OpenAsync(assetPath, cancellationToken).ConfigureAwait(false);
+            await using Stream stream = await assetReader.OpenAsync(assetPath, cancellationToken, language).ConfigureAwait(false);
             ParseResult<JsonGroupedQuestionnaireDefinition> result =
                 await TestCatalogParser.DeserializeGroupedQuestionnaireAsync(stream, cancellationToken).ConfigureAwait(false);
 
@@ -119,7 +124,7 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Failed to load test asset {AssetPath}", assetPath);
             return null;
@@ -128,11 +133,12 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
     private async Task<ParseResult<List<JsonNavigationTestDefinition>>?> DeserializeNavigationTestsAsync(
         string assetPath,
+        string language,
         CancellationToken cancellationToken)
     {
         try
         {
-            await using Stream stream = await assetReader.OpenAsync(assetPath, cancellationToken).ConfigureAwait(false);
+            await using Stream stream = await assetReader.OpenAsync(assetPath, cancellationToken, language).ConfigureAwait(false);
             ParseResult<List<JsonNavigationTestDefinition>> result =
                 await TestCatalogParser.DeserializeNavigationTestsAsync(stream, cancellationToken).ConfigureAwait(false);
 
@@ -144,7 +150,7 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Failed to load test asset {AssetPath}", assetPath);
             return null;
@@ -153,11 +159,12 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
     private async Task<ParseResult<List<JsonSimpleQuestionnaireDefinition>>?> DeserializeSimpleQuestionnairesAsync(
         string assetPath,
+        string language,
         CancellationToken cancellationToken)
     {
         try
         {
-            await using Stream stream = await assetReader.OpenAsync(assetPath, cancellationToken).ConfigureAwait(false);
+            await using Stream stream = await assetReader.OpenAsync(assetPath, cancellationToken, language).ConfigureAwait(false);
             ParseResult<List<JsonSimpleQuestionnaireDefinition>> result =
                 await TestCatalogParser.DeserializeSimpleQuestionnairesAsync(stream, cancellationToken).ConfigureAwait(false);
 
@@ -169,7 +176,7 @@ public sealed class MauiTestCatalogProvider(ITestAssetReader assetReader, ILogge
 
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Failed to load test asset {AssetPath}", assetPath);
             return null;

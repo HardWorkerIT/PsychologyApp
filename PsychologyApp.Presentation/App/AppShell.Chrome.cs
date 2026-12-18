@@ -15,7 +15,7 @@ public partial class AppShell
         ApplyTabBarChrome();
         ApplyStatusBarChrome(e.RequestedTheme == AppTheme.Dark);
         // The menu tiles take their colours per theme.
-        BuildMenu();
+        InvalidateMenu();
     }
 
     private void OnPreferencesChanged()
@@ -32,7 +32,7 @@ public partial class AppShell
         ChatTab.Title = AppStrings.ShellBottomChat;
         DetectorTab.Title = AppStrings.ShellTabDetectorShort;
         JournalTab.Title = AppStrings.ShellTabJournalShort;
-        BuildMenu();
+        InvalidateMenu();
     }
 
     private void RefreshShellTabPageTitles()

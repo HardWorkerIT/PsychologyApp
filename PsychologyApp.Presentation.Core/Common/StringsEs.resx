@@ -2750,7 +2750,7 @@
     <value>Registros de pensamientos actualizados: {0}</value>
   </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
-    <value>Se conservó el progreso de lectura y de los cursos de este dispositivo. Se omitió esa sección de la copia de seguridad.</value>
+    <value>Se añadieron artículos y cursos de la copia. Si había intentos distintos de un curso, se conservó el progreso de este dispositivo.</value>
   </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>Añadido: ánimo {0}, tests {1}, prácticas {2}, chats {3}. Ya existentes: {4}</value>
@@ -3308,6 +3308,7 @@
   <data name="ArticlesFilterAll" xml:space="preserve">
     <value>Todos</value>
   </data>
+  <data name="PcPtsd5NotAdministered" xml:space="preserve"><value>Las preguntas sobre síntomas se omitieron tras responder «No» a la pregunta sobre un suceso traumático.</value></data>
   <data name="PcPtsd5Score.Negative" xml:space="preserve">
     <value>Pocas señales de una reacción postraumática</value>
   </data>
@@ -4718,7 +4719,8 @@
   <data name="IpipVarietyScoreDetail" xml:space="preserve"><value>Pienso en las causas de mis emociones.,Presto mucha atención a mis sentimientos.,Por lo general, soy consciente de cómo me siento.,Me doy cuenta de mis emociones.,A menudo me detengo a analizar cómo me siento.,Rara vez pienso en cómo me siento.,Rara vez analizo mis emociones.,Me cuesta conectar con mis sentimientos.,A menudo ignoro mis sentimientos.,Rara vez noto mis reacciones emocionales. La escala va de 10 a 50. No se aplican baremos poblacionales.</value></data>
   <data name="IpipSelfEfficacyScoreDetail" xml:space="preserve"><value>Una puntuación más alta indica que, según tus respuestas, confías más en tu capacidad para resolver tareas y encontrar soluciones. La escala va de 10 a 50. No se aplican baremos poblacionales.</value></data>
   <data name="IpipAssertivenessScoreDetail" xml:space="preserve"><value>Una puntuación más alta indica que, según tus respuestas, tiendes más a tomar la iniciativa, influir en otras personas y expresar tus opiniones. La escala va de 10 a 50. No se aplican baremos poblacionales.</value></data>
-  <data name="ReflectiveQuestionnaireScoreDetail" xml:space="preserve"><value>Esta puntuación no es un diagnóstico ni confirma un rasgo o una condición. Usa tus respuestas como invitación a reflexionar sobre tu experiencia. Si te preocupan, puedes comentarlas con un profesional cualificado.</value></data>
+  <data name="ReflectiveQuestionnaireCompletedTitle" xml:space="preserve"><value>Cuestionario completado</value></data>
+  <data name="ReflectiveQuestionnaireScoreDetail" xml:space="preserve"><value>Revisa tus respuestas y elige una sobre la que quieras pensar. ¿En qué situaciones suele ocurrir? Puedes dejar la pregunta abierta.</value></data>
   <data name="LuscherSelfReflectionNote" xml:space="preserve"><value>La elección de colores es un ejercicio de autoobservación. No evalúa el estado de ánimo ni la personalidad.</value></data>
   <data name="TechniqueInstructions" xml:space="preserve"><value>Cómo hacerlo</value></data>
   <data name="PracticeCompletionDone" xml:space="preserve"><value>Listo</value></data>

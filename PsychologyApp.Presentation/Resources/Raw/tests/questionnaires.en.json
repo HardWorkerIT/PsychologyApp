@@ -8,9 +8,8 @@
     "betterWhen": "none",
     "description": "Forty statements invite reflection on emotional reactions. The score is not a clinical assessment.",
     "algorithm": [
-      "1. You are given a list of statements.",
-      "2. For each statement, answer Yes if you agree (consider it true for you) or No if you disagree.",
-      "3. If your answer depends on the situation, choose the option that more often describes your usual reaction."
+      "Choose Yes if the statement generally describes you, or No if it doesn’t.",
+      "You can review your answers after you finish."
     ],
     "comment": "Use your answers as prompts for reflection, not as a label. If they concern you, discuss them with a qualified professional.",
     "analyzerId": "heck_hess",
@@ -69,8 +68,8 @@
     "betterWhen": "none",
     "description": "A 40-item prompt set for reflecting on behavior and relationships. It is not Robert Hare’s PCL-R and does not assess psychopathy; answers cannot diagnose or label you or anyone else.",
     "algorithm": [
-      "1. You are given a list of statements.",
-      "2. For each statement, give one of the suggested answers."
+      "Choose Yes if the statement generally describes you, or No if it doesn’t.",
+      "You can review your answers after you finish."
     ],
     "comment": "Use your answers as prompts for reflection, not as a label. If they concern you, discuss them with a qualified professional.",
     "analyzerId": "haer",
@@ -134,6 +133,7 @@
     ],
     "comment": "If you have any concerns, consult a qualified specialist.",
     "analyzerId": "pochebut",
+    "reverseKeyedItems": [17, 20, 23, 27, 31],
     "answers": ["Yes", "No"],
     "balls": [1, 0],
     "questions": [
@@ -394,6 +394,7 @@
     ],
     "comment": "This screens somatic symptoms; it is not a diagnosis. See a doctor if symptoms persist.",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "Not applicable",
     "answers": [
       "Not bothered at all",
       "Bothered a little",
@@ -535,18 +536,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — anxiety",
-    "subtitle": "Anxiety subscale",
+    "title": "Reflecting on anxiety",
+    "subtitle": "Self-reflection questionnaire",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Anxiety",
-    "betterWhen": "lower",
-    "description": "Seven questions about anxious feelings over the last week.",
+    "description": "Note how often you noticed these experiences in the past week.",
     "algorithm": [
       "1. Answer how often you felt each state during the last week.",
       "2. Choose one of four options."
     ],
-    "comment": "This is a screen, not a diagnosis. If the total is ≥ 8, consider professional support.",
+    "comment": "If these experiences interfere with daily life, consider discussing them with a professional.",
     "analyzerId": "hads_a",
     "answers": [
       "Not at all or rarely",
@@ -567,18 +567,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — depression",
-    "subtitle": "Depression subscale",
+    "title": "Reflecting on mood",
+    "subtitle": "Self-reflection questionnaire",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Depression",
-    "betterWhen": "lower",
-    "description": "Seven questions about depressive feelings over the last week.",
+    "description": "Note how often you noticed these experiences in the past week.",
     "algorithm": [
       "1. Answer how often you felt each state during the last week.",
       "2. Choose one of four options."
     ],
-    "comment": "This is a screen, not a diagnosis. If the total is ≥ 8, consider professional support.",
+    "comment": "If these experiences interfere with daily life, consider discussing them with a professional.",
     "analyzerId": "hads_d",
     "answers": [
       "Not at all or rarely",
@@ -612,6 +611,7 @@
     ],
     "comment": "This is a short screen, not a diagnosis. With three or more \"yes\" answers, take the detailed PCL-5 scale and see a trauma specialist.",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "Have you ever experienced an event that was especially frightening, horrible, or traumatic?",
     "answers": [
       "Yes",
       "No"

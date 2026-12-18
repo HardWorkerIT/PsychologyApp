@@ -10,7 +10,7 @@
       "text": [ "Olhe ao redor e diga para si onde está e que hora do dia é." ],
       "choices": [
         { "label": "Continuar em silêncio", "next": "quick_see" },
-        { "label": "Continuar com respostas", "next": "ask_before" }
+        { "label": "Continuar com respostas", "next": "ask_safe" }
       ]
     },
     {
@@ -132,7 +132,7 @@
       "text": [
         "Solte o ar devagar cinco vezes, por mais tempo do que inspira. Se puder, jogue água fria no rosto ou segure algo gelado."
       ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
@@ -143,33 +143,17 @@
       "choices": [
         {
           "label": "Sim",
-          "next": "ask_after"
+          "next": "ask_before"
         },
         {
           "label": "Não tenho certeza",
-          "next": "unsure"
+          "next": "quick_help"
         },
         {
           "label": "Não",
-          "next": "not_safe"
+          "next": "quick_help"
         }
       ]
-    },
-    {
-      "id": "unsure",
-      "kind": "say",
-      "text": [
-        "Olhe ao redor mais uma vez. O que aconteceu naquela época está aqui agora? Quase sempre, não. O corpo reage como se o perigo estivesse perto, mas ele está no passado."
-      ],
-      "next": "ask_after"
-    },
-    {
-      "id": "not_safe",
-      "kind": "say",
-      "text": [
-        "Se você está em perigo agora, ligue para a emergência (no Brasil, 190 ou SAMU 192; em Portugal, 112) e vá para um lugar seguro. Se o perigo está na lembrança e não ao seu redor, volte para o que você vê e o que sente sob os pés."
-      ],
-      "next": "ask_after"
     },
     {
       "id": "ask_after",

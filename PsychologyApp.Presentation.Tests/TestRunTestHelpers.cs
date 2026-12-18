@@ -24,7 +24,7 @@ internal static class TestRunTestHelpers
     public static TestHistoryLoader CreateHistoryLoader(ITestCatalogService? catalog = null)
     {
         ITestCatalogService catalogService = catalog ?? new Mock<ITestCatalogService>().Object;
-        ITestTrendService trendService = new TestTrendService(catalogService);
+        ITestTrendService trendService = new TestTrendService(catalogService, new QuestionnaireResultDetailService());
         IQuestionnaireResultDetailService detailService = new QuestionnaireResultDetailService();
 
         return new TestHistoryLoader(
@@ -36,5 +36,5 @@ internal static class TestRunTestHelpers
     public static TestsListLoader CreateTestsListLoader(
         IUserProgressService progress,
         ITestCatalogService catalog) =>
-        new(progress, catalog, CreateCoordinator(catalog));
+        new(progress, catalog, CreateCoordinator(catalog), new QuestionnaireResultDetailService());
 }

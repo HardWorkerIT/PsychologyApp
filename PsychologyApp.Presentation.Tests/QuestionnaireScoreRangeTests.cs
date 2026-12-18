@@ -1,4 +1,5 @@
 using System.Text.Json;
+using PsychologyApp.Application.Models.Tests;
 using PsychologyApp.Application.Tests;
 using Xunit;
 
@@ -68,6 +69,11 @@ public sealed class QuestionnaireScoreRangeTests
                 ? string.Join(",", balls.EnumerateArray().Select(ball => ball.GetInt32()))
                 : string.Join(" / ", test.GetProperty("questions").EnumerateArray().Select(question =>
                     string.Join(",", question.GetProperty("answers").EnumerateArray().Select(answer => answer.GetProperty("ball").GetInt32()))));
+            if (test.TryGetProperty("reverseKeyedItems", out JsonElement reverseKey))
+            {
+                key += $" / reverse: {string.Join(",", reverseKey.EnumerateArray().Select(item => item.GetInt32()).Order())}";
+            }
+
             yield return (analyzerId, key);
         }
     }
@@ -114,7 +120,9 @@ public sealed class QuestionnaireScoreRangeTests
         IEnumerable<JsonElement> tests = root.ValueKind == JsonValueKind.Array ? root.EnumerateArray() : [root];
         foreach ((string analyzerId, int min, int max) in tests.Select(Reachable))
         {
-            ScoreRange? range = TestScoreInterpreter.GetScoreRange(analyzerId);
+            ScoreRange? range = TestScoreInterpreter.GetScoreRange(analyzerId == TestIds.Pochebut
+                ? TestIds.PochebutKeyedAnalyzer
+                : analyzerId);
             Assert.True(range is not null, $"{analyzerId} has no score range.");
             Assert.Equal((analyzerId, min, max), (analyzerId, range.Value.Min, range.Value.Max));
         }

@@ -247,9 +247,9 @@ public sealed class QuotRepository : BaseRepository<Quot>, IQuotRepository
             INSERT INTO Quots (Title, Text, Theme, IsReaded, IsFavourite)
             VALUES (@Title, @Text, @Theme, @IsReaded, @IsFavourite)
             ON CONFLICT(Text) DO UPDATE SET
-                Title = CASE WHEN Quots.Title = '' THEN excluded.Title ELSE Quots.Title END,
+                Title = CASE WHEN excluded.Title <> '' THEN excluded.Title ELSE Quots.Title END,
                 Theme = CASE WHEN Quots.Theme = '' THEN excluded.Theme ELSE Quots.Theme END
-            WHERE (Quots.Title = '' AND excluded.Title <> '')
+            WHERE (excluded.Title <> '' AND Quots.Title <> excluded.Title)
                OR (Quots.Theme = '' AND excluded.Theme <> '');
             """, quotes).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);

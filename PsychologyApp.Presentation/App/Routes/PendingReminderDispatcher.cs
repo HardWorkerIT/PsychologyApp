@@ -15,15 +15,14 @@ internal sealed class PendingReminderDispatcher(
     Func<INavigationService> navigation)
 {
     private Task<bool>? _openingPractice;
-    private ContentReminder? _pendingContent;
+    private readonly Queue<ContentReminder> _pendingContent = new();
     private Task<bool>? _openingContent;
 
     internal async Task OpenContentAsync(ContentReminder reminder, Func<bool> canOpen)
     {
-        _pendingContent = reminder;
-        while (_openingContent is { IsCompleted: false } opening)
+        if (!_pendingContent.Contains(reminder))
         {
-            await opening;
+            _pendingContent.Enqueue(reminder);
         }
 
         await DeliverContentAsync(canOpen);
@@ -36,28 +35,22 @@ internal sealed class PendingReminderDispatcher(
 
     private async Task<bool> OpenPendingContentAsync(Func<bool> canOpen)
     {
-        if (!canOpen() || _pendingContent is not { } reminder)
+        if (!canOpen() || !_pendingContent.TryPeek(out ContentReminder reminder))
         {
             return false;
         }
 
-        _pendingContent = null;
-        NavigationRunStatus status = NavigationRunStatus.Failed;
-        try
+        INavigationService service = navigation();
+        NavigationRunStatus status = await (reminder == ContentReminder.Quotes
+            ? service.GoToReminderQuotesAsync()
+            : service.GoToReminderChatAsync());
+        if (status is NavigationRunStatus.Completed or NavigationRunStatus.DroppedDuplicate)
         {
-            INavigationService service = navigation();
-            status = await (reminder == ContentReminder.Quotes
-                ? service.GoToReminderQuotesAsync()
-                : service.GoToReminderChatAsync());
-            return status is NavigationRunStatus.Completed or NavigationRunStatus.DroppedDuplicate;
+            _pendingContent.Dequeue();
+            return true;
         }
-        finally
-        {
-            if (status is not (NavigationRunStatus.Completed or NavigationRunStatus.DroppedDuplicate))
-            {
-                _pendingContent ??= reminder;
-            }
-        }
+
+        return false;
     }
 
     internal async Task<bool> OpenPracticeAsync(Func<bool> canOpen)

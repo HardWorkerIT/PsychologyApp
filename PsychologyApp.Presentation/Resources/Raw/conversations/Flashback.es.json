@@ -10,7 +10,7 @@
       "text": [ "Mira a tu alrededor y piensa dónde estás y qué momento del día es." ],
       "choices": [
         { "label": "Continuar en silencio", "next": "quick_see" },
-        { "label": "Continuar con respuestas", "next": "ask_before" }
+        { "label": "Continuar con respuestas", "next": "ask_safe" }
       ]
     },
     {
@@ -132,7 +132,7 @@
       "text": [
         "Haz cinco exhalaciones lentas, más largas que la inhalación. Si puedes, échate agua fría en la cara o sujeta algo frío."
       ],
-      "next": "ask_safe"
+      "next": "ask_after"
     },
     {
       "id": "ask_safe",
@@ -143,33 +143,17 @@
       "choices": [
         {
           "label": "Sí",
-          "next": "ask_after"
+          "next": "ask_before"
         },
         {
           "label": "No estoy seguro",
-          "next": "unsure"
+          "next": "quick_help"
         },
         {
           "label": "No",
-          "next": "not_safe"
+          "next": "quick_help"
         }
       ]
-    },
-    {
-      "id": "unsure",
-      "kind": "say",
-      "text": [
-        "Mira a tu alrededor una vez más. ¿Lo que pasó entonces está aquí ahora? Casi siempre, no. El cuerpo reacciona como si el peligro estuviera cerca, pero está en el pasado."
-      ],
-      "next": "ask_after"
-    },
-    {
-      "id": "not_safe",
-      "kind": "say",
-      "text": [
-        "Si estás en peligro ahora mismo, llama al número de emergencias (112 en España y la UE, 911 en México) y ve a un lugar seguro. Si el peligro está en el recuerdo y no a tu alrededor, vuelve a lo que ves y a lo que sientes bajo los pies."
-      ],
-      "next": "ask_after"
     },
     {
       "id": "ask_after",

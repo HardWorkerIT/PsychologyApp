@@ -1,5 +1,6 @@
 using System.Text;
 using System.Reflection;
+using PsychologyApp.Application.Articles;
 using System.Text.RegularExpressions;
 using Dapper;
 using Microsoft.Data.Sqlite;
@@ -667,11 +668,47 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
         bool readingKeptLocal = false;
         if (backup.Reading is { IsEmpty: false } reading)
         {
-            readingKeptLocal = await ReadDocument(ReadingRepository.MetadataKey, ReadingJsonContext.Default.ReadingState) is { IsEmpty: false };
-            if (!readingKeptLocal)
+            ReadingState? local = await ReadDocument(ReadingRepository.MetadataKey, ReadingJsonContext.Default.ReadingState);
+            if (local is { IsEmpty: false })
             {
-                await WriteDocument(ReadingRepository.MetadataKey, reading, ReadingJsonContext.Default.ReadingState);
+                var courses = local.Courses.ToList();
+                foreach (CourseProgress incoming in reading.Courses)
+                {
+                    int index = courses.FindIndex(course => course.CourseId == incoming.CourseId);
+                    if (index < 0)
+                    {
+                        courses.Add(incoming);
+                        continue;
+                    }
+
+                    CourseProgress existing = courses[index];
+                    if (IsSameCoursePrefix(existing, incoming))
+                    {
+                        if (incoming.Days.Count > existing.Days.Count
+                            || (incoming.FinishedUtc.HasValue && !existing.FinishedUtc.HasValue))
+                        {
+                            courses[index] = incoming;
+                        }
+                    }
+                    else if (!IsSameCoursePrefix(incoming, existing))
+                    {
+                        readingKeptLocal = true;
+                    }
+                }
+                ReadingState lastOpened = local.LastArticleId is null
+                    || (reading.LastArticleId is not null && reading.LastOpenedUtc > (local.LastOpenedUtc ?? DateTime.MinValue))
+                    ? reading : local;
+                reading = reading with
+                {
+                    Read = local.Read.Union(reading.Read, StringComparer.Ordinal).ToArray(),
+                    Saved = local.Saved.Union(reading.Saved, StringComparer.Ordinal).ToArray(),
+                    LastArticleId = lastOpened.LastArticleId,
+                    LastOpenedUtc = lastOpened.LastOpenedUtc,
+                    Courses = courses
+                };
             }
+
+            await WriteDocument(ReadingRepository.MetadataKey, reading, ReadingJsonContext.Default.ReadingState);
         }
         if (backup.Body is { Entries.Count: > 0 } body)
         {
@@ -707,6 +744,12 @@ public sealed partial class BackupRepository(IDbConnectionFactory connectionFact
             UpdatedThoughtRecords = updatedThoughtRecords
         };
     }
+
+    // A restart is a different attempt. Only replace progress when its already completed days are identical.
+    private static bool IsSameCoursePrefix(CourseProgress prefix, CourseProgress full) =>
+        prefix.StartedUtc == full.StartedUtc
+        && prefix.Days.Count <= full.Days.Count
+        && prefix.Days.SequenceEqual(full.Days.Take(prefix.Days.Count));
 
     private static string? ReadThoughtRecordRestoreKey(SessionResultDTO result) =>
         result.RestoreKey is { Length: 64 } key && key.All(char.IsAsciiHexDigit) ? key.ToUpperInvariant() : null;

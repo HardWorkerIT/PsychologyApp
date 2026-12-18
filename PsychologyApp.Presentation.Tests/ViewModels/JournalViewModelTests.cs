@@ -44,6 +44,35 @@ public sealed class JournalViewModelTests
     }
 
     [Fact]
+    public void Collapsing_a_follow_up_with_a_draft_blocks_discussion_until_it_is_saved()
+    {
+        var saved = new SessionResultDTO { SessionResultId = 29, CompletedAt = DateTime.UtcNow, FollowUpEvent = "Earlier" };
+        int discussions = 0;
+        var record = new JournalThoughtRecord(saved, new ThoughtRecordReflection("Conversation", "I can ask"),
+            _ => { }, (_, _, _) => Task.FromResult(true), (_, _) => Task.CompletedTask,
+            _ =>
+            {
+                discussions++;
+                return Task.CompletedTask;
+            });
+        Assert.True(record.CanDiscuss);
+        record.OpenEditor();
+        record.FollowUpEvent = "Later";
+        record.CloseEditor();
+
+        Assert.False(record.CanDiscuss);
+        record.DiscussCommand.Execute(null);
+        Assert.Equal(0, discussions);
+        Assert.Equal("Later", record.FollowUpEvent);
+
+        record.OpenEditor();
+        record.SaveCommand.Execute(null);
+        Assert.True(record.CanDiscuss);
+        record.DiscussCommand.Execute(null);
+        Assert.Equal(1, discussions);
+    }
+
+    [Fact]
     public async Task ReopeningJournalKeepsThoughtRecordsCollapsedUntilRequested()
     {
         var catalog = new TechniqueCatalogService(new BuiltInTechniqueCatalogProvider(() => "en"));

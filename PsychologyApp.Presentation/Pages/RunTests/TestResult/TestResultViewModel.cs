@@ -71,7 +71,8 @@ public partial class TestResultViewModel : BaseViewModel
     public bool HasCompletedAt { get; private set; }
     public bool HasRecommendation { get; private set; }
     public bool NeedsUrgentHelp => _result.NeedsUrgentHelp;
-    public bool ShowExplorePractice => !NeedsUrgentHelp && !HasRecommendation;
+    public bool ShowExplorePractice => !NeedsUrgentHelp && !HasRecommendation
+        && _result.AnalyzerId != TestIds.PcPtsd5NotAdministered;
     public string TrendText { get; private set; } = string.Empty;
     public TestTrendKind TrendKind { get; private set; } = TestTrendKind.None;
     public bool HasTrendBadge { get; private set; }
@@ -119,6 +120,7 @@ public partial class TestResultViewModel : BaseViewModel
         {
             IReadOnlyList<TestResultDTO> history =
                 await _userProgressService.GetTestResultHistoryAsync(_result.TestId, 50);
+            history = _trendResolver.ComparableHistory(_result.TestId, history);
 
             TestTrendSnapshot? snapshot = null;
             if (history.Count >= 2)

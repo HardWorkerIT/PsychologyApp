@@ -2750,7 +2750,7 @@
     <value>已更新的思维记录：{0}</value>
   </data>
   <data name="DataBackupKeptLocalReading" xml:space="preserve">
-    <value>已保留此设备上的阅读记录和课程进度，跳过了备份中的对应部分。</value>
+    <value>已添加备份中的文章和课程。同一课程存在不同学习记录时，保留了此设备上的进度。</value>
   </data>
   <data name="DataBackupImportedToast.1" xml:space="preserve">
     <value>已添加：心情 {0}，测试 {1}，练习 {2}，对话 {3}。已存在：{4}</value>
@@ -3308,6 +3308,7 @@
   <data name="ArticlesFilterAll" xml:space="preserve">
     <value>全部</value>
   </data>
+  <data name="PcPtsd5NotAdministered" xml:space="preserve"><value>在创伤事件问题上选择了“否”，因此跳过了症状问题。</value></data>
   <data name="PcPtsd5Score.Negative" xml:space="preserve">
     <value>创伤后反应的迹象很少</value>
   </data>
@@ -4718,7 +4719,8 @@
   <data name="IpipVarietyScoreDetail" xml:space="preserve"><value>我会想自己的情绪是由什么引起的。,我很关注自己的感受。,我通常清楚自己在感受什么。,我会留意自己的情绪。,我经常停下来分析自己的感受。,我很少思考自己的感受。,我很少分析自己的情绪。,我不太能体察自己的感受。,我经常忽略自己的感受。,我很少注意到自己的情绪反应。 得分范围为 10 至 50，不与人群常模比较。</value></data>
   <data name="IpipSelfEfficacyScoreDetail" xml:space="preserve"><value>得分较高表示，根据你的回答，你对完成任务和找到解决办法更有信心。 得分范围为 10 至 50，不与人群常模比较。</value></data>
   <data name="IpipAssertivenessScoreDetail" xml:space="preserve"><value>得分较高表示，根据你的回答，你更倾向于带头、影响他人和表达自己的看法。 得分范围为 10 至 50，不与人群常模比较。</value></data>
-  <data name="ReflectiveQuestionnaireScoreDetail" xml:space="preserve"><value>这个分数不是诊断，也不能证明你具有某种特质或状况。请把回答当作反思自身经历的提示。如有担忧，可以和合格的专业人士讨论。</value></data>
+  <data name="ReflectiveQuestionnaireCompletedTitle" xml:space="preserve"><value>问卷已完成</value></data>
+  <data name="ReflectiveQuestionnaireScoreDetail" xml:space="preserve"><value>回顾你的回答，选一项你想再想一想的。它通常会在什么情况下出现？你也可以暂时不回答这个问题。</value></data>
   <data name="LuscherSelfReflectionNote" xml:space="preserve"><value>选色只是自我观察练习，不用于评估情绪状态或人格特征。</value></data>
   <data name="TechniqueInstructions" xml:space="preserve"><value>练习方法</value></data>
   <data name="PracticeCompletionDone" xml:space="preserve"><value>完成</value></data>

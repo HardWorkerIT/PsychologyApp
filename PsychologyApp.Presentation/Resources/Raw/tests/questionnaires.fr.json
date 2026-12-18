@@ -8,9 +8,8 @@
     "betterWhen": "none",
     "description": "40 affirmations invitent à réfléchir aux réactions émotionnelles. Le score ne constitue pas une évaluation clinique.",
     "algorithm": [
-      "1. Une liste d'énoncés vous est proposée.",
-      "2. Pour chaque énoncé, répondez Oui si vous êtes d'accord (s'il est vrai pour vous) ou Non si vous n'êtes pas d'accord.",
-      "3. Si votre réponse dépend de la situation, choisissez celle qui décrit le plus souvent votre réaction habituelle."
+      "Choisissez Oui si l’affirmation vous correspond généralement, ou Non dans le cas contraire.",
+      "Vous pourrez relire vos réponses une fois le questionnaire terminé."
     ],
     "comment": "Utilisez vos réponses comme pistes de réflexion, pas comme une étiquette. Si elles vous inquiètent, parlez-en à un professionnel qualifié.",
     "analyzerId": "heck_hess",
@@ -75,8 +74,8 @@
     "betterWhen": "none",
     "description": "40 énoncés pour réfléchir aux comportements et aux relations. Ce n’est pas le PCL-R de Robert Hare et il n’évalue pas la psychopathie ; les réponses ne permettent ni de diagnostiquer ni d’étiqueter qui que ce soit.",
     "algorithm": [
-      "1. Une liste d'énoncés vous est proposée.",
-      "2. Pour chaque énoncé, choisissez l'une des réponses proposées."
+      "Choisissez Oui si l’affirmation vous correspond généralement, ou Non dans le cas contraire.",
+      "Vous pourrez relire vos réponses une fois le questionnaire terminé."
     ],
     "comment": "Utilisez vos réponses comme pistes de réflexion, pas comme une étiquette. Si elles vous inquiètent, parlez-en à un professionnel qualifié.",
     "analyzerId": "haer",
@@ -146,6 +145,7 @@
     ],
     "comment": "En cas d'inquiétude, consultez un spécialiste qualifié.",
     "analyzerId": "pochebut",
+    "reverseKeyedItems": [17, 20, 23, 27, 31],
     "answers": [
       "Oui",
       "Non"
@@ -446,6 +446,7 @@
     ],
     "comment": "Cet outil dépiste les symptômes somatiques ; ce n'est pas un diagnostic. Consultez un médecin si les symptômes persistent.",
     "analyzerId": "phq15",
+    "menstrualNotApplicable": "Sans objet",
     "answers": [
       "Pas du tout gêné·e",
       "Un peu gêné·e",
@@ -612,18 +613,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — anxiété",
-    "subtitle": "Sous-échelle d'anxiété",
+    "title": "Réfléchir à son anxiété",
+    "subtitle": "Questionnaire de réflexion personnelle",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Anxiété",
-    "betterWhen": "lower",
-    "description": "Sept questions sur les sentiments d'anxiété de la semaine écoulée.",
+    "description": "Indique à quelle fréquence tu as remarqué ces sensations au cours de la dernière semaine.",
     "algorithm": [
       "1. Indiquez à quelle fréquence vous avez ressenti chaque état la semaine dernière.",
       "2. Choisissez l'une des quatre options."
     ],
-    "comment": "C'est un dépistage, pas un diagnostic. Si le total est de 8 ou plus, envisagez un soutien professionnel.",
+    "comment": "Si ces expériences perturbent ton quotidien, tu peux en parler à un professionnel.",
     "analyzerId": "hads_a",
     "answers": [
       "Jamais ou rarement",
@@ -649,18 +649,17 @@
     "singleAnswer": true
   },
   {
-    "title": "HADS — dépression",
-    "subtitle": "Sous-échelle de dépression",
+    "title": "Réfléchir à son humeur",
+    "subtitle": "Questionnaire de réflexion personnelle",
     "estimatedMinutes": 3,
     "questionCount": 7,
     "construct": "Dépression",
-    "betterWhen": "lower",
-    "description": "Sept questions sur les sentiments dépressifs de la semaine écoulée.",
+    "description": "Indique à quelle fréquence tu as remarqué ces sensations au cours de la dernière semaine.",
     "algorithm": [
       "1. Indiquez à quelle fréquence vous avez ressenti chaque état la semaine dernière.",
       "2. Choisissez l'une des quatre options."
     ],
-    "comment": "C'est un dépistage, pas un diagnostic. Si le total est de 8 ou plus, envisagez un soutien professionnel.",
+    "comment": "Si ces expériences perturbent ton quotidien, tu peux en parler à un professionnel.",
     "analyzerId": "hads_d",
     "answers": [
       "Jamais ou rarement",
@@ -699,6 +698,7 @@
     ],
     "comment": "C'est un dépistage court, pas un diagnostic. Avec trois « oui » ou plus, passez l'échelle détaillée PCL-5 et consultez un spécialiste du traumatisme.",
     "analyzerId": "pcptsd5",
+    "traumaExposureQuestion": "Avez-vous déjà vécu un événement particulièrement effrayant, horrible ou traumatisant ?",
     "answers": [
       "Oui",
       "Non"

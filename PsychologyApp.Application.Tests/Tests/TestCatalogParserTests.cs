@@ -25,6 +25,27 @@ public sealed class TestCatalogParserTests
         AssertResult(TestIds.IpipVariety, firstReverseItem: 8);
         AssertResult(TestIds.IpipSelfEfficacy, firstReverseItem: 7);
         AssertResult(TestIds.IpipAssertiveness, firstReverseItem: 6);
+        TestDefinition pochebut = Assert.Single(catalog, test => test.TestId == TestIds.Pochebut);
+        Assert.Equal(TestIds.PochebutKeyedAnalyzer, pochebut.AnalyzerId);
+        Assert.Equal(40, pochebut.Questions!.Count);
+        foreach (Question question in pochebut.Questions)
+        {
+            bool reverse = question.Number is 17 or 20 or 23 or 27 or 31;
+            Assert.Equal(reverse ? new[] { 0, 1 } : new[] { 1, 0 },
+                question.Answers.Select(answer => answer.Ball));
+            question.Answers[reverse ? 1 : 0].Selected = true;
+        }
+
+        Assert.Equal(40, new QuestionnaireScoringService().Calculate(pochebut.Questions, pochebut.AnalyzerId).Score);
+        TestDefinition trauma = Assert.Single(catalog, test => test.TestId == "pcptsd5");
+        Assert.Equal(6, trauma.Questions!.Count);
+        Assert.Equal(0, trauma.Questions[0].Number);
+        Assert.False(string.IsNullOrWhiteSpace(trauma.Questions[0].Context));
+        Assert.Equal(new[] { 0, 0 }, trauma.Questions[0].Answers.Select(answer => answer.Ball));
+        TestDefinition somatic = Assert.Single(catalog, test => test.TestId == "phq15");
+        Assert.Equal(new[] { 0, 1, 2, 0 }, somatic.Questions![3].Answers.Select(answer => answer.Ball));
+        Assert.All(somatic.Questions.Where(question => question.Number != 4),
+            question => Assert.Equal(3, question.Answers.Count));
 
         void AssertResult(string id, int firstReverseItem)
         {
@@ -222,6 +243,7 @@ public sealed class TestCatalogParserTests
         Assert.Equal("beck", result.Value!.TestId);
         Assert.Single(result.Value.Questions!);
         Assert.Equal(2, result.Value.Questions![0].Answers.Count);
+        Assert.Equal(new[] { 1, 2 }, result.Value.Questions[0].Answers.Select(answer => answer.Number));
     }
 
     [Fact]
