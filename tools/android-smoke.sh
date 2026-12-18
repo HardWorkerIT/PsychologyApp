@@ -22,14 +22,13 @@ if ! adb install -r "$APK" 2>&1 | tee install.txt; then
   exit 1
 fi
 
-if ! adb logcat -c; then
-  echo "FAIL: adb could not clear the Android log"
+# Use the emulator's clock for both buffers. Clearing them can fail on older images.
+if ! log_start=$(adb shell "date '+%m-%d %H:%M:%S'" | tr -d '\r') \
+  || [[ ! "$log_start" =~ ^[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]; then
+  echo "FAIL: adb could not read the Android clock"
   exit 1
 fi
-if ! adb logcat -b events -c; then
-  echo "FAIL: adb could not clear Android events"
-  exit 1
-fi
+log_start+=.000
 if ! COMPONENT=$(adb shell cmd package resolve-activity --brief "$PKG" | tail -1 | tr -d '\r') \
   || [[ "$COMPONENT" != "$PKG/"* ]]; then
   echo "FAIL: no launch activity resolved for $PKG: $COMPONENT" | tee start.txt
@@ -76,13 +75,13 @@ fi
 if [ "$MONKEY_FAILED" -ne 0 ]; then
   cat monkey.txt
 fi
-if ! adb logcat -d -v threadtime > logcat.txt; then
+if ! adb logcat -d -T "$log_start" -v threadtime > logcat.txt; then
   echo "FAIL: unable to read the Android log"
   STATUS=1
 fi
 
 # am_anr fields begin with [user, pid, process, ...]. Match the process field, not the reason text.
-if anr_events=$(adb logcat -b events -d -v raw -s 'am_anr:I'); then
+if anr_events=$(adb logcat -b events -d -T "$log_start" -v raw -s 'am_anr:I'); then
   app_anrs=$(printf '%s\n' "$anr_events" | awk -F, -v pkg="$PKG" '/^\[/ {
     process = $3; gsub(/^[[:space:]]+|[[:space:]]+$/, "", process)
     if (process == pkg || index(process, pkg ":") == 1) print
