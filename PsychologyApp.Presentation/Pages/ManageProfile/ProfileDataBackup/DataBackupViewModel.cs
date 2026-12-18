@@ -321,6 +321,11 @@ public sealed class DataBackupViewModel : BaseViewModel
         {
             await _eraser.EraseAllAsync();
         }
+        catch (PersonalDataEraseIncompleteException ex)
+        {
+            BestEffort.Report(ex);
+            _toastService.LongToast(AppStrings.DataEraseIncompleteToast, AppToastKind.Error);
+        }
         catch (Exception ex)
         {
             BestEffort.Report(ex);

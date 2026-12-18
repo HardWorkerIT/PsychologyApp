@@ -1510,6 +1510,9 @@
   <data name="DataEraseFailedToast" xml:space="preserve">
     <value>无法删除数据，请重试。</value>
   </data>
+  <data name="DataEraseIncompleteToast" xml:space="preserve">
+    <value>记录已删除，但重置尚未完成。请再次删除数据以完成重置。</value>
+  </data>
   <data name="AppLockLabel" xml:space="preserve">
     <value>应用 PIN 码锁</value>
   </data>

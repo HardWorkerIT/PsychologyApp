@@ -74,6 +74,7 @@ public partial class QuoteViewModel
         }
 
         _feedLanguage = currentLanguage;
+        _searchController.CancelPendingSearch();
         ReloadFeedForLanguageAsync().FireAndForget();
     }
 

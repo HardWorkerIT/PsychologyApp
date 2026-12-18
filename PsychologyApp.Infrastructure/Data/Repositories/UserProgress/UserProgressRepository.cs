@@ -48,6 +48,18 @@ public sealed class UserProgressRepository : SqliteRepositoryBase, IUserProgress
             cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
+    public async Task<TestResultDTO?> GetLatestScoredTestResultAsync(string testId, DateTime? atOrBeforeUtc = null, CancellationToken cancellationToken = default)
+    {
+        DateTime nowUtc = DateTime.UtcNow;
+        DateTime upperBound = atOrBeforeUtc is { } cutoff && cutoff < nowUtc ? cutoff : nowUtc;
+        await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);
+        return await connection.QuerySingleOrDefaultAsync<TestResultDTO>(DapperCommandFactory.Create(
+            UserProgressSql.SelectLatestScoredTestResult,
+            new { testId, atOrBeforeUtc = SqliteTime.ToIso(upperBound) },
+            commandTimeout: CommandTimeoutSeconds,
+            cancellationToken: cancellationToken)).ConfigureAwait(false);
+    }
+
     public async Task<TestResultDTO?> GetMostRecentTestResultAsync(TimeSpan within, CancellationToken cancellationToken = default)
     {
         await using SqliteConnection connection = await OpenReadConnectionAsync(cancellationToken);

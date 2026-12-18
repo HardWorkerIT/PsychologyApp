@@ -1510,6 +1510,9 @@
   <data name="DataEraseFailedToast" xml:space="preserve">
     <value>No se pudieron eliminar los datos. Inténtalo de nuevo.</value>
   </data>
+  <data name="DataEraseIncompleteToast" xml:space="preserve">
+    <value>Se borraron tus registros, pero el restablecimiento quedó incompleto. Vuelve a borrar los datos para terminar.</value>
+  </data>
   <data name="AppLockLabel" xml:space="preserve">
     <value>Bloqueo con PIN de la aplicación</value>
   </data>

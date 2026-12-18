@@ -1510,6 +1510,9 @@
   <data name="DataEraseFailedToast" xml:space="preserve">
     <value>Не удалось удалить данные. Попробуйте ещё раз.</value>
   </data>
+  <data name="DataEraseIncompleteToast" xml:space="preserve">
+    <value>Записи удалены, но сброс не завершён. Повторите удаление данных, чтобы закончить очистку.</value>
+  </data>
   <data name="AppLockLabel" xml:space="preserve">
     <value>Блокировка PIN-кодом приложения</value>
   </data>

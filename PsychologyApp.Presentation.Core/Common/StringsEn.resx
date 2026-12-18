@@ -1510,6 +1510,9 @@
   <data name="DataEraseFailedToast" xml:space="preserve">
     <value>Could not delete the data. Please try again.</value>
   </data>
+  <data name="DataEraseIncompleteToast" xml:space="preserve">
+    <value>Your records were deleted, but the reset did not finish. Try deleting your data again to complete it.</value>
+  </data>
   <data name="AppLockLabel" xml:space="preserve">
     <value>App PIN lock</value>
   </data>

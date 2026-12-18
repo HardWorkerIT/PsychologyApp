@@ -315,6 +315,7 @@ public sealed class ClinicalCareServiceTests
     {
         public Task SaveTestResultAsync(string testId, int? score, string summary, string? detailJson = null, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<TestResultDTO?> GetLatestTestResultAsync(string testId, CancellationToken cancellationToken = default) => Task.FromResult<TestResultDTO?>(null);
+        public Task<TestResultDTO?> GetLatestScoredTestResultAsync(string testId, DateTime? atOrBeforeUtc = null, CancellationToken cancellationToken = default) => Task.FromResult<TestResultDTO?>(null);
         public Task<TestResultDTO?> GetMostRecentTestResultAsync(TimeSpan within, CancellationToken cancellationToken = default) => Task.FromResult<TestResultDTO?>(null);
         public Task<IReadOnlyList<TestResultDTO>> GetTestResultHistoryAsync(string testId, int limit = 20, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<TestResultDTO>>([]);
         public Task<IReadOnlyList<TestResultDTO>> GetTestResultsBetweenAsync(DateTime sinceUtc, DateTime beforeUtc, int limit = 1000, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<TestResultDTO>>([]);

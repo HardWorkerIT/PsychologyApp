@@ -56,7 +56,7 @@ public partial class QuoteViewModel
                     return;
                 }
 
-                _feedState.SetFeedItems(loadResult.Items);
+                _feedState.SetFeedItems(loadResult.Items, IsSearching);
                 ShowAllReadEmpty = loadResult.ShowAllCaughtUp;
                 SetDone();
                 NotifySearchRelatedProperties();
@@ -150,7 +150,7 @@ public partial class QuoteViewModel
 
             await Dispatcher.RunAsync(() =>
             {
-                _feedState.AppendItems(items);
+                _feedState.AppendItems(items, IsSearching);
                 if (items.Count > 0)
                 {
                     OnPropertyChanged(nameof(IsQuoteAdEligible));

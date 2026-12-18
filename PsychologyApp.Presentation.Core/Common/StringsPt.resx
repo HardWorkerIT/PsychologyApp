@@ -1510,6 +1510,9 @@
   <data name="DataEraseFailedToast" xml:space="preserve">
     <value>Não foi possível excluir os dados. Tente novamente.</value>
   </data>
+  <data name="DataEraseIncompleteToast" xml:space="preserve">
+    <value>Seus registros foram excluídos, mas a redefinição não foi concluída. Exclua os dados novamente para concluir.</value>
+  </data>
   <data name="AppLockLabel" xml:space="preserve">
     <value>Bloqueio por PIN do aplicativo</value>
   </data>

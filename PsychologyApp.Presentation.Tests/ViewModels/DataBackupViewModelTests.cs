@@ -512,6 +512,18 @@ public sealed class DataBackupViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task PartialDeletionTellsTheUserTheirRecordsWereDeleted()
+    {
+        Answers(true, true);
+        _eraser.Setup(e => e.EraseAllAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new PersonalDataEraseIncompleteException(new IOException("cache")));
+
+        await VmTestHelpers.RunAsync(Create().EraseAllCommand);
+
+        _toasts.Verify(t => t.LongToast(AppStrings.DataEraseIncompleteToast, AppToastKind.Error), Times.Once);
+    }
+
+    [Fact]
     public async Task WithoutAScreenLockOnThePhoneTheSwitchExplainsAndStaysOff()
     {
         _appLock.SetupGet(l => l.Availability).Returns(DeviceUnlockAvailability.NoScreenLock);

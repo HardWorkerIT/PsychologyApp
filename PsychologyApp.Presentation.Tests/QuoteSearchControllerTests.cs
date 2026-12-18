@@ -127,6 +127,40 @@ public sealed class QuoteSearchControllerTests
     }
 
     [Fact]
+    public async Task CancellingNewQuery_RestoresFeedRatherThanOlderSearchResults()
+    {
+        QuoteFeedState feedState = new();
+        feedState.SetFeedItems([CreateFeedItem("Feed quote")]);
+        Mock<IQuoteSearchService> searchService = new();
+        searchService.Setup(s => s.SearchCatalogAsync("first", It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new QuotSeed("A", "First result", "wisdom")]);
+        QuoteSearchController controller = CreateController(feedState, searchService.Object);
+
+        controller.Query = "first";
+        await WaitForSearchAsync(controller);
+        controller.Query = "second";
+        controller.CancelPendingSearch();
+
+        Assert.Empty(controller.Query);
+        Assert.Equal("Feed quote", Assert.Single(feedState.DisplayItems).Text);
+    }
+
+    [Fact]
+    public void FeedUpdatesDuringSearchAreOnlyShownAfterReturningToTheFeed()
+    {
+        QuoteFeedState feedState = new();
+        feedState.SetDisplayItems([CreateFeedItem("Search result")]);
+
+        feedState.SetFeedItems([CreateFeedItem("Refreshed feed")], isSearching: true);
+        feedState.AppendItems([CreateFeedItem("Next quote")], isSearching: true);
+
+        Assert.Equal("Search result", Assert.Single(feedState.DisplayItems).Text);
+
+        feedState.RestoreFeedDisplay();
+        Assert.Equal(new[] { "Refreshed feed", "Next quote" }, feedState.DisplayItems.Select(item => item.Text));
+    }
+
+    [Fact]
     public async Task RapidQueryChanges_OnlyLatestSearchIsApplied()
     {
         QuoteFeedState feedState = new();

@@ -49,6 +49,7 @@ public sealed class ArticlesViewModel : BaseViewModel
     private readonly IDatabaseReadySignal _databaseReady;
     private string _selectedKey = AllKey;
     private string _query = string.Empty;
+    private CancellationTokenSource? _searchCancellation;
     private ReadingState _state = new();
     private bool _readingStateLoaded;
     private bool _readingStateFailed;
@@ -244,6 +245,7 @@ public sealed class ArticlesViewModel : BaseViewModel
 
     private void Load()
     {
+        _searchCancellation?.Cancel();
         (bool canPlaceBanner, bool canPlaceNative) = ArticleAdEligibility;
         _lastArticleAdEligibility = (canPlaceBanner, canPlaceNative);
         int queryLength = _query.AsSpan().Trim().Length;
@@ -257,24 +259,9 @@ public sealed class ArticlesViewModel : BaseViewModel
 
         if (queryLength >= ArticleSearch.MinQueryLength)
         {
-            IReadOnlyList<Article> found = ArticleSearch.Find(_query, Language);
-            if (_selectedKey == SavedKey)
-            {
-                HashSet<string> savedArticleIds = _state.Saved.ToHashSet(StringComparer.Ordinal);
-                found = found.Where(article => savedArticleIds.Contains(article.Id)).ToList();
-            }
-            else if (_selectedKey != AllKey)
-            {
-                HashSet<string> selectedArticleIds = ArticleContent.Sections(Language)
-                    .Where(section => section.Key == _selectedKey)
-                    .SelectMany(section => section.Articles)
-                    .Select(article => article.Id)
-                    .ToHashSet(StringComparer.Ordinal);
-                found = found.Where(article => selectedArticleIds.Contains(article.Id)).ToList();
-            }
-
-            Sections = found.Count == 0 ? [] : [new ArticleSectionItem(string.Empty, found.Select(Card))];
-            EmptyText = found.Count == 0 && !ShowSavedLoadFailure ? AppStrings.ArticlesNothingFound : string.Empty;
+            Sections = [];
+            EmptyText = string.Empty;
+            SearchAsync(_query, Language, _selectedKey, _state.Saved).FireAndForget();
             return;
         }
 
@@ -343,6 +330,62 @@ public sealed class ArticlesViewModel : BaseViewModel
         }
 
         Sections = displaySections;
+    }
+
+    private async Task SearchAsync(string query, string language, string filter, IReadOnlyList<string> saved)
+    {
+        using CancellationTokenSource cancellation = new();
+        _searchCancellation = cancellation;
+        CancellationToken token = cancellation.Token;
+        try
+        {
+            await Task.Delay(200, token);
+            IReadOnlyList<Article> matches = await Task.Run(() =>
+            {
+                IReadOnlyList<Article> found = ArticleSearch.Find(query, language, token);
+                if (filter == AllKey)
+                {
+                    return found;
+                }
+
+                IEnumerable<string> ids = filter == SavedKey ? saved : ArticleContent.Sections(language)
+                    .Where(section => section.Key == filter)
+                    .SelectMany(section => section.Articles)
+                    .Select(article => article.Id);
+                HashSet<string> included = ids.ToHashSet(StringComparer.Ordinal);
+                return found.Where(article => included.Contains(article.Id)).ToArray();
+            }, token);
+
+            await Dispatcher.RunAsync(() =>
+            {
+                if (!token.IsCancellationRequested)
+                {
+                    Sections = matches.Count == 0 ? [] : [new ArticleSectionItem(string.Empty, matches.Select(Card))];
+                    EmptyText = matches.Count == 0 && !ShowSavedLoadFailure ? AppStrings.ArticlesNothingFound : string.Empty;
+                }
+            });
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+        catch (Exception searchError)
+        {
+            BestEffort.Report(searchError);
+            await Dispatcher.RunAsync(() =>
+            {
+                if (!token.IsCancellationRequested && !ShowSavedLoadFailure)
+                {
+                    EmptyText = AppStrings.LoadFailed;
+                }
+            });
+        }
+        finally
+        {
+            if (ReferenceEquals(_searchCancellation, cancellation))
+            {
+                _searchCancellation = null;
+            }
+        }
     }
 
     private LibraryCardItem Card(Article article) => LibraryCards.Article(article, _state, _navigation);

@@ -273,6 +273,6 @@ public sealed class CourseTests
         Assert.Equal(new CourseMeasurement(18, 9), CourseMeasure.Of(history, started));
         Assert.Equal(new CourseMeasurement(null, 9), CourseMeasure.Of(history, null));
         Assert.Equal(new CourseMeasurement(null, 21), CourseMeasure.Of([Result("isi", 21, daysAgo: 200)], started));
-        Assert.Equal(new CourseMeasurement(15, 9), CourseMeasure.Of([Result("isi", 15, daysAgo: 9), Result("isi", 9, daysAgo: 1)], started));
+        Assert.Equal(new CourseMeasurement(null, 9), CourseMeasure.Of([Result("isi", 15, daysAgo: 9), Result("isi", 9, daysAgo: 1)], started));
     }
 }

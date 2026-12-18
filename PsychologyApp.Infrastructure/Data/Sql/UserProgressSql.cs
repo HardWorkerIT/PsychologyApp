@@ -15,6 +15,14 @@ internal static class UserProgressSql
         LIMIT 1;
         """;
 
+    internal const string SelectLatestScoredTestResult = """
+        SELECT TestResultId, TestId, Score, Summary, DetailJson, CompletedAt
+        FROM TestResults
+        WHERE TestId = @testId AND Score IS NOT NULL AND CompletedAt <= @atOrBeforeUtc
+        ORDER BY CompletedAt DESC, TestResultId DESC
+        LIMIT 1;
+        """;
+
     internal const string SelectMostRecentTestResultSince = """
         SELECT TestResultId, TestId, Score, Summary, DetailJson, CompletedAt
         FROM TestResults

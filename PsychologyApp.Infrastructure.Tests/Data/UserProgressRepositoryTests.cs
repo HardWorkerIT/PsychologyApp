@@ -59,6 +59,23 @@ public sealed class UserProgressRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task LatestScoredResult_FindsCourseBaselineOutsideRecentHistory()
+    {
+        DateTime started = DateTime.UtcNow.AddDays(-2);
+        await _repository.SaveTestResultAsync(new TestResultDTO { TestId = "gad7", Score = 18, Summary = "before", CompletedAt = started });
+        for (int index = 0; index < 51; index++)
+        {
+            await _repository.SaveTestResultAsync(new TestResultDTO { TestId = "gad7", Score = 9, Summary = "after", CompletedAt = started.AddMinutes(index + 1) });
+        }
+
+        await _repository.SaveTestResultAsync(new TestResultDTO { TestId = "gad7", Summary = "skipped", CompletedAt = started.AddDays(1) });
+        await _repository.SaveTestResultAsync(new TestResultDTO { TestId = "phq9", Score = 5, Summary = "other", CompletedAt = started });
+
+        Assert.Equal(18, (await _repository.GetLatestScoredTestResultAsync("gad7", started))?.Score);
+        Assert.Equal(9, (await _repository.GetLatestScoredTestResultAsync("gad7"))?.Score);
+    }
+
+    [Fact]
     public async Task GetTestResultHistoryAsync_ReturnsNewestFirst()
     {
         await _repository.SaveTestResultAsync(new TestResultDTO { TestId = "beck", Score = 1, Summary = "a", CompletedAt = DateTime.UtcNow.AddHours(-2) });

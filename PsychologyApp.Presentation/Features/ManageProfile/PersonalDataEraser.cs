@@ -27,6 +27,7 @@ public sealed class PersonalDataEraser(
     public async Task EraseAllAsync(CancellationToken cancellationToken = default)
     {
         bool databaseReady = true;
+        bool recordsDeleted = false;
         bool lifecycleStarted = false;
         IChatEraseLifecycle? startedChatLifecycle = null;
         try
@@ -42,6 +43,7 @@ public sealed class PersonalDataEraser(
 
             await database.RecreateDatabaseAsync(async schemaReady =>
             {
+                recordsDeleted = true;
                 databaseReady = schemaReady;
                 try
                 {
@@ -61,6 +63,10 @@ public sealed class PersonalDataEraser(
                 }
             }, cancellationToken);
         }
+        catch (Exception error) when (recordsDeleted)
+        {
+            throw new PersonalDataEraseIncompleteException(error);
+        }
         finally
         {
             try
@@ -76,6 +82,10 @@ public sealed class PersonalDataEraser(
                         await eraseLifecycle.CompleteEraseAsync(databaseReady);
                     }
                 }
+            }
+            catch (Exception error) when (recordsDeleted)
+            {
+                throw new PersonalDataEraseIncompleteException(error);
             }
             finally
             {

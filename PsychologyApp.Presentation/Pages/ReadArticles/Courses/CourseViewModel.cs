@@ -23,8 +23,6 @@ public sealed class CourseDayItem
 /// <summary>A course: what it is, the measure at the start and the end, and the days with their state (done, open, tomorrow, later).</summary>
 public sealed class CourseViewModel : BaseViewModel
 {
-    private const int HistoryLimit = 50;
-
     private readonly INavigationService _navigation;
     private readonly IReadingService _reading;
     private readonly IUserProgressService _progress;
@@ -199,7 +197,14 @@ public sealed class CourseViewModel : BaseViewModel
     {
         try
         {
-            IReadOnlyList<TestResultDTO> history = await _progress.GetTestResultHistoryAsync(course.TestId, HistoryLimit);
+            TestResultDTO? latest = await _progress.GetLatestScoredTestResultAsync(course.TestId);
+            TestResultDTO? baseline = latest is not null && state is { } progress && latest.CompletedAt > progress.StartedUtc
+                ? await _progress.GetLatestScoredTestResultAsync(course.TestId, progress.StartedUtc)
+                : null;
+            IReadOnlyList<TestResultDTO> measurements = latest is null ? []
+                : baseline is null ? [latest] : [baseline, latest];
+            CourseMeasurement measure = CourseMeasure.Of(measurements, state?.StartedUtc);
+
             await Dispatcher.RunAsync(() =>
             {
                 if (generation != Volatile.Read(ref _refreshGeneration)
@@ -208,7 +213,6 @@ public sealed class CourseViewModel : BaseViewModel
                     return;
                 }
 
-                CourseMeasurement measure = CourseMeasure.Of(history, state?.StartedUtc);
                 MeasureText = measure switch
                 {
                     { Before: { } before, Now: { } now } => AppStrings.CourseMeasureChange(course.TestName, before, now),
@@ -220,6 +224,14 @@ public sealed class CourseViewModel : BaseViewModel
         catch (Exception historyError)
         {
             BestEffort.Report(historyError);
+        }
+    }
+
+    internal void RefreshDayAvailability()
+    {
+        if (_hasRefreshed && _course is { } course)
+        {
+            Apply(course, _state);
         }
     }
 

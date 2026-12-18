@@ -1510,6 +1510,9 @@
   <data name="DataEraseFailedToast" xml:space="preserve">
     <value>Les données n'ont pas pu être supprimées. Veuillez réessayer.</value>
   </data>
+  <data name="DataEraseIncompleteToast" xml:space="preserve">
+    <value>Vos données enregistrées ont été supprimées, mais la réinitialisation est incomplète. Relancez la suppression pour la terminer.</value>
+  </data>
   <data name="AppLockLabel" xml:space="preserve">
     <value>Verrouillage par code PIN de l’application</value>
   </data>

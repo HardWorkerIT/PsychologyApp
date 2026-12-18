@@ -92,7 +92,8 @@ public static class CourseMeasure
 
     public static CourseMeasurement Of(IReadOnlyList<Models.TestResultDTO> history, DateTime? startedUtc)
     {
-        List<Models.TestResultDTO> scored = [.. history.Where(result => result.Score is not null).OrderBy(result => result.CompletedAt)];
+        List<Models.TestResultDTO> scored = [.. history.Where(result => result.Score is not null)
+            .OrderBy(result => result.CompletedAt).ThenBy(result => result.TestResultId)];
         if (scored.Count == 0)
         {
             return new CourseMeasurement(null, null);
@@ -105,9 +106,8 @@ public static class CourseMeasure
         }
 
         Models.TestResultDTO? baseline =
-            scored.LastOrDefault(result => result.CompletedAt <= started && started - result.CompletedAt <= BaselineFreshFor)
-            ?? scored.FirstOrDefault(result => result.CompletedAt > started);
-        return baseline is null || ReferenceEquals(baseline, latest)
+            scored.LastOrDefault(result => result.CompletedAt <= started && started - result.CompletedAt <= BaselineFreshFor);
+        return baseline is null || latest.CompletedAt <= started
             ? new CourseMeasurement(null, latest.Score)
             : new CourseMeasurement(baseline.Score, latest.Score);
     }

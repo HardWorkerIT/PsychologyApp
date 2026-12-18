@@ -33,6 +33,9 @@ public sealed class UserProgressService(IUserProgressRepository repository, Time
     public Task<TestResultDTO?> GetLatestTestResultAsync(string testId, CancellationToken cancellationToken = default) =>
         repository.GetLatestTestResultAsync(testId, cancellationToken);
 
+    public Task<TestResultDTO?> GetLatestScoredTestResultAsync(string testId, DateTime? atOrBeforeUtc = null, CancellationToken cancellationToken = default) =>
+        repository.GetLatestScoredTestResultAsync(testId, atOrBeforeUtc, cancellationToken);
+
     public Task<TestResultDTO?> GetMostRecentTestResultAsync(TimeSpan within, CancellationToken cancellationToken = default) =>
         repository.GetMostRecentTestResultAsync(within, cancellationToken);
 

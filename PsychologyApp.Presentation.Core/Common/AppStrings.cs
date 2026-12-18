@@ -822,6 +822,7 @@ public static partial class AppStrings
     public static string DataEraseFinalTitle => R(nameof(DataEraseFinalTitle));
     public static string DataEraseFinalBody => R(nameof(DataEraseFinalBody));
     public static string DataEraseFailedToast => R(nameof(DataEraseFailedToast));
+    public static string DataEraseIncompleteToast => R(nameof(DataEraseIncompleteToast));
     public static string AppLockLabel => R(nameof(AppLockLabel));
     public static string AppLockHint => R(nameof(AppLockHint));
     public static string AppLockNoScreenLock => R(nameof(AppLockNoScreenLock));

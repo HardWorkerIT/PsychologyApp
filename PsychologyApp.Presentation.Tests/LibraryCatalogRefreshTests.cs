@@ -23,8 +23,8 @@ public sealed class LibraryCatalogRefreshTests
         var reading = new Mock<IReadingService>();
         reading.Setup(service => service.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new ReadingState());
         var progress = new Mock<IUserProgressService>();
-        var history = new TaskCompletionSource<IReadOnlyList<TestResultDTO>>(TaskCreationOptions.RunContinuationsAsynchronously);
-        progress.Setup(service => service.GetTestResultHistoryAsync(course.TestId, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        var history = new TaskCompletionSource<TestResultDTO?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        progress.Setup(service => service.GetLatestScoredTestResultAsync(course.TestId, null, It.IsAny<CancellationToken>()))
             .Returns(history.Task);
         var viewModel = new CourseViewModel(new TestNavigationService(Mock.Of<INavigation>()), reading.Object,
             progress.Object, Mock.Of<IDialogService>(), ReadyDatabase(), course.Id);
@@ -121,6 +121,24 @@ public sealed class LibraryCatalogRefreshTests
         await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.Sections.Count == 1);
         Assert.Single(viewModel.Sections[0]);
         Assert.False(viewModel.ShowSavedLoadFailure);
+    }
+
+    [Fact]
+    public async Task ClearingAnArticleQueryKeepsTheUnfilteredCatalog()
+    {
+        var viewModel = new ArticlesViewModel(new TestNavigationService(Mock.Of<INavigation>()),
+            Mock.Of<IReadingService>(), ReadyDatabase(), Mock.Of<IUiHaptics>());
+        int total = viewModel.Sections.Sum(section => section.Count);
+
+        viewModel.Query = "qzxqzxqzx";
+        await ViewModels.VmTestHelpers.WaitUntilAsync(() => viewModel.HasEmptyText);
+        Assert.Empty(viewModel.Sections);
+
+        viewModel.Query = "qzxqzxqzy";
+        viewModel.Query = string.Empty;
+
+        Assert.Equal(total, viewModel.Sections.Sum(section => section.Count));
+        Assert.False(viewModel.HasEmptyText);
     }
 
     [Fact]

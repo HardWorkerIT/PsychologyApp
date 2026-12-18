@@ -22,10 +22,13 @@ public sealed class QuoteFeedState
         DisplayRows.Clear();
     }
 
-    public void SetFeedItems(IReadOnlyList<QuoteItem> items)
+    public void SetFeedItems(IReadOnlyList<QuoteItem> items, bool isSearching = false)
     {
         _feedItems = items.ToList();
-        SetDisplayItems(_feedItems, includeAds: true);
+        if (!isSearching)
+        {
+            RestoreFeedDisplay();
+        }
     }
 
     public void SetDisplayItems(IReadOnlyList<QuoteItem> items, bool includeAds = false)
@@ -51,8 +54,14 @@ public sealed class QuoteFeedState
         }
     }
 
-    public void AppendItems(IEnumerable<QuoteItem> items)
+    public void AppendItems(IEnumerable<QuoteItem> items, bool isSearching = false)
     {
+        if (isSearching)
+        {
+            _feedItems.AddRange(items);
+            return;
+        }
+
         foreach (QuoteItem item in items)
         {
             _feedItems.Add(item);

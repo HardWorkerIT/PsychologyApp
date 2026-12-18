@@ -65,7 +65,7 @@ public sealed class QuoteSearchController
 
     public void ClearSilently()
     {
-        CancelPendingSearch();
+        CancelSearch();
 
         if (string.IsNullOrEmpty(_query))
         {
@@ -77,7 +77,9 @@ public sealed class QuoteSearchController
         _onStateChanged();
     }
 
-    public void CancelPendingSearch()
+    public void CancelPendingSearch() => Query = string.Empty;
+
+    private void CancelSearch()
     {
         _searchDebounceCts?.Cancel();
         _searchDebounceCts?.Dispose();
@@ -100,7 +102,7 @@ public sealed class QuoteSearchController
     {
         if (!IsSearching)
         {
-            CancelPendingSearch();
+            CancelSearch();
             await _dispatcher.RunAsync(() =>
             {
                 if (IsSearching)
@@ -115,7 +117,7 @@ public sealed class QuoteSearchController
             return;
         }
 
-        CancelPendingSearch();
+        CancelSearch();
         _searchDebounceCts = new CancellationTokenSource();
         CancellationToken token = _searchDebounceCts.Token;
         SetSearchInFlight(true);
@@ -148,31 +150,40 @@ public sealed class QuoteSearchController
                 _onStateChanged();
             });
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Quote search failed.");
-            _onSearchFailed?.Invoke();
+            await _dispatcher.RunAsync(() =>
+            {
+                if (!token.IsCancellationRequested)
+                {
+                    Query = string.Empty;
+                    _onSearchFailed?.Invoke();
+                }
+            });
         }
         finally
         {
-            if (!token.IsCancellationRequested)
+            await _dispatcher.RunAsync(() =>
             {
-                SetSearchInFlight(false);
-            }
+                if (!token.IsCancellationRequested)
+                {
+                    SetSearchInFlight(false);
+                }
+            });
         }
     }
 
-    private Task RefreshSearchResultBindingAsync(QuoteItem quoteItem)
-    {
-        int index = _feedState.DisplayItems.IndexOf(quoteItem);
-        if (index < 0)
+    private Task RefreshSearchResultBindingAsync(QuoteItem quoteItem) =>
+        _dispatcher.RunAsync(() =>
         {
-            return Task.CompletedTask;
-        }
-
-        return _dispatcher.RunAsync(() => _feedState.UpdateDisplayItem(index, quoteItem));
-    }
+            int index = _feedState.DisplayItems.IndexOf(quoteItem);
+            if (IsSearching && index >= 0)
+            {
+                _feedState.UpdateDisplayItem(index, quoteItem);
+            }
+        });
 }

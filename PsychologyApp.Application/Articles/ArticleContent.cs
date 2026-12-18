@@ -139,7 +139,7 @@ public static class ArticleSearch
     public const int MinQueryLength = 2;
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SearchEntry[]> SearchIndex = new(StringComparer.Ordinal);
 
-    public static IReadOnlyList<Article> Find(string? query, string? language)
+    public static IReadOnlyList<Article> Find(string? query, string? language, CancellationToken cancellationToken = default)
     {
         string[] words = Normalize(query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Sum(word => word.Length) < MinQueryLength)
@@ -149,7 +149,11 @@ public static class ArticleSearch
 
         string languageKey = NormalizeLanguage(language);
         return SearchIndex.GetOrAdd(languageKey, BuildSearchIndex)
-            .Select(entry => Score(entry, words))
+            .Select(entry =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return Score(entry, words);
+            })
             .Where(match => match.HeadHits >= 0)
             .OrderByDescending(match => match.TitleHits)
             .ThenByDescending(match => match.HeadHits)
