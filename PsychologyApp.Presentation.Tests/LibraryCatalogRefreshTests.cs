@@ -17,6 +17,32 @@ namespace PsychologyApp.Presentation.Tests;
 public sealed class LibraryCatalogRefreshTests
 {
     [Fact]
+    public async Task Failed_course_refresh_disables_stale_actions_until_retry()
+    {
+        Course course = ArticleContent.Courses(AppStrings.Language)[0];
+        var reading = new Mock<IReadingService>();
+        reading.SetupSequence(service => service.GetAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ReadingState())
+            .ThrowsAsync(new IOException("Course progress unavailable"))
+            .ReturnsAsync(new ReadingState());
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(service => service.GetTestResultHistoryAsync(course.TestId, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        var viewModel = new CourseViewModel(new TestNavigationService(Mock.Of<INavigation>()), reading.Object,
+            progress.Object, Mock.Of<IDialogService>(), ReadyDatabase(), course.Id);
+
+        await viewModel.RefreshAsync();
+        Assert.True(viewModel.CanAct);
+        await viewModel.RefreshAsync();
+        Assert.True(viewModel.IsLoadFailed);
+        Assert.False(viewModel.CanAct);
+        Assert.Empty(viewModel.Days);
+        await viewModel.RefreshAsync();
+        Assert.False(viewModel.IsLoadFailed);
+        Assert.True(viewModel.CanAct);
+    }
+
+    [Fact]
     public async Task ASlowOrFailedMeasurementHistoryDoesNotBlockTheCourse()
     {
         Course course = ArticleContent.Courses(AppStrings.Language)[0];
@@ -195,6 +221,25 @@ public sealed class LibraryCatalogRefreshTests
         await ViewModels.VmTestHelpers.RunAsync(viewModel.BackCommand);
 
         navigation.Verify(service => service.GoBackAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task Refreshing_a_course_day_after_midnight_unlocks_the_editor()
+    {
+        var reading = new Mock<IReadingService>();
+        reading.Setup(service => service.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new ReadingState());
+        reading.SetupSequence(service => service.StateOf(2, null))
+            .Returns(CourseDayState.Tomorrow)
+            .Returns(CourseDayState.Open);
+        string courseId = ArticleContent.Courses(AppStrings.Language)[0].Id;
+        var viewModel = new CourseDayViewModel(Mock.Of<INavigationService>(), reading.Object,
+            Mock.Of<IDialogService>(), ReadyDatabase(), courseId, 2, Mock.Of<IUiHaptics>(), Mock.Of<IReadAloudSpeech>());
+        Assert.False(viewModel.CanWrite);
+
+        await viewModel.RefreshStateAsync();
+
+        Assert.True(viewModel.CanWrite);
+        Assert.True(viewModel.CanComplete);
     }
 
     [Fact]

@@ -29,6 +29,7 @@ public sealed class CourseDayViewModel : BaseViewModel
     private bool _isOpen;
     private bool _busy;
     private bool _isLoadFailed;
+    private int _stateLoadVersion;
 
     private readonly IUiHaptics _haptics;
 
@@ -54,7 +55,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         RetryLoadCommand = new AsyncCommand(async () =>
         {
             _databaseReady.RequestRetry();
-            await LoadStateAsync();
+            await RefreshStateAsync();
         });
         BackCommand = new AsyncCommand(ConfirmBackAsync);
         CompleteCommand = new AsyncCommand(CompleteAsync);
@@ -63,7 +64,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         _readAloud.Changed += () => Dispatcher.RunAsync(() => Notify(
             nameof(ListenText), nameof(ListenIcon), nameof(ListenError), nameof(HasListenError))).FireAndForget();
         Load();
-        LoadStateAsync().FireAndForget();
+        RefreshStateAsync().FireAndForget();
     }
 
     public ICommand RetryLoadCommand { get; }
@@ -178,8 +179,9 @@ public sealed class CourseDayViewModel : BaseViewModel
         _spoken = ArticleSpeech.Parts(day.Title, blocks);
     }
 
-    private async Task LoadStateAsync()
+    internal async Task RefreshStateAsync()
     {
+        int version = Interlocked.Increment(ref _stateLoadVersion);
         try
         {
             IsLoadFailed = false;
@@ -189,6 +191,11 @@ public sealed class CourseDayViewModel : BaseViewModel
             CourseDayState state = _reading.StateOf(_day, progress);
             await Dispatcher.RunAsync(() =>
             {
+                if (version != Volatile.Read(ref _stateLoadVersion) || _busy)
+                {
+                    return;
+                }
+
                 IsDayDone = state == CourseDayState.Done;
                 IsOpen = state is CourseDayState.Open or CourseDayState.Done;
                 if (record?.Reflection is { } words)
@@ -200,7 +207,13 @@ public sealed class CourseDayViewModel : BaseViewModel
         catch (Exception error)
         {
             BestEffort.Report(error);
-            IsLoadFailed = true;
+            await Dispatcher.RunAsync(() =>
+            {
+                if (version == Volatile.Read(ref _stateLoadVersion))
+                {
+                    IsLoadFailed = true;
+                }
+            });
         }
     }
 
@@ -212,6 +225,7 @@ public sealed class CourseDayViewModel : BaseViewModel
         }
 
         _busy = true;
+        Interlocked.Increment(ref _stateLoadVersion);
         OnPropertyChanged(nameof(CanWrite));
         try
         {

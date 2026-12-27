@@ -153,7 +153,7 @@ public sealed class CourseViewModel : BaseViewModel
 
         string languageKey = AppStrings.Language;
         int generation = Interlocked.Increment(ref _refreshGeneration);
-        if (!_hasRefreshed)
+        if (!_hasRefreshed || IsLoadFailed)
         {
             IsLoadFailed = false;
             IsLoading = true;
@@ -182,16 +182,22 @@ public sealed class CourseViewModel : BaseViewModel
         }
         catch (Exception loadError)
         {
-            if (generation == Volatile.Read(ref _refreshGeneration))
+            await Dispatcher.RunAsync(() =>
             {
-                BestEffort.Report(loadError);
-                if (!_hasRefreshed)
+                if (generation != Volatile.Read(ref _refreshGeneration)
+                    || !string.Equals(languageKey, AppStrings.Language, StringComparison.Ordinal))
                 {
-                    IsLoadFailed = true;
-                    IsLoading = false;
-                    PrimaryText = AppStrings.LoadFailed;
+                    return;
                 }
-            }
+
+                BestEffort.Report(loadError);
+                CanAct = false;
+                Days = [];
+                MeasureText = string.Empty;
+                IsLoadFailed = true;
+                IsLoading = false;
+                PrimaryText = AppStrings.LoadFailed;
+            });
         }
     }
 
@@ -265,7 +271,8 @@ public sealed class CourseViewModel : BaseViewModel
                     _ => "LockClock"
                 },
                 IsAvailable = available,
-                OpenCommand = new AsyncCommand(() => available ? _navigation.GoToCourseDayAsync(course.Id, number) : Task.CompletedTask)
+                OpenCommand = new AsyncCommand(() => available && !IsLoading && !IsLoadFailed
+                    ? _navigation.GoToCourseDayAsync(course.Id, number) : Task.CompletedTask)
             };
         }).ToList();
         Notify(nameof(IsStarted));
