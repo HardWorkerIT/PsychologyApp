@@ -113,16 +113,18 @@ public sealed class ForYouViewModel : BaseViewModel
         try
         {
             await _databaseReady.WaitAsync();
+            DateTime now = DateTime.UtcNow;
             Task<ReadingState> stateTask = _reading.GetAsync();
-            Task<IReadOnlyDictionary<string, TestResultDTO>> resultsTask =
-                _progress.GetLatestTestResultsAsync(ReadingRecommender.TestIds);
+            Task<IReadOnlyList<TestResultDTO>> resultsTask =
+                _progress.GetTestResultsBetweenAsync(now - ReadingRecommender.ResultFreshFor, now.AddTicks(1));
             Task<IReadOnlyList<MoodEntryDTO>> moodsTask = _progress.GetRecentMoodsAsync(MoodDays);
             await Task.WhenAll(stateTask, resultsTask, moodsTask);
 
             ReadingState state = await stateTask;
-            IReadOnlyDictionary<string, TestResultDTO> results = await resultsTask;
+            IReadOnlyList<TestResultDTO> results = await resultsTask;
             IReadOnlyList<MoodEntryDTO> moods = await moodsTask;
-            IReadOnlyList<ReadingPick> picks = ReadingRecommender.Pick([.. results.Values], moods, state, DateTime.UtcNow);
+            IReadOnlyList<ReadingPick> picks = ReadingRecommender.Pick(
+                [.. results.Where(result => ReadingRecommender.TestIds.Contains(result.TestId))], moods, state, now);
             string language = AppStrings.Language;
             await Dispatcher.RunAsync(() =>
             {

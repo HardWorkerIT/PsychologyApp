@@ -59,22 +59,21 @@ public sealed class TestHistoryLoader(
 
         List<TestHistoryEntryItem> entries = [];
         List<TestResultDTO> trendHistory = [];
-        for (int i = 0; i < history.Count; i++)
+        TestResultDTO? olderComparable = null;
+        for (int i = history.Count - 1; i >= 0; i--)
         {
             TestResultDTO item = history[i];
             QuestionnaireResultDetail? detail = details[i];
             string? recordedAnalyzer = TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId, detail);
-            TestResultDTO? older = i + 1 < history.Count ? history[i + 1] : null;
             bool canCompare = shouldLoadTrend && recordedAnalyzer == analyzerId;
+            TestTrendKind trend = canCompare && olderComparable is not null
+                ? trendResolver.Compare(item.Score, olderComparable.Score, direction)
+                : TestTrendKind.None;
             if (canCompare)
             {
                 trendHistory.Add(item);
+                olderComparable = item;
             }
-
-            TestTrendKind trend = !canCompare || older is null
-                || TestScoreInterpreter.ResolveRecordedAnalyzer(analyzerId, details[i + 1]) != recordedAnalyzer
-                ? TestTrendKind.None
-                : trendResolver.Compare(item.Score, older.Score, direction);
             LuscherStandardResultDetail? standardDetail = kind == TestKind.LuscherStandard
                 ? luscherDetailReader.TryParseStandard(item.DetailJson)
                 : null;
@@ -109,6 +108,8 @@ public sealed class TestHistoryLoader(
             });
         }
 
+        entries.Reverse();
+        trendHistory.Reverse();
         IReadOnlyList<TestScoreChartPoint> chartPoints = trendResolver.BuildChartPoints(trendHistory);
         IReadOnlyList<int> chartValues = chartPoints.Select(point => point.Score).ToList();
         (int chartDomainMin, int chartDomainMax) =

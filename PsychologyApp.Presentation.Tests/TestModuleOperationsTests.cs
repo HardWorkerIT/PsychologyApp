@@ -148,6 +148,35 @@ public sealed class TestModuleOperationsTests
     }
 
     [Fact]
+    public async Task TestHistoryLoader_Uses_previous_completed_screen_when_an_attempt_was_skipped()
+    {
+        Mock<IUserProgressService> progress = new();
+        DateTime now = DateTime.UtcNow;
+        progress.Setup(p => p.GetTestResultHistoryAsync("pcptsd5", 50, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([
+                new() { TestId = "pcptsd5", Score = 2, CompletedAt = now },
+                new() { TestId = "pcptsd5", Score = 0, CompletedAt = now.AddDays(-1),
+                    DetailJson = """{"AnalyzerId":"pcptsd5_not_administered","Questions":[]}""" },
+                new() { TestId = "pcptsd5", Score = 4, CompletedAt = now.AddDays(-2) }
+            ]);
+        FakeTestCatalogService catalog = new FakeTestCatalogService().WithCatalog(new TestDefinition
+        {
+            TestId = "pcptsd5",
+            AnalyzerId = "pcptsd5",
+            Title = "PC-PTSD-5", Subtitle = "", Description = "", Comment = "", Algorithm = [],
+            Kind = TestKind.Questionnaire,
+            ScoreDirection = ScoreDirection.LowerIsBetter
+        });
+
+        TestHistoryLoadResult result = await TestRunTestHelpers.CreateHistoryLoader(catalog)
+            .LoadEntriesAsync("pcptsd5", "PC-PTSD-5", progress.Object, catalog);
+
+        Assert.Equal(TestTrendKind.Improved, result.Entries[0].TrendKind);
+        Assert.Equal(TestTrendKind.None, result.Entries[1].TrendKind);
+        Assert.Equal([4, 2], result.ChartPoints.Select(point => point.Score));
+    }
+
+    [Fact]
     public async Task TestHistoryLoader_DoesNotShowPackedProfileScoreAsTrendOrChart()
     {
         Mock<IUserProgressService> progress = new();

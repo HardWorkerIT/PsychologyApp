@@ -1,4 +1,5 @@
 using PsychologyApp.Application.Models;
+using PsychologyApp.Application.Tests;
 
 namespace PsychologyApp.Application.Articles;
 
@@ -70,6 +71,7 @@ public static class ReadingRecommender
             .Where(result => result.Score is not null
                 && result.CompletedAt <= nowUtc
                 && nowUtc - result.CompletedAt <= ResultFreshFor)
+            .Where(TestScoreInterpreter.IsReportableResult)
             .GroupBy(result => result.TestId)
             .ToDictionary(group => group.Key, group => group.OrderByDescending(result => result.CompletedAt).First().Score!.Value);
 

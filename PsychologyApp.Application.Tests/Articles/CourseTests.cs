@@ -239,6 +239,17 @@ public sealed class CourseTests
     }
 
     [Fact]
+    public void Skipped_screen_does_not_replace_the_last_completed_screen_for_reading_picks()
+    {
+        TestResultDTO skipped = Result("pcptsd5", 0);
+        skipped.DetailJson = """{"AnalyzerId":"pcptsd5_not_administered","Questions":[]}""";
+
+        var picks = ReadingRecommender.Pick([skipped, Result("pcptsd5", 4, daysAgo: 3)], [], new ReadingState(), Now);
+
+        Assert.Contains(new ReadingPick(CourseIds.Trauma, true, ReadingPickReason.Test, "pcptsd5"), picks);
+    }
+
+    [Fact]
     public void Several_hard_days_in_the_journal_suggest_the_mood_course()
     {
         MoodEntryDTO[] moods = [.. Enumerable.Range(1, 3).Select(day => new MoodEntryDTO { MoodLevel = 1, RecordedAt = Now.AddDays(-day) })];
