@@ -4,6 +4,7 @@ using Android.App.Job;
 using Android.Content;
 using Microsoft.Extensions.DependencyInjection;
 using PsychologyApp.Presentation.Shared.Common;
+using PsychologyApp.Presentation.Shared.Common.Diagnostics;
 using PsychologyApp.Presentation.Shared.Services.Notifications;
 
 namespace PsychologyApp.Presentation.Platforms.Android;
@@ -12,6 +13,7 @@ namespace PsychologyApp.Presentation.Platforms.Android;
 public sealed class ReminderSyncWork : JobService
 {
     internal const string ActionTimeZoneOffsetChanged = "android.intent.action.TIMEZONE_OFFSET_CHANGED";
+    private const long BootSyncDelayMs = 45_000;
 
     internal enum Kind
     {
@@ -23,7 +25,7 @@ public sealed class ReminderSyncWork : JobService
 
     private readonly Dictionary<int, CancellationTokenSource> _activeJobs = [];
 
-    internal static void Schedule(Context context, Kind kind)
+    internal static void Schedule(Context context, Kind kind, bool afterBoot = false)
     {
         try
         {
@@ -35,6 +37,11 @@ public sealed class ReminderSyncWork : JobService
             using ComponentName component = new(context, Java.Lang.Class.FromType(typeof(ReminderSyncWork)));
             using JobInfo.Builder builder = new((int)kind, component);
             builder.SetPersisted(true);
+            if (afterBoot)
+            {
+                // Leave the boot burst to the system before cold-starting the app for reminder maintenance.
+                builder.SetMinimumLatency(BootSyncDelayMs);
+            }
             using JobInfo? job = builder.Build();
             if (job is null || scheduler.Schedule(job) != JobScheduler.ResultSuccess)
             {
@@ -54,6 +61,7 @@ public sealed class ReminderSyncWork : JobService
             return false;
         }
 
+        PerfTrace.Mark($"Reminder sync started: {(Kind)parameters.JobId}");
         var cancellation = new CancellationTokenSource();
         _activeJobs.Add(parameters.JobId, cancellation);
         Task.Run(() => SyncAsync(parameters, cancellation)).FireAndForget(error => BestEffort.Report(error));

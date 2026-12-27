@@ -59,18 +59,20 @@ public partial class App : Microsoft.Maui.Controls.Application
     {
         base.OnResume();
         ReduceMotion.Refresh();
-        GuardAfterInitialLockAsync().FireAndForget();
-        _services.GetRequiredService<IPracticeReminderCoordinator>().SyncAsync().FireAndForget();
-        _services.GetRequiredService<IQuoteReminderCoordinator>().SyncAsync().FireAndForget();
-        _services.GetRequiredService<IMoodReminderCoordinator>().SyncAsync().FireAndForget();
-        _services.GetRequiredService<IChatReminderCoordinator>().SyncAsync().FireAndForget();
+        ResumeAsync().FireAndForget();
     }
 
-    private async Task GuardAfterInitialLockAsync()
+    private async Task ResumeAsync()
     {
         AppShell shell = _services.GetRequiredService<AppShell>();
+        // Initial startup already syncs after the database, onboarding, app lock and safety gate are ready.
+        bool syncOnResume = shell.StartupCompleted.IsCompletedSuccessfully;
         await shell.InitialLockCompleted;
         await _services.GetRequiredService<Features.ManageProfile.AppLockCoordinator>().GuardAsync();
+        if (syncOnResume)
+        {
+            shell.SyncRemindersFireAndForget();
+        }
     }
 
     // A check-in made in the app (journal, after a practice, from the widget) moves today's mood reminder to tomorrow.

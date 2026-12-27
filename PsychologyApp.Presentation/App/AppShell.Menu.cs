@@ -65,17 +65,12 @@ public partial class AppShell
             MenuEntry("Settings", AppStrings.OptionsTitle, AppMenuTone.App, navigation => navigation.GoToOptionsAsync(), dark)
         ];
 
-        MenuProfileCard.BindingContext = profile;
-        // No streak here: a count that falls to zero after a hard day reads as a reproach in an app like this one.
-        MenuFooterPrivacy.Text = AppStrings.MenuFooterPrivacy;
-        MenuFooterVersion.Text = AppStrings.InfoAppVersion(AppInfo.Current.VersionString);
-        MenuMineTitle.Text = AppStrings.MenuGroupMine;
-        MenuReadTitle.Text = AppStrings.MenuGroupRead;
-        MenuSupportTitle.Text = AppStrings.MenuGroupSupport;
-        BindableLayout.SetItemsSource(MenuMine, mine);
-        BindableLayout.SetItemsSource(MenuRead, read);
-        BindableLayout.SetItemsSource(MenuSupport, support);
-        BindableLayout.SetItemsSource(MenuApp, app);
+        AppFlyoutView menu = MenuHost.Content as AppFlyoutView ?? new();
+        menu.Update(profile, mine, read, support, app);
+        if (MenuHost.Content is null)
+        {
+            MenuHost.Content = menu;
+        }
     }
 
     /// <summary>Back with the menu open closes the menu, as on any Android app; Shell left it to the system, which closed the app.</summary>

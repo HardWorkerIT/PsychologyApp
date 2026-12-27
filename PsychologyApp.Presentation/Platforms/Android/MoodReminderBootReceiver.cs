@@ -21,7 +21,7 @@ public sealed class MoodReminderBootReceiver : BroadcastReceiver
             return;
         }
 
-        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Mood);
+        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Mood, afterBoot: intent.Action == Intent.ActionBootCompleted);
     }
 }
 #endif

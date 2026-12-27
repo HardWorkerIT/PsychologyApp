@@ -21,7 +21,7 @@ public sealed class ChatReminderBootReceiver : BroadcastReceiver
             return;
         }
 
-        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Chat);
+        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Chat, afterBoot: intent.Action == Intent.ActionBootCompleted);
     }
 }
 #endif

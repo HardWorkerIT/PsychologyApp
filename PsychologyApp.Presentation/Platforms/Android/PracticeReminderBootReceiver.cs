@@ -19,7 +19,7 @@ public sealed class PracticeReminderBootReceiver : BroadcastReceiver
             return;
         }
 
-        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Practice);
+        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Practice, afterBoot: intent.Action == Intent.ActionBootCompleted);
     }
 }
 #endif

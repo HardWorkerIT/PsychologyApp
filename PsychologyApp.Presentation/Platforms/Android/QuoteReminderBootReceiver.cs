@@ -21,7 +21,7 @@ public sealed class QuoteReminderBootReceiver : BroadcastReceiver
             return;
         }
 
-        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Quote);
+        ReminderSyncWork.Schedule(context, ReminderSyncWork.Kind.Quote, afterBoot: intent.Action == Intent.ActionBootCompleted);
     }
 }
 #endif

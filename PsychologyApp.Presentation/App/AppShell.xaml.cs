@@ -545,7 +545,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         _initialLockCompleted.TrySetResult();
     }
 
-    private void SyncRemindersFireAndForget()
+    internal void SyncRemindersFireAndForget()
     {
         _ = Task.Run(async () =>
         {
