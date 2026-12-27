@@ -1,6 +1,6 @@
-using PsychologyApp.Presentation.App.Routes;
 using PsychologyApp.Presentation.Shared.Common.Infrastructure;
 using PsychologyApp.Presentation.Shared.Lib.Navigation;
+using PsychologyApp.Presentation.Shared.Services.Preferences;
 
 namespace PsychologyApp.Presentation.App;
 

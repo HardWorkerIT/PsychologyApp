@@ -4,25 +4,19 @@ using PsychologyApp.Presentation.Shared.Services.Preferences;
 
 namespace PsychologyApp.Presentation.App.Routes;
 
-internal enum ContentReminder
-{
-    Quotes,
-    Chat
-}
-
 internal sealed class PendingReminderDispatcher(
     IUserPreferencesStore preferences,
     Func<INavigationService> navigation)
 {
     private Task<bool>? _openingPractice;
-    private readonly Queue<ContentReminder> _pendingContent = new();
     private Task<bool>? _openingContent;
 
     internal async Task OpenContentAsync(ContentReminder reminder, Func<bool> canOpen)
     {
-        if (!_pendingContent.Contains(reminder))
+        IReadOnlyList<ContentReminder> pending = preferences.PendingContentReminders;
+        if (!pending.Contains(reminder))
         {
-            _pendingContent.Enqueue(reminder);
+            preferences.PendingContentReminders = [.. pending, reminder];
         }
 
         await DeliverContentAsync(canOpen);
@@ -35,7 +29,7 @@ internal sealed class PendingReminderDispatcher(
 
     private async Task<bool> OpenPendingContentAsync(Func<bool> canOpen)
     {
-        if (!canOpen() || !_pendingContent.TryPeek(out ContentReminder reminder))
+        if (!canOpen() || preferences.PendingContentReminders is not [ContentReminder reminder, ..])
         {
             return false;
         }
@@ -46,7 +40,7 @@ internal sealed class PendingReminderDispatcher(
             : service.GoToReminderChatAsync());
         if (status is NavigationRunStatus.Completed or NavigationRunStatus.DroppedDuplicate)
         {
-            _pendingContent.Dequeue();
+            preferences.PendingContentReminders = [.. preferences.PendingContentReminders.Where(item => item != reminder)];
             return true;
         }
 

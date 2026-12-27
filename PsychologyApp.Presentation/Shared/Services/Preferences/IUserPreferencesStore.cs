@@ -3,6 +3,12 @@ using PsychologyApp.Presentation.Models.Practice.Techniques;
 
 namespace PsychologyApp.Presentation.Shared.Services.Preferences;
 
+public enum ContentReminder
+{
+    Quotes,
+    Chat
+}
+
 public interface IUserPreferencesStore
 {
     event Action? Changed;
@@ -23,5 +29,6 @@ public interface IUserPreferencesStore
     TechniqueId? ConsumePendingTechnique();
     void SetPendingOpenJournal();
     bool ConsumePendingOpenJournal();
+    IReadOnlyList<ContentReminder> PendingContentReminders { get; set; }
     string PersistedLanguage { get; }
 }

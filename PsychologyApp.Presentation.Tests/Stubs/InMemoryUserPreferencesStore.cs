@@ -7,6 +7,7 @@ namespace PsychologyApp.Presentation.Tests;
 /// <summary>The settings store without the device: what a test saves, the code under test reads back.</summary>
 public sealed class InMemoryUserPreferencesStore : IUserPreferencesStore
 {
+    public IReadOnlyList<ContentReminder> PendingContentReminders { get; set; } = [];
     private UserPreferencesState _state = new();
     private TechniqueId? _pendingTechnique;
     private bool _pendingOpenJournal;

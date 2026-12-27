@@ -2,6 +2,7 @@ using Moq;
 using PsychologyApp.Domain.Practice;
 using PsychologyApp.Presentation.App.Routes;
 using PsychologyApp.Presentation.Shared.Navigation;
+using PsychologyApp.Presentation.Shared.Services.Preferences;
 using Xunit;
 
 namespace PsychologyApp.Presentation.Tests;
@@ -15,13 +16,16 @@ public sealed class PendingReminderDispatcherTests
         MockSequence sequence = new();
         navigation.InSequence(sequence).Setup(n => n.GoToReminderQuotesAsync()).ReturnsAsync(NavigationRunStatus.Completed);
         navigation.InSequence(sequence).Setup(n => n.GoToReminderChatAsync()).ReturnsAsync(NavigationRunStatus.Completed);
-        PendingReminderDispatcher dispatcher = new(new InMemoryUserPreferencesStore(), () => navigation.Object);
+        InMemoryUserPreferencesStore preferences = new();
+        PendingReminderDispatcher dispatcher = new(preferences, () => navigation.Object);
 
         await dispatcher.OpenContentAsync(ContentReminder.Quotes, () => false);
         await dispatcher.OpenContentAsync(ContentReminder.Chat, () => false);
         await dispatcher.OpenContentAsync(ContentReminder.Quotes, () => false);
         navigation.VerifyNoOtherCalls();
 
+        // The process may restart while the lock or another modal is still open.
+        dispatcher = new(preferences, () => navigation.Object);
         await dispatcher.DrainAsync(() => true);
         navigation.Verify(n => n.GoToReminderChatAsync(), Times.Never);
         await dispatcher.DrainAsync(() => true);

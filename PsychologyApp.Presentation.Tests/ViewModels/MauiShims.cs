@@ -189,6 +189,7 @@ namespace PsychologyApp.Presentation.Shared.Services.Preferences
         }
 
         public bool ConsumePendingOpenJournal() => false;
+        public IReadOnlyList<ContentReminder> PendingContentReminders { get; set; } = [];
 
         public string PersistedLanguage => _state.Language;
 

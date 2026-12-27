@@ -7,6 +7,8 @@ namespace PsychologyApp.Presentation.Shared.Services.Preferences;
 
 public sealed class MauiUserPreferencesStore(IOnboardingConcernRepository? onboardingConcernRepository = null) : IUserPreferencesStore
 {
+    private const string PendingContentRemindersKey = "PendingContentReminders";
+
     private IOnboardingConcernRepository ConcernRepository => onboardingConcernRepository
         ?? throw new InvalidOperationException("Onboarding concern persistence requires the registered encrypted repository.");
 
@@ -71,6 +73,34 @@ public sealed class MauiUserPreferencesStore(IOnboardingConcernRepository? onboa
     public void SetPendingOpenJournal() => UserPreferences.SetPendingOpenJournal();
 
     public bool ConsumePendingOpenJournal() => UserPreferences.ConsumePendingOpenJournal();
+
+    public IReadOnlyList<ContentReminder> PendingContentReminders
+    {
+        get
+        {
+            string value = Microsoft.Maui.Storage.Preferences.Default.Get(PendingContentRemindersKey, string.Empty);
+            List<ContentReminder> reminders = [];
+            foreach (string item in value.Split(','))
+            {
+                if (Enum.TryParse(item, out ContentReminder reminder) && Enum.IsDefined(reminder) && !reminders.Contains(reminder))
+                {
+                    reminders.Add(reminder);
+                }
+            }
+
+            return reminders;
+        }
+        set
+        {
+            if (value.Count == 0)
+            {
+                Microsoft.Maui.Storage.Preferences.Default.Remove(PendingContentRemindersKey);
+                return;
+            }
+
+            Microsoft.Maui.Storage.Preferences.Default.Set(PendingContentRemindersKey, string.Join(",", value));
+        }
+    }
 
     public string PersistedLanguage => UserPreferences.GetPersistedLanguage();
 
