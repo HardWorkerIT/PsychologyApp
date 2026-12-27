@@ -138,7 +138,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
         if (!_isPreparingDataErase && TryResolveTabIndex(e.Target, out int index))
         {
             if (e.CanCancel && e.Source == ShellNavigationSource.ShellItemChanged
-                && CurrentPage is JournalPage { HasPendingNoteSave: true } journal)
+                && CurrentPage is JournalPage { ShouldFlushBeforeTabSwitch: true } journal)
             {
                 e.Cancel();
                 bool saving = _tabAfterJournalSave.HasValue;
@@ -164,6 +164,12 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
             await Task.Yield();
             await journal.FlushPendingNoteSaveAsync();
             destination = _tabAfterJournalSave;
+        }
+        catch (Exception error) when (journal.NoteSaveFailed)
+        {
+            BestEffort.Report(error);
+            // Let the journal show the save error. A subsequent tab tap can leave with the draft still in memory.
+            return;
         }
         finally
         {

@@ -204,10 +204,12 @@ public sealed class JournalViewModelTests
         Assert.NotEmpty(viewModel.MoodSavedStatus);
 
         viewModel.JournalNote = "My note";
+        Assert.True(viewModel.ShouldFlushBeforeTabSwitch);
         await Assert.ThrowsAsync<IOException>(() => viewModel.FlushPendingNoteSaveAsync());
 
         Assert.Empty(viewModel.MoodSavedStatus);
         Assert.True(viewModel.MoodSaveFailed);
+        Assert.False(viewModel.ShouldFlushBeforeTabSwitch);
         Assert.Equal("My note", viewModel.JournalNote);
 
         await VmTestHelpers.RunAsync(viewModel.FlushNoteCommand);
@@ -216,6 +218,29 @@ public sealed class JournalViewModelTests
         Assert.False(viewModel.MoodSaveFailed);
         progress.Verify(p => p.UpdateMoodNoteAsync(1, "My note", It.IsAny<CancellationToken>()), Times.Exactly(2));
         progress.Verify(p => p.UpdateMoodEntryAsync(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Returning_after_failed_autosave_keeps_the_draft_and_opens_the_requested_day_after_retry()
+    {
+        JournalEditorContext editor = new();
+        var (viewModel, progress, _) = await CreateWithSavedMoodAsync(editorContext: editor);
+        DateOnly target = DateOnly.FromDateTime(DateTime.Today).AddDays(-2);
+        progress.SetupSequence(p => p.UpdateMoodNoteAsync(1, "My draft", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new IOException("Storage unavailable"))
+            .Returns(Task.CompletedTask);
+        viewModel.JournalNote = "My draft";
+        editor.PendingTarget = (target, null);
+
+        await viewModel.ReloadAsync();
+
+        Assert.True(viewModel.MoodSaveFailed);
+        Assert.Equal("My draft", viewModel.JournalNote);
+        Assert.Equal((target, (long?)null), editor.PendingTarget);
+
+        await VmTestHelpers.RunAsync(viewModel.FlushNoteCommand);
+        Assert.Null(editor.PendingTarget);
+        Assert.False(viewModel.MoodSaveFailed);
     }
 
     [Fact]

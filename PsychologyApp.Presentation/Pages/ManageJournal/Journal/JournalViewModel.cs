@@ -102,7 +102,8 @@ public sealed class JournalViewModel : BaseViewModel
                 SelectSlotAsync(slot.Value).FireAndForget();
             }
         });
-        FlushNoteCommand = new AsyncCommand(() => FlushPendingNoteSaveAsync(reload: true));
+        FlushNoteCommand = new AsyncCommand(() => _editorContext.PendingTarget.HasValue
+            ? ReloadAsync() : FlushPendingNoteSaveAsync(reload: true));
         ReloadCommand = new AsyncCommand(ReloadAsync);
         RetryEditorLoadCommand = new AsyncCommand(() => LoadAsync());
         ShowFactorsCommand = new Command(() =>
@@ -444,7 +445,18 @@ public sealed class JournalViewModel : BaseViewModel
     /// </summary>
     public async Task ReloadAsync()
     {
-        await FlushPendingNoteSaveAsync();
+        try
+        {
+            await FlushPendingNoteSaveAsync();
+        }
+        catch (Exception error) when (MoodSaveFailed)
+        {
+            // The target belongs to another editor. Keep it queued until the current draft is safe.
+            BestEffort.Report(error);
+            await RefreshThoughtRecordsAsync();
+            return;
+        }
+
         DateOnly today = DateOnly.FromDateTime(DateTime.Today);
         var target = _editorContext.ConsumePendingTarget();
         DateOnly day = target?.Day ?? today;
@@ -589,7 +601,9 @@ public sealed class JournalViewModel : BaseViewModel
         CancelNoteAutosave();
     }
 
-    internal bool HasPendingNoteSave => (_noteDirty || _moodDirty) && HasMoodSelected && !_editorStale;
+    internal bool ShouldFlushBeforeTabSwitch => HasPendingNoteSave && !MoodSaveFailed;
+
+    private bool HasPendingNoteSave => (_noteDirty || _moodDirty) && HasMoodSelected && !_editorStale;
 
     public async Task FlushPendingNoteSaveAsync(bool reload = false)
     {

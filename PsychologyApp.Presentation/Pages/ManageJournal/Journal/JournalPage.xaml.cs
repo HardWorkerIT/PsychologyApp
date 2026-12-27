@@ -34,7 +34,8 @@ public partial class JournalPage : ContentPage, IJournalHubPage
         base.OnDisappearing();
     }
 
-    internal bool HasPendingNoteSave => _viewModel.HasPendingNoteSave;
+    internal bool ShouldFlushBeforeTabSwitch => _viewModel.ShouldFlushBeforeTabSwitch;
+    internal bool NoteSaveFailed => _viewModel.MoodSaveFailed;
 
     internal Task FlushPendingNoteSaveAsync() => _viewModel.FlushPendingNoteSaveAsync();
 
