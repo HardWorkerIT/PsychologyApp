@@ -24,6 +24,7 @@ public sealed partial class ChatService
             // resurrects a name or preference after the person explicitly forgets it.
             UserName = memory.TryGetValue(ChatMemoryKeys.Name, out string? name) && !string.IsNullOrWhiteSpace(name) ? name : null,
             PreferredPractice = ChatMemoryKeys.MostHelped(memory)?.ToString(),
+            Reviews = PracticeReview.Read(memory.GetValueOrDefault(PracticeReview.Key), Now()),
             RememberedExperiment = memory.GetValueOrDefault(ChatMemoryKeys.Experiment),
             HasPendingStep = memory.ContainsKey(ChatMemoryKeys.Plan)
                 && DateTime.TryParse(memory.GetValueOrDefault(ChatMemoryKeys.PlanAt), CultureInfo.InvariantCulture,
@@ -73,6 +74,16 @@ public sealed partial class ChatService
     private List<ChatMemoryChange> MemoryChanges(CompanionState before, CompanionReply reply, IReadOnlyDictionary<string, string> memory, DateTime now, DateTime openedUtc)
     {
         List<ChatMemoryChange> changes = [];
+        if (reply.State.ImmediateEffect is { } effect
+            && Enum.TryParse(before.LastPractice ?? before.LastLaunchedPractice, out TechniqueId rated) && Enum.IsDefined(rated))
+        {
+            PracticeReview row = new(now.Ticks, rated, reply.Emotion, Math.Sign(effect), null);
+            changes.Add(new(PracticeReview.Key, PracticeReview.Write(before.Reviews.Prepend(row))));
+        }
+        else if (reply.State.LaterEffect is { } later && before.Reviews.FirstOrDefault() is { } last && last.Due(now))
+        {
+            changes.Add(new(PracticeReview.Key, PracticeReview.Write(before.Reviews.Skip(1).Prepend(last with { Later = later }))));
+        }
         string? recordedTopicKey = reply.State.TopicCounted is { } countedTopic && countedTopic != before.TopicCounted
             ? RecurringTopics.MemoryKey(countedTopic)
             : null;

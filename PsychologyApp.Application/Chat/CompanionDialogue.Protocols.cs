@@ -261,6 +261,12 @@ public sealed partial class CompanionDialogue
             }
             if (state.ProtocolStep == CompanionProtocolContent.ThinkBeliefBefore)
             {
+                if (state.Protocol == CompanionProtocolContent.Think && belief == 0)
+                {
+                    return Reply([english ? "That thought already feels unconvincing. We can stop here."
+                        : "Эта мысль уже не кажется убедительной. Можно остановиться здесь."],
+                        [], EndProtocol(state) with { CheckedConclusion = null }, emotion, theme);
+                }
                 return AskProtocol(state with { ProtocolBelief = belief, ProtocolStep = state.ProtocolStep + 1 }, emotion, theme);
             }
 
@@ -344,7 +350,13 @@ public sealed partial class CompanionDialogue
         int before = state.ProtocolBelief ?? after;
         string summary = CompanionProtocolContent.ThinkSummary(notes, before, after, english);
         List<ChatQuickReply> chips = [];
-        if (after >= before && state.LastUnhelpfulPractice != nameof(TechniqueId.ThoughtRecord))
+        if (after > before)
+        {
+            return Reply([summary, english ? "The thought feels stronger now. Let's pause here."
+                : "Мысль стала убедительнее. Давайте сделаем паузу."], [],
+                EndProtocol(state) with { CheckedConclusion = notes.ElementAtOrDefault(4) }, emotion, theme);
+        }
+        if (after == before && !state.PracticesDeclined && state.LastUnhelpfulPractice != nameof(TechniqueId.ThoughtRecord))
         {
             chips.Add(PracticeReply(nameof(TechniqueId.ThoughtRecord), CompanionContent.StartLabel(TechniqueId.ThoughtRecord, english)));
         }

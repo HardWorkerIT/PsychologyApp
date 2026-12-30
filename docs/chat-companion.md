@@ -19,6 +19,14 @@ turns are checked first and remain deterministic.
 
 ## One turn
 
+### Practice feedback and guided conversations
+
+“Мой маршрут” / “My route” offers a thought check, an experiment after a conclusion, or a different step after an unsuccessful practice. The resources branch selects an article, course and, when available, a related questionnaire. “Репетиция разговора” / “Practice a conversation” runs two scripted rounds about a refusal, a request or criticism. “Стоп” / “Stop” leaves it.
+
+“Моя неделя” / “My week” counts practice reports from the last seven days in chat. Chat memory keeps up to 100 ratings, reads the last 30 days and prunes on the next write. Entries contain a timestamp, practice and emotion identifiers and immediate and optional later feedback. No transcript is copied into these entries. The most recent rated practice is eligible for a check-in in a new chat 12–72 hours later, after mood and pending plan prompts. A skipped report is excluded from follow-up totals. Recommendations consider the last three reports per practice for the current emotion. The later assessment takes precedence for selection. Historical immediate scores remain unchanged.
+
+After confirming a recurring theme, the person can describe a trigger, response and outcome. “Моя цепочка” / “My pattern” recalls only a confirmed sequence in this conversation. “Забудь цепочку” / “Forget my pattern” clears that summary without deleting messages. “Мы помирились” / “We made up” closes the current context and suppresses that session's returning greeting.
+
 Chat preferences are scoped to the current conversation. “Пока без вопросов” / “No questions for now” pauses ordinary questions. “Можно спрашивать” / “You can ask questions again” resumes them. “Отвечай короче” / “Keep it short” removes optional introductions to ordinary questions. “Отвечай подробнее” / “Longer replies please” restores them. Explicit requests, structured exercises and crisis routing have their own rules.
 
 An explicit “Хочу разобраться. …” / “I want to understand. …” can start a sequence covering thoughts, feelings, needs, reaction and outcome. The engine skips recognized details. A desire and a concern stated together or in adjacent disclosures can prompt a tentative question. A rejection drops the interpretation. The final duplicate check excludes comparisons, episodes, exercises and safety responses.

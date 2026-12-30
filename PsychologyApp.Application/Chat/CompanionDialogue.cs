@@ -181,6 +181,16 @@ public sealed partial class CompanionDialogue(
                 null));
         }
 
+        if (state.Reviews.FirstOrDefault() is { } recent && recent.Due(_time.GetUtcNow().UtcDateTime))
+        {
+            string title = CompanionContent.TechniqueTitle(recent.Practice, english);
+            return WithPending(Reply([english ? $"Looking back on “{title}”, how do you feel compared with before the practice?"
+                : $"Если вспомнить «{title}», как вы себя чувствуете сейчас по сравнению с тем, что было до практики?"],
+                [Choice("later:1", "Легче", "Better"), Choice("later:0", "Без изменений", "Same"),
+                 Choice("later:-1", "Стало хуже", "Worse"), Choice("later:skip", "Пропустить", "Skip")],
+                state with { LastQuestionId = ReviewId(recent) }, CompanionEmotion.Unknown, null));
+        }
+
         if (previous is { MessageCount: >= 2 } && !string.IsNullOrWhiteSpace(previous.Emotion) && previous.Emotion != nameof(CompanionEmotion.Unknown))
         {
             int days = (int)(_time.GetUtcNow().UtcDateTime - previous.UpdatedAt).TotalDays;
@@ -214,7 +224,7 @@ public sealed partial class CompanionDialogue(
             return CrisisReply(state, CrisisMessageFor(input, crisisDetector, english));
         }
 
-        CompanionState clean = state with { NamePending = false, NewEventCheckIn = false };
+        CompanionState clean = state with { NamePending = false, NewEventCheckIn = false, ImmediateEffect = null, LaterEffect = null };
         CompanionReply reply = Compute(clean, state.NamePending, input);
         for (int attempt = 0; attempt < MaxRedraws && RepeatsRecent(reply, state); attempt++)
         {
@@ -444,6 +454,10 @@ public sealed partial class CompanionDialogue(
         if (previous.Protocol is null)
         {
             string request = UtteranceText.Normalize(text);
+            if (HandleGuide(previous, request, text) is { } guided)
+            {
+                return guided;
+            }
             if (previous is { QuestionPending: true, LastQuestionId: "pattern" }
                 && request is "да" or "нет" or "это разные ситуации" or "yes" or "no" or "different situations")
             {
@@ -500,6 +514,27 @@ public sealed partial class CompanionDialogue(
         // An explicit interrupt or question about the current prompt must not be recorded as an exercise answer.
         if (previous.Protocol is not null)
         {
+            if (previous is { Protocol: CompanionProtocolContent.Think, ProtocolStep: 0 }
+                && UtteranceText.Normalize(text) is "не знаю как сформулировать" or "не могу сформулировать" or "не знаю что написать"
+                    or "i dont know how to put it" or "i dont know what to write")
+            {
+                return Reply([english ? "Try finishing “When that happened, I thought …”. What words come up?"
+                    : "Попробуйте продолжить фразу «Когда это произошло, я подумал…». Какие слова приходят в голову?"],
+                    [CompanionProtocolContent.StopChip(english)], previous with { Turns = previous.Turns + 1 },
+                    ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
+            if (previous is { Protocol: CompanionProtocolContent.Think, ProtocolStep: >= 2 and <= 4 }
+                && AfterPrefix(text, "мой вывод: ", "мой вывод — ", "my conclusion: ") is { Length: <= MaxProtocolNote } conclusionText)
+            {
+                var notes = previous.ProtocolNotes.Take(4).ToList();
+                while (notes.Count < 4)
+                {
+                    notes.Add(string.Empty);
+                }
+                notes.Add(conclusionText);
+                return AskProtocol(previous with { ProtocolNotes = notes, ProtocolStep = CompanionProtocolContent.ThinkBeliefAfter,
+                    Turns = previous.Turns + 1 }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
             previous = previous with { LastQuestionId = null, LastIntensityAtUtc = null };
 
             // Belief ratings can be typed just like they can be tapped; keep numeric answers out of the "unclear" path.
@@ -650,7 +685,8 @@ public sealed partial class CompanionDialogue(
                 OfferedAlternative = null,
                 HelpedPractices = feedback > 0 && practice is not null
                     ? [.. previous.HelpedPractices, practice] : previous.HelpedPractices,
-                LastUnhelpfulPractice = UpdatedPracticeFeedback(previous, feedback)
+                LastUnhelpfulPractice = UpdatedPracticeFeedback(previous, feedback),
+                ImmediateEffect = feedback
             }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
         }
 
@@ -1253,7 +1289,8 @@ public sealed partial class CompanionDialogue(
             Utterance.Exclaims => Reply([CompanionSmallTalk.Exclaims(english, _random)], [], state, emotion, theme),
             Utterance.SharesGoodNews => Reply([CompanionSmallTalk.GoodNews(english, _random)], CompanionSmallTalk.GoodNewsReplies(english), state, emotion, theme),
             Utterance.SharesAchievement => Reply([CompanionSmallTalk.Congratulations(english, _random)], CompanionSmallTalk.GoodNewsReplies(english), state, emotion, theme),
-            Utterance.AsksAboutApp => Reply([CompanionKnowledge.AboutApp(text, english)], [], state, emotion, theme),
+            Utterance.AsksAboutApp => Reply([CompanionKnowledge.AboutApp(text, english)],
+                [Choice("route:menu", "Мой маршрут", "My route"), Choice("route:week", "Моя неделя", "My week")], state, emotion, theme),
             Utterance.AsksForEntertainment => Reply([CompanionSmallTalk.Entertain(text, english, _random)], CompanionSmallTalk.CapabilityReplies(english), state, emotion, theme),
             Utterance.DeclinesPractice => HasUserContext(single)
                 ? RespondToStatement(previous with { PracticesDeclined = true }, text, single)
@@ -2240,6 +2277,9 @@ public sealed partial class CompanionDialogue(
     {
         switch (payload)
         {
+            case { } key when key.StartsWith("later:", StringComparison.Ordinal) || key.StartsWith("route:", StringComparison.Ordinal)
+                || key.StartsWith("role:", StringComparison.Ordinal):
+                return GuideAction(state, key, emotion, theme);
             case "experiment:save" when state.ExperimentSummary is { } summary:
                 return Reply([english ? "Saved. Ask “Recall my experiment” or “Forget my experiment”."
                     : "Сохранено. Можно написать «Напомни мой эксперимент» или «Забудь мой эксперимент»."],
@@ -2247,7 +2287,7 @@ public sealed partial class CompanionDialogue(
             case "pattern:yes" when state.LastQuestionId == "pattern":
                 return Reply([english ? "What tends to happen just before you feel this way?"
                     : "Что обычно происходит прямо перед тем, как появляется это чувство?"], [],
-                    state with { LastQuestionId = null, ProtocolOffered = true }, emotion, theme);
+                    state with { LastQuestionId = "chain-trigger", ProtocolOffered = true }, emotion, theme);
             case "pattern:no" when state.LastQuestionId == "pattern":
                 return Reply([english ? "Understood. We can stay with this situation." : "Понял. Останемся с нынешней ситуацией."],
                     [], state with { LastQuestionId = null, PatternCounted = null }, emotion, theme);
@@ -2386,7 +2426,7 @@ public sealed partial class CompanionDialogue(
                     state with { LastQuestionId = PracticeFeedbackQuestionId }, emotion, theme);
             }
 
-            state = state with { LastUnhelpfulPractice = UpdatedPracticeFeedback(previous, reference - rating) };
+            state = state with { LastUnhelpfulPractice = UpdatedPracticeFeedback(previous, reference - rating), ImmediateEffect = reference - rating };
             if (rating < reference)
             {
                 List<string> good = [CompanionDialogueContent.PostPracticeBetter(reference, rating, english)];
@@ -2626,6 +2666,18 @@ public sealed partial class CompanionDialogue(
         }
 
         suggestions = BalancePracticeSuggestions(suggestions, equivalentCalmingOptions);
+        if (emotion != CompanionEmotion.Panic && state.Reviews.Length > 0)
+        {
+            var outcomes = state.Reviews.Where(r => r.Emotion == emotion).GroupBy(r => r.Practice)
+                .ToDictionary(g => g.Key, g => g.Take(3).ToArray());
+            suggestions = [.. suggestions.Where(id => !outcomes.TryGetValue(id, out var rows)
+                || (rows[0].Effect >= 0 && (rows.Length < 2 || rows[0].Effect + rows[1].Effect > 0)))];
+            var best = suggestions.Where(id => outcomes.TryGetValue(id, out var rows) && rows.Count(r => r.Effect > 0) >= 2)
+                .OrderByDescending(id => outcomes[id].Sum(r => r.Effect)).Cast<TechniqueId?>().FirstOrDefault();
+            bool contradicted = Enum.TryParse(state.PreferredPractice, out TechniqueId global)
+                && outcomes.TryGetValue(global, out var same) && same[0].Effect <= 0;
+            state = state with { PreferredPractice = best?.ToString() ?? (contradicted ? null : state.PreferredPractice) };
+        }
         if (state.LastUnhelpfulPractice is { } unhelpful)
         {
             suggestions = [.. suggestions.Where(suggestion => suggestion.ToString() != unhelpful)];

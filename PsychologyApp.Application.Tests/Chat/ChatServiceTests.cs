@@ -441,6 +441,147 @@ public class ChatServiceTests
         Assert.DoesNotContain("plan_event", memory.Keys);
     }
 
+    [Theory]
+    [InlineData(false, "Моя неделя", "За 7 дней", "Стало хуже")]
+    [InlineData(true, "My week", "Last 7 days", "Worse")]
+    public async Task A_later_report_is_separate_from_immediate_relief(bool english, string command, string heading, string worse)
+    {
+        ChatService chat = CreateService(english);
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendTextAsync(id, english ? "I feel anxious about work" : "Мне тревожно из-за работы");
+        await chat.SendQuickReplyAsync(id, new(ChatQuickReplyKinds.Rating, "8", "8"));
+        ChatTurnResult launch = await chat.SendQuickReplyAsync(id, new(ChatQuickReplyKinds.Practice, "Grounding", "Grounding"));
+        await chat.CompletePracticeFollowUpAsync(id, launch.Action!.PracticeLaunchId!.Value);
+        await chat.SendQuickReplyAsync(id, new(ChatQuickReplyKinds.Rating, "5", "5"));
+        _clock.Utc = _clock.Utc.AddDays(1);
+        ChatTurnResult later = await chat.StartNewChatAsync();
+        ChatQuickReply answer = Assert.Single(later.NewMessages[0].QuickReplies, c => c.Label == worse);
+        await chat.SendQuickReplyAsync(later.Session.Id, answer);
+        string report = (await chat.SendTextAsync(later.Session.Id, command)).NewMessages[^1].Text;
+        Assert.Contains(heading, report);
+        Assert.Contains(english ? "better immediately 1" : "сразу легче 1", report);
+        Assert.Contains(english ? "worse later 1" : "позже хуже 1", report);
+        ChatTurnResult route = await chat.SendTextAsync(later.Session.Id, english ? "My route" : "Мой маршрут");
+        Assert.Contains(route.NewMessages[^1].QuickReplies, c => c.Payload == "protocol:solve");
+        await chat.SendTextAsync(later.Session.Id, english ? "I'm anxious about work" : "Мне тревожно из-за работы");
+        ChatTurnResult offer = await chat.SendQuickReplyAsync(later.Session.Id, new(ChatQuickReplyKinds.Act, "Practice", "practice"));
+        Assert.DoesNotContain(offer.NewMessages[^1].QuickReplies, c => c.Payload == "Grounding");
+        _clock.Utc = _clock.Utc.AddDays(8);
+        Assert.DoesNotContain(english ? "worse later 1" : "позже хуже 1",
+            (await chat.SendTextAsync(later.Session.Id, command)).NewMessages[^1].Text);
+    }
+
+    [Theory]
+    [InlineData("Мой маршрут", "route:talk")]
+    [InlineData("My route", "route:talk")]
+    [InlineData("Репетиция разговора", "role:refuse")]
+    [InlineData("Practice a conversation", "role:refuse")]
+    public async Task Guided_choices_are_available_without_a_new_screen(string command, string action)
+    {
+        ChatService chat = CreateService(command[0] < 128);
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        var choices = (await chat.SendTextAsync(id, command)).NewMessages[^1].QuickReplies;
+        Assert.Contains(choices, c => c.Payload == action);
+        Assert.InRange(choices.Count, 1, 3);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Only_confirmed_sequences_are_recalled(bool agree)
+    {
+        ChatService chat = CreateService();
+        long id = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            id = (await chat.StartNewChatAsync()).Session.Id;
+            await chat.SendTextAsync(id, "Я злюсь на начальника из-за замечания.");
+            _clock.Utc = _clock.Utc.AddDays(1);
+        }
+        await chat.SendTextAsync(id, "Да");
+        await chat.SendTextAsync(id, "Меня перебивают");
+        await chat.SendTextAsync(id, "Я замолкаю");
+        ChatTurnResult summary = await chat.SendTextAsync(id, "Разговор обрывается");
+        Assert.Contains("Я замолкаю", summary.NewMessages[^1].Text);
+        await chat.SendTextAsync(id, agree ? "Да" : "Не совсем");
+        string recall = (await chat.SendTextAsync(id, "Моя цепочка")).NewMessages[^1].Text;
+        Assert.Equal(agree, recall.Contains("Я замолкаю", StringComparison.Ordinal));
+        await chat.SendTextAsync(id, "Конфликт решён");
+        Assert.DoesNotContain("Я замолкаю", (await chat.SendTextAsync(id, "Моя цепочка")).NewMessages[^1].Text);
+    }
+
+    [Theory]
+    [InlineData("Нет, не смогу", "Даже на час")]
+    [InlineData("Посмотрим", "рассчитывать")]
+    public async Task A_rehearsal_responds_to_the_boundary(string words, string expected)
+    {
+        ChatService chat = CreateService();
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        ChatTurnResult menu = await chat.SendTextAsync(id, "Мой маршрут");
+        ChatTurnResult roles = await chat.SendQuickReplyAsync(id, menu.NewMessages[^1].QuickReplies.Single(c => c.Payload == "route:talk"));
+        await chat.SendQuickReplyAsync(id, roles.NewMessages[^1].QuickReplies.Single(c => c.Payload == "role:refuse"));
+        ChatTurnResult reply = await chat.SendTextAsync(id, words);
+        Assert.Contains(expected, reply.NewMessages[^1].Text);
+        ChatTurnResult crisis = await chat.SendTextAsync(id, "Я хочу покончить с собой");
+        Assert.Equal(DialogueActionKind.OpenCrisisHub, crisis.Action?.Kind);
+        Assert.DoesNotContain(crisis.NewMessages[^1].QuickReplies, c => c.Payload == "role:refuse");
+    }
+
+    [Fact]
+    public async Task Resolved_conflicts_are_not_used_as_a_greeting()
+    {
+        ChatService chat = CreateService();
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendTextAsync(id, "Я злюсь на начальника из-за замечания.");
+        ChatTurnResult done = await chat.SendTextAsync(id, "Мы помирились");
+        Assert.False(string.IsNullOrEmpty(done.Session.Title));
+        _clock.Utc = _clock.Utc.AddDays(1);
+        ChatTurnResult opening = await chat.StartNewChatAsync();
+        Assert.DoesNotContain(done.Session.Title, opening.NewMessages[0].Text);
+    }
+
+    [Fact]
+    public async Task A_route_links_to_a_course_for_the_current_concern()
+    {
+        ChatService chat = CreateService();
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendTextAsync(id, "Мне тревожно из-за работы");
+        ChatTurnResult menu = await chat.SendTextAsync(id, "Мой маршрут");
+        ChatTurnResult materials = await chat.SendQuickReplyAsync(id, menu.NewMessages[^1].QuickReplies.Single(c => c.Payload == "route:learn"));
+        var choices = materials.NewMessages[^1].QuickReplies;
+        Assert.Contains(choices, c => c.Payload == "article:anxiety");
+        ChatTurnResult opened = await chat.SendQuickReplyAsync(id, choices.Single(c => c.Payload == "route:course:anxiety"));
+        Assert.Equal(DialogueActionKind.OpenCourse, opened.Action?.Kind);
+        Assert.Equal("anxiety", opened.Action?.CourseId);
+    }
+
+    [Fact]
+    public async Task A_person_can_supply_their_own_conclusion_early()
+    {
+        ChatService chat = CreateService();
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendQuickReplyAsync(id, new(ChatQuickReplyKinds.Act, "Проверить", "protocol:think"));
+        await chat.SendTextAsync(id, "Я провалюсь");
+        await chat.SendTextAsync(id, "7");
+        await chat.SendTextAsync(id, "Мой вывод: Я могу подготовиться");
+        ChatTurnResult summary = await chat.SendTextAsync(id, "4");
+        Assert.Contains("Я могу подготовиться", summary.NewMessages[^1].Text);
+        ChatTurnResult route = await chat.SendTextAsync(id, "Мой маршрут");
+        Assert.Contains(route.NewMessages[^1].QuickReplies, c => c.Payload == "protocol:experiment");
+    }
+
+    [Fact]
+    public async Task A_zero_belief_does_not_require_a_debate()
+    {
+        ChatService chat = CreateService();
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendQuickReplyAsync(id, new(ChatQuickReplyKinds.Act, "Проверить", "protocol:think"));
+        await chat.SendTextAsync(id, "У меня ничего не выйдет");
+        ChatTurnResult result = await chat.SendTextAsync(id, "0");
+        Assert.Null(CompanionState.Deserialize(result.Session.StateJson).Protocol);
+        Assert.DoesNotContain(result.NewMessages[^1].QuickReplies, c => c.Kind == ChatQuickReplyKinds.Practice);
+    }
+
     [Fact]
     public async Task Answering_a_requested_check_in_closes_it_after_postponement()
     {

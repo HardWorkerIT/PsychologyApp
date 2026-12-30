@@ -23,7 +23,8 @@ public enum DialogueActionKind
     OpenTest,
 
     /// <summary>Opens an article (<see cref="DialogueAction.ArticleId"/>).</summary>
-    OpenArticle
+    OpenArticle,
+    OpenCourse
 }
 
 /// <summary>Something the UI must do once the dialogue has said its last words.</summary>
@@ -37,7 +38,8 @@ public sealed record DialogueAction(
     int? MoodLevel = null,
     string? Note = null,
     string? ArticleId = null,
-    Guid? PracticeLaunchId = null);
+    Guid? PracticeLaunchId = null,
+    string? CourseId = null);
 
 /// <summary>
 /// A turn-based dialogue the chat UI can drive without knowing whether it is a scripted scenario or the companion.

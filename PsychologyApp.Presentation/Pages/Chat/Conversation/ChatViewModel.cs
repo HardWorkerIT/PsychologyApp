@@ -784,6 +784,11 @@ public sealed class ChatViewModel : BaseViewModel
                 await NavigationService!.GoToArticleAsync(articleId);
                 break;
 
+            case { Kind: DialogueActionKind.OpenCourse, CourseId: { } courseId }:
+                await Task.Delay(HandOverDelayMs, _lifetime.Token);
+                await NavigationService!.GoToCourseAsync(courseId);
+                break;
+
             case { Kind: DialogueActionKind.OpenPrayers }:
                 await Task.Delay(HandOverDelayMs, _lifetime.Token);
                 await NavigationService!.GoToPrayersAsync();

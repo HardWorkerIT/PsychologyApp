@@ -221,6 +221,10 @@ public sealed partial class ChatService(
 
         ChatSessionDTO? previous = sessions.FirstOrDefault(s =>
             !string.IsNullOrWhiteSpace(s.Emotion) && s.Emotion != nameof(CompanionEmotion.Unknown) && s.MessageCount >= 2);
+            if (previous is not null && CompanionState.Deserialize(previous.StateJson).SituationResolved)
+            {
+                previous = null;
+            }
 
         long id = await repository.CreateSessionAsync(DefaultTitle(), now, cancellationToken).ConfigureAwait(false);
         try

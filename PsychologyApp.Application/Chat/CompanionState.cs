@@ -71,6 +71,8 @@ public sealed record CompanionState
     internal bool PauseQuestions { get; init; }
     internal bool BriefReplies { get; init; }
     internal string? PatternCounted { get; init; }
+    internal string? ConfirmedSequence { get; init; }
+    internal bool SituationResolved { get; init; }
 
     // Only the active situation can be offered for reuse. Never take the last arbitrary message.
     public string? PracticeSituation => TraumaAcknowledged || GriefShared || PendingSituation is not null
@@ -188,6 +190,9 @@ public sealed record CompanionState
 
     /// <summary>Id of the question the companion has just asked, so a short answer is read against it. Cleared by any reply that asks nothing new.</summary>
     public string? LastQuestionId { get; init; }
+    internal PracticeReview[] Reviews { get; init; } = [];
+    internal int? ImmediateEffect { get; init; }
+    internal int? LaterEffect { get; init; }
 
     /// <summary>How tense the person rated themselves at the end of the previous chat; compared with the first rating of this one.</summary>
     public int? PreviousIntensity { get; init; }
@@ -544,6 +549,8 @@ public sealed record CompanionState
             WriteOptional(w, "predictionRating", PredictionRating);
             WriteOptional(w, "experimentSummary", ExperimentSummary);
             WriteOptional(w, "patternCounted", PatternCounted);
+            WriteOptional(w, "confirmedSequence", ConfirmedSequence);
+            w.WriteBoolean("situationResolved", SituationResolved);
             WriteOptional(w, "protocolBelief", ProtocolBelief);
             w.WriteBoolean("protocolOffered", ProtocolOffered);
             WriteOptional(w, "newPlan", NewPlan);
@@ -665,6 +672,8 @@ public sealed record CompanionState
                 PredictionRating = Int(r, "predictionRating"),
                 ExperimentSummary = Str(r, "experimentSummary"),
                 PatternCounted = Str(r, "patternCounted"),
+                ConfirmedSequence = Str(r, "confirmedSequence"),
+                SituationResolved = Bool(r, "situationResolved"),
                 ProtocolBelief = Int(r, "protocolBelief"),
                 ProtocolOffered = Bool(r, "protocolOffered"),
                 NewPlan = Str(r, "newPlan"),
