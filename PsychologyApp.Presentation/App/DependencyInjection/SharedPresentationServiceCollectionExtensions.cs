@@ -78,6 +78,11 @@ public static class SharedPresentationServiceCollectionExtensions
         services.AddSingleton<IQuoteReminderCoordinator, QuoteReminderCoordinator>();
         services.AddSingleton<IMoodReminderCoordinator, MoodReminderCoordinator>();
         services.AddSingleton<IChatReminderCoordinator, ChatReminderCoordinator>();
+        // Shell only needs reminder services during the background sync after startup.
+        services.AddSingleton<Func<IPracticeReminderCoordinator>>(sp => () => sp.GetRequiredService<IPracticeReminderCoordinator>());
+        services.AddSingleton<Func<IQuoteReminderCoordinator>>(sp => () => sp.GetRequiredService<IQuoteReminderCoordinator>());
+        services.AddSingleton<Func<IMoodReminderCoordinator>>(sp => () => sp.GetRequiredService<IMoodReminderCoordinator>());
+        services.AddSingleton<Func<IChatReminderCoordinator>>(sp => () => sp.GetRequiredService<IChatReminderCoordinator>());
 #if ANDROID
         services.AddSingleton<IPracticeReminderScheduler, AndroidPracticeReminderScheduler>();
         services.AddSingleton<IQuoteReminderScheduler, AndroidQuoteReminderScheduler>();

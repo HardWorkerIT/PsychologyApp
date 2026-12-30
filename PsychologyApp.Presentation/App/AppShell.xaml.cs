@@ -34,10 +34,10 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
 
     private readonly IPageFactory _pageFactory;
     private readonly IShellStartupCoordinator _startupCoordinator;
-    private readonly IPracticeReminderCoordinator _practiceReminderCoordinator;
-    private readonly IQuoteReminderCoordinator _quoteReminderCoordinator;
-    private readonly IMoodReminderCoordinator _moodReminderCoordinator;
-    private readonly IChatReminderCoordinator _chatReminderCoordinator;
+    private readonly Func<IPracticeReminderCoordinator> _practiceReminderCoordinator;
+    private readonly Func<IQuoteReminderCoordinator> _quoteReminderCoordinator;
+    private readonly Func<IMoodReminderCoordinator> _moodReminderCoordinator;
+    private readonly Func<IChatReminderCoordinator> _chatReminderCoordinator;
     private readonly ILogger<AppShell> _logger;
     private readonly IUserPreferencesStore _preferences;
     private readonly PendingReminderDispatcher _pendingReminders;
@@ -56,10 +56,10 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
     public AppShell(
         IPageFactory pageFactory,
         IShellStartupCoordinator startupCoordinator,
-        IPracticeReminderCoordinator practiceReminderCoordinator,
-        IQuoteReminderCoordinator quoteReminderCoordinator,
-        IMoodReminderCoordinator moodReminderCoordinator,
-        IChatReminderCoordinator chatReminderCoordinator,
+        Func<IPracticeReminderCoordinator> practiceReminderCoordinator,
+        Func<IQuoteReminderCoordinator> quoteReminderCoordinator,
+        Func<IMoodReminderCoordinator> moodReminderCoordinator,
+        Func<IChatReminderCoordinator> chatReminderCoordinator,
         ILogger<AppShell> logger,
         IUserPreferencesStore preferences,
         LanguageContentReloader languageContentReloader,
@@ -251,7 +251,7 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
             return;
         }
 
-        for (int index = 0; index < _tabsMaterialized.Length; index++)
+        for (int index = 1; index < _tabsMaterialized.Length; index++)
         {
             AssignPlaceholderIfEmpty(index);
         }
@@ -558,10 +558,10 @@ public partial class AppShell : Shell, PsychologyApp.Presentation.Features.Manag
             try
             {
                 await Task.WhenAll(
-                    _practiceReminderCoordinator.SyncAsync(),
-                    _quoteReminderCoordinator.SyncAsync(),
-                    _moodReminderCoordinator.SyncAsync(),
-                    _chatReminderCoordinator.SyncAsync()).ConfigureAwait(false);
+                    _practiceReminderCoordinator().SyncAsync(),
+                    _quoteReminderCoordinator().SyncAsync(),
+                    _moodReminderCoordinator().SyncAsync(),
+                    _chatReminderCoordinator().SyncAsync()).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
