@@ -523,9 +523,9 @@ public static partial class ArticleContent
 
         new(CourseIds.ProblemPlanning, "A plan for manageable tasks", "Break a problem into steps and review the plan", "Checklist", "gad7", "GAD-7",
             [
-                new("Choose a problem", 3, [P("First name one specific problem. Not everything is in your control; choose what you can influence."), See(ArticleIds.ProblemPlanning, "A plan for manageable tasks")], "Write down one problem and what is within your control.", "Which part of the situation can you influence?"),
-                new("Choose a step", 3, [P("Write down several options, even if none seems perfect. Choose one small, safe step."), See(ArticleIds.ProblemPlanning, "A plan for manageable tasks")], "Write down two options and choose one manageable step.", "What might get in the way, and what is a backup option?"),
-                new("Review the plan", 3, [P("After trying, notice what helped and what was too difficult. You can adjust the plan or ask for support."), See(ArticleIds.ProblemPlanning, "A plan for manageable tasks")], "Try the step if it is safe, and note what happened.", "What would you keep, change or discuss with someone?")
+                new("Choose a problem", 3, [P("“I’m swamped” gives you little to act on. Pinpoint what’s stuck. Say a report is due Friday and you’re waiting for a colleague’s figures. You can ask for the numbers even if you can’t control when they arrive."), See(ArticleIds.ProblemPlanning, "A plan for manageable tasks")], "Complete this sentence “I need … and I can …”.", "How will you know the task is done?"),
+                new("Choose a step", 3, [P("You could contact your colleague or draft the sections you can already write. Pick a manageable step and a time. For example, “After lunch I’ll ask for the figures by Thursday.”"), See(ArticleIds.ProblemPlanning, "A plan for manageable tasks")], "List two options. Pick one and decide when to start.", "What could you do if your first option falls through?"),
+                new("Review the plan", 3, [P("It’s Thursday and the figures haven’t arrived. You’ve sent the request and know what’s missing. You could draft the report and flag the delay. If the numbers are in, you can check them against the draft."), See(ArticleIds.ProblemPlanning, "A plan for manageable tasks")], "Try your step if it’s safe. Note what you did and what’s left.", "What would you change now? Who could help?")
             ]),
         new(
             CourseIds.Overwhelm,

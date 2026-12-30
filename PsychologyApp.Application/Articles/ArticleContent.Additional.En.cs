@@ -26,9 +26,9 @@ public static partial class ArticleContent
             "TipsAndUpdates",
             2,
             [
-                P("Waiting for a reply can quickly fill with guesses: “I said something wrong,” “They are ignoring me,” or “This is urgent.” But silence alone does not explain why someone has not replied. They may be busy, away from their phone, thinking about what to say, or not ready to respond. Until you know more, try not to treat one explanation as a fact."),
+                P("You’ve invited a friend to meet tonight. Your message was marked as read two hours ago. You keep opening the chat and thinking, “Maybe I’m being pushy.” How do you decide whether to follow up?"),
                 H("Separate the fact from the story"),
-                P("For example, a message has been read but there is no reply. The facts are the read receipt and the time. “The relationship is over” is one possible explanation, not proof. You could name two other possibilities, including a neutral one. You do not have to convince yourself that everything is fine; it is enough to notice that you do not have much information yet."),
+                P("What would a screenshot show? The time, a read receipt and your last message. It can’t tell you why your friend hasn’t replied. They might be checking their schedule or busy with something else. You can leave the reason open and decide how long you’re willing to wait."),
                 H("Check whether action is needed now"),
                 P("Is there a deadline, a safety concern, or a consequence that cannot wait? If so, do not rely only on a chat reply: use another appropriate channel, contact someone who can help, or reach local emergency services if there is immediate danger. If it is not urgent, choose a reasonable time to check again. There is no universal waiting period; use the situation and any agreements you have made."),
                 H("Make a plan instead of checking repeatedly"),
