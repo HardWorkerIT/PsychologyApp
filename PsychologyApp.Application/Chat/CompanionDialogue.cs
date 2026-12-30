@@ -79,7 +79,7 @@ public sealed partial class CompanionDialogue(
 
     internal static CompanionState CloseStalePlanQuestion(CompanionState state)
     {
-        CompanionState cleared = state with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null, Prediction = null, PredictionRating = null };
+        CompanionState cleared = state with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null, Prediction = null, PredictionRating = null, EventCheckIn = false };
         return state.LastQuestionId == PlanQuestionId
             ? cleared with { LastQuestionId = null, LastQuestion = null, QuestionPending = false }
             : cleared;
@@ -163,6 +163,15 @@ public sealed partial class CompanionDialogue(
         // A step decided on last time is asked about first: following up is what turns a talk into a change.
         if (state.OpenPlan is { } plan)
         {
+            if (state.EventCheckIn)
+            {
+                string question = english ? $"You asked me to check back about “{plan}”. How did it go?"
+                    : $"Вы просили вернуться к теме «{plan}». Как всё прошло?";
+                return WithPending(Reply([question],
+                    [new ChatQuickReply(ChatQuickReplyKinds.Act, english ? "Drop this topic" : "Закрыть тему", "event:drop")],
+                    state with { LastQuestionId = PlanQuestionId }, CompanionEmotion.Unknown, null));
+            }
+
             return WithPending(new CompanionReply(
                 [CompanionProtocolContent.PlanQuestion(plan, english)],
                 CompanionProtocolContent.PlanChips(english),
@@ -205,7 +214,7 @@ public sealed partial class CompanionDialogue(
             return CrisisReply(state, CrisisMessageFor(input, crisisDetector, english));
         }
 
-        CompanionState clean = state with { NamePending = false };
+        CompanionState clean = state with { NamePending = false, NewEventCheckIn = false };
         CompanionReply reply = Compute(clean, state.NamePending, input);
         for (int attempt = 0; attempt < MaxRedraws && RepeatsRecent(reply, state); attempt++)
         {
@@ -213,6 +222,7 @@ public sealed partial class CompanionDialogue(
         }
 
         // A rephrased prompt is still the same pending question, so keep its id for the person's answer.
+        reply = ReviewReply(reply, state, input);
         bool repeatedQuestion = state.QuestionPending && state.LastQuestion is { } lastQuestion
             && reply.Messages.LastOrDefault()?.EndsWith(lastQuestion, StringComparison.Ordinal) == true;
         bool retryingAfterUnclearInput = state.QuestionPending && reply.State.UnclearStreak > state.UnclearStreak;
@@ -230,7 +240,7 @@ public sealed partial class CompanionDialogue(
             : null;
         CompanionState updated = (reply.State with { LastQuestionId = lastQuestionId })
             .SaveEpisodeProgress(!ReferenceEquals(reply.State.RecentTexts, state.RecentTexts));
-        if (updated is { ActiveEpisodeTurn: { } episode, NewPlan: { } plan } && plan != state.NewPlan)
+        if (updated is { ActiveEpisodeTurn: { } episode, NewPlan: { } plan, NewEventCheckIn: false } && plan != state.NewPlan)
         {
             updated = updated with
             {
@@ -425,6 +435,11 @@ public sealed partial class CompanionDialogue(
         }
 
         text = FixWrongLayout(text);
+
+        if (RespondToListeningRequest(previous, text) is { } listening)
+        {
+            return listening;
+        }
 
         if (previous.Protocol is null)
         {
@@ -639,8 +654,24 @@ public sealed partial class CompanionDialogue(
             }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
         }
 
-        bool answeringPlanQuestion = previous is { QuestionPending: true, LastQuestionId: PlanQuestionId };
-        bool explicitCompletion = previous.OpenPlan is { } openPlan && IsExplicitPlanCompletion(text, openPlan);
+        if (previous is { EventCheckIn: true, OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId })
+        {
+            if (normalized is "пока нет" or "еще нет" or "пока не прошло" or "not yet" or "later" or "позже")
+            {
+                return ListeningReply(previous, english ? "We can come back to it later." : "Вернёмся к этому позже.");
+            }
+            if (normalized is "закрыть тему" or "не хочу обсуждать" or "не спрашивай больше" or "drop this topic" or "dont ask again")
+            {
+                return DropEvent(previous with { Turns = previous.Turns + 1 });
+            }
+            if (UtteranceClassifier.Classify(text, single.Emotion != CompanionEmotion.Unknown) is Utterance.Statement
+                or Utterance.SharesAchievement or Utterance.SharesGoodNews)
+            {
+                previous = CloseStalePlanQuestion(previous) with { PlanResolved = true };
+            }
+        }
+        bool answeringPlanQuestion = !previous.EventCheckIn && previous is { QuestionPending: true, LastQuestionId: PlanQuestionId };
+        bool explicitCompletion = !previous.EventCheckIn && previous.OpenPlan is { } openPlan && IsExplicitPlanCompletion(text, openPlan);
         if (previous.OpenPlan is not null
             && (previous.PlanEpisodeTurn is null || previous.PlanEpisodeTurn == previous.ActiveEpisodeTurn)
             && (explicitCompletion ? "done" : answeringPlanQuestion ? CompanionCaseContent.ReadPlanOutcome(text) : null) is { } planOutcome)
@@ -698,6 +729,10 @@ public sealed partial class CompanionDialogue(
             previous = previous with { PracticesDeclined = true };
         }
 
+        if (RespondToReflection(previous, text, normalized, single) is { } reflection)
+        {
+            return reflection;
+        }
         if (RespondToDecisionOrContextualWhy(previous, text, single) is { } decisionReply)
         {
             return decisionReply;
@@ -1889,6 +1924,11 @@ public sealed partial class CompanionDialogue(
             return RespondToGrief(state with { GriefShared = true, Emotion = CompanionEmotion.Sadness.ToString() }, theme, newLoss: analysis.HasLoss && !previous.GriefShared);
         }
 
+        if (state.PauseQuestions && !repairing)
+        {
+            return ListenWithoutPrompt(state, text, emotion, theme);
+        }
+
         if (repairing)
         {
             messages.Add(CompanionActContent.NoProbe(english, _random));
@@ -1932,7 +1972,8 @@ public sealed partial class CompanionDialogue(
         }
 
         // The person has decided on a step: back it, and do not answer it with a practice offer.
-        if (!firstStatement && state.ContentTurns >= 2 && !state.AskedQuestions.Contains("plan") && CompanionCaseContent.StatesAPlan(text))
+        if (!firstStatement && state.ContentTurns >= 2 && !state.HasPendingStep && state.OpenPlan is null
+            && !state.AskedQuestions.Contains("plan") && CompanionCaseContent.StatesAPlan(text))
         {
             return Reply([CompanionCaseContent.PlanReply(english)], [], (state with { TurnsSinceOffer = 0, NewPlan = ClipPlan(text) }).WithAsked("plan"), emotion, theme);
         }
@@ -2256,7 +2297,9 @@ public sealed partial class CompanionDialogue(
                     ? StopProtocol(state, emotion, theme)
                     : StartProtocol(state, protocol["protocol:".Length..], emotion, theme);
 
-            case { } plan when state is { OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
+            case "event:drop" when state is { EventCheckIn: true, OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }:
+                return DropEvent(state);
+            case { } plan when state is { EventCheckIn: false, OpenPlan: not null, QuestionPending: true, LastQuestionId: PlanQuestionId }
                 && (state.PlanEpisodeTurn is null || state.PlanEpisodeTurn == state.ActiveEpisodeTurn)
                 && plan.StartsWith("plan:", StringComparison.Ordinal):
                 return AnswerPlan(state, plan["plan:".Length..], emotion, theme);

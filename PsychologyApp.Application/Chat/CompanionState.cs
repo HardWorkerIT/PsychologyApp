@@ -66,6 +66,10 @@ public sealed record CompanionState
     // Loaded from the current memory on each turn. Never restore forgotten memory from a chat snapshot.
     internal string? RememberedExperiment { get; init; }
     internal bool HasPendingStep { get; init; }
+    internal bool NewEventCheckIn { get; init; }
+    internal bool EventCheckIn { get; init; }
+    internal bool PauseQuestions { get; init; }
+    internal bool BriefReplies { get; init; }
     internal string? PatternCounted { get; init; }
 
     // Only the active situation can be offered for reuse. Never take the last arbitrary message.
@@ -526,6 +530,9 @@ public sealed record CompanionState
             WriteOptional(w, "event", Event);
             WriteOptional(w, "goal", Goal);
             w.WriteBoolean("goalAsked", GoalAsked);
+            w.WriteBoolean("pauseQuestions", PauseQuestions);
+            w.WriteBoolean("briefReplies", BriefReplies);
+            w.WriteBoolean("eventCheckIn", EventCheckIn);
             WriteOptional(w, "lastQuestionId", LastQuestionId);
             WriteOptional(w, "pendingSituation", PendingSituation);
             WriteOptional(w, "prevIntensity", PreviousIntensity);
@@ -644,6 +651,9 @@ public sealed record CompanionState
                 Event = EnumName<CompanionEvent>(r, "event"),
                 Goal = Str(r, "goal"),
                 GoalAsked = Bool(r, "goalAsked"),
+                PauseQuestions = Bool(r, "pauseQuestions"),
+                BriefReplies = Bool(r, "briefReplies"),
+                EventCheckIn = Bool(r, "eventCheckIn"),
                 LastQuestionId = Str(r, "lastQuestionId"),
                 PendingSituation = Str(r, "pendingSituation") is { Length: > 0 and <= 500 } pending ? pending : null,
                 PreviousIntensity = Int(r, "prevIntensity"),

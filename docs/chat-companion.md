@@ -19,6 +19,12 @@ turns are checked first and remain deterministic.
 
 ## One turn
 
+Chat preferences are scoped to the current conversation. “Пока без вопросов” / “No questions for now” pauses ordinary questions. “Можно спрашивать” / “You can ask questions again” resumes them. “Отвечай короче” / “Keep it short” removes optional introductions to ordinary questions. “Отвечай подробнее” / “Longer replies please” restores them. Explicit requests, structured exercises and crisis routing have their own rules.
+
+An explicit “Хочу разобраться. …” / “I want to understand. …” can start a sequence covering thoughts, feelings, needs, reaction and outcome. The engine skips recognized details. A desire and a concern stated together or in adjacent disclosures can prompt a tentative question. A rejection drops the interpretation. The final duplicate check excludes comparisons, episodes, exercises and safety responses.
+
+“Спроси потом про встречу” / “Ask me later about the meeting” uses the existing local plan window and one pending slot. It never schedules a notification. A later chat can postpone the question, answer it or dismiss it. An existing pending plan takes precedence.
+
 “Test a prediction” starts an optional experiment after a thought check or by direct request. The person supplies a prediction, a confidence rating and a small action. Only after the action is supplied do we attach the forecast and rating to the one pending plan. An active plan blocks starting another experiment. The ordinary plan window applies (six hours to fourteen days). Confirming a full or partial attempt starts a review of the observed outcome and confidence now. The comparison uses the original words and ratings without inferring success.
 
 The latest experiment summary can be saved explicitly for recall in another chat. “Recall my experiment” and “Forget my experiment” read and clear that memory. These operations do not change message history. The Russian equivalents are «Проверить прогноз», «Напомни мой эксперимент» and «Забудь мой эксперимент».

@@ -53,6 +53,10 @@ public sealed partial class ChatService
         }
 
         state = state with { OpenPlan = plan, OpenPlanAt = at };
+        if (memory.GetValueOrDefault(ChatMemoryKeys.EventCheckIn) == "1")
+        {
+            return state with { EventCheckIn = true };
+        }
         return memory.GetValueOrDefault(ChatMemoryKeys.Prediction) is { Length: > 0 and <= 300 } prediction
             && int.TryParse(memory.GetValueOrDefault(ChatMemoryKeys.PredictionRating), out int rating) && rating is >= 0 and <= 10
             ? state with { Prediction = prediction, PredictionRating = rating } : state;
@@ -111,19 +115,22 @@ public sealed partial class ChatService
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.Experiment, reply.State.RememberedExperiment));
         }
 
-        if (reply.State.NewPlan is { } plan && plan != before.NewPlan)
+        if (reply.State.NewPlan is { } plan && (plan != before.NewPlan || reply.State.NewEventCheckIn))
         {
             bool experiment = before.Protocol == CompanionProtocolContent.Experiment;
+            changes.Add(new ChatMemoryChange(ChatMemoryKeys.EventCheckIn, reply.State.NewEventCheckIn ? "1" : null));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.Prediction, experiment ? reply.State.Prediction : null));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.PredictionRating, experiment
                 ? reply.State.PredictionRating?.ToString(CultureInfo.InvariantCulture) : null));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.Plan, plan));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.PlanAt,
-                reply.State.PlanEpisodeTurn is not null ? reply.State.OpenPlanAt : now.ToString("O", CultureInfo.InvariantCulture)));
+                reply.State.PlanEpisodeTurn is not null && !reply.State.NewEventCheckIn
+                    ? reply.State.OpenPlanAt : now.ToString("O", CultureInfo.InvariantCulture)));
         }
         else if (reply.State.PlanResolved && !before.PlanResolved && IsOpenedPlan(before, memory, openedUtc))
         {
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.Plan));
+            changes.Add(new ChatMemoryChange(ChatMemoryKeys.EventCheckIn));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.PlanAt));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.Prediction));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.PredictionRating));

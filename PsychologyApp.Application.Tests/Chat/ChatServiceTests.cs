@@ -418,6 +418,61 @@ public class ChatServiceTests
         Assert.DoesNotContain(observation, (await chat.SendTextAsync(next, recall)).NewMessages[^1].Text);
     }
 
+    [Theory]
+    [InlineData(false, "Спроси потом, как пройдёт собеседование.", "собеседование", "Закрыть тему")]
+    [InlineData(true, "Ask me later about the interview.", "the interview", "Drop this topic")]
+    public async Task Requested_check_in_can_be_dismissed_without_reporting_success(bool english, string request, string subject, string decline)
+    {
+        ChatService chat = CreateService(english);
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendTextAsync(id, request);
+        _clock.Utc = _clock.Utc.AddHours(1);
+        ChatTurnResult early = await chat.StartNewChatAsync();
+        Assert.DoesNotContain(early.NewMessages[0].QuickReplies, c => c.Payload == "event:drop");
+        await chat.SendTextAsync(early.Session.Id, english ? "Thanks" : "Спасибо");
+        _clock.Utc = _clock.Utc.AddHours(7);
+        ChatTurnResult later = await chat.StartNewChatAsync();
+        Assert.Contains(subject, later.NewMessages[0].Text);
+        ChatQuickReply close = Assert.Single(later.NewMessages[0].QuickReplies);
+        Assert.Equal(decline, close.Label);
+        await chat.SendQuickReplyAsync(later.Session.Id, close);
+        var memory = await _repository.GetMemoryAsync();
+        Assert.DoesNotContain(ChatMemoryKeys.Plan, memory.Keys);
+        Assert.DoesNotContain("plan_event", memory.Keys);
+    }
+
+    [Fact]
+    public async Task Answering_a_requested_check_in_closes_it_after_postponement()
+    {
+        ChatService chat = CreateService();
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendTextAsync(id, "Спроси потом про встречу");
+        _clock.Utc = _clock.Utc.AddHours(8);
+        ChatTurnResult early = await chat.StartNewChatAsync();
+        await chat.SendTextAsync(early.Session.Id, "Ещё нет");
+        _clock.Utc = _clock.Utc.AddHours(12);
+        ChatTurnResult later = await chat.StartNewChatAsync();
+        Assert.Contains("встречу", later.NewMessages[0].Text);
+        await chat.SendTextAsync(later.Session.Id, "Встреча прошла спокойно, мы обо всём договорились.");
+        Assert.DoesNotContain(ChatMemoryKeys.Plan, (await _repository.GetMemoryAsync()).Keys);
+    }
+
+    [Fact]
+    public async Task A_new_check_in_does_not_replace_a_pending_experiment()
+    {
+        ChatService chat = CreateService();
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        foreach (string input in new[] { "Проверить прогноз", "Получится", "6", "Обсужу срок", "Спроси потом про встречу" })
+        {
+            await chat.SendTextAsync(id, input);
+        }
+        var memory = await _repository.GetMemoryAsync();
+        Assert.Equal("Обсужу срок", memory[ChatMemoryKeys.Plan]);
+        _clock.Utc = _clock.Utc.AddHours(8);
+        ChatTurnResult opening = await chat.StartNewChatAsync();
+        Assert.Contains(opening.NewMessages[0].QuickReplies, c => c.Payload == "plan:done");
+    }
+
     [Fact]
     public async Task Rejection_resets_the_pattern_without_forgetting_the_topic()
     {

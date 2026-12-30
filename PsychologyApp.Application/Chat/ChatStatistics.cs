@@ -14,6 +14,7 @@ public static class ChatMemoryKeys
     public const string Plan = "plan";
     public const string PlanAt = "plan_at";
     internal const string Prediction = "plan_prediction";
+    internal const string EventCheckIn = "plan_event";
     internal const string PredictionRating = "plan_prediction_rating";
     internal const string Experiment = "saved_experiment";
 
