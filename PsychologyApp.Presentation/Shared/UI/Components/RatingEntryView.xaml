@@ -7,7 +7,7 @@
              x:Name="Root"
              HorizontalOptions="Fill">
     <Border x:Name="FrameBorder" Style="{StaticResource InputBorderStyle}">
-        <VerticalStackLayout Spacing="10">
+        <VerticalStackLayout Spacing="2">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                 <Label
                     Grid.Column="0"
@@ -30,7 +30,7 @@
                     x:Name="NumberLabel"
                     Grid.Column="1"
                     Text="{Binding NumberText, Source={x:Reference Root}}"
-                    FontSize="34"
+                    FontSize="26"
                     FontFamily="{StaticResource MediumFontFamily}"
                     TextColor="{Binding AccentColor, Source={x:Reference Root}}"
                     VerticalOptions="Center"

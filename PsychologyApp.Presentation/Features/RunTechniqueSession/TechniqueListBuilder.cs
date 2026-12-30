@@ -28,7 +28,35 @@ public sealed class TechniqueListBuilder(
         CancellationToken cancellationToken = default)
     {
         IReadOnlyList<TechniqueListEntry> entries = await techniqueCatalog.GetBuiltInListEntriesAsync(cancellationToken);
-        return PracticeFinderRecommendation.FindSuitablePractices(need, entries);
+        var history = need == PracticeFinderNeed.Connection ? null : await LoadIntensityAsync(cancellationToken);
+        return PracticeFinderRecommendation.FindSuitablePractices(need, entries, history);
+    }
+
+    internal async Task<IReadOnlyList<TechniqueListEntry>> GetPersonalKitAsync()
+    {
+        var history = await LoadIntensityAsync(CancellationToken.None);
+        if (history.Count == 0)
+        {
+            return [];
+        }
+
+        var entries = await techniqueCatalog.GetBuiltInListEntriesAsync(CancellationToken.None);
+        return PracticeFinderRecommendation.PersonalKit(entries, history);
+    }
+
+    private async Task<IReadOnlyList<PsychologyApp.Application.Models.PracticeIntensitySample>> LoadIntensityAsync(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await userProgressService.GetRecentPracticeIntensityAsync(
+                TodayRecommendationContextBuilder.SessionHistoryLimit, cancellationToken) ?? [];
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            BestEffort.Report(error);
+            return [];
+        }
     }
 
     public async Task<IReadOnlyList<TechniqueItem>> BuildStaticItemsAsync(

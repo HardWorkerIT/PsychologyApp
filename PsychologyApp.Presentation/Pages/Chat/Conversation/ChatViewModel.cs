@@ -5,6 +5,7 @@ using PsychologyApp.Application.Conversation;
 using PsychologyApp.Application.Conversation.Companion;
 using PsychologyApp.Presentation.Shared.Common;
 using PsychologyApp.Presentation.Shared.Navigation;
+using PsychologyApp.Presentation.Shared.Services.Dialogs;
 using PsychologyApp.Presentation.Shared.ViewModels;
 
 namespace PsychologyApp.Presentation.Pages.Chat.Conversation;
@@ -113,7 +114,23 @@ public sealed class ChatViewModel : BaseViewModel
             ? NavigationService!.GoToChatInfoAsync(id)
             : NavigationService!.GoToCompanionProfileAsync());
         SendCommand = new Command(() => Run(SendDraftAsync));
-        QuickReplyCommand = new Command<ChatQuickReply>(reply => Run(() => SendQuickReplyAsync(reply)));
+        _actionsCommand = new Command(() =>
+        {
+            if (ComposerActions is not null)
+            {
+                Run(() => PickActionAsync(dialogs));
+            }
+        });
+        QuickReplyCommand = new Command<ChatQuickReply>(reply =>
+        {
+            // A tap can arrive after the prompt has changed. The slider creates its own reply.
+            if (reply is not null && _replyOptions.FirstOrDefault(option =>
+                option == reply || (option.Kind == ChatQuickReplyKinds.Rating
+                    && reply.Kind == option.Kind && reply.Payload == option.Payload)) is { } current)
+            {
+                Run(() => SendQuickReplyAsync(current));
+            }
+        });
         LoadOlderMessagesCommand = new AsyncCommand(RetryOlderMessagesAsync);
         RetryInitialLoadCommand = new AsyncCommand(RetryInitialLoadAsync);
     }
@@ -126,6 +143,12 @@ public sealed class ChatViewModel : BaseViewModel
     private ICommand OpenCrisisHelpCommand { get; }
     public ICommand OpenProfileCommand { get; }
     public ICommand SendCommand { get; }
+    private readonly ICommand _actionsCommand;
+    public ICommand? ComposerActions => HasLoaded && !_busy && _sessionId is not null && string.IsNullOrEmpty(DraftText)
+        && !IsRatingMode && _companionState?.Protocol is null && Messages.LastOrDefault(m => !m.IsUser)?.HasCrisisHelp != true
+        && _companionState?.LastQuestionId?.StartsWith("role:", StringComparison.Ordinal) != true
+        && _companionState?.LastQuestionId?.StartsWith("chain-", StringComparison.Ordinal) != true
+        ? _actionsCommand : null;
     public ICommand QuickReplyCommand { get; }
     public ICommand LoadOlderMessagesCommand { get; }
     public ICommand RetryInitialLoadCommand { get; }
@@ -152,6 +175,7 @@ public sealed class ChatViewModel : BaseViewModel
             if (SetProperty(ref _draftText, value))
             {
                 OnPropertyChanged(nameof(CanSend));
+                OnPropertyChanged(nameof(ComposerActions));
             }
         }
     }
@@ -183,7 +207,8 @@ public sealed class ChatViewModel : BaseViewModel
         }
     }
 
-    public bool HasQuickReplies => QuickReplies.Count > 0;
+    private IReadOnlyList<ChatQuickReply> _replyOptions = [];
+    public bool HasQuickReplies => IsRatingMode || QuickReplies.Count > 0;
     public bool HasOlderMessages
     {
         get => _hasOlderMessages;
@@ -210,15 +235,16 @@ public sealed class ChatViewModel : BaseViewModel
             if (SetProperty(ref _isInitialLoadFailed, value))
             {
                 OnPropertyChanged(nameof(HasLoaded));
+                OnPropertyChanged(nameof(ComposerActions));
             }
         }
     }
 
     /// <summary>The reply is the 0..10 tension question: one slider is shown instead of eleven chips.</summary>
-    public bool IsRatingMode => QuickReplies.Count >= 11 && QuickReplies.All(q => q.Reply.Kind == ChatQuickReplyKinds.Rating);
+    public bool IsRatingMode { get; private set; }
+    public bool IsGuidedRating => IsRatingMode && QuickReplies.Count > 0;
 
-    /// <summary>The chips are shown unless the question is the tension scale.</summary>
-    public bool ShowChips => HasQuickReplies && !IsRatingMode;
+    public bool ShowChips => QuickReplies.Count > 0;
 
     /// <summary>Choices give the conversation more room while the person is typing; they return as soon as the editor closes.</summary>
     public bool ShowQuickReplies => ShowChips && !_isComposerFocused;
@@ -254,6 +280,7 @@ public sealed class ChatViewModel : BaseViewModel
             if (SetProperty(ref _isLoading, value))
             {
                 OnPropertyChanged(nameof(HasLoaded));
+                OnPropertyChanged(nameof(ComposerActions));
             }
         }
     }
@@ -533,7 +560,7 @@ public sealed class ChatViewModel : BaseViewModel
 
     private void Run(Func<Task> action)
     {
-        if (_busy || _sessionId is null || !HasLoaded)
+        if (_lifetime.IsCancellationRequested || _busy || _sessionId is null || !HasLoaded)
         {
             return;
         }
@@ -551,6 +578,7 @@ public sealed class ChatViewModel : BaseViewModel
 
         _busy = isBusy;
         OnPropertyChanged(nameof(CanSend));
+        OnPropertyChanged(nameof(ComposerActions));
     }
 
     private async Task RunGuardedAsync(Func<Task> action)
@@ -571,6 +599,23 @@ public sealed class ChatViewModel : BaseViewModel
         finally
         {
             SetBusy(false);
+        }
+    }
+
+    private async Task PickActionAsync(IDialogService dialogs)
+    {
+        DialogOptionItem[] options =
+        [
+            new("route:menu", AppStrings.ChatToolsRoute),
+            new("protocol:think", AppStrings.ChatToolsThought),
+            new("route:talk", AppStrings.ChatToolsTalk),
+            new("route:week", AppStrings.ChatToolsWeek)
+        ];
+        var choice = await dialogs.PickOptionStepAsync(AppStrings.ChatTools, options, AppStrings.Cancel);
+        if (!_lifetime.IsCancellationRequested && string.IsNullOrEmpty(DraftText)
+            && options.FirstOrDefault(o => o.Value == choice.Value) is { } selected)
+        {
+            await SendQuickReplyAsync(new ChatQuickReply(ChatQuickReplyKinds.Act, selected.Title, selected.Value));
         }
     }
 
@@ -607,7 +652,10 @@ public sealed class ChatViewModel : BaseViewModel
         // The value just given is what the next slider shows as "was N".
         int? picked = reply.Kind == ChatQuickReplyKinds.Rating && int.TryParse(reply.Payload, out int value) ? value : null;
         int? previousRating = RatingReference;
-        RatingReference = picked ?? previousRating;
+        if (!IsGuidedRating)
+        {
+            RatingReference = picked ?? previousRating;
+        }
         try
         {
             await TakeTurnAsync(reply.Label, new CompanionInput.QuickReply(reply),
@@ -626,7 +674,7 @@ public sealed class ChatViewModel : BaseViewModel
         Func<Task<ChatTurnResult>> send,
         string? sentDraft = null)
     {
-        IReadOnlyList<ChatQuickReply> previousReplies = QuickReplies.Select(item => item.Reply).ToList();
+        IReadOnlyList<ChatQuickReply> previousReplies = _replyOptions;
         DateTime? previousCreatedUtc = _lastCreatedUtc;
         bool? previousWasUser = _lastWasUser;
         ChatBubble userBubble = CreateBubble(userText, isUser: true, Now(), animate: true);
@@ -756,7 +804,13 @@ public sealed class ChatViewModel : BaseViewModel
                 TechniqueNavigationStarting?.Invoke(this, EventArgs.Empty);
                 if (action.PracticeLaunchId is { } launchId)
                 {
-                    await NavigationService!.GoToChatPracticeAsync(technique, () => _completedPracticeLaunch = launchId);
+                    string? situation = _companionState?.PracticeSituation;
+                    if (situation is not null && _crisisDetector.IsCrisis(situation))
+                    {
+                        situation = null;
+                    }
+
+                    await NavigationService!.GoToChatPracticeAsync(technique, () => _completedPracticeLaunch = launchId, situation);
                 }
                 else
                 {
@@ -808,10 +862,20 @@ public sealed class ChatViewModel : BaseViewModel
 
     private void SetQuickReplies(IReadOnlyList<ChatQuickReply> replies)
     {
+        if (Messages.LastOrDefault()?.HasCrisisHelp == true)
+        {
+            replies = [];
+        }
+        _replyOptions = replies;
+        IsRatingMode = replies.Count >= 11 && replies
+            .Where(reply => reply.Kind == ChatQuickReplyKinds.Rating)
+            .Select(reply => reply.Payload)
+            .ToHashSet(StringComparer.Ordinal)
+            .SetEquals(Enumerable.Range(0, 11).Select(number => number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         QuickReplies.Clear();
         foreach (ChatQuickReply reply in replies)
         {
-            if (reply.Kind != ChatQuickReplyKinds.CrisisHelp)
+            if (reply.Kind != ChatQuickReplyKinds.CrisisHelp && !(IsRatingMode && reply.Kind == ChatQuickReplyKinds.Rating))
             {
                 QuickReplies.Add(new QuickReplyItem(reply, QuickReplyCommand));
             }
@@ -819,6 +883,7 @@ public sealed class ChatViewModel : BaseViewModel
 
         OnPropertyChanged(nameof(HasQuickReplies));
         OnPropertyChanged(nameof(IsRatingMode));
+        OnPropertyChanged(nameof(IsGuidedRating));
         OnPropertyChanged(nameof(ShowChips));
         OnPropertyChanged(nameof(ShowQuickReplies));
         OnPropertyChanged(nameof(ShowTensionPicker));

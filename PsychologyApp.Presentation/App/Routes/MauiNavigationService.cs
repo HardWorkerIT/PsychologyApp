@@ -20,7 +20,15 @@ namespace PsychologyApp.Presentation.App.Routes;
 public sealed class MauiNavigationService : INavigationService
 {
     // The owning page identifies this launch, including when the same technique is opened elsewhere.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ContentPage, Action> ChatPracticeCompletions = new();
+    private sealed class ChatPractice(Action completed, string? situation)
+    {
+        public Action Completed { get; } = completed;
+        public string? Situation { get; } = situation;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ContentPage, ChatPractice> ChatPractices = new();
+    public string? ChatPracticeSituation => _ownerPage?.TryGetTarget(out ContentPage? owner) == true
+        && ChatPractices.TryGetValue(owner, out ChatPractice? practice) ? practice.Situation : null;
     private readonly INavigation? _navigation;
     private readonly WeakReference<ContentPage>? _ownerPage;
     private readonly IPageFactory _pageFactory;
@@ -101,25 +109,25 @@ public sealed class MauiNavigationService : INavigationService
                 return NavigationRunStatus.DroppedInactiveSource;
             }
 
-            await PushTechniquePageAsync(techniqueId, onCompleted: null);
+            await PushTechniquePageAsync(techniqueId, null);
             return NavigationRunStatus.Completed;
         }, TechniqueDestination(techniqueId));
 
-    public Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted) =>
-        PushTechniqueAsync(techniqueId, onCompleted);
+    public Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted, string? situation) =>
+        PushTechniqueAsync(techniqueId, new ChatPractice(onCompleted, situation));
 
-    private Task<NavigationRunStatus> PushTechniqueAsync(TechniqueId techniqueId, Action? onCompleted) =>
-        NavigationCoordinator.RunPushAsync(() => PushTechniquePageAsync(techniqueId, onCompleted), TechniqueDestination(techniqueId));
+    private Task<NavigationRunStatus> PushTechniqueAsync(TechniqueId techniqueId, ChatPractice? practice) =>
+        NavigationCoordinator.RunPushAsync(() => PushTechniquePageAsync(techniqueId, practice), TechniqueDestination(techniqueId));
 
     private static string TechniqueDestination(TechniqueId techniqueId) => $"{nameof(PushTechniqueAsync)}:{techniqueId}";
 
-    private Task PushTechniquePageAsync(TechniqueId techniqueId, Action? onCompleted)
+    private Task PushTechniquePageAsync(TechniqueId techniqueId, ChatPractice? practice)
     {
         INavigation hostNavigation = ResolveNavigation();
         ContentPage page = PrepareSecondaryPage(_pageFactory.CreateTechniquePage(techniqueId, hostNavigation));
-        if (onCompleted is not null)
+        if (practice is not null)
         {
-            ChatPracticeCompletions.Add(page, onCompleted);
+            ChatPractices.Add(page, practice);
         }
 
         return hostNavigation.PushAsync(page, true);
@@ -222,10 +230,10 @@ public sealed class MauiNavigationService : INavigationService
     public Task<NavigationRunStatus> GoToPracticeCompletionAsync(int activeDays, string? completedItemKey = null, long? sessionResultId = null)
     {
         if (sessionResultId is not null && _ownerPage?.TryGetTarget(out ContentPage? owner) == true
-            && ChatPracticeCompletions.TryGetValue(owner, out Action? completed)
-            && ChatPracticeCompletions.Remove(owner))
+            && ChatPractices.TryGetValue(owner, out ChatPractice? practice)
+            && ChatPractices.Remove(owner))
         {
-            completed();
+            practice.Completed();
         }
 
         return ReplaceOwnerPageAsync(

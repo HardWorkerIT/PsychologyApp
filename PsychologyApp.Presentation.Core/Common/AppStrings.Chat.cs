@@ -19,6 +19,11 @@ public static partial class AppStrings
 
     public static string ChatRename => R(nameof(ChatRename));
     public static string ChatDelete => R(nameof(ChatDelete));
+    public static string ChatTools => R(nameof(ChatTools));
+    public static string ChatToolsRoute => R(nameof(ChatToolsRoute));
+    public static string ChatToolsTalk => R(nameof(ChatToolsTalk));
+    public static string ChatToolsThought => R(nameof(ChatToolsThought));
+    public static string ChatToolsWeek => R(nameof(ChatToolsWeek));
     public static string ChatMore => R(nameof(ChatMore));
     public static string ChatRenameTitle => R(nameof(ChatRenameTitle));
     public static string ChatRenameMessage => R(nameof(ChatRenameMessage));

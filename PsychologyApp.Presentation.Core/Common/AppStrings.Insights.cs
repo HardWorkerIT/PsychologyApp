@@ -6,7 +6,8 @@ public static partial class AppStrings
     public static string InsightsTitle => R(nameof(InsightsTitle));
     public static string InsightsLead => R(nameof(InsightsLead));
     public static string InsightsPracticesTitle => R(nameof(InsightsPracticesTitle));
-    public static string InsightsPracticeLine(object arg0, object arg1) => F(nameof(InsightsPracticeLine), arg0, arg1);
+    public static string InsightsPracticeLine(string drop, int sessions, int improved) =>
+        F(nameof(InsightsPracticeLine), drop, sessions, improved);
     public static string InsightsPracticesEmpty => R(nameof(InsightsPracticesEmpty));
     public static string InsightsTestsTitle => R(nameof(InsightsTestsTitle));
     public static string InsightsTestChange(object arg0, object arg1) => F(nameof(InsightsTestChange), arg0, arg1);

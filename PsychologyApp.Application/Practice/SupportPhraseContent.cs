@@ -13,6 +13,8 @@ internal static class SupportPhraseContent
 
     private static readonly PhraseSet Ru = new(
         [
+            new(["не ответили", "не отвечает", "не ответил ", "не ответила", "нет ответа", "без ответа"], ["Ответа пока нет. Причина мне неизвестна", "Могу уточнить, когда ждать ответа"]),
+            new(["меня уволят", "боюсь увольнения"], ["Я могу отделить слова руководителя от своих опасений"]),
             new(["всегда", "никогда", "всё ", "все ", "никто", "ничего"],
                 ["«Всегда» и «никогда» — редко правда: бывало и по-другому", "Это одна ситуация, а не вся моя жизнь"]),
             new(["испорч", "не справл", "катастроф", "провал", "конец", "ужасн"],
@@ -59,6 +61,8 @@ internal static class SupportPhraseContent
 
     private static readonly PhraseSet En = new(
         [
+            new(["no reply", "hasn't replied", "haven't replied", "haven’t replied", "hasn’t replied", "not responding"], ["I don’t know why I haven’t heard back yet", "I can ask when to expect a reply"]),
+            new(["get fired", "be fired", "lose my job"], ["I can separate what my manager said from what I fear"]),
             new(["always", "never", "everyone", "nobody", "everything", "nothing"],
                 ["\"Always\" and \"never\" are rarely true: it has gone differently before", "This is one situation, not my whole life"]),
             new(["ruin", "can't cope", "cannot cope", "disaster", "fail", "terrible"],
@@ -105,6 +109,8 @@ internal static class SupportPhraseContent
 
     private static readonly PhraseSet Fr = new(
         [
+            new(["pas de réponse", "sans réponse", "ne répond pas"], ["Je ne sais pas encore pourquoi la réponse tarde"]),
+            new(["me faire licencier", "perdre mon emploi"], ["Je peux distinguer les paroles de mon responsable de mes craintes"]),
             new(["toujours", "jamais", "personne", "tout le monde", "rien", "tout "],
                 ["« Toujours » et « jamais » sont rarement vrais : ça s'est déjà passé autrement", "C'est une situation, pas toute ma vie"]),
             new(["gâch", "rater", "raté", "catastroph", "échec", "horrible"],
@@ -151,6 +157,8 @@ internal static class SupportPhraseContent
 
     private static readonly PhraseSet De = new(
         [
+            new(["keine antwort", "antwortet nicht"], ["Ich weiß noch nicht, warum die Antwort ausbleibt"]),
+            new(["gefeuert werde", "meinen job verlieren"], ["Ich kann die Worte meiner Führungskraft von meinen Sorgen trennen"]),
             new(["immer", "nie ", "niemals", "niemand", "nichts", "alle "],
                 ["„Immer“ und „nie“ stimmen selten: Es ist auch schon anders gelaufen", "Das ist eine Situation, nicht mein ganzes Leben"]),
             new(["kaputt", "vermassel", "katastroph", "versag", "schaffe es nicht", "schrecklich"],
@@ -197,6 +205,8 @@ internal static class SupportPhraseContent
 
     private static readonly PhraseSet Es = new(
         [
+            new(["sin respuesta", "no responde", "no me ha contestado"], ["Aún no sé por qué no he recibido respuesta"]),
+            new(["me van a despedir", "perder mi trabajo"], ["Puedo distinguir lo que dijo mi jefe de lo que temo"]),
             new(["siempre", "nunca", "nadie", "todo el mundo", "nada", "todo "],
                 ["«Siempre» y «nunca» rara vez son verdad: antes salió de otra manera", "Es una situación, no toda mi vida"]),
             new(["estropea", "arruin", "no puedo con", "desastre", "fracas", "horrible"],
@@ -243,6 +253,8 @@ internal static class SupportPhraseContent
 
     private static readonly PhraseSet Pt = new(
         [
+            new(["sem resposta", "não respondeu", "não responde"], ["Ainda não sei por que não recebi resposta"]),
+            new(["vou ser demitido", "perder meu emprego"], ["Posso separar o que ouvi da chefia daquilo que temo"]),
             new(["sempre", "nunca", "ninguém", "todo mundo", "nada", "tudo "],
                 ["«Sempre» e «nunca» raramente são verdade: já foi diferente antes", "É uma situação, não a minha vida inteira"]),
             new(["estragu", "estrag", "não dou conta", "desastre", "fracass", "horrível"],
@@ -289,6 +301,8 @@ internal static class SupportPhraseContent
 
     private static readonly PhraseSet Zh = new(
         [
+            new(["没回消息", "没有回复", "没回复"], ["我还不知道对方为什么没回复"]),
+            new(["会被开除", "担心失业"], ["我可以分清上司说的话和自己的担心"]),
             new(["总是", "从来", "永远", "没有人", "所有人", "什么都"],
                 ["“总是”和“从来”很少是真的：以前也有过不一样的时候", "这只是一件事，不是我的整个人生"]),
             new(["搞砸", "完了", "应付不了", "灾难", "失败", "糟糕"],

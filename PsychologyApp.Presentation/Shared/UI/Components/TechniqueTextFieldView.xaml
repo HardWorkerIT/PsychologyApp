@@ -17,13 +17,13 @@
             Style="{StaticResource SectionTitleStyle}"
             Margin="0,0,0,2" />
 
-        <Border x:Name="InputBorder" Style="{StaticResource InputBorderStyle}" Padding="12,2,6,2">
+        <Border x:Name="InputBorder" Style="{StaticResource InputBorderStyle}" Padding="12,10,6,6">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                 <Editor
                     x:Name="InputEditor"
                     Grid.Column="0"
                     AutoSize="TextChanges"
-                    MinimumHeightRequest="48"
+                    MinimumHeightRequest="104"
                     MaximumHeightRequest="180"
                     BackgroundColor="Transparent"
                     FontSize="{DynamicResource BodyFontSize}"
@@ -32,7 +32,8 @@
                     PlaceholderColor="{AppThemeBinding Light={StaticResource InputPlaceholderLight}, Dark={StaticResource InputPlaceholderDark}}"
                     Placeholder="{Binding PlaceholderText, Source={x:Reference Root}}"
                     Text="{Binding Text, Source={x:Reference Root}, Mode=TwoWay}"
-                    VerticalOptions="Center"
+                    VerticalOptions="Start"
+                    VerticalTextAlignment="Start"
                     Focused="OnInputFocused"
                     Unfocused="OnInputUnfocused" />
 

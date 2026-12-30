@@ -33,6 +33,20 @@ public sealed class HelpInsightsTests
     }
 
     [Fact]
+    public void One_large_drop_cannot_outweigh_repeated_non_improvement()
+    {
+        var effects = HelpInsights.PracticeEffects(
+        [
+            Session("Once", 10, 0), Session("Once", 5, 6), Session("Once", 4, 4),
+            Session("Steady", 6, 4), Session("Steady", 5, 4), Session("Steady", 3, 3),
+            Session("Steady", 99, 0), Session("Steady", null, 2)
+        ]);
+        Assert.Equal("Steady", Assert.Single(effects).ItemKey);
+        Assert.Equal(3, effects[0].Sessions);
+        Assert.Equal(2, effects[0].Improved);
+    }
+
+    [Fact]
     public void A_test_compares_the_latest_result_with_the_first_by_its_own_direction()
     {
         Func<string, ScoreDirection> direction = id => id switch

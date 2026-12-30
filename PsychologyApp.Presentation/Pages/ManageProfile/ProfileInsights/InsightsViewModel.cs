@@ -184,7 +184,7 @@ public sealed class InsightsViewModel : BaseViewModel
                 string name = await _names.ResolveNameAsync(effect.ItemKey);
                 practices.Add(new InsightItem(
                     name,
-                    AppStrings.InsightsPracticeLine(Number(effect.AverageDrop), effect.Sessions),
+                    AppStrings.InsightsPracticeLine(Number(effect.AverageDrop), effect.Sessions, effect.Improved),
                     null,
                     ProfilePracticeHistoryTapFactory.OpenCommand(effect.ItemKey, _navigation),
                     null));

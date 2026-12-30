@@ -5,7 +5,7 @@ using PsychologyApp.Domain.Tests;
 namespace PsychologyApp.Application.Insights;
 
 /// <param name="AverageDrop">How much the tension fell on average, before minus after, on the 0..10 scale.</param>
-public sealed record PracticeEffect(string ItemKey, int Sessions, double AverageDrop);
+public sealed record PracticeEffect(string ItemKey, int Sessions, double AverageDrop, int Improved);
 
 /// <param name="RetestDue">The last result is old enough for a new one to show a change.</param>
 public sealed record TestProgress(string TestId, int First, int Latest, int Results, DateTime LatestUtc, TestTrendKind Trend, bool RetestDue);
@@ -32,18 +32,21 @@ public static class HelpInsights
     public const double MinDifference = 0.3;
     public const int MaxFactors = 3;
 
-    /// <summary>Practices with at least <see cref="MinSessions"/> rated sessions that lowered the tension, the strongest first.</summary>
+    /// <summary>Rank by frequency first so one unusually large drop cannot mask repeated non-improvement.</summary>
     public static IReadOnlyList<PracticeEffect> PracticeEffects(IEnumerable<SessionResultDTO> results) =>
         results
-            .Where(result => !string.IsNullOrWhiteSpace(result.ItemKey) && result.PreIntensity is not null && result.PostIntensity is not null)
+            .Where(result => !string.IsNullOrWhiteSpace(result.ItemKey)
+                && result.PreIntensity is >= 0 and <= 10 && result.PostIntensity is >= 0 and <= 10)
             .GroupBy(result => result.ItemKey)
             .Where(group => group.Count() >= MinSessions)
             .Select(group => new PracticeEffect(
                 group.Key,
                 group.Count(),
-                group.Average(result => (double)(result.PreIntensity!.Value - result.PostIntensity!.Value))))
-            .Where(effect => effect.AverageDrop > 0)
-            .OrderByDescending(effect => effect.AverageDrop)
+                group.Average(result => (double)(result.PreIntensity!.Value - result.PostIntensity!.Value)),
+                group.Count(result => result.PostIntensity < result.PreIntensity)))
+            .Where(effect => effect.AverageDrop > 0 && effect.Improved * 2 > effect.Sessions)
+            .OrderByDescending(effect => (double)effect.Improved / effect.Sessions)
+            .ThenByDescending(effect => effect.AverageDrop)
             .ThenByDescending(effect => effect.Sessions)
             .ThenBy(effect => effect.ItemKey, StringComparer.Ordinal)
             .Take(MaxPractices)

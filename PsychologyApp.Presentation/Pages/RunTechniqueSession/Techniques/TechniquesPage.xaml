@@ -58,6 +58,7 @@
             </Border>
 
             <ui:TextEntryView
+                x:Name="CatalogSearch"
                 Margin="4,4,4,8"
                 PlaceholderText="{Binding CatalogSearchPlaceholder}"
                 BodyText="{Binding CatalogQuery, Mode=TwoWay}"

@@ -341,6 +341,23 @@ public sealed class TechniquesViewModelTests
             Times.Exactly(situationPickerOpenCount));
     }
 
+    [Fact]
+    public async Task PersonalKitOpensAnchorThoughtsWithoutRequiringPracticeHistory()
+    {
+        var dialogs = new Mock<IDialogService>();
+        dialogs.Setup(d => d.PickOptionStepAsync(AppStrings.PracticeFinderTitle, It.IsAny<IReadOnlyList<DialogOptionItem>>(), AppStrings.Cancel))
+            .ReturnsAsync(new DialogSelection<string>("personal-kit", false));
+        dialogs.Setup(d => d.PickOptionStepAsync(AppStrings.InsightsTitle, It.IsAny<IReadOnlyList<DialogOptionItem>>(), AppStrings.Back))
+            .ReturnsAsync(new DialogSelection<string>("anchors", false));
+        var navigation = new Mock<INavigationService>();
+        var progress = new Mock<IUserProgressService>();
+        progress.Setup(service => service.GetSavedNextStepsAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        var vm = CreateViewModel(Mock.Of<ITechniqueService>(), navigation.Object,
+            CreateDashboardLoader(progress.Object, new InMemoryUserPreferencesStore()), progress.Object, dialogs: dialogs.Object);
+        await ViewModels.VmTestHelpers.RunAsync(vm.FindPracticeCommand);
+        navigation.Verify(n => n.GoToAnchorThoughtsAsync(), Times.Once);
+    }
+
     private static PracticeDashboardLoader CreateDashboardLoader(
         IUserProgressService progress,
         IUserPreferencesStore preferences) =>

@@ -3757,7 +3757,7 @@
     <value>Übungen, die dich ruhiger machen</value>
   </data>
   <data name="InsightsPracticeLine" xml:space="preserve">
-    <value>Anspannung im Schnitt um {0} gesunken · Mal: {1}</value>
+    <value>Weniger Anspannung in {2} von {1} Fällen · im Schnitt um {0}</value>
   </data>
   <data name="InsightsPracticesEmpty" xml:space="preserve">
     <value>Bewerte deine Anspannung vor und nach einer Übung, dann erscheinen hier die, die dir helfen.</value>
@@ -4124,6 +4124,21 @@
   </data>
   <data name="ChatProfileDisclaimerShort" xml:space="preserve">
     <value>Kein Mensch und kein Arzt. Ersetzt keine Fachperson.</value>
+  </data>
+  <data name="ChatTools" xml:space="preserve">
+    <value>Chat-Aktionen</value>
+  </data>
+  <data name="ChatToolsRoute" xml:space="preserve">
+    <value>Mein Weg</value>
+  </data>
+  <data name="ChatToolsTalk" xml:space="preserve">
+    <value>Gespräch üben</value>
+  </data>
+  <data name="ChatToolsThought" xml:space="preserve">
+    <value>Gedanken prüfen</value>
+  </data>
+  <data name="ChatToolsWeek" xml:space="preserve">
+    <value>Meine Woche</value>
   </data>
   <data name="ChatMore" xml:space="preserve">
     <value>Mehr</value>

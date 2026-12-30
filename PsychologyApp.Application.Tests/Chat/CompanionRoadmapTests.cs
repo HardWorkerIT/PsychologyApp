@@ -361,6 +361,58 @@ public sealed class CompanionRoadmapTests
         Assert.DoesNotContain(reply.QuickReplies, c => c.Kind != ChatQuickReplyKinds.CrisisHelp);
     }
 
+    [Theory]
+    [InlineData(true, "Remind me of my plan", "Send a draft", "They will reject it")]
+    [InlineData(false, "Напомни мой план", "Отправить черновик", "Его отклонят")]
+    public void Recalled_plan_can_be_reviewed_after_reopening(bool english, string request, string step, string prediction)
+    {
+        CompanionDialogue chat = Create(english);
+        CompanionState state = PlanExperiment(chat, english, prediction, step);
+        CompanionReply recall = Say(chat, Reload(state), request);
+        string prompt = Assert.Single(recall.Messages);
+        Assert.Contains(step, prompt);
+        Assert.Contains(prediction, prompt);
+        Assert.Contains("8/10", prompt);
+        ChatQuickReply done = Assert.Single(recall.QuickReplies, c => c.Payload == "plan:done");
+        CompanionReply review = chat.Respond(Reload(recall.State), new CompanionInput.QuickReply(done));
+        Assert.Contains(prediction, Assert.Single(review.Messages));
+        CompanionReply observation = Say(chat, Reload(review.State), english ? "They accepted it" : "Его приняли");
+        CompanionReply summary = Say(chat, Reload(observation.State), "2");
+        Assert.Contains("8/10 → 2/10", Assert.Single(summary.Messages));
+    }
+
+    [Fact]
+    public void Asking_to_test_an_open_prediction_resumes_it_instead_of_starting_over()
+    {
+        var chat = Create(true);
+        CompanionState state = PlanExperiment(chat, true, "No answer", "Call tomorrow");
+        CompanionReply reply = Say(chat, state, "Test a prediction");
+        Assert.Contains(reply.QuickReplies, choice => choice.Payload == "plan:partly");
+        Assert.Contains("No answer", Assert.Single(reply.Messages));
+    }
+
+    [Theory]
+    [InlineData(true, "They always ignore me", "always")]
+    [InlineData(false, "У меня никогда не получится", "никогда")]
+    public void Absolute_thoughts_prompt_for_a_specific_example(bool english, string thought, string word)
+    {
+        var chat = Create(english);
+        var start = chat.Respond(new(), new CompanionInput.QuickReply(new ChatQuickReply(ChatQuickReplyKinds.Act, "Think", "protocol:think")));
+        var belief = Say(chat, start.State, thought);
+        var question = Say(chat, Reload(belief.State), "7");
+        Assert.Contains(word, Assert.Single(question.Messages), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static CompanionState PlanExperiment(CompanionDialogue chat, bool english, string prediction, string step)
+    {
+        var start = Say(chat, new(), english ? "Test a prediction" : "Хочу проверить прогноз");
+        var forecast = Say(chat, start.State, prediction);
+        var confidence = Say(chat, forecast.State, "8");
+        var saved = Say(chat, confidence.State, step);
+        Assert.Equal(step, saved.State.NewPlan);
+        return saved.State with { OpenPlan = step, NewPlan = null };
+    }
+
     private static CompanionDialogue Create(bool english) =>
         new(new LexiconSituationAnalyzer(), new KeywordCrisisDetector(), english, new Random(3));
 

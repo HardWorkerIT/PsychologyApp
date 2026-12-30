@@ -1,3 +1,4 @@
+using PsychologyApp.Application.Models;
 using PsychologyApp.Application.Models.Practice;
 using PsychologyApp.Domain.Practice;
 
@@ -19,6 +20,15 @@ public enum PracticeFinderNeed
 
 public static class PracticeFinderRecommendation
 {
+    public static IReadOnlyList<TechniqueListEntry> PersonalKit(
+        IReadOnlyList<TechniqueListEntry> entries, IReadOnlyList<PracticeIntensitySample> history)
+    {
+        var scores = TodayRecommendationContextBuilder.ComputeEffectiveness(history);
+        return entries.Where(entry => scores.GetValueOrDefault(entry.TechniqueId.ToString()) > 0)
+            .OrderByDescending(entry => scores[entry.TechniqueId.ToString()])
+            .Take(3).ToArray();
+    }
+
     private static readonly IReadOnlyDictionary<PracticeFinderNeed, TechniqueId[]> PracticeIdsByNeed =
         new Dictionary<PracticeFinderNeed, TechniqueId[]>
         {
@@ -53,7 +63,8 @@ public static class PracticeFinderRecommendation
 
     public static IReadOnlyList<TechniqueListEntry> FindSuitablePractices(
         PracticeFinderNeed need,
-        IReadOnlyList<TechniqueListEntry> entries)
+        IReadOnlyList<TechniqueListEntry> entries,
+        IReadOnlyList<PracticeIntensitySample>? history = null)
     {
         ArgumentNullException.ThrowIfNull(entries);
 
@@ -77,6 +88,13 @@ public static class PracticeFinderRecommendation
             }
         }
 
-        return results;
+        if (results.Count < 2 || history is not { Count: > 0 })
+        {
+            return results;
+        }
+
+        // Stable ordering retains the curated order for ties and untried practices.
+        var scores = TodayRecommendationContextBuilder.ComputeEffectiveness(history);
+        return results.OrderByDescending(entry => scores.GetValueOrDefault(entry.TechniqueId.ToString())).ToArray();
     }
 }

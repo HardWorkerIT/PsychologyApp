@@ -54,9 +54,11 @@ public partial class TechniqueSessionViewModel
     public string PreviousStepText => AppStrings.TechniqueStepBack;
 
     /// <summary>"Skip" while the current step is empty, so moving on without an answer is an obvious, allowed choice.</summary>
-    public string NextStepText => DefaultFirstStepIndex == 1 && CurrentStepIndex == 1
+    private bool IsExerciseStep => DefaultFirstStepIndex == 1 && CurrentStepIndex == 1
         || _techniqueId is (TechniqueId.ExternalOrientation or TechniqueId.PauseBeforeReaction) && CurrentStepIndex == 0
-        || _techniqueId == TechniqueId.Flashback && CurrentStepIndex == 2
+        || _techniqueId == TechniqueId.Flashback && CurrentStepIndex == 2;
+
+    public string NextStepText => IsExerciseStep
         ? AppStrings.TechniqueContinueBadge
         : string.IsNullOrWhiteSpace(CurrentEntry?.Text) ? AppStrings.TechniqueStepSkip : AppStrings.TechniqueStepNext;
 
@@ -65,7 +67,7 @@ public partial class TechniqueSessionViewModel
     public bool IsCurrentEmpty => string.IsNullOrWhiteSpace(CurrentEntry?.Text);
 
     /// <summary>The look of the forward button: filled once the step has an answer, outlined while it would only skip.</summary>
-    public string NextStepVariant => IsCurrentEmpty ? "Secondary" : "Primary";
+    public string NextStepVariant => IsCurrentEmpty && !IsExerciseStep ? "Secondary" : "Primary";
 
     public ICommand PreviousStepCommand { get; private set; } = default!;
     public ICommand NextStepCommand { get; private set; } = default!;

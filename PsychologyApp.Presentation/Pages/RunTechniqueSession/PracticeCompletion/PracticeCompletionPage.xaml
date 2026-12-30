@@ -142,8 +142,12 @@
                                     IconSize="22"
                                     VerticalOptions="Center" />
                             </Grid>
-                            <VerticalStackLayout IsVisible="{Binding ShowNextStepPreview}" Spacing="2">
-                                <Label Text="{Binding NextStepPreview.Title}" Style="{StaticResource CaptionStyle}" />
+                            <VerticalStackLayout IsVisible="{Binding ShowNextStepPreview}" Spacing="4">
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleAnswersCommand}" />
+                                </VerticalStackLayout.GestureRecognizers>
+                                <Label Text="{Binding NextStepPreview.Title}" Style="{StaticResource CaptionStyle}"
+                                       TextColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}" />
                                 <Label Text="{Binding NextStepPreview.Answer}" Style="{StaticResource BodyStyle}"
                                        MaxLines="3" LineBreakMode="TailTruncation" />
                                 <VerticalStackLayout IsVisible="{Binding HasNextStepTimePreview}" Spacing="2">
@@ -172,17 +176,17 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
+                            <ui:ButtonView
+                                IsVisible="{Binding CanSaveThoughtRecord}"
+                                IsCompact="True"
+                                Variant="Secondary"
+                                MinimumHeightRequest="44"
+                                BodyText="{Binding SaveThoughtRecordText}"
+                                TapCommand="{Binding SaveThoughtRecordCommand}" />
+                            <Label IsVisible="{Binding ShowThoughtRecordStatus}"
+                                   Text="{Binding ThoughtRecordStatus}" Style="{StaticResource CaptionStyle}" />
                         </VerticalStackLayout>
                     </Border>
-                    <ui:ButtonView
-                        IsVisible="{Binding CanSaveThoughtRecord}"
-                        IsCompact="True"
-                        Variant="Secondary"
-                        MinimumHeightRequest="44"
-                        BodyText="{Binding SaveThoughtRecordText}"
-                        TapCommand="{Binding SaveThoughtRecordCommand}" />
-                    <Label IsVisible="{Binding ShowThoughtRecordStatus}"
-                           Text="{Binding ThoughtRecordStatus}" Style="{StaticResource CaptionStyle}" />
                     <VerticalStackLayout IsVisible="{Binding HasFollowUp}" Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"
                               MinimumHeightRequest="44" Padding="8,4"

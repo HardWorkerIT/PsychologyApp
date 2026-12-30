@@ -163,6 +163,7 @@ public partial class TechniquesPage : ContentPage
 
     protected override void OnDisappearing()
     {
+        CatalogSearch.DismissKeyboard();
 #if ANDROID
         _catalogVisible = false;
         _practiceAdsReady = false;

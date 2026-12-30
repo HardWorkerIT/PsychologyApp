@@ -39,14 +39,23 @@ public partial class TechniqueSessionViewModel
     /// <summary>A practice about a problem starts from the one worked on last time: one tap instead of typing it again.</summary>
     private async Task OfferRecentProblemAsync()
     {
-        if (_recentProblems is null || !Entries.Any(e => e.Role == EntryFieldRole.Problem))
+        if (!Entries.Any(e => e.Role == EntryFieldRole.Problem))
         {
             return;
         }
 
         try
         {
-            string recent = await _recentProblems.GetAsync();
+            string? recent = NavigationService?.ChatPracticeSituation;
+            if (string.IsNullOrWhiteSpace(recent))
+            {
+                if (_recentProblems is null)
+                {
+                    return;
+                }
+
+                recent = await _recentProblems.GetAsync();
+            }
             await Dispatcher.RunAsync(() =>
             {
                 foreach (EntryItem entry in Entries.Where(e => e.Role == EntryFieldRole.Problem))

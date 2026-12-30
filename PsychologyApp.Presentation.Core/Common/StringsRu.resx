@@ -3757,7 +3757,7 @@
     <value>Практики, после которых легче</value>
   </data>
   <data name="InsightsPracticeLine" xml:space="preserve">
-    <value>Напряжение ниже в среднем на {0} · раз: {1}</value>
+    <value>Напряжение снизилось в {2} из {1} случаев · в среднем на {0}</value>
   </data>
   <data name="InsightsPracticesEmpty" xml:space="preserve">
     <value>Отмечайте напряжение до и после практики — здесь появятся те, что помогают именно вам.</value>
@@ -4124,6 +4124,21 @@
   </data>
   <data name="ChatProfileDisclaimerShort" xml:space="preserve">
     <value>Не человек и не врач. Не заменяет специалиста.</value>
+  </data>
+  <data name="ChatTools" xml:space="preserve">
+    <value>Действия в чате</value>
+  </data>
+  <data name="ChatToolsRoute" xml:space="preserve">
+    <value>Мой маршрут</value>
+  </data>
+  <data name="ChatToolsTalk" xml:space="preserve">
+    <value>Репетиция разговора</value>
+  </data>
+  <data name="ChatToolsThought" xml:space="preserve">
+    <value>Разобрать мысль</value>
+  </data>
+  <data name="ChatToolsWeek" xml:space="preserve">
+    <value>Моя неделя</value>
   </data>
   <data name="ChatMore" xml:space="preserve">
     <value>Ещё</value>

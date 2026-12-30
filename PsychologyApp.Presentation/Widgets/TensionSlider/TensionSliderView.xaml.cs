@@ -12,6 +12,15 @@ public partial class TensionSliderView : ContentView
     public static readonly BindableProperty ReferenceValueProperty = BindableProperty.Create(
         nameof(ReferenceValue), typeof(int?), typeof(TensionSliderView), null, propertyChanged: (b, _, _) => ((TensionSliderView)b).Refresh());
 
+    public static readonly BindableProperty IsGuidedProperty = BindableProperty.Create(
+        nameof(IsGuided), typeof(bool), typeof(TensionSliderView), false, propertyChanged: (b, _, _) => ((TensionSliderView)b).Refresh());
+
+    public bool IsGuided
+    {
+        get => (bool)GetValue(IsGuidedProperty);
+        set => SetValue(IsGuidedProperty, value);
+    }
+
     private int _value = -1;
 
     public TensionSliderView()
@@ -56,9 +65,18 @@ public partial class TensionSliderView : ContentView
         Color color = Color.FromArgb(TensionScale.HexAt(value, dark));
         NumberLabel.Text = value.ToString();
         ChooseButton.BodyText = AppStrings.TensionPickConfirm(value);
-        NumberLabel.TextColor = color;
-        TensionBar.ThumbColor = color;
-        TensionBar.MinimumTrackColor = color;
+        if (IsGuided)
+        {
+            NumberLabel.SetDynamicResource(Label.TextColorProperty, dark ? "PrimaryTextDark" : "PrimaryTextLight");
+            TensionBar.SetDynamicResource(Slider.ThumbColorProperty, "PrimaryFill");
+            TensionBar.SetDynamicResource(Slider.MinimumTrackColorProperty, "PrimaryFill");
+        }
+        else
+        {
+            NumberLabel.TextColor = color;
+            TensionBar.ThumbColor = color;
+            TensionBar.MinimumTrackColor = color;
+        }
         WordLabel.Text = TensionScale.WordAt(value) switch
         {
             TensionWord.Calm => AppStrings.TensionCalmWord,
@@ -66,7 +84,8 @@ public partial class TensionSliderView : ContentView
             _ => string.Empty
         };
 
-        ChangeLabel.IsVisible = ReferenceValue is not null;
+        WordLabel.IsVisible = !IsGuided;
+        ChangeLabel.IsVisible = !IsGuided && ReferenceValue is not null;
         if (ReferenceValue is { } before)
         {
             ChangeLabel.Text = string.Format(AppStrings.TensionChangeFormat, before, value);

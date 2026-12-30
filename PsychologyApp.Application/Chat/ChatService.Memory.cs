@@ -36,9 +36,10 @@ public sealed partial class ChatService
         ChatMemoryKeys.CountsByTechnique(memory, ChatMemoryKeys.TriedPrefix);
 
     /// <summary>
-    /// The step decided on in an earlier chat, once it has had time to be tried (from six hours on) and while it is still fresh (two weeks).
+    /// Only automatic check-ins wait six hours. Explicit requests still respect the two-week expiry.
     /// </summary>
-    private static CompanionState WithOpeningPlan(CompanionState state, IReadOnlyDictionary<string, string> memory, DateTime now)
+    private static CompanionState WithOpeningPlan(CompanionState state, IReadOnlyDictionary<string, string> memory,
+        DateTime now, bool requested = false)
     {
         if (!memory.TryGetValue(ChatMemoryKeys.Plan, out string? plan) || string.IsNullOrWhiteSpace(plan)
             || !memory.TryGetValue(ChatMemoryKeys.PlanAt, out string? at)
@@ -48,12 +49,16 @@ public sealed partial class ChatService
         }
 
         TimeSpan age = now - decided.ToUniversalTime();
-        if (age < PlanAskAfter || age > PlanForgetAfter)
+        if (age < (requested ? TimeSpan.Zero : PlanAskAfter) || age > PlanForgetAfter)
         {
             return state;
         }
 
-        state = state with { OpenPlan = plan, OpenPlanAt = at };
+        state = state with
+        {
+            OpenPlan = plan, OpenPlanAt = at, PlanResolved = false, EventCheckIn = false,
+            Prediction = null, PredictionRating = null
+        };
         if (memory.GetValueOrDefault(ChatMemoryKeys.EventCheckIn) == "1")
         {
             return state with { EventCheckIn = true };

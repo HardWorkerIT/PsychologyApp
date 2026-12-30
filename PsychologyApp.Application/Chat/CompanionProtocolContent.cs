@@ -1,4 +1,5 @@
 using PsychologyApp.Application.Articles;
+using PsychologyApp.Application.Conversation;
 using PsychologyApp.Application.Conversation.Companion;
 
 namespace PsychologyApp.Application.Chat;
@@ -100,6 +101,9 @@ public static class CompanionProtocolContent
             ? "Let's look at the thought itself. Which thought is the heaviest right now? Write it as one sentence, the way it sounds in your head."
             : "Давайте посмотрим на саму мысль. Какая мысль сейчас самая тяжёлая? Запишите её одной фразой, так, как она звучит в голове.",
         1 => english ? "How much do you believe it right now, from 0 to 10?" : "Насколько вы в неё верите прямо сейчас, от 0 до 10?",
+        2 when AbsoluteWord(notes.FirstOrDefault(), english) is { } word => english
+            ? $"You used “{word}”. Think of one recent example. What did you actually see or hear?"
+            : $"Вы написали «{word}». Вспомните один недавний случай. Что именно вы видели или слышали?",
         2 => english
             ? "What supports this thought? Only facts, what someone watching from the side could see."
             : "Что говорит за эту мысль? Только факты, то, что увидел бы человек со стороны.",
@@ -120,6 +124,10 @@ public static class CompanionProtocolContent
             : "С учётом всего этого, как можно сказать то же самое точнее и честнее?",
         _ => english ? "How much do you believe the first thought now, from 0 to 10?" : "Насколько вы теперь верите первой мысли, от 0 до 10?"
     };
+
+    private static string? AbsoluteWord(string? thought, bool english) =>
+        thought is null ? null : UtteranceText.Normalize(thought).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault(word => english ? word is "always" or "never" : word is "всегда" or "никогда");
 
     private static string? ExceptionNote(IReadOnlyList<string> notes) =>
         notes.ElementAtOrDefault(2) is { Length: > 0 and <= 120 } example ? example : null;
