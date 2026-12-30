@@ -96,6 +96,15 @@ public partial class TextEntryView : ContentView
     private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e) =>
         InputFieldChrome.RefreshForThemeAsync(InputBorder, Variant, InputEntry.IsFocused).FireAndForget();
 
+    internal void DismissKeyboard()
+    {
+        if (InputEntry.IsFocused)
+        {
+            InputEntry.HideSoftInputAsync(CancellationToken.None).FireAndForget();
+            InputEntry.Unfocus();
+        }
+    }
+
     private void OnInputFocused(object? sender, FocusEventArgs e) =>
         InputFieldChrome.ApplyFocusAsync(InputBorder, Variant).FireAndForget();
 

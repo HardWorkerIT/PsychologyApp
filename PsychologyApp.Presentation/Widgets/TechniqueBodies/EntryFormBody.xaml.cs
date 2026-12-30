@@ -34,7 +34,6 @@ public partial class EntryFormBody : ContentView
     internal void SetExerciseFocused(bool focused)
     {
         FormHeading.IsVisible = !focused;
-        FormProgress.IsVisible = !focused;
     }
 
     protected override void OnBindingContextChanged()

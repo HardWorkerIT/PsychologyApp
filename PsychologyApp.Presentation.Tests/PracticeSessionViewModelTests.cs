@@ -188,14 +188,27 @@ public sealed class PracticeSessionViewModelTests
         Assert.True(session.CanGoToPreviousStep);
     }
 
-    private static async Task<TechniqueSessionViewModel> OpenPracticeAsync(TechniqueId techniqueId, string? savedDraft)
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("""{"Fields":{"0":"Existing draft"},"StepIndex":1}""", "Existing draft")]
+    public async Task ChatSituationIsOptionalAndDoesNotOverwriteDraft(string? draft, string expected)
+    {
+        TestNavigationService navigation = new(Mock.Of<INavigation>()) { ChatPracticeSituation = "A work meeting" };
+        TechniqueSessionViewModel session = await OpenPracticeAsync(TechniqueId.ThoughtRecord, draft, navigation);
+        Assert.Equal("A work meeting", session.Entries[0].RecentText);
+        Assert.Equal(expected, session.Entries[0].Text);
+        Assert.DoesNotContain(session.Entries.Skip(1), item => item.RecentText == "A work meeting");
+    }
+
+    private static async Task<TechniqueSessionViewModel> OpenPracticeAsync(TechniqueId techniqueId, string? savedDraft,
+        TestNavigationService? navigation = null)
     {
         Mock<IUserProgressService> progress = new();
         progress.Setup(p => p.GetSessionDraftAsync(techniqueId.ToString(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(savedDraft);
         EntryDraftCoordinator coordinator = new(NullLogger<EntryDraftCoordinator>.Instance);
         TechniqueSessionViewModel session = new(
-            techniqueId, CreateNavigationService(), progress.Object, CreateSessionHelper(progress.Object),
+            techniqueId, navigation ?? CreateNavigationService(), progress.Object, CreateSessionHelper(progress.Object),
             coordinator, Catalog(), Mock.Of<IUiHaptics>());
         await session.InitializeTechniqueAsync(techniqueId);
         await session.WaitForDraftLoadAsync();

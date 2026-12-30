@@ -90,7 +90,7 @@ public partial class TechniquesViewModel
                 return;
             }
 
-            List<DialogOptionItem> situationOptions = [];
+            List<DialogOptionItem> situationOptions = [new("personal-kit", AppStrings.InsightsTitle)];
             if (_savedNextSteps.Count == 0)
             {
                 situationOptions.Add(new DialogOptionItem(ManageQuickActionsOptionId, AppStrings.NextStepSetup));
@@ -130,6 +130,15 @@ public partial class TechniquesViewModel
 
             if (await RouteToCrisisHubIfNeededAsync())
             {
+                return;
+            }
+
+            if (selectedNeedId == "personal-kit")
+            {
+                if (await OpenPersonalKitAsync())
+                {
+                    continue;
+                }
                 return;
             }
 
@@ -221,6 +230,50 @@ public partial class TechniquesViewModel
             await _navigationService.GoToTechniqueAsync(selectedPractice.TechniqueId);
             return;
         }
+    }
+
+    private async Task<bool> OpenPersonalKitAsync()
+    {
+        IReadOnlyList<TechniqueListEntry> practices = [];
+        try
+        {
+            practices = await _techniqueListBuilder.GetPersonalKitAsync();
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            BestEffort.Report(error);
+        }
+
+        if (await RouteToCrisisHubIfNeededAsync())
+        {
+            return false;
+        }
+
+        var selection = await _dialogService.PickOptionStepAsync(AppStrings.InsightsTitle,
+            [
+                .. practices.Select(CreatePracticeFinderOption),
+                new("anchors", AppStrings.AnchorThoughtsTitle),
+                new("journal", AppStrings.JournalTitle, AppStrings.JournalThoughtRecords),
+                new("insights", AppStrings.InsightsPracticesTitle)
+            ], AppStrings.Back);
+        if (selection.Value is not { } value || await RouteToCrisisHubIfNeededAsync())
+        {
+            return selection.CancelledWithButton;
+        }
+
+        switch (value)
+        {
+            case "anchors": await _navigationService.GoToAnchorThoughtsAsync(); break;
+            case "journal": await _navigationService.GoToJournalAsync(); break;
+            case "insights": await _navigationService.GoToInsightsAsync(); break;
+            default:
+                if (practices.FirstOrDefault(entry => entry.TechniqueId.ToString() == value) is { } practice)
+                {
+                    await _navigationService.GoToTechniqueAsync(practice.TechniqueId);
+                }
+                break;
+        }
+        return false;
     }
 
     private sealed record PracticeFinderChoice(PracticeFinderNeed Need, string Label, bool IsSituationBundle = false);

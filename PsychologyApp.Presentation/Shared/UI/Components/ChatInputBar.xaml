@@ -53,6 +53,7 @@
             </Border>
 
             <Border
+                x:Name="SendButton"
                 Grid.Column="2"
                 WidthRequest="44"
                 HeightRequest="44"
@@ -60,8 +61,12 @@
                 IsEnabled="{Binding CanSend, Source={x:Reference Root}}"
                 StrokeThickness="0"
                 StrokeShape="RoundRectangle 22"
-                SemanticProperties.Description="{Binding SendDescription, Source={x:Reference Root}}"
-                BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}">
+                SemanticProperties.Description="{Binding SendDescription, Source={x:Reference Root}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource PrimaryTint}, Dark={DynamicResource PrimaryTintDark}}" />
+                    </Style>
+                </Border.Style>
                 <Border.Triggers>
                     <DataTrigger TargetType="Border" Binding="{Binding CanSend, Source={x:Reference Root}}" Value="True">
                         <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryFill}" />
@@ -75,8 +80,12 @@
                     FontSize="20"
                     TranslationX="1"
                     HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}">
+                    VerticalOptions="Center">
+                    <Label.Style>
+                        <Style TargetType="Label">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}" />
+                        </Style>
+                    </Label.Style>
                     <Label.Triggers>
                         <DataTrigger TargetType="Label" Binding="{Binding CanSend, Source={x:Reference Root}}" Value="True">
                             <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
@@ -84,6 +93,16 @@
                     </Label.Triggers>
                 </Label>
             </Border>
+            <Button x:Name="ToolsButton"
+                    Grid.Column="2"
+                    IsVisible="False"
+                    VerticalOptions="End"
+                    WidthRequest="44" HeightRequest="44"
+                    Padding="0" CornerRadius="22"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryTextLight}, Dark={DynamicResource PrimaryTextDark}}"
+                    FontSize="26" Text="+"
+                    Command="{Binding ActionsCommand, Source={x:Reference Root}}" />
         </Grid>
     </Border>
     </VerticalStackLayout>

@@ -3757,7 +3757,7 @@
     <value>Prácticas que te dejan más tranquilo</value>
   </data>
   <data name="InsightsPracticeLine" xml:space="preserve">
-    <value>La tensión baja {0} de media · veces: {1}</value>
+    <value>Menos tensión en {2} de {1} ocasiones · descenso medio de {0}</value>
   </data>
   <data name="InsightsPracticesEmpty" xml:space="preserve">
     <value>Valora tu tensión antes y después de una práctica, y aquí aparecerán las que te ayudan.</value>
@@ -4124,6 +4124,21 @@
   </data>
   <data name="ChatProfileDisclaimerShort" xml:space="preserve">
     <value>No es una persona ni un médico. No sustituye a un profesional.</value>
+  </data>
+  <data name="ChatTools" xml:space="preserve">
+    <value>Acciones del chat</value>
+  </data>
+  <data name="ChatToolsRoute" xml:space="preserve">
+    <value>Mi recorrido</value>
+  </data>
+  <data name="ChatToolsTalk" xml:space="preserve">
+    <value>Ensayar una conversación</value>
+  </data>
+  <data name="ChatToolsThought" xml:space="preserve">
+    <value>Revisar un pensamiento</value>
+  </data>
+  <data name="ChatToolsWeek" xml:space="preserve">
+    <value>Mi semana</value>
   </data>
   <data name="ChatMore" xml:space="preserve">
     <value>Más</value>

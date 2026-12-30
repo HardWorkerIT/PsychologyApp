@@ -14,7 +14,8 @@ public class TestNavigationService(INavigation navigation) : INavigationService
     public virtual Task GoToTechniqueAsync(TechniqueId techniqueId) => Task.CompletedTask;
     public virtual Task<NavigationRunStatus> OpenReminderTechniqueAsync(TechniqueId techniqueId) =>
         Task.FromResult(NavigationRunStatus.Completed);
-    public virtual Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted) => Task.CompletedTask;
+    public string? ChatPracticeSituation { get; init; }
+    public virtual Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted, string? situation) => Task.CompletedTask;
     public virtual Task<NavigationRunStatus> OpenNextPracticeAsync(TechniqueId techniqueId) =>
         Task.FromResult(NavigationRunStatus.Completed);
 

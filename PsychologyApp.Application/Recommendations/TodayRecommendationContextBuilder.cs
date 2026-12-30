@@ -14,7 +14,7 @@ public static class TodayRecommendationContextBuilder
     /// average is trusted enough to steer recommendations.</summary>
     private const int MinSessionsForEffectivenessSignal = 2;
 
-    private const int SessionHistoryLimit = 300;
+    public const int SessionHistoryLimit = 300;
 
     public static Task<TodayRecommendationContext> BuildAsync(
         IUserProgressService progress,
@@ -122,7 +122,7 @@ public static class TodayRecommendationContextBuilder
 
     /// <summary>Average drop in tension (pre minus post SUDS) per technique key, for techniques practiced
     /// often enough that the average means something.</summary>
-    private static IReadOnlyDictionary<string, double> ComputeEffectiveness(IReadOnlyList<PracticeIntensitySample> sessions)
+    internal static IReadOnlyDictionary<string, double> ComputeEffectiveness(IReadOnlyList<PracticeIntensitySample> sessions)
     {
         Dictionary<string, List<int>> deltasByItem = new(StringComparer.Ordinal);
         foreach (PracticeIntensitySample session in sessions)

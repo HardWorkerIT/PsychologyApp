@@ -80,6 +80,23 @@ public partial class ChatInputBar : ContentView
     }
 
     /// <summary>The text field, for the owner to set the keyboard on.</summary>
+    public static readonly BindableProperty ActionsCommandProperty = BindableProperty.Create(
+        nameof(ActionsCommand), typeof(ICommand), typeof(ChatInputBar), propertyChanged: (view, _, _) => ((ChatInputBar)view).RefreshActions());
+
+    public ICommand? ActionsCommand
+    {
+        get => (ICommand?)GetValue(ActionsCommandProperty);
+        set => SetValue(ActionsCommandProperty, value);
+    }
+
+    private void RefreshActions()
+    {
+        bool show = ActionsCommand is not null && !_dictation.IsListening;
+        ToolsButton.IsVisible = show;
+        SendButton.IsVisible = !show;
+        SemanticProperties.SetDescription(ToolsButton, AppStrings.ChatTools);
+    }
+
     public Editor Input => InputEditor;
 
     private void OnSendTapped(object? sender, TappedEventArgs e)
@@ -98,6 +115,7 @@ public partial class ChatInputBar : ContentView
 
     private void RefreshVoice()
     {
+        RefreshActions();
         bool listening = _dictation.IsListening;
         VoiceStatusLabel.Text = _dictation.StatusText;
         VoiceStatusLabel.IsVisible = !string.IsNullOrWhiteSpace(_dictation.StatusText);

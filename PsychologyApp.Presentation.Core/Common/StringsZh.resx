@@ -3757,7 +3757,7 @@
     <value>让你更平静的练习</value>
   </data>
   <data name="InsightsPracticeLine" xml:space="preserve">
-    <value>紧张程度平均下降 {0} · 次数：{1}</value>
+    <value>{1} 次中有 {2} 次紧张程度下降，平均下降 {0}</value>
   </data>
   <data name="InsightsPracticesEmpty" xml:space="preserve">
     <value>在练习前后评估你的紧张程度，对你有帮助的练习会显示在这里。</value>
@@ -4124,6 +4124,21 @@
   </data>
   <data name="ChatProfileDisclaimerShort" xml:space="preserve">
     <value>不是真人，也不是医生，不能代替专业人士。</value>
+  </data>
+  <data name="ChatTools" xml:space="preserve">
+    <value>聊天操作</value>
+  </data>
+  <data name="ChatToolsRoute" xml:space="preserve">
+    <value>我的路线</value>
+  </data>
+  <data name="ChatToolsTalk" xml:space="preserve">
+    <value>对话练习</value>
+  </data>
+  <data name="ChatToolsThought" xml:space="preserve">
+    <value>梳理想法</value>
+  </data>
+  <data name="ChatToolsWeek" xml:space="preserve">
+    <value>我的一周</value>
   </data>
   <data name="ChatMore" xml:space="preserve">
     <value>更多</value>

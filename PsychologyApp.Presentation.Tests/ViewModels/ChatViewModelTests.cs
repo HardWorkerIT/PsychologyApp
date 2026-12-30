@@ -36,6 +36,100 @@ public sealed class ChatViewModelTests
             new KeywordCrisisDetector(), opener: opener, thoughtRecord: thoughtRecord);
     }
 
+    [Theory]
+    [InlineData("route:menu")]
+    [InlineData("protocol:think")]
+    [InlineData("route:talk")]
+    [InlineData("route:week")]
+    public async Task Composer_action_sends_only_the_selected_option(string selection)
+    {
+        History(Message(ChatRole.Companion, "Hello", Now));
+        _dialogs.Setup(d => d.PickOptionStepAsync(It.IsAny<string>(),
+            It.Is<IReadOnlyList<DialogOptionItem>>(items => items.Any(item => item.Value == selection)), It.IsAny<string>()))
+            .ReturnsAsync(new DialogSelection<string>(selection, false));
+        _chat.Setup(c => c.SendQuickReplyAsync(5, It.IsAny<ChatQuickReply>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Turn(null, "OK"));
+        ChatViewModel vm = Create();
+        await vm.LoadAsync();
+        var shortcut = Assert.IsAssignableFrom<System.Windows.Input.ICommand>(vm.ComposerActions);
+        vm.DraftText = "Unsent";
+        Assert.Null(vm.ComposerActions);
+        shortcut.Execute(null);
+        Assert.Equal("Unsent", vm.DraftText);
+        vm.DraftText = "";
+        shortcut.Execute(null);
+        _chat.Verify(c => c.SendQuickReplyAsync(5, It.Is<ChatQuickReply>(r => r.Kind == ChatQuickReplyKinds.Act
+            && r.Payload == selection), It.IsAny<CancellationToken>()), Times.Once);
+        vm.Close();
+    }
+
+    [Fact]
+    public async Task Cancelling_the_menu_keeps_the_chat_ready_without_sending()
+    {
+        History(Message(ChatRole.Companion, "Hello", Now));
+        _dialogs.Setup(d => d.PickOptionStepAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<DialogOptionItem>>(), It.IsAny<string>()))
+            .ReturnsAsync(new DialogSelection<string>(null, true));
+        ChatViewModel vm = Create();
+        await vm.LoadAsync();
+        vm.ComposerActions!.Execute(null);
+        Assert.NotNull(vm.ComposerActions);
+        Assert.Single(vm.Messages);
+        _chat.Verify(c => c.SendQuickReplyAsync(5, It.IsAny<ChatQuickReply>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Reopening_mixed_crisis_history_keeps_only_help()
+    {
+        History(Message(ChatRole.Companion, "Help", Now,
+            [new ChatQuickReply(ChatQuickReplyKinds.CrisisHelp, ""), .. RatingChips(),
+             new ChatQuickReply(ChatQuickReplyKinds.Act, "Start", "route:menu")]));
+        ChatViewModel vm = Create();
+        await vm.LoadAsync();
+
+        Assert.True(vm.Messages[^1].HasCrisisHelp);
+        Assert.False(vm.HasQuickReplies);
+        Assert.False(vm.ShowTensionPicker);
+        Assert.Null(vm.ComposerActions);
+    }
+
+    [Fact]
+    public async Task Delayed_rating_cannot_answer_a_different_prompt()
+    {
+        ChatQuickReply chip = new(ChatQuickReplyKinds.Emotion, "Anxiety", "Anxiety");
+        History(Message(ChatRole.Companion, "Choose", Now, chip));
+        ChatViewModel vm = Create();
+        await vm.LoadAsync();
+
+        vm.QuickReplyCommand.Execute(RatingChips()[7]);
+
+        Assert.Single(vm.Messages);
+        Assert.Equal(chip, Assert.Single(vm.QuickReplies).Reply);
+        _chat.Verify(c => c.SendQuickReplyAsync(5, It.IsAny<ChatQuickReply>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Closed_chat_does_not_send_a_queued_reply()
+    {
+        History(Message(ChatRole.Companion, "Rate", Now, RatingChips()));
+        ChatViewModel vm = Create();
+        await vm.LoadAsync();
+        vm.Close();
+
+        vm.QuickReplyCommand.Execute(RatingChips()[3]);
+
+        Assert.Single(vm.Messages);
+        _chat.Verify(c => c.SendQuickReplyAsync(5, It.IsAny<ChatQuickReply>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Composer_does_not_interrupt_a_rating()
+    {
+        History(Message(ChatRole.Companion, "Rate", Now, RatingChips()));
+        ChatViewModel vm = Create();
+        await vm.LoadAsync();
+        Assert.Null(vm.ComposerActions);
+    }
+
     [Fact]
     public async Task CancellingExitKeepsTheUnsentDraft()
     {
@@ -265,6 +359,7 @@ public sealed class ChatViewModelTests
         ChatViewModel reopened = Create();
         await reopened.LoadAsync();
 
+        Assert.Null(reopened.ComposerActions);
         reopened.Messages[0].CrisisHelpCommand!.Execute(null);
         _navigation.Verify(n => n.GoToCrisisHubAsync(), Times.Exactly(2));
     }
@@ -460,8 +555,8 @@ public sealed class ChatViewModelTests
         History();
         Guid launch = Guid.NewGuid();
         Action? complete = null;
-        _navigation.Setup(n => n.GoToChatPracticeAsync(TechniqueId.Grounding, It.IsAny<Action>()))
-            .Callback<TechniqueId, Action>((_, callback) => complete = callback)
+        _navigation.Setup(n => n.GoToChatPracticeAsync(TechniqueId.Grounding, It.IsAny<Action>(), null))
+            .Callback<TechniqueId, Action, string?>((_, callback, _) => complete = callback)
             .Returns(Task.CompletedTask);
         _chat.Setup(c => c.SendTextAsync(5, It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Turn(new DialogueAction(DialogueActionKind.StartTechnique, TechniqueId.Grounding, PracticeLaunchId: launch), "Let us try"));
@@ -601,6 +696,38 @@ public sealed class ChatViewModelTests
         Assert.True(viewModel.IsRatingMode);
         Assert.False(viewModel.ShowChips);
         Assert.Null(viewModel.RatingReference);
+    }
+
+    [Fact]
+    public async Task GuidedRatingKeepsStopAccessibleWithoutElevenNumberChips()
+    {
+        ChatQuickReply stop = new(ChatQuickReplyKinds.Act, "Stop", "protocol:stop");
+        History(Message(ChatRole.Companion, "How true does this feel?", Now, [.. RatingChips(), stop]));
+        ChatViewModel chat = Create();
+        await chat.LoadAsync();
+
+        Assert.True(chat.ShowTensionPicker);
+        Assert.True(chat.ShowQuickReplies);
+        Assert.Equal(stop, Assert.Single(chat.QuickReplies).Reply);
+        chat.SetComposerFocused(true);
+        Assert.False(chat.ShowQuickReplies);
+        Assert.False(chat.ShowTensionPicker);
+        chat.SetComposerFocused(false);
+        Assert.True(chat.ShowTensionPicker);
+        Assert.True(chat.ShowQuickReplies);
+    }
+
+    [Fact]
+    public async Task RepeatedRatingsDoNotEnableValuesThatWereNotOffered()
+    {
+        ChatQuickReply[] choices = RatingChips();
+        choices[10] = choices[9];
+        History(Message(ChatRole.Companion, "Pick", Now, choices));
+        ChatViewModel chat = Create();
+        await chat.LoadAsync();
+        Assert.False(chat.ShowTensionPicker);
+        Assert.True(chat.ShowQuickReplies);
+        Assert.DoesNotContain(chat.QuickReplies, c => c.Reply.Payload == "10");
     }
 
     [Fact]

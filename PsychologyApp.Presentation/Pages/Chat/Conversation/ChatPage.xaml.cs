@@ -24,6 +24,7 @@ public partial class ChatPage : ContentPage
         InitializeComponent();
         _viewModel = viewModelFactory.CreateConversation(sessionId, hostNavigation, topic, opener, thoughtRecord);
         BindingContext = _viewModel;
+        MessageList.SizeChanged += OnMessageListSizeChanged;
         _viewModel.Messages.CollectionChanged += OnMessagesChanged;
         _viewModel.TechniqueNavigationStarting += OnTechniqueNavigationStarting;
 
@@ -35,6 +36,7 @@ public partial class ChatPage : ContentPage
         // Unloaded (page popped), not Disappearing: the latter also fires when the app is merely backgrounded.
         Unloaded += (_, _) =>
         {
+            MessageList.SizeChanged -= OnMessageListSizeChanged;
             _viewModel.Messages.CollectionChanged -= OnMessagesChanged;
             _viewModel.TechniqueNavigationStarting -= OnTechniqueNavigationStarting;
             _viewModel.Close();
@@ -87,7 +89,29 @@ public partial class ChatPage : ContentPage
     private void OnReplyOptionsTapped(object? sender, TappedEventArgs e)
     {
         UiHaptics.Tick();
+        _isNearBottom = true;
         InputBar.Input.Unfocus();
+    }
+
+    private double _lastListHeight;
+
+    private void OnMessageListSizeChanged(object? sender, EventArgs e)
+    {
+        double previous = _lastListHeight;
+        _lastListHeight = MessageList.Height;
+        if (_lastListHeight <= 0 || previous <= _lastListHeight || !_isNearBottom || _viewModel.IsLoadingOlderMessages)
+        {
+            return;
+        }
+
+        // The reply panel can grow after the message itself has already scrolled into view.
+        Dispatcher.Dispatch(() =>
+        {
+            if (IsLoaded && !_viewModel.IsLoadingOlderMessages)
+            {
+                ScrollToBottom(animate: false);
+            }
+        });
     }
 
     private readonly KeyboardResize _keyboard = new();

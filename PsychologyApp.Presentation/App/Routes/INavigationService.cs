@@ -10,7 +10,8 @@ public interface INavigationService
     Task GoToRootAsync();
     Task GoToTechniqueAsync(TechniqueId techniqueId);
     Task<NavigationRunStatus> OpenReminderTechniqueAsync(TechniqueId techniqueId);
-    Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted);
+    string? ChatPracticeSituation { get; }
+    Task GoToChatPracticeAsync(TechniqueId techniqueId, Action onCompleted, string? situation);
     Task<NavigationRunStatus> OpenNextPracticeAsync(TechniqueId techniqueId);
     Task GoToCreatedAsync(long techniqueId);
     Task GoToDesignerAsync(long techniqueId);
