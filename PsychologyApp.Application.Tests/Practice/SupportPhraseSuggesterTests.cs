@@ -18,6 +18,15 @@ public class SupportPhraseSuggesterTests
         Assert.Empty(await Create().SuggestAsync(role, "что угодно", "ru"));
     }
 
+    [Theory]
+    [InlineData("ru", "Мне не ответили на сообщение", "причин")]
+    [InlineData("en", "They haven't replied", "why")]
+    public async Task Waiting_for_a_reply_offers_a_specific_reframe_first(string language, string context, string expected)
+    {
+        var phrases = await Create().SuggestAsync(EntryFieldRole.Reframe, context, language);
+        Assert.Contains(expected, phrases[0], StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public async Task A_reframe_fits_the_trap_in_the_thought()
     {

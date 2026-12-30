@@ -77,6 +77,44 @@ public sealed partial class CompanionDialogue(
     private const string PlanQuestionId = "saved-plan";
     private const string PlanResultQuestionId = "saved-plan-result";
 
+    private static bool RequestsPlan(string request) =>
+        request is "напомни мой план" or "что я планировал" or "что я планировала" or "напомни мой шаг"
+            or "remind me of my plan" or "what was my plan" or "what was my next step";
+
+    private static bool RequestsExperiment(string request) =>
+        request is "проверить прогноз" or "хочу проверить прогноз" or "поведенческий эксперимент" or "test a prediction" or "behavioral experiment";
+
+    internal static bool RequestsSavedStep(string text, bool hasPrediction)
+    {
+        string request = UtteranceText.Normalize(text);
+        return RequestsPlan(request) || (hasPrediction && RequestsExperiment(request));
+    }
+
+    private CompanionReply RecallPlan(CompanionState state, string plan)
+    {
+        if (state.EventCheckIn)
+        {
+            string question = english ? $"You asked me to check back about “{plan}”. How did it go?"
+                : $"Вы просили вернуться к теме «{plan}». Как всё прошло?";
+            return WithPending(Reply([question],
+                [new ChatQuickReply(ChatQuickReplyKinds.Act, english ? "Drop this topic" : "Закрыть тему", "event:drop")],
+                state with { LastQuestionId = PlanQuestionId }, CompanionEmotion.Unknown, null));
+        }
+
+        string prompt = state is { Prediction: { } prediction, PredictionRating: >= 0 and <= 10 }
+            ? english
+                ? $"You expected “{prediction}” ({state.PredictionRating}/10). Did you try the step “{plan}”?"
+                : $"Ваш прогноз — «{prediction}» (уверенность {state.PredictionRating}/10). Удалось сделать шаг «{plan}»?"
+            : CompanionProtocolContent.PlanQuestion(plan, english);
+        return WithPending(new CompanionReply(
+            [prompt],
+            CompanionProtocolContent.PlanChips(english),
+            null,
+            state with { LastQuestionId = PlanQuestionId, PlanEpisodeTurn = state.ActiveEpisodeTurn },
+            CompanionEmotion.Unknown,
+            null));
+    }
+
     internal static CompanionState CloseStalePlanQuestion(CompanionState state)
     {
         CompanionState cleared = state with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null, Prediction = null, PredictionRating = null, EventCheckIn = false };
@@ -163,22 +201,7 @@ public sealed partial class CompanionDialogue(
         // A step decided on last time is asked about first: following up is what turns a talk into a change.
         if (state.OpenPlan is { } plan)
         {
-            if (state.EventCheckIn)
-            {
-                string question = english ? $"You asked me to check back about “{plan}”. How did it go?"
-                    : $"Вы просили вернуться к теме «{plan}». Как всё прошло?";
-                return WithPending(Reply([question],
-                    [new ChatQuickReply(ChatQuickReplyKinds.Act, english ? "Drop this topic" : "Закрыть тему", "event:drop")],
-                    state with { LastQuestionId = PlanQuestionId }, CompanionEmotion.Unknown, null));
-            }
-
-            return WithPending(new CompanionReply(
-                [CompanionProtocolContent.PlanQuestion(plan, english)],
-                CompanionProtocolContent.PlanChips(english),
-                null,
-                state with { LastQuestionId = PlanQuestionId, PlanEpisodeTurn = state.ActiveEpisodeTurn },
-                CompanionEmotion.Unknown,
-                null));
+            return RecallPlan(state, plan);
         }
 
         if (state.Reviews.FirstOrDefault() is { } recent && recent.Due(_time.GetUtcNow().UtcDateTime))
@@ -465,8 +488,20 @@ public sealed partial class CompanionDialogue(
                     request is "да" or "yes" ? "pattern:yes" : "pattern:no",
                     ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
             }
-            if (request is "проверить прогноз" or "хочу проверить прогноз" or "поведенческий эксперимент" or "test a prediction" or "behavioral experiment")
+            if (RequestsPlan(request))
             {
+                var recalled = previous with { Turns = previous.Turns + 1 };
+                return previous.OpenPlan is { } recalledPlan
+                    ? RecallPlan(recalled, recalledPlan)
+                    : Reply([english ? "I don’t have an open step to show." : "Сейчас нет незавершённого шага."],
+                        [], recalled with { LastQuestionId = null }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
+            if (RequestsExperiment(request))
+            {
+                if (previous is { OpenPlan: { } pendingStep, EventCheckIn: false, Prediction: not null, PredictionRating: >= 0 and <= 10 })
+                {
+                    return RecallPlan(previous with { Turns = previous.Turns + 1 }, pendingStep);
+                }
                 return StartProtocol(previous, CompanionProtocolContent.Experiment, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
             }
             if (request is "напомни мой эксперимент" or "напомни результат эксперимента" or "recall my experiment" or "show my experiment")
@@ -545,6 +580,12 @@ public sealed partial class CompanionDialogue(
                 return ContinueProtocol(previous, null, protocolRating);
             }
 
+            // A short prediction or outcome can look like a bare refusal to the general classifier.
+            if (previous is { Protocol: CompanionProtocolContent.Experiment or CompanionProtocolContent.Review, ProtocolStep: 0 }
+                && UtteranceText.Normalize(text) is "no answer" or "no reply" or "нет ответа" or "не ответили" or "ответа нет")
+            {
+                return ContinueProtocol(previous, text, null);
+            }
             if (UtteranceClassifier.IsUnderstandingCorrection(text)
                 || UtteranceClassifier.ReadWordingRequest(text) is not null
                 || CompanionDecisionContent.ReadChoice(text) is not null

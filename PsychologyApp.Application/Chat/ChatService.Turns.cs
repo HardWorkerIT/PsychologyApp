@@ -74,6 +74,11 @@ public sealed partial class ChatService
         IReadOnlyDictionary<string, string> memory = await repository.GetMemoryAsync(cancellationToken).ConfigureAwait(false);
         DateTime now = Now();
         CompanionState state = ValidateOpeningPlan(WithMemory(sessionState, memory), memory, session.CreatedAt, now);
+        if (state is { Protocol: null, OpenPlan: null, HasPendingStep: true } && input is CompanionInput.FreeText
+            && CompanionDialogue.RequestsSavedStep(userText, memory.ContainsKey(ChatMemoryKeys.Prediction)))
+        {
+            state = WithOpeningPlan(state, memory, now, requested: true);
+        }
 
         CompanionDialogue dialogue = await DialogueAsync(
             cancellationToken,

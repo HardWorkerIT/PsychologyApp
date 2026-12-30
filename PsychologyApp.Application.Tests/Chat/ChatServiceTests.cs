@@ -384,6 +384,33 @@ public class ChatServiceTests
     }
 
     [Theory]
+    [InlineData("Напомни мой план", 1)]
+    [InlineData("Проверить прогноз", 0)]
+    public async Task Explicit_request_can_resume_before_the_automatic_check_in(string request, int hours)
+    {
+        ChatService chat = CreateService(false);
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendTextAsync(id, "Хочу проверить прогноз");
+        await chat.SendTextAsync(id, "Коллега откажет");
+        await chat.SendTextAsync(id, "8");
+        await chat.SendTextAsync(id, "Спрошу про обмен сменами");
+        if (hours > 0)
+        {
+            _clock.Utc = _clock.Utc.AddHours(hours);
+            ChatTurnResult opening = await chat.StartNewChatAsync();
+            Assert.DoesNotContain("Коллега откажет", opening.NewMessages[0].Text);
+            id = opening.Session.Id;
+        }
+        ChatMessageDTO prompt = (await chat.SendTextAsync(id, request)).NewMessages[^1];
+        Assert.Contains("Коллега откажет", prompt.Text);
+        await chat.SendQuickReplyAsync(id, prompt.QuickReplies.Single(c => c.Payload == "plan:done"));
+        await chat.SendTextAsync(id, "Коллега согласился");
+        Assert.Contains("8/10 → 2/10", (await chat.SendTextAsync(id, "2")).NewMessages[^1].Text);
+        Assert.DoesNotContain(ChatMemoryKeys.Plan, (await _repository.GetMemoryAsync()).Keys);
+        Assert.DoesNotContain("Коллега откажет", (await chat.SendTextAsync(id, "Напомни мой план")).NewMessages[^1].Text);
+    }
+
+    [Theory]
     [InlineData(false, "Хочу проверить прогноз", "Коллега откажет", "Спрошу про обмен сменами", "Коллега согласился", "Напомни мой эксперимент")]
     [InlineData(true, "Test a prediction", "My coworker will refuse", "Ask about swapping shifts", "My coworker agreed", "Recall my experiment")]
     public async Task Prediction_is_separate_from_action_and_observed_result(bool english, string start, string prediction,
@@ -1050,6 +1077,21 @@ public class ChatServiceTests
         ChatTurnResult done = await service.SendTextAsync(id, "Я всё-таки с ним поговорил.");
         Assert.True(CompanionState.Deserialize(done.Session.StateJson).PlanResolved);
         Assert.DoesNotContain(ChatMemoryKeys.Plan, (await _repository.GetMemoryAsync()).Keys);
+    }
+
+    [Theory]
+    [InlineData(-15)]
+    [InlineData(1)]
+    public async Task Explicit_request_does_not_restore_expired_or_future_plans(int days)
+    {
+        ChatService chat = CreateService();
+        const string step = "Позвонить в мастерскую";
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await _repository.SetMemoryAsync(ChatMemoryKeys.Plan, step);
+        await _repository.SetMemoryAsync(ChatMemoryKeys.PlanAt, _clock.Utc.AddDays(days).ToString("O"));
+        var response = await chat.SendTextAsync(id, "Напомни мой план");
+        Assert.DoesNotContain(step, response.NewMessages[^1].Text);
+        Assert.DoesNotContain(response.NewMessages[^1].QuickReplies, c => c.Payload == "plan:done");
     }
 
     [Fact]
