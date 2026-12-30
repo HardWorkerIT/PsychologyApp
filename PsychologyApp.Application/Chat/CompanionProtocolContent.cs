@@ -10,6 +10,24 @@ namespace PsychologyApp.Application.Chat;
 public static class CompanionProtocolContent
 {
     public const string Think = "think";
+    internal const string NextStep = "next-step";
+    internal const string Experiment = "experiment";
+    internal const string Review = "experiment-review";
+
+    internal static string ExperimentQuestion(int step, bool english) => (step, english) switch
+    {
+        (0, true) => "What do you expect to happen? Pick something observable in a safe everyday situation.",
+        (0, false) => "Что, по-вашему, произойдёт? Выберите безопасную бытовую ситуацию и конкретный результат, который можно заметить.",
+        (1, true) => "How sure are you about this prediction, from 0 to 10?",
+        (1, false) => "Насколько вы уверены в прогнозе, от 0 до 10?",
+        (_, true) => "What small, safe step could test it? I'll keep the step and prediction for a later chat.",
+        _ => "Какой небольшой безопасный шаг поможет это проверить? Сохраню шаг и прогноз для следующего разговора."
+    };
+
+    internal static string ReviewQuestion(string prediction, int step, bool english) => step == 0
+        ? english ? $"You expected “{prediction}”. What actually happened?" : $"Ваш прогноз — «{prediction}». Что произошло на деле?"
+        : english ? "How sure would you be of that prediction now, from 0 to 10?"
+                  : "Насколько вы сейчас уверены в таком прогнозе, от 0 до 10?";
     public const string Solve = "solve";
     public const string Deeper = "deeper";
 
@@ -76,7 +94,7 @@ public static class CompanionProtocolContent
 
     // ----- checking a thought (cognitive restructuring) -----
 
-    public static string ThinkQuestion(int step, bool english) => step switch
+    public static string ThinkQuestion(int step, IReadOnlyList<string> notes, bool english) => step switch
     {
         0 => english
             ? "Let's look at the thought itself. Which thought is the heaviest right now? Write it as one sentence, the way it sounds in your head."
@@ -85,30 +103,40 @@ public static class CompanionProtocolContent
         2 => english
             ? "What supports this thought? Only facts, what someone watching from the side could see."
             : "Что говорит за эту мысль? Только факты, то, что увидел бы человек со стороны.",
+        3 when string.IsNullOrWhiteSpace(notes.ElementAtOrDefault(1)) => english
+            ? "What else could explain what happened?"
+            : "Чем ещё можно объяснить случившееся?",
         3 => english
-            ? "And what goes against it? What doesn't fit this thought, even something small?"
-            : "А что говорит против неё? Что в неё не вписывается, даже мелочь?",
+            ? "What doesn't fit this thought, even a small exception?"
+            : "Что не вписывается в эту мысль, даже если это мелочь?",
         4 => english
             ? "If someone close to you had this thought, what would you tell them?"
             : "Если бы так думал близкий вам человек, что бы вы ему сказали?",
+        5 when ExceptionNote(notes) is { } example => english
+            ? $"You wrote “{example}”. How would you put the thought if you took that into account?"
+            : $"Вы написали «{example}». Как бы вы сформулировали мысль с учётом этого?",
         5 => english
             ? "Taking all this into account, how could the same thing be said more accurately and fairly?"
             : "С учётом всего этого, как можно сказать то же самое точнее и честнее?",
         _ => english ? "How much do you believe the first thought now, from 0 to 10?" : "Насколько вы теперь верите первой мысли, от 0 до 10?"
     };
 
-    public static string ThinkSummary(string thought, string balanced, int before, int after, bool english)
+    private static string? ExceptionNote(IReadOnlyList<string> notes) =>
+        notes.ElementAtOrDefault(2) is { Length: > 0 and <= 120 } example ? example : null;
+
+    public static string ThinkSummary(IReadOnlyList<string> notes, int before, int after, bool english)
     {
-        string change = english
-            ? after < before
-                ? "The thought has loosened its grip: that is exactly how work with thoughts goes."
-                : "The thought is still holding on, and that's okay: sometimes it needs more facts. A thought record helps to go deeper."
-            : after < before
-                ? "Мысль ослабла: так и выглядит работа с мыслями."
-                : "Мысль пока держится, и это нормально: иногда ей нужно больше фактов. Глубже поможет практика «Запись мысли».";
+        string? thought = notes.ElementAtOrDefault(0);
+        string? balanced = notes.ElementAtOrDefault(4);
+        string detail = ExceptionNote(notes) is { } example && example != thought && example != balanced
+            ? english ? $"\nYou also noted “{example}”." : $"\nВы также отметили «{example}»."
+            : string.Empty;
+        string next = after < before
+            ? english ? "You can come back to this wording later." : "К этой формулировке можно вернуться позже."
+            : english ? "You don't have to change your mind now." : "Необязательно менять своё мнение прямо сейчас.";
         return english
-            ? $"Thought: “{thought}”. Belief was {before}, now {after}.\nMore accurate: “{balanced}”.\n{change} You can reread the new wording when the thought comes back."
-            : $"Мысль: «{thought}». Верили на {before}, сейчас на {after}.\nТочнее: «{balanced}».\n{change} Новую формулировку можно перечитать, когда мысль вернётся.";
+            ? $"“{thought}” — belief went from {before}/10 to {after}/10.{detail}\nYour wording now — “{balanced}”. {next}"
+            : $"«{thought}» — уверенность в мысли была {before}/10, сейчас {after}/10.{detail}\nВаш вариант сейчас — «{balanced}». {next}";
     }
 
     // ----- looking deeper (the downward arrow): from a thought to what it says about oneself -----
@@ -152,8 +180,8 @@ public static class CompanionProtocolContent
             : "Какие есть варианты? Назовите два-три, даже странные или неидеальные.",
         2 => english ? "Which of them is the most doable right now?" : "Какой из них самый выполнимый прямо сейчас?",
         _ => english
-            ? "What is the first small step, for 10–15 minutes? And when will you take it?"
-            : "Какой первый маленький шаг, на 10–15 минут? И когда вы его сделаете?"
+            ? "What small step could you take in the next day?"
+            : "Какой небольшой шаг вы можете сделать в ближайшие сутки?"
     };
 
     public static string SolveSummary(string problem, string choice, string step, bool english) => english

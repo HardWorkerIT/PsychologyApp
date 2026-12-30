@@ -59,6 +59,19 @@ public sealed record CompanionState
     public IReadOnlyList<string> AskedQuestions { get; init; } = [];
     public IReadOnlyList<string> RecentTexts { get; init; } = [];
     internal CompanionInput.ThoughtRecord? SavedThoughtRecord { get; init; }
+    internal string? CheckedConclusion { get; init; }
+    internal string? Prediction { get; init; }
+    internal int? PredictionRating { get; init; }
+    internal string? ExperimentSummary { get; init; }
+    // Loaded from the current memory on each turn. Never restore forgotten memory from a chat snapshot.
+    internal string? RememberedExperiment { get; init; }
+    internal bool HasPendingStep { get; init; }
+    internal string? PatternCounted { get; init; }
+
+    // Only the active situation can be offered for reuse. Never take the last arbitrary message.
+    public string? PracticeSituation => TraumaAcknowledged || GriefShared || PendingSituation is not null
+        ? null
+        : ActiveEpisode?.Text ?? SavedThoughtRecord?.Situation ?? FirstQuote;
     internal string? PendingSituation { get; init; }
     internal string? PreviousCrisisFragment { get; init; }
     internal DateTime? PreviousCrisisFragmentAtUtc { get; init; }
@@ -519,6 +532,11 @@ public sealed record CompanionState
             WriteOptional(w, "protocol", Protocol);
             w.WriteNumber("protocolStep", ProtocolStep);
             WriteArray(w, "protocolNotes", ProtocolNotes);
+            WriteOptional(w, "checkedConclusion", CheckedConclusion);
+            WriteOptional(w, "prediction", Prediction);
+            WriteOptional(w, "predictionRating", PredictionRating);
+            WriteOptional(w, "experimentSummary", ExperimentSummary);
+            WriteOptional(w, "patternCounted", PatternCounted);
             WriteOptional(w, "protocolBelief", ProtocolBelief);
             w.WriteBoolean("protocolOffered", ProtocolOffered);
             WriteOptional(w, "newPlan", NewPlan);
@@ -632,6 +650,11 @@ public sealed record CompanionState
                 Protocol = Str(r, "protocol"),
                 ProtocolStep = Int(r, "protocolStep") ?? 0,
                 ProtocolNotes = Array(r, "protocolNotes"),
+                CheckedConclusion = Str(r, "checkedConclusion"),
+                Prediction = Str(r, "prediction"),
+                PredictionRating = Int(r, "predictionRating"),
+                ExperimentSummary = Str(r, "experimentSummary"),
+                PatternCounted = Str(r, "patternCounted"),
                 ProtocolBelief = Int(r, "protocolBelief"),
                 ProtocolOffered = Bool(r, "protocolOffered"),
                 NewPlan = Str(r, "newPlan"),
@@ -804,6 +827,9 @@ public sealed record CompanionState
             && (step <= CompanionProtocolContent.ThinkBeliefBefore || belief is >= 0 and <= 10),
         CompanionProtocolContent.Deeper => step is >= 0 and < CompanionProtocolContent.DeeperSteps && belief is null,
         CompanionProtocolContent.Solve => step is >= 0 and < CompanionProtocolContent.SolveSteps && belief is null,
+        CompanionProtocolContent.NextStep => step == 0 && belief is null,
+        CompanionProtocolContent.Experiment => step is 0 or 1 ? belief is null : step == 2 && belief is >= 0 and <= 10,
+        CompanionProtocolContent.Review => step is 0 or 1 && belief is null,
         CompanionTraumaContent.Impact => step is >= CompanionTraumaContent.ImpactDistress and <= CompanionTraumaContent.ImpactBeliefAfter
             && (step <= CompanionTraumaContent.ImpactBeliefBefore || belief is >= 0 and <= 10),
         CompanionTraumaContent.Triggers => step is >= 0 and < CompanionTraumaContent.TriggerSteps && belief is null,

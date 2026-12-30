@@ -13,6 +13,9 @@ public static class ChatMemoryKeys
     /// <summary>A step the person decided on in a chat, asked about in the next one, and when it was decided (ISO 8601, UTC).</summary>
     public const string Plan = "plan";
     public const string PlanAt = "plan_at";
+    internal const string Prediction = "plan_prediction";
+    internal const string PredictionRating = "plan_prediction_rating";
+    internal const string Experiment = "saved_experiment";
 
     /// <summary>The stuck points and triggers found in trauma conversations (<see cref="Chat.TraumaNotes"/>), for the summary for a specialist.</summary>
     public const string TraumaNotes = "trauma_notes";

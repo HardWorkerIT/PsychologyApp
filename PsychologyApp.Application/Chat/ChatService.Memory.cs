@@ -17,13 +17,17 @@ namespace PsychologyApp.Application.Chat;
 public sealed partial class ChatService
 {
     /// <summary>What the companion knows from earlier chats: the name and the practice that helped most. Memory wins over the chat's own copy, so a renamed person is renamed everywhere.</summary>
-    private static CompanionState WithMemory(CompanionState state, IReadOnlyDictionary<string, string> memory) =>
+    private CompanionState WithMemory(CompanionState state, IReadOnlyDictionary<string, string> memory) =>
         state with
         {
             // The memory store is the authority for these cross-chat facts. Falling back to the session copy
             // resurrects a name or preference after the person explicitly forgets it.
             UserName = memory.TryGetValue(ChatMemoryKeys.Name, out string? name) && !string.IsNullOrWhiteSpace(name) ? name : null,
             PreferredPractice = ChatMemoryKeys.MostHelped(memory)?.ToString(),
+            RememberedExperiment = memory.GetValueOrDefault(ChatMemoryKeys.Experiment),
+            HasPendingStep = memory.ContainsKey(ChatMemoryKeys.Plan)
+                && DateTime.TryParse(memory.GetValueOrDefault(ChatMemoryKeys.PlanAt), CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind, out DateTime planned) && Now() - planned.ToUniversalTime() <= PlanForgetAfter,
             TraumaNotes = memory.TryGetValue(ChatMemoryKeys.TraumaNotes, out string? notes) ? notes : null
         };
 
@@ -43,7 +47,15 @@ public sealed partial class ChatService
         }
 
         TimeSpan age = now - decided.ToUniversalTime();
-        return age >= PlanAskAfter && age <= PlanForgetAfter ? state with { OpenPlan = plan, OpenPlanAt = at } : state;
+        if (age < PlanAskAfter || age > PlanForgetAfter)
+        {
+            return state;
+        }
+
+        state = state with { OpenPlan = plan, OpenPlanAt = at };
+        return memory.GetValueOrDefault(ChatMemoryKeys.Prediction) is { Length: > 0 and <= 300 } prediction
+            && int.TryParse(memory.GetValueOrDefault(ChatMemoryKeys.PredictionRating), out int rating) && rating is >= 0 and <= 10
+            ? state with { Prediction = prediction, PredictionRating = rating } : state;
     }
 
     private static readonly TimeSpan HeavyWindow = TimeSpan.FromDays(14);
@@ -84,8 +96,27 @@ public sealed partial class ChatService
             changes.Add(new ChatMemoryChange(key, RecurringTopics.Record(RecurringTopics.RetainRecentDates(memory.GetValueOrDefault(key), now), now)));
         }
 
+        if (before.PatternCounted is { } rejected && reply.State.PatternCounted is null && before.LastQuestionId == "pattern")
+        {
+            changes.Add(new ChatMemoryChange(RecurringTopics.MemoryKey(rejected)));
+        }
+        if (reply.State.PatternCounted is { } pattern && pattern != before.PatternCounted)
+        {
+            string key = RecurringTopics.MemoryKey(pattern);
+            changes.Add(new ChatMemoryChange(key, RecurringTopics.Record(RecurringTopics.RetainRecentDates(memory.GetValueOrDefault(key), now), now)));
+        }
+
+        if (reply.State.RememberedExperiment != before.RememberedExperiment)
+        {
+            changes.Add(new ChatMemoryChange(ChatMemoryKeys.Experiment, reply.State.RememberedExperiment));
+        }
+
         if (reply.State.NewPlan is { } plan && plan != before.NewPlan)
         {
+            bool experiment = before.Protocol == CompanionProtocolContent.Experiment;
+            changes.Add(new ChatMemoryChange(ChatMemoryKeys.Prediction, experiment ? reply.State.Prediction : null));
+            changes.Add(new ChatMemoryChange(ChatMemoryKeys.PredictionRating, experiment
+                ? reply.State.PredictionRating?.ToString(CultureInfo.InvariantCulture) : null));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.Plan, plan));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.PlanAt,
                 reply.State.PlanEpisodeTurn is not null ? reply.State.OpenPlanAt : now.ToString("O", CultureInfo.InvariantCulture)));
@@ -94,6 +125,8 @@ public sealed partial class ChatService
         {
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.Plan));
             changes.Add(new ChatMemoryChange(ChatMemoryKeys.PlanAt));
+            changes.Add(new ChatMemoryChange(ChatMemoryKeys.Prediction));
+            changes.Add(new ChatMemoryChange(ChatMemoryKeys.PredictionRating));
         }
 
         if (reply.State.TraumaNotes is { } traumaNotes && traumaNotes != before.TraumaNotes)

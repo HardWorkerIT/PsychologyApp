@@ -19,6 +19,19 @@ turns are checked first and remain deterministic.
 
 ## One turn
 
+“Test a prediction” starts an optional experiment after a thought check or by direct request. The person supplies a prediction, a confidence rating and a small action. Only after the action is supplied do we attach the forecast and rating to the one pending plan. An active plan blocks starting another experiment. The ordinary plan window applies (six hours to fourteen days). Confirming a full or partial attempt starts a review of the observed outcome and confidence now. The comparison uses the original words and ratings without inferring success.
+
+The latest experiment summary can be saved explicitly for recall in another chat. “Recall my experiment” and “Forget my experiment” read and clear that memory. These operations do not change message history. The Russian equivalents are «Проверить прогноз», «Напомни мой эксперимент» and «Забудь мой эксперимент».
+
+The first eligible topic in a chat may also record a paired topic and feeling in the rolling 30-day topic history. Three matching chats trigger a question about a possible connection. A rejection resets that pair only. The counter stores dates under category keys without message text.
+
+The guided thought check uses a short counterexample in the reframing question and keeps the person's own conclusion in the chat state. A direct recall request uses the checked wording or the latest conclusion in an explicitly shared journal record. Switching topics clears this context. When belief in the thought decreases, the person can choose to plan a small step. Only their answer to that optional prompt enters the existing cross-chat plan store.
+
+When opening a practice from a chat, the page can offer the active situation in its existing recent-answer control. This is scoped to the page and does not populate the draft automatically. The completion callback still carries only the launch identity. The person shares a saved reflection explicitly from the journal.
+
+Short, unambiguous feedback immediately after a practice counts toward the same helpfulness history as numeric feedback. A mixed sentence is not classified from its first words. Practice finder ordering uses the same paired intensity readings as the daily recommendation, after filtering for the requested constraints.
+
+
 An explicit request can list two or three options in the user's own words. For example, “Compare: move the meeting or shorten the agenda.” The chat keeps their order and can attach a criterion (“Priority: finish by Friday”), facts (“Option 1: takes an hour”) and availability changes (“Option 2 is unavailable”). It compares explicit numeric durations when the user has asked to spend less time and every available option has a duration. When context is insufficient, it asks about the criterion, a missing comparison, or the option being referenced.
 
 The comparison survives reopening within the current topic. A dated episode stores one comparison with its existing context note, so the chat can restore it when the episode becomes active again. An explicit option number can be used to select it or report an outcome. A partial result leads to a question about what worked. Saved comparisons use the existing on-device chat state. Crisis routing still takes precedence.

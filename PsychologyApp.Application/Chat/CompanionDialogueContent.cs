@@ -24,11 +24,11 @@ public static class CompanionDialogueContent
     private static readonly string[] Generic = ["meaning", "more", "need"];
 
     /// <summary>Next question this person has not been asked yet, preferring the ones that fit their state.</summary>
-    public static string? NextQuestionId(CompanionEmotion emotion, IReadOnlyList<string> asked)
+    public static string? NextQuestionId(CompanionEmotion emotion, IReadOnlyList<string> asked, bool avoidBodyFocus = false)
     {
         foreach (string id in QuestionOrder[emotion].Concat(Generic))
         {
-            if (!asked.Contains(id))
+            if (!asked.Contains(id) && !(avoidBodyFocus && id == "body"))
             {
                 return id;
             }
@@ -64,16 +64,16 @@ public static class CompanionDialogueContent
     private static string BankQuestion(string id, bool english) => id switch
     {
         "trigger" => english ? "What happened that set this off?" : "Что произошло, из-за чего это началось?",
-        "worst_case" => english ? "What exactly are you afraid might happen?" : "Чего именно вы боитесь? Что, по-вашему, может случиться?",
+        "worst_case" => english ? "What exactly are you afraid might happen?" : "Чего именно вы боитесь?",
         "body" => english ? "Where do you feel it in your body: chest, stomach, shoulders?" : "Где в теле вы это чувствуете: в груди, в животе, в плечах?",
         "thought" => english ? "Which thought keeps coming back the most?" : "Какая мысль возвращается чаще всего?",
         "need" => english ? "What would you most like right now?" : "Чего бы вам сейчас больше всего хотелось?",
         "what_happened" => english ? "Tell me what happened, and what you are telling yourself about it." : "Расскажите, что случилось и что вы говорите себе по этому поводу.",
         "kind" => english ? "What would you say to a close friend in the same situation?" : "Что бы вы сказали близкому другу, окажись он в такой же ситуации?",
-        "onset" => english ? "When did this start? Has anything changed lately?" : "Когда это началось? Что-то изменилось в последнее время?",
+        "onset" => english ? "When did this start?" : "Когда это началось?",
         "support" => english ? "Is there someone close you could share this with?" : "Есть ли рядом человек, с которым вы могли бы этим поделиться?",
         "rest" => english ? "When did you last really rest?" : "Когда вы в последний раз по-настоящему отдыхали?",
-        "obstacle" => english ? "What gets in the way of starting? What feels hardest about it?" : "Что мешает начать? Что в этом деле кажется самым тяжёлым?",
+        "obstacle" => english ? "What gets in the way of starting?" : "Что мешает начать?",
         "smallest_step" => english ? "What is the smallest step you could take in five minutes?" : "Какой самый маленький шаг вы могли бы сделать за пять минут?",
         "meaning" => english ? "What is the hardest part of this for you?" : "Что для вас в этом самое трудное?",
         "more" => english ? "I'm listening. What else matters?" : "Я слушаю. Что ещё важно?",
@@ -175,8 +175,14 @@ public static class CompanionDialogueContent
         ? $"Your tension is at {now} now. Compared with before the practice, does it feel easier, about the same, or harder?"
         : $"Сейчас напряжение на {now}. По сравнению с тем, что было до практики, вам легче, примерно так же или тяжелее?";
 
-    internal static string PracticeFeedback(int outcome, bool english) => (outcome, english) switch
+    internal static string PracticeFeedback(int outcome, bool english, bool closing) => (outcome, english) switch
     {
+        (1, true) when closing => "I'm glad it feels easier. We can leave it here.",
+        (1, false) when closing => "Хорошо, что стало легче. Можно на этом остановиться.",
+        (0, true) when closing => "It feels about the same. We can stop here.",
+        (0, false) when closing => "Пока без изменений. Можно на этом остановиться.",
+        (_, true) when closing => "It feels harder. Let's pause the practice here.",
+        (_, false) when closing => "Стало тяжелее. Давайте остановим практику.",
         (1, true) => "I hear that it feels a little easier. What feels different now?",
         (1, false) => "Понял, стало легче. Что сейчас ощущается иначе?",
         (0, true) => "I hear that it feels about the same. Would you like to tell me how you feel now?",

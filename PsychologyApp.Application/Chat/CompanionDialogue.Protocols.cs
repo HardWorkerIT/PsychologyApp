@@ -149,7 +149,17 @@ public sealed partial class CompanionDialogue
 
     private CompanionReply StartProtocol(CompanionState state, string protocol, CompanionEmotion emotion, CompanionTheme? theme)
     {
-        if (!CompanionState.HasValidProtocolState(protocol, step: 0, belief: null))
+        if (protocol == CompanionProtocolContent.Review)
+        {
+            return CompanionReply.Empty(state);
+        }
+        if (protocol == CompanionProtocolContent.Experiment && (state.HasPendingStep || state.OpenPlan is not null))
+        {
+            return Reply([english ? "You already have an open step. I'll keep it in place."
+                : "У вас уже есть незавершённый шаг. Оставлю его в плане."], [], state, emotion, theme);
+        }
+        if (!CompanionState.HasValidProtocolState(protocol, step: 0, belief: null)
+            || (protocol == CompanionProtocolContent.NextStep && (state.CheckedConclusion is null || state.OpenPlan is not null)))
         {
             return CompanionReply.Empty(state);
         }
@@ -157,6 +167,7 @@ public sealed partial class CompanionDialogue
         return AskProtocol(state with
         {
             Protocol = protocol,
+            NewPlan = protocol == CompanionProtocolContent.Experiment ? null : state.NewPlan,
             ProtocolStep = 0,
             ProtocolNotes = [],
             ProtocolBelief = null,
@@ -177,20 +188,31 @@ public sealed partial class CompanionDialogue
             return AskTrauma(state, emotion, theme);
         }
 
-        bool think = state.Protocol == CompanionProtocolContent.Think;
         string question = state.Protocol switch
         {
-            CompanionProtocolContent.Think => CompanionProtocolContent.ThinkQuestion(state.ProtocolStep, english),
+            CompanionProtocolContent.Experiment => CompanionProtocolContent.ExperimentQuestion(state.ProtocolStep, english),
+            CompanionProtocolContent.Review => CompanionProtocolContent.ReviewQuestion(state.Prediction ?? string.Empty, state.ProtocolStep, english),
+            CompanionProtocolContent.Think => CompanionProtocolContent.ThinkQuestion(state.ProtocolStep, state.ProtocolNotes, english),
             CompanionProtocolContent.Deeper => CompanionProtocolContent.DeeperQuestion(state.ProtocolStep, english),
+            CompanionProtocolContent.NextStep => english
+                ? "What small step would you like to try based on your conclusion? I'll save it for our next chat."
+                : "Какой маленький шаг хочется попробовать с учётом вашего вывода? Я сохраню его до следующего разговора.",
             _ => CompanionProtocolContent.SolveQuestion(state.ProtocolStep, english)
         };
-        IReadOnlyList<ChatQuickReply> chips = think && IsBeliefStep(state.ProtocolStep)
+        IReadOnlyList<ChatQuickReply> chips = IsProtocolScale(state)
             ? [.. RatingReplies(), CompanionProtocolContent.StopChip(english)]
             : [CompanionProtocolContent.StopChip(english)];
         return Reply([question], chips, state, emotion, theme);
     }
 
     private static bool IsBeliefStep(int step) => step is CompanionProtocolContent.ThinkBeliefBefore or CompanionProtocolContent.ThinkBeliefAfter;
+
+    private static bool IsProtocolScale(CompanionState state) => state.Protocol switch
+    {
+        CompanionProtocolContent.Think => IsBeliefStep(state.ProtocolStep),
+        CompanionProtocolContent.Experiment or CompanionProtocolContent.Review => state.ProtocolStep == 1,
+        _ => false
+    };
 
     private CompanionReply StopProtocol(CompanionState state, CompanionEmotion emotion, CompanionTheme? theme) =>
         Reply([CompanionProtocolContent.Stopped(english)], [], EndProtocol(state), emotion, theme);
@@ -226,14 +248,17 @@ public sealed partial class CompanionDialogue
             return ContinueTrauma(state, words, rating, emotion, theme);
         }
 
-        bool think = state.Protocol == CompanionProtocolContent.Think;
-        if (think && IsBeliefStep(state.ProtocolStep))
+        if (IsProtocolScale(state))
         {
             if (rating is not { } belief && !(words is not null && TryParseRating(words, out belief)))
             {
                 return AskProtocol(state, emotion, theme);
             }
 
+            if (state.Protocol == CompanionProtocolContent.Review)
+            {
+                return FinishExperiment(state, belief, emotion, theme);
+            }
             if (state.ProtocolStep == CompanionProtocolContent.ThinkBeliefBefore)
             {
                 return AskProtocol(state with { ProtocolBelief = belief, ProtocolStep = state.ProtocolStep + 1 }, emotion, theme);
@@ -245,6 +270,41 @@ public sealed partial class CompanionDialogue
         if (string.IsNullOrWhiteSpace(words))
         {
             return AskProtocol(state, emotion, theme);
+        }
+
+        if (state.Protocol is CompanionProtocolContent.Experiment or CompanionProtocolContent.Review && words.Length > MaxProtocolNote)
+        {
+            string shorter = english ? "Could you put that in one brief sentence?"
+                : "Можете передать суть одним коротким предложением?";
+            return Reply([shorter], [CompanionProtocolContent.StopChip(english)], state, emotion, theme);
+        }
+
+        if (state is { Protocol: CompanionProtocolContent.Experiment, ProtocolStep: 2 })
+        {
+            if (state.HasPendingStep || state.ProtocolNotes is not [var prediction] || string.IsNullOrWhiteSpace(prediction))
+            {
+                return StopProtocol(state, emotion, theme);
+            }
+            if (words.Length > CompanionProtocolContent.MaxPlanLength)
+            {
+                string shorter = english ? "Could you shorten the step to one brief sentence?"
+                    : "Можете сократить шаг до одного короткого предложения?";
+                return Reply([shorter], [CompanionProtocolContent.StopChip(english)], state, emotion, theme);
+            }
+            string action = words;
+            string note = english ? $"Saved your step “{action}”. We can check the prediction later."
+                : $"Шаг сохранён — «{action}». Позже сверим результат с прогнозом.";
+            return Reply([note], [], EndProtocol(state) with
+            {
+                Turns = state.Turns + 1, NewPlan = action, Prediction = prediction, PredictionRating = state.ProtocolBelief
+            }, emotion, theme);
+        }
+
+        if (state.Protocol == CompanionProtocolContent.NextStep)
+        {
+            string plan = ClipPlan(words);
+            string message = english ? $"Your next step — “{plan}”." : $"Ваш следующий шаг — «{plan}».";
+            return Reply([message], [], EndProtocol(state) with { Turns = state.Turns + 1, NewPlan = plan }, emotion, theme);
         }
 
         CompanionState answered = state with
@@ -262,17 +322,43 @@ public sealed partial class CompanionDialogue
         };
     }
 
+    private CompanionReply FinishExperiment(CompanionState state, int after, CompanionEmotion emotion, CompanionTheme? theme)
+    {
+        if (state.Prediction is not { } prediction || state.PredictionRating is not (>= 0 and <= 10)
+            || state.ProtocolNotes is not [var action, var observation])
+        {
+            return StopProtocol(state, emotion, theme);
+        }
+
+        string summary = english
+            ? $"Prediction — “{prediction}”\nStep — “{action}”\nObserved — “{observation}”\nConfidence — {state.PredictionRating}/10 → {after}/10"
+            : $"Прогноз — «{prediction}»\nШаг — «{action}»\nНа деле — «{observation}»\nУверенность — {state.PredictionRating}/10 → {after}/10";
+        return Reply([summary], [new(ChatQuickReplyKinds.Act, english ? "Remember for other chats" : "Запомнить для других чатов", "experiment:save")],
+            EndProtocol(state) with { ExperimentSummary = summary, Prediction = null, PredictionRating = null }, emotion, theme);
+    }
+
     private CompanionReply FinishThink(CompanionState state, int after, CompanionEmotion emotion, CompanionTheme? theme)
     {
         // Notes: the thought, facts for, facts against, what one would tell a friend, the fairer wording.
         IReadOnlyList<string> notes = state.ProtocolNotes;
         int before = state.ProtocolBelief ?? after;
-        string summary = CompanionProtocolContent.ThinkSummary(notes.ElementAtOrDefault(0) ?? string.Empty, notes.ElementAtOrDefault(4) ?? string.Empty, before, after, english);
-        List<ChatQuickReply> chips = after >= before
-            ? [PracticeReply(nameof(TechniqueId.ThoughtRecord), CompanionContent.StartLabel(TechniqueId.ThoughtRecord, english))]
-            : [];
+        string summary = CompanionProtocolContent.ThinkSummary(notes, before, after, english);
+        List<ChatQuickReply> chips = [];
+        if (after >= before && state.LastUnhelpfulPractice != nameof(TechniqueId.ThoughtRecord))
+        {
+            chips.Add(PracticeReply(nameof(TechniqueId.ThoughtRecord), CompanionContent.StartLabel(TechniqueId.ThoughtRecord, english)));
+        }
+        else if (after < before && !state.HasPendingStep && state.OpenPlan is null && state.NewPlan is null)
+        {
+            chips.Add(new ChatQuickReply(ChatQuickReplyKinds.Act, english ? "Plan a step" : "Наметить шаг",
+                "protocol:" + CompanionProtocolContent.NextStep));
+        }
+        if (!state.HasPendingStep && state.OpenPlan is null)
+        {
+            chips.Add(new(ChatQuickReplyKinds.Act, english ? "Test a prediction" : "Проверить прогноз", "protocol:experiment"));
+        }
         chips.Add(new ChatQuickReply(ChatQuickReplyKinds.More, CompanionContent.MoreLabel(english)));
-        return Reply([summary], chips, EndProtocol(state) with { LastIntensity = state.LastIntensity }, emotion, theme);
+        return Reply([summary], chips, EndProtocol(state) with { CheckedConclusion = notes.ElementAtOrDefault(4) }, emotion, theme);
     }
 
     private CompanionReply FinishDeeper(CompanionState state, CompanionEmotion emotion, CompanionTheme? theme)
@@ -312,7 +398,16 @@ public sealed partial class CompanionDialogue
         return trimmed.Length <= CompanionProtocolContent.MaxPlanLength ? trimmed : trimmed[..CompanionProtocolContent.MaxPlanLength].TrimEnd() + "…";
     }
 
-    private CompanionReply AnswerPlan(CompanionState state, string result, CompanionEmotion emotion, CompanionTheme? theme) =>
-        Reply([CompanionProtocolContent.PlanAnswer(result, english)], [],
-            state with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null, PlanResolved = true, LastQuestionId = PlanResultQuestionId }, emotion, theme);
+    private CompanionReply AnswerPlan(CompanionState state, string result, CompanionEmotion emotion, CompanionTheme? theme)
+    {
+        CompanionState resolved = state with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null, PlanResolved = true };
+        if (state.OpenPlan is { } action && state.Prediction is not null && state.PredictionRating is not null
+            && result is "done" or "partly")
+        {
+            return AskProtocol(resolved with { Protocol = CompanionProtocolContent.Review, ProtocolStep = 0,
+                ProtocolNotes = [action], ProtocolBelief = null, LastQuestionId = null }, emotion, theme);
+        }
+        return Reply([CompanionProtocolContent.PlanAnswer(result, english)], [],
+            resolved with { LastQuestionId = PlanResultQuestionId, Prediction = null, PredictionRating = null }, emotion, theme);
+    }
 }

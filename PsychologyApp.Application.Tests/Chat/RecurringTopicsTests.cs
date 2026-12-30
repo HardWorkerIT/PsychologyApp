@@ -83,6 +83,19 @@ public sealed class RecurringTopicsTests
     }
 
     [Fact]
+    public void Repeated_situation_and_feeling_can_be_rejected()
+    {
+        var counts = new Dictionary<string, int> { ["person:Boss"] = 4, ["pattern:person:Boss:Anger"] = 2 };
+        CompanionReply reply = Say(counts, "Я злюсь на начальника из-за замечания.");
+        ChatQuickReply reject = Assert.Single(reply.QuickReplies, c => c.Payload == "pattern:no");
+        Assert.Contains(reply.Messages, line => line.Contains("злост", StringComparison.OrdinalIgnoreCase));
+        CompanionDialogue chat = new(new LexiconSituationAnalyzer(), new KeywordCrisisDetector(), false);
+        CompanionReply dismissed = chat.Respond(CompanionState.Deserialize(reply.State.Serialize()), new CompanionInput.QuickReply(reject));
+        Assert.Empty(dismissed.QuickReplies);
+        Assert.False(dismissed.State.QuestionPending);
+    }
+
+    [Fact]
     public void A_second_chat_on_a_topic_is_counted_but_not_named_yet()
     {
         CompanionReply reply = Say(new Dictionary<string, int> { ["person:Boss"] = 1 }, "Начальник опять накричал на меня при всех, мне очень обидно");

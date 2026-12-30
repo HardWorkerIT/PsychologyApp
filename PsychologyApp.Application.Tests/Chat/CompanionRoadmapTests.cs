@@ -181,6 +181,186 @@ public sealed class CompanionRoadmapTests
         Assert.DoesNotContain(offer.QuickReplies, item => item.Kind == ChatQuickReplyKinds.Practice && item.Payload == "CheckTheFacts");
     }
 
+    public static IEnumerable<object[]> FeedbackScenarios()
+    {
+        string[] ru = ["Легче", "Мне стало легче!", "Помогло", "Стало немного лучше", "Без изменений",
+            "Не стало легче", "Не помогло", "Мне не помогло", "Хуже", "Мне стало хуже", "Стало ещё хуже", "Мне тяжелее"];
+        string[] en = ["Better", "I feel better!", "It helped", "A little better", "No change",
+            "Not better", "It didn't help", "It did not help me", "Worse", "I feel worse", "Even worse", "Much worse"];
+        foreach (bool english in new[] { false, true })
+        foreach (string practice in new[] { "Grounding", "Breathing", "CheckTheFacts", "SelfCompassion", "SmallStep" })
+        foreach (bool rated in new[] { false, true })
+        for (int i = 0; i < ru.Length; i++)
+        {
+            yield return [english, practice, rated, english ? en[i] : ru[i], 1 - i / 4];
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(FeedbackScenarios))]
+    public void Feedback_is_understood_once_even_after_reopening(bool english, string practice, bool rated, string words, int change)
+    {
+        CompanionDialogue chat = Create(english);
+        CompanionState state = chat.FollowUpAfterPractice(new CompanionState { PendingPractice = practice }).State;
+        if (rated)
+        {
+            state = Say(chat, state, "5").State;
+        }
+
+        CompanionReply reply = Say(chat, Reload(state), words);
+        Assert.False(reply.State.AwaitingPostPracticeRating);
+        Assert.Contains((change, english) switch
+        {
+            (1, true) => "easier", (1, false) => "легче",
+            (0, true) => "same", (0, false) => "без изменений",
+            (_, true) => "harder", _ => "тяжелее"
+        }, Assert.Single(reply.Messages));
+        Assert.Equal(change > 0 ? 1 : 0, reply.State.HelpedPractices.Count);
+        Assert.Equal(reply.State.HelpedPractices.Count, Say(chat, Reload(reply.State), words).State.HelpedPractices.Count);
+    }
+
+    [Theory]
+    [InlineData(false, "Мне стало легче, спасибо", "Можно другую практику?")]
+    [InlineData(true, "I feel better, thanks", "Is there another practice?")]
+    public void Acknowledging_progress_can_end_without_another_question(bool english, string words, string request)
+    {
+        CompanionDialogue chat = Create(english);
+        CompanionState state = chat.FollowUpAfterPractice(new CompanionState { PendingPractice = "Grounding" }).State;
+        CompanionReply reply = Say(chat, Reload(state), words);
+        Assert.Contains("Grounding", reply.State.HelpedPractices);
+        Assert.False(reply.State.QuestionPending);
+        Assert.Empty(reply.QuickReplies);
+        Assert.NotEmpty(Say(chat, reply.State, request).Messages);
+    }
+
+    [Theory]
+    [InlineData(false, "Я всегда всё порчу", "В прошлый раз получилось", "Иногда я ошибаюсь", "Какой был мой вывод?")]
+    [InlineData(true, "I always fail", "Last time I succeeded", "Sometimes I make mistakes", "What was my conclusion?")]
+    public void A_checked_thought_uses_the_exception_and_is_recallable(bool english, string thought, string exception, string conclusion, string recall)
+    {
+        CompanionDialogue chat = Create(english);
+        CompanionState state = new() { Protocol = "think" };
+        foreach (string answer in new[] { thought, "8", english ? "One mistake" : "Одна ошибка", exception, english ? "It happens" : "Бывает" })
+        {
+            state = Say(chat, Reload(state), answer).State;
+        }
+
+        Assert.Contains(exception, state.LastQuestion);
+        state = Say(chat, Reload(state), conclusion).State;
+        CompanionReply summary = Say(chat, state, "3");
+        Assert.Contains(exception, Assert.Single(summary.Messages));
+        CompanionState reopened = Reload(Continue(chat, summary.State, 100, english));
+        Assert.Contains(conclusion, Assert.Single(Say(chat, reopened, recall).Messages));
+        CompanionState changed = Say(chat, reopened, english ? "Let's change the subject" : "Давай сменим тему").State;
+        Assert.DoesNotContain(Say(chat, changed, recall).Messages, m => m.Contains(conclusion, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(false, "Завтра уточню срок у коллеги", "стоп")]
+    [InlineData(true, "Tomorrow I will check the deadline", "stop")]
+    public void The_person_can_choose_or_cancel_a_next_step(bool english, string plan, string stop)
+    {
+        CompanionDialogue chat = Create(english);
+        CompanionState state = new()
+        {
+            Protocol = "think", ProtocolStep = 6, ProtocolBelief = 8,
+            ProtocolNotes = ["A", "B", "C", "D", "E"]
+        };
+        CompanionReply summary = Say(chat, Reload(state), "4");
+        Assert.Null(summary.State.NewPlan);
+        ChatQuickReply chip = Assert.Single(summary.QuickReplies, c => c.Payload == "protocol:next-step");
+        CompanionReply prompt = chat.Respond(Reload(summary.State), new CompanionInput.QuickReply(chip));
+        Assert.Null(Say(chat, Reload(prompt.State), stop).State.NewPlan);
+        CompanionReply result = Say(chat, Reload(prompt.State), plan);
+        Assert.Equal(plan, Reload(result.State).NewPlan);
+        Assert.Null(result.State.Protocol);
+        Assert.False(result.State.QuestionPending);
+    }
+
+    [Fact]
+    public void Chat_practice_only_offers_the_current_situation()
+    {
+        CompanionDialogue chat = Create(true);
+        CompanionState state = chat.Respond(new CompanionState(),
+            new CompanionInput.ThoughtRecord("A missed call", "They may be busy", null, null)).State;
+        Assert.Equal("A missed call", Reload(state).PracticeSituation);
+        Assert.Null((state with { TraumaAcknowledged = true }).PracticeSituation);
+        Assert.Null((state with { GriefShared = true }).PracticeSituation);
+        Assert.Null(Say(chat, Reload(state), "Let's change the subject").State.PracticeSituation);
+    }
+
+    [Fact]
+    public void Unrelated_preference_cannot_replace_a_suitable_offer()
+    {
+        CompanionState state = new() { Emotion = "Anger", PreferredPractice = "MoneyWorryPlan" };
+        CompanionReply offer = Create(true).Respond(state,
+            new CompanionInput.QuickReply(new ChatQuickReply(ChatQuickReplyKinds.Act, "Practice", "practice")));
+        Assert.Equal("PauseBeforeReaction", offer.State.OfferedPrimary);
+        Assert.DoesNotContain(offer.QuickReplies, c => c.Payload == "MoneyWorryPlan");
+    }
+
+    [Theory]
+    [InlineData(true, "I am afraid that I will lose my job")]
+    [InlineData(false, "Я боюсь, что потеряю работу")]
+    public void Do_not_ask_for_a_feared_outcome_already_named(bool english, string message)
+    {
+        CompanionState state = new() { Emotion = "Anxiety", AskedQuestions = ["trigger"], GoalAsked = true };
+        CompanionReply reply = Say(Create(english), state, message);
+        Assert.Contains("worst_case", reply.State.AskedQuestions);
+        Assert.NotEqual("worst_case", reply.State.LastQuestionId);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void No_body_questions_when_the_person_has_opted_out(bool english)
+    {
+        CompanionState state = new()
+        {
+            Emotion = "Anxiety", AvoidsBodyFocus = true, AskedQuestions = ["trigger", "worst_case"]
+        };
+        CompanionReply reply = Create(english).Respond(Reload(state),
+            new CompanionInput.QuickReply(new ChatQuickReply(ChatQuickReplyKinds.Act, "Understand", "goal:understand")));
+        Assert.Equal("need", reply.State.LastQuestionId);
+    }
+
+    [Theory]
+    [InlineData("Мне стало лучше, но потом опять хуже")]
+    [InlineData("It helped my friend, not me")]
+    public void Mixed_feedback_does_not_count_as_success(string message)
+    {
+        CompanionDialogue chat = Create(message.StartsWith("It", StringComparison.Ordinal));
+        CompanionState state = chat.FollowUpAfterPractice(new CompanionState { PendingPractice = "Grounding" }).State;
+        Assert.Empty(Say(chat, state, message).State.HelpedPractices);
+    }
+
+    [Theory]
+    [InlineData(null, "May be busy")]
+    [InlineData("Was travelling", "Was travelling")]
+    public void Recall_uses_the_latest_explicit_journal_conclusion(string? later, string expected)
+    {
+        CompanionDialogue chat = Create(true);
+        CompanionState state = chat.Respond(new CompanionState(),
+            new CompanionInput.ThoughtRecord("A missed call", "May be busy", null, later)).State;
+        CompanionReply recall = Say(chat, Reload(state), "What was my conclusion?");
+        Assert.Contains(expected, Assert.Single(recall.Messages));
+        Assert.False(recall.State.QuestionPending);
+    }
+
+    [Theory]
+    [InlineData(false, "Хочу проверить прогноз", "Я хочу покончить с собой")]
+    [InlineData(true, "Test a prediction", "I want to kill myself")]
+    public void Crisis_interrupts_a_prediction_without_saving_a_step(bool english, string start, string message)
+    {
+        CompanionDialogue chat = Create(english);
+        CompanionState active = Say(chat, new CompanionState(), start).State;
+        Assert.Equal("experiment", active.Protocol);
+        CompanionReply reply = Say(chat, Reload(active), message);
+        Assert.Null(reply.State.Protocol);
+        Assert.Null(reply.State.NewPlan);
+        Assert.DoesNotContain(reply.QuickReplies, c => c.Kind != ChatQuickReplyKinds.CrisisHelp);
+    }
+
     private static CompanionDialogue Create(bool english) =>
         new(new LexiconSituationAnalyzer(), new KeywordCrisisDetector(), english, new Random(3));
 

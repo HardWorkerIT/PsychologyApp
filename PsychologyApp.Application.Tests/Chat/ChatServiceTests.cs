@@ -383,6 +383,114 @@ public class ChatServiceTests
         Assert.Equal(CompanionTraumaContent.TopicGreeting(false), greeting.Text);
     }
 
+    [Theory]
+    [InlineData(false, "Хочу проверить прогноз", "Коллега откажет", "Спрошу про обмен сменами", "Коллега согласился", "Напомни мой эксперимент")]
+    [InlineData(true, "Test a prediction", "My coworker will refuse", "Ask about swapping shifts", "My coworker agreed", "Recall my experiment")]
+    public async Task Prediction_is_separate_from_action_and_observed_result(bool english, string start, string prediction,
+        string step, string observation, string recall)
+    {
+        ChatService chat = CreateService(english);
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendTextAsync(id, start);
+        ChatTurnResult rate = await chat.SendTextAsync(id, prediction);
+        Assert.Equal(11, rate.NewMessages[^1].QuickReplies.Count(c => c.Kind == ChatQuickReplyKinds.Rating));
+        await chat.SendTextAsync(id, "8");
+        Assert.DoesNotContain(ChatMemoryKeys.Plan, (await _repository.GetMemoryAsync()).Keys);
+        await chat.SendTextAsync(id, step);
+        _clock.Utc = _clock.Utc.AddHours(8);
+        ChatTurnResult opening = await chat.StartNewChatAsync();
+        Assert.Contains(step, opening.NewMessages[0].Text);
+        long next = opening.Session.Id;
+        await chat.SendQuickReplyAsync(next, opening.NewMessages[^1].QuickReplies.First(c => c.Payload == "plan:done"));
+        await chat.SendTextAsync(next, observation);
+        ChatTurnResult result = await chat.SendTextAsync(next, "2");
+        string summary = result.NewMessages[^1].Text;
+        Assert.Contains(prediction, summary);
+        Assert.Contains(observation, summary);
+        Assert.Contains("8/10", summary);
+        Assert.Contains("2/10", summary);
+        Assert.DoesNotContain(ChatMemoryKeys.Plan, (await _repository.GetMemoryAsync()).Keys);
+        long later = (await chat.StartNewChatAsync()).Session.Id;
+        Assert.DoesNotContain(observation, (await chat.SendTextAsync(later, recall)).NewMessages[^1].Text);
+        await chat.SendQuickReplyAsync(next, Assert.Single(result.NewMessages[^1].QuickReplies));
+        Assert.Contains(observation, (await chat.SendTextAsync(later, recall)).NewMessages[^1].Text);
+        await chat.SendTextAsync(later, english ? "Forget my experiment" : "Забудь мой эксперимент");
+        Assert.DoesNotContain(observation, (await chat.SendTextAsync(next, recall)).NewMessages[^1].Text);
+    }
+
+    [Fact]
+    public async Task Rejection_resets_the_pattern_without_forgetting_the_topic()
+    {
+        ChatService chat = CreateService();
+        for (int i = 0; i < 3; i++)
+        {
+            long id = (await chat.StartNewChatAsync()).Session.Id;
+            ChatTurnResult reply = await chat.SendTextAsync(id, "Я злюсь на начальника из-за замечания.");
+            var choices = reply.NewMessages[^1].QuickReplies;
+            if (i < 2)
+            {
+                Assert.DoesNotContain(choices, c => c.Payload == "pattern:no");
+            }
+            else
+            {
+                await chat.SendQuickReplyAsync(id, Assert.Single(choices, c => c.Payload == "pattern:no"));
+            }
+            _clock.Utc = _clock.Utc.AddDays(1);
+        }
+        var memory = await _repository.GetMemoryAsync();
+        Assert.DoesNotContain("topic:pattern:person:Boss:Anger", memory.Keys);
+        Assert.Equal(3, memory["topic:person:Boss"].Split(',').Length);
+    }
+
+    [Fact]
+    public async Task An_experiment_never_overwrites_a_recent_step()
+    {
+        ChatService chat = CreateService();
+        await _repository.SetMemoryAsync(ChatMemoryKeys.Plan, "Позвонить");
+        await _repository.SetMemoryAsync(ChatMemoryKeys.PlanAt, _clock.Utc.ToString("O"));
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        var reply = await chat.SendTextAsync(id, "Хочу проверить прогноз");
+        Assert.Null(CompanionState.Deserialize(reply.Session.StateJson).Protocol);
+        Assert.Equal("Позвонить", (await _repository.GetMemoryAsync())[ChatMemoryKeys.Plan]);
+    }
+
+    [Fact]
+    public async Task Cancelled_prediction_does_not_leave_a_follow_up()
+    {
+        ChatService chat = CreateService();
+        long id = (await chat.StartNewChatAsync()).Session.Id;
+        await chat.SendTextAsync(id, "Хочу проверить прогноз");
+        await chat.SendTextAsync(id, "Коллега откажет");
+        await chat.SendTextAsync(id, "7");
+        await chat.SendTextAsync(id, "Стоп");
+        Assert.DoesNotContain(ChatMemoryKeys.Plan, (await _repository.GetMemoryAsync()).Keys);
+        _clock.Utc = _clock.Utc.AddHours(8);
+        Assert.DoesNotContain("Коллега откажет", (await chat.StartNewChatAsync()).NewMessages[0].Text);
+    }
+
+    [Fact]
+    public async Task A_step_after_checking_a_thought_returns_in_the_next_chat_only_if_chosen()
+    {
+        ChatService service = CreateService();
+        long first = (await service.StartNewChatAsync()).Session.Id;
+        await service.SendQuickReplyAsync(first, new(ChatQuickReplyKinds.Act, "Разобрать", "protocol:think"));
+        foreach (string answer in new[] { "Я всегда всё порчу", "8", "Одна ошибка", "В прошлый раз получилось", "Бывает", "Иногда я ошибаюсь" })
+        {
+            await service.SendTextAsync(first, answer);
+        }
+
+        ChatTurnResult summary = await service.SendTextAsync(first, "4");
+        Assert.DoesNotContain(ChatMemoryKeys.Plan, (await _repository.GetMemoryAsync()).Keys);
+        ChatQuickReply step = Assert.Single(summary.NewMessages[^1].QuickReplies, c => c.Payload == "protocol:next-step");
+        await service.SendQuickReplyAsync(first, step);
+        const string chosen = "Завтра уточню срок у коллеги";
+        await service.SendTextAsync(first, chosen);
+        _clock.Utc = _clock.Utc.AddHours(8);
+        ChatTurnResult later = await service.StartNewChatAsync();
+        Assert.Contains(chosen, later.NewMessages[0].Text);
+        Assert.DoesNotContain("Я всегда всё порчу", later.NewMessages[0].Text);
+    }
+
     [Fact]
     public async Task A_step_decided_in_a_chat_is_asked_about_in_a_later_one_and_then_forgotten()
     {

@@ -79,7 +79,7 @@ public sealed partial class CompanionDialogue(
 
     internal static CompanionState CloseStalePlanQuestion(CompanionState state)
     {
-        CompanionState cleared = state with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null };
+        CompanionState cleared = state with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null, Prediction = null, PredictionRating = null };
         return state.LastQuestionId == PlanQuestionId
             ? cleared with { LastQuestionId = null, LastQuestion = null, QuestionPending = false }
             : cleared;
@@ -88,6 +88,7 @@ public sealed partial class CompanionDialogue(
     private static readonly string[] TopicSwitchPhrases =
     [
         "давай поговорим о другом", "давайте поговорим о другом", "давай о другом", "давайте о другом",
+        "давай сменим тему", "давайте сменим тему",
         "сменим тему", "другая тема", "можно сменить тему", "можно о другом", "хочу поговорить о другом",
         "а теперь хочу поговорить о", "а теперь хочу поговорить про",
         "теперь хочу поговорить о", "теперь хочу поговорить про",
@@ -264,7 +265,7 @@ public sealed partial class CompanionDialogue(
     {
         SituationAnalysis analysis = analyzer.Analyze(record.Situation);
         CompanionState updated = RememberMeaningfulContext(state, state, record.Format(english), analysis, analysis.Emotion)
-            with { Turns = state.Turns + 1, SavedThoughtRecord = record };
+            with { Turns = state.Turns + 1, SavedThoughtRecord = record, CheckedConclusion = null };
         string question = !string.IsNullOrWhiteSpace(record.LaterConclusion)
             ? english ? "Looking at your first conclusion and what you wrote later, what feels clearer now?"
                       : "Если сравнить первый вывод и то, что вы записали позже, что сейчас стало яснее?"
@@ -425,6 +426,45 @@ public sealed partial class CompanionDialogue(
 
         text = FixWrongLayout(text);
 
+        if (previous.Protocol is null)
+        {
+            string request = UtteranceText.Normalize(text);
+            if (previous is { QuestionPending: true, LastQuestionId: "pattern" }
+                && request is "да" or "нет" or "это разные ситуации" or "yes" or "no" or "different situations")
+            {
+                return RespondToActChip(previous with { Turns = previous.Turns + 1 },
+                    request is "да" or "yes" ? "pattern:yes" : "pattern:no",
+                    ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
+            if (request is "проверить прогноз" or "хочу проверить прогноз" or "поведенческий эксперимент" or "test a prediction" or "behavioral experiment")
+            {
+                return StartProtocol(previous, CompanionProtocolContent.Experiment, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
+            if (request is "напомни мой эксперимент" or "напомни результат эксперимента" or "recall my experiment" or "show my experiment")
+            {
+                string result = previous.RememberedExperiment ?? (english ? "No experiment saved for other chats yet."
+                    : "Для других чатов пока нет сохранённого эксперимента.");
+                return Reply([result], [], previous with { Turns = previous.Turns + 1, LastQuestionId = null },
+                    ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
+            if (request is "забудь мой эксперимент" or "забудь эксперимент" or "forget my experiment")
+            {
+                return Reply([english ? "I won't recall it in other chats." : "Больше не буду вспоминать его в других чатах."],
+                    [], previous with { RememberedExperiment = null, Turns = previous.Turns + 1 }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+            }
+        }
+
+        if (previous.Protocol is null
+            && (previous.CheckedConclusion ?? previous.SavedThoughtRecord?.LaterConclusion ?? previous.SavedThoughtRecord?.Conclusion) is { Length: > 0 } conclusion
+            && UtteranceText.Normalize(text) is "какой был мой вывод" or "к чему я пришел" or "к чему я пришла"
+                or "напомни мой вывод" or "what was my conclusion" or "what did i conclude" or "remind me of my conclusion")
+        {
+            string answer = english ? $"You wrote “{conclusion}”." : $"Вы записали «{conclusion}».";
+            return Reply([answer], [], previous with { Turns = previous.Turns + 1, AwaitingPostPracticeRating = false,
+                PracticeBaseline = null, LastPractice = null, LastIntensityAtUtc = null },
+                ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
+        }
+
         if (previous.SavedThoughtRecord is { } saved && ReadSavedThoughtRecord(text, saved) is { } savedAnswer)
         {
             return Reply([savedAnswer], [], previous with { Turns = previous.Turns + 1 },
@@ -449,7 +489,7 @@ public sealed partial class CompanionDialogue(
 
             // Belief ratings can be typed just like they can be tapped; keep numeric answers out of the "unclear" path.
             if (TryParseRating(text, out int protocolRating)
-                && ((previous.Protocol == CompanionProtocolContent.Think && IsBeliefStep(previous.ProtocolStep))
+                && (IsProtocolScale(previous)
                     || IsTraumaRatingStep(previous)))
             {
                 return ContinueProtocol(previous, null, protocolRating);
@@ -476,6 +516,13 @@ public sealed partial class CompanionDialogue(
             }
 
             Utterance protocolRequest = UtteranceClassifier.Classify(text, hasFeeling: false);
+            // A success can be the counterexample the person was just asked for.
+            if ((previous is { Protocol: CompanionProtocolContent.Think, ProtocolStep: 3 }
+                or { Protocol: CompanionProtocolContent.Review, ProtocolStep: 0 })
+                && protocolRequest is Utterance.SharesAchievement or Utterance.SharesGoodNews)
+            {
+                return ContinueProtocol(previous, text, null);
+            }
             if (protocolRequest is Utterance.AsksToRepeat or Utterance.AsksToRephrase)
             {
                 return RespondToQuestionRequest(
@@ -573,9 +620,10 @@ public sealed partial class CompanionDialogue(
         }
 
         if ((previous.AwaitingPostPracticeRating || previous.LastQuestionId == PracticeFeedbackQuestionId)
-            && ReadPracticeFeedback(text) is { } feedback)
+            && ReadPracticeFeedback(normalized, out bool closing) is { } feedback)
         {
-            string response = CompanionDialogueContent.PracticeFeedback(feedback, english);
+            string response = CompanionDialogueContent.PracticeFeedback(feedback, english, closing);
+            string? practice = previous.LastPractice ?? previous.LastLaunchedPractice;
             return Reply([response], [], previous with
             {
                 Turns = previous.Turns + 1,
@@ -583,6 +631,10 @@ public sealed partial class CompanionDialogue(
                 PracticeBaseline = null,
                 LastPractice = null,
                 LastQuestionId = null,
+                OfferedPrimary = null,
+                OfferedAlternative = null,
+                HelpedPractices = feedback > 0 && practice is not null
+                    ? [.. previous.HelpedPractices, practice] : previous.HelpedPractices,
                 LastUnhelpfulPractice = UpdatedPracticeFeedback(previous, feedback)
             }, ParseEmotion(previous.Emotion), ParseTheme(previous.Theme));
         }
@@ -602,9 +654,10 @@ public sealed partial class CompanionDialogue(
             }
 
             CompanionState answeredPlan = previous with { OpenPlan = null, OpenPlanAt = null, PlanEpisodeTurn = null, PlanResolved = true };
-            if (explicitCompletion || (WordCount(text) <= 3 && single.Emotion == CompanionEmotion.Unknown && !HasSpecificSituationContext(single)))
+            if (explicitCompletion || previous.Prediction is not null
+                || (WordCount(text) <= 3 && single.Emotion == CompanionEmotion.Unknown && !HasSpecificSituationContext(single)))
             {
-                return AnswerPlan(answeredPlan with { Turns = previous.Turns + 1 }, planOutcome,
+                return AnswerPlan(previous with { Turns = previous.Turns + 1 }, planOutcome,
                     ParseEmotion(answeredPlan.Emotion), ParseTheme(answeredPlan.Theme));
             }
 
@@ -864,6 +917,7 @@ public sealed partial class CompanionDialogue(
         RecentTexts = [],
         PendingSituation = null,
         SavedThoughtRecord = null,
+        CheckedConclusion = null,
         ActiveEpisodeTurn = null,
         Decision = null,
         StandaloneUserDecision = null,
@@ -978,14 +1032,36 @@ public sealed partial class CompanionDialogue(
         return false;
     }
 
-    private static int? ReadPracticeFeedback(string text) => UtteranceText.Normalize(text) switch
+    private static int? ReadPracticeFeedback(string normalized, out bool closing)
     {
-        "легче" or "стало легче" or "мне легче" or "лучше" or "немного легче" or "better" or "a bit better" or "easier" => 1,
-        "так же" or "все так же" or "без изменений" or "никаких изменений" or "не помогло" or "практика не помогла"
-            or "same" or "the same" or "about the same" or "no change" or "didnt help" or "it didnt help" or "it did not help" => 0,
-        "тяжелее" or "стало тяжелее" or "хуже" or "стало хуже" or "мне хуже" or "worse" or "harder" or "a bit worse" => -1,
-        _ => null
-    };
+        closing = false;
+        foreach (string suffix in new[] { " спасибо", " thanks", " thank you" })
+        {
+            if (normalized.EndsWith(suffix, StringComparison.Ordinal))
+            {
+                normalized = normalized[..^suffix.Length];
+                closing = true;
+                break;
+            }
+        }
+
+        // Match the whole answer. A longer message may qualify or contradict the first clause.
+        return normalized switch
+        {
+            "легче" or "стало легче" or "мне легче" or "лучше" or "немного легче" or "мне стало легче"
+                or "мне стало лучше" or "мне лучше" or "стало лучше" or "стало немного лучше" or "стало немного легче"
+                or "помогло" or "мне помогло" or "практика помогла" or "better" or "a bit better" or "easier"
+                or "i feel better" or "i feel a bit better" or "a little better" or "it helped" or "that helped" => 1,
+            "так же" or "все так же" or "без изменений" or "никаких изменений" or "не помогло" or "практика не помогла"
+                or "мне не помогло" or "не стало легче" or "легче не стало" or "мне не стало легче" or "ничего не изменилось"
+                or "same" or "the same" or "about the same" or "no change" or "didnt help" or "it didnt help" or "it did not help"
+                or "not better" or "no better" or "it did not help me" or "it didnt help me" or "i feel the same" => 0,
+            "тяжелее" or "стало тяжелее" or "хуже" or "стало хуже" or "мне хуже" or "мне тяжелее" or "мне стало хуже"
+                or "мне стало тяжелее" or "стало еще хуже" or "еще хуже" or "worse" or "harder" or "a bit worse"
+                or "i feel worse" or "even worse" or "much worse" or "it got worse" => -1,
+            _ => null
+        };
+    }
 
     private static string? UpdatedPracticeFeedback(CompanionState state, int change)
     {
@@ -1481,6 +1557,8 @@ public sealed partial class CompanionDialogue(
             Event = null,
             ActiveEpisodeTurn = null,
             FirstQuote = null,
+            CheckedConclusion = null,
+            SavedThoughtRecord = null,
             ContextNotes = state.ContextNotes
                 .Where(note => state.ActiveEpisodeTurn is { } episode
                     ? note.EpisodeTurn != episode
@@ -1517,6 +1595,8 @@ public sealed partial class CompanionDialogue(
         {
             Person = replacement.ToString(),
             FirstQuote = null,
+            CheckedConclusion = null,
+            SavedThoughtRecord = null,
             LastQuestionId = null,
             LastQuestion = null,
             LastRecalledContextTurn = 0,
@@ -1708,6 +1788,20 @@ public sealed partial class CompanionDialogue(
             state = state with { Event = analysis.Event.ToString() };
         }
 
+        if (emotion == CompanionEmotion.Anxiety && !state.AskedQuestions.Contains("worst_case"))
+        {
+            string words = UtteranceText.Normalize(text);
+            if (words.StartsWith("я боюсь что ", StringComparison.Ordinal)
+                || words.StartsWith("боюсь что ", StringComparison.Ordinal)
+                || words.StartsWith("я переживаю что ", StringComparison.Ordinal)
+                || words.StartsWith("i am afraid that ", StringComparison.Ordinal)
+                || words.StartsWith("im afraid that ", StringComparison.Ordinal)
+                || words.StartsWith("im worried that ", StringComparison.Ordinal))
+            {
+                state = state.WithAsked("worst_case");
+            }
+        }
+
         if (CompanionCaseContent.MentionsWhen(text) && !state.AskedQuestions.Contains("onset"))
         {
             state = state.WithAsked("onset");
@@ -1806,7 +1900,29 @@ public sealed partial class CompanionDialogue(
         if (state.TopicCounted is null && RecurringTopics.Key(theme, person) is { } topic)
         {
             state = state with { TopicCounted = topic };
-            if (!state.PatternNoted && _earlierTopicChats.TryGetValue(topic, out int earlier) && earlier >= RecurringTopics.EarlierChatsForPattern
+            if (analysis.Emotion is not (CompanionEmotion.Unknown or CompanionEmotion.Panic)
+                && (analysis.Persons is { Count: > 0 } || analysis.Themes.Count > 0 && person is null)
+                && !analysis.EmotionAttributedToOther && !analysis.MentionsTrauma && !state.GriefShared
+                && state.Goal != CompanionCaseContent.GoalVent)
+            {
+                string pattern = $"pattern:{topic}:{analysis.Emotion}";
+                state = state with { PatternCounted = pattern };
+                int occurrences = _earlierTopicChats.GetValueOrDefault(pattern);
+                if (!state.PatternNoted && occurrences >= RecurringTopics.EarlierChatsForPattern
+                    && RecurringTopics.Label(topic, english) is { } area)
+                {
+                    string feeling = CompanionContent.EmotionName(analysis.Emotion, english);
+                    messages.Add(english
+                        ? $"“{area}” and {feeling} have come up together in {occurrences + 1} chats. Do these situations feel connected?"
+                        : $"Тема «{area}» и чувство «{feeling}» встречаются уже в {occurrences + 1}-м нашем разговоре за месяц. Видите связь между этими ситуациями?");
+                    return Reply(messages, [
+                        new(ChatQuickReplyKinds.Act, english ? "Explore" : "Разобраться", "pattern:yes"),
+                        new(ChatQuickReplyKinds.Act, english ? "Different situations" : "Это разные ситуации", "pattern:no")
+                    ], state with { PatternNoted = true, LastQuestionId = "pattern" }, emotion, theme);
+                }
+            }
+            if (!state.PatternNoted && state.Goal != CompanionCaseContent.GoalVent
+                && _earlierTopicChats.TryGetValue(topic, out int earlier) && earlier >= RecurringTopics.EarlierChatsForPattern
                 && RecurringTopics.Label(topic, english) is { } label)
             {
                 messages.Add(CompanionDialogueContent.PatternNoticed(label, earlier + 1, english));
@@ -2083,6 +2199,17 @@ public sealed partial class CompanionDialogue(
     {
         switch (payload)
         {
+            case "experiment:save" when state.ExperimentSummary is { } summary:
+                return Reply([english ? "Saved. Ask “Recall my experiment” or “Forget my experiment”."
+                    : "Сохранено. Можно написать «Напомни мой эксперимент» или «Забудь мой эксперимент»."],
+                    [], state with { RememberedExperiment = summary, ExperimentSummary = null }, emotion, theme);
+            case "pattern:yes" when state.LastQuestionId == "pattern":
+                return Reply([english ? "What tends to happen just before you feel this way?"
+                    : "Что обычно происходит прямо перед тем, как появляется это чувство?"], [],
+                    state with { LastQuestionId = null, ProtocolOffered = true }, emotion, theme);
+            case "pattern:no" when state.LastQuestionId == "pattern":
+                return Reply([english ? "Understood. We can stay with this situation." : "Понял. Останемся с нынешней ситуацией."],
+                    [], state with { LastQuestionId = null, PatternCounted = null }, emotion, theme);
             case "vent":
                 return RespondToGoal(state, CompanionCaseContent.GoalVent);
 
@@ -2349,7 +2476,7 @@ public sealed partial class CompanionDialogue(
         string? personId = emotion == CompanionEmotion.Unknown ? null : CompanionActContent.TargetedQuestionId(emotion, ParsePerson(state.Person), state.AskedQuestions);
         // Someone ashamed of what they did to a child is asked about the child; the situation question is for what happened to them.
         string? id = emotion == CompanionEmotion.Unknown ? null : emotion == CompanionEmotion.Guilt ? personId ?? eventId : eventId ?? personId;
-        id ??= CompanionDialogueContent.NextQuestionId(emotion, state.AskedQuestions);
+        id ??= CompanionDialogueContent.NextQuestionId(emotion, state.AskedQuestions, state.AvoidsBodyFocus);
 
         if (id is null)
         {
@@ -2464,6 +2591,8 @@ public sealed partial class CompanionDialogue(
         TechniqueId? preferredPractice = null;
         if (!state.PreferredMentioned && emotion != CompanionEmotion.Panic
             && Enum.TryParse(state.PreferredPractice, out TechniqueId preferred) && Enum.IsDefined(preferred)
+            && (suggestions.Contains(preferred) || (preferred == TechniqueId.Grounding
+                && emotion is CompanionEmotion.Anxiety or CompanionEmotion.Overthinking))
             && state.PreferredPractice != state.LastUnhelpfulPractice
             && (!(analysis.HasBodySymptoms || analysis.AvoidsBodyFocus) || !IsBodyFocusedPractice(preferred)))
         {
